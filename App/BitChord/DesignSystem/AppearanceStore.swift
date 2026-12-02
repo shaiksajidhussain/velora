@@ -1,0 +1,118 @@
+import Foundation
+import Observation
+import SwiftUI
+
+/// The user's appearance choices, persisted in UserDefaults under `appearance.*`.
+///
+/// Kept apart from `AppSettings` on purpose: this is presentation only, so the redesign never
+/// writes to the settings that drive playback, accounts or sync, and a settings backup made by
+/// the original app stays compatible.
+@MainActor
+@Observable
+final class AppearanceStore {
+    static let shared = AppearanceStore()
+
+    enum Key {
+        static let theme = "appearance.theme"
+        static let customAccent = "appearance.customAccent"
+        static let homeStyle = "appearance.homeStyle"
+        static let playerStyle = "appearance.playerStyle"
+        static let libraryAppearance = "appearance.libraryAppearance"
+        static let visualPreset = "appearance.visualPreset"
+        static let renderQuality = "appearance.renderQuality"
+        static let motionIntensity = "appearance.motionIntensity"
+        static let glassIntensity = "appearance.glassIntensity"
+        static let livingCover = "appearance.livingCover"
+        static let livingLyrics = "appearance.livingLyrics"
+        static let adaptiveBackgrounds = "appearance.adaptiveBackgrounds"
+    }
+
+    @ObservationIgnored private let defaults: UserDefaults
+
+    var theme: ThemeID { didSet { save(theme.rawValue, Key.theme) } }
+    var customAccent: RGB { didSet { save(customAccent.hexString, Key.customAccent) } }
+    var homeStyle: HomeStyle { didSet { save(homeStyle.rawValue, Key.homeStyle) } }
+    var playerStyle: PlayerStyle { didSet { save(playerStyle.rawValue, Key.playerStyle) } }
+    var libraryAppearance: LibraryAppearance { didSet { save(libraryAppearance.rawValue, Key.libraryAppearance) } }
+    var visualPreset: VisualPreset { didSet { save(visualPreset.rawValue, Key.visualPreset) } }
+    var renderQuality: RenderQuality { didSet { save(renderQuality.rawValue, Key.renderQuality) } }
+    var motionIntensity: MotionIntensity { didSet { save(motionIntensity.rawValue, Key.motionIntensity) } }
+    var glassIntensity: GlassIntensity { didSet { save(glassIntensity.rawValue, Key.glassIntensity) } }
+    /// Slow Ken Burns drift on the Now Playing cover (generated motion, never a video).
+    var livingCover: Bool { didSet { save(livingCover, Key.livingCover) } }
+    /// Line-by-line emphasis and glow on synced lyrics.
+    var livingLyrics: Bool { didSet { save(livingLyrics, Key.livingLyrics) } }
+    /// Pages and the player tint themselves from the artwork.
+    var adaptiveBackgrounds: Bool { didSet { save(adaptiveBackgrounds, Key.adaptiveBackgrounds) } }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        func read<T: RawRepresentable>(_ key: String, _ fallback: T) -> T where T.RawValue == String {
+            defaults.string(forKey: key).flatMap(T.init(rawValue:)) ?? fallback
+        }
+        func flag(_ key: String, _ fallback: Bool) -> Bool {
+            defaults.object(forKey: key) as? Bool ?? fallback
+        }
+        theme = read(Key.theme, ThemeID.system)
+        customAccent = defaults.string(forKey: Key.customAccent).flatMap(RGB.init(hexString:)) ?? AppearanceTheme.defaultAccent
+        homeStyle = read(Key.homeStyle, HomeStyle.default)
+        playerStyle = read(Key.playerStyle, PlayerStyle.default)
+        libraryAppearance = read(Key.libraryAppearance, LibraryAppearance.standard)
+        visualPreset = read(Key.visualPreset, VisualPreset.livingAurora)
+        renderQuality = read(Key.renderQuality, RenderQuality.balanced)
+        motionIntensity = read(Key.motionIntensity, MotionIntensity.balanced)
+        glassIntensity = read(Key.glassIntensity, GlassIntensity.standard)
+        livingCover = flag(Key.livingCover, true)
+        livingLyrics = flag(Key.livingLyrics, true)
+        adaptiveBackgrounds = flag(Key.adaptiveBackgrounds, true)
+    }
+
+    private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
+
+    /// Back to the defaults, without touching any other setting.
+    func reset() {
+        theme = .system
+        customAccent = AppearanceTheme.defaultAccent
+        homeStyle = .default
+        playerStyle = .default
+        libraryAppearance = .standard
+        visualPreset = .livingAurora
+        renderQuality = .balanced
+        motionIntensity = .balanced
+        glassIntensity = .standard
+        livingCover = true
+        livingLyrics = true
+        adaptiveBackgrounds = true
+    }
+}
+
+/// Resolves the theme for the window it sits in and hands it, and the motion and glass budgets,
+/// to everything below.
+struct AppearanceRoot<Content: View>: View {
+    @Environment(AppearanceStore.self) private var appearance
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let theme = AppearanceTheme.resolve(appearance.theme, systemIsDark: colorScheme == .dark,
+                                            customAccent: appearance.customAccent)
+        content
+            .environment(\.appearanceTheme, theme)
+            .environment(\.glassIntensity, appearance.glassIntensity)
+            .environment(\.motionIntensity, reduceMotion ? .off : appearance.motionIntensity)
+            .tint(theme.accentColor)
+    }
+}
+
+extension View {
+    /// The appearance environment for a window or a presented sheet. `fallback` is the scheme the
+    /// original Theme setting asks for; a pinned theme (Light, Frost, the dark themes) wins.
+    /// `pinned: false` leaves the scheme alone (Now Playing draws its own, over the artwork).
+    func appearanceRoot(_ appearance: AppearanceStore, fallback: ColorScheme?, pinned: Bool = true) -> some View {
+        let theme = AppearanceTheme.resolve(appearance.theme, systemIsDark: fallback == .dark)
+        return AppearanceRoot { self }
+            .environment(appearance)
+            .preferredColorScheme(pinned ? theme.colorScheme(fallback: fallback) : nil)
+    }
+}

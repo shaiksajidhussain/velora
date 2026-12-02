@@ -1,0 +1,127 @@
+import BitChordCore
+import SwiftUI
+import Theming
+
+/// An sRGB colour as plain numbers, so theme resolution stays pure and testable.
+struct RGB: Hashable, Sendable {
+    var r: Double
+    var g: Double
+    var b: Double
+
+    init(r: Double, g: Double, b: Double) {
+        self.r = r
+        self.g = g
+        self.b = b
+    }
+
+    init(hex: UInt32) {
+        self.init(r: Double((hex >> 16) & 0xFF) / 255, g: Double((hex >> 8) & 0xFF) / 255, b: Double(hex & 0xFF) / 255)
+    }
+
+    init?(hexString: String) {
+        let s = hexString.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
+        guard s.count == 6, let v = UInt32(s, radix: 16) else { return nil }
+        self.init(hex: v)
+    }
+
+    init(_ color: ThemeColor) {
+        self.init(r: color.red, g: color.green, b: color.blue)
+    }
+
+    var hexString: String {
+        String(format: "#%02X%02X%02X", Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
+    }
+
+    var luminance: Double { 0.2126 * r + 0.7152 * g + 0.0722 * b }
+    var color: Color { Color(.sRGB, red: r, green: g, blue: b) }
+
+    func scaled(_ f: Double, lift: Double = 0) -> RGB {
+        RGB(r: min(1, r * f + lift), g: min(1, g * f + lift), b: min(1, b * f + lift))
+    }
+}
+
+/// The resolved colours around the content. Players always render dark over artwork; themes
+/// shape everything around them.
+struct AppearanceTheme: Equatable, Sendable {
+    enum Scheme: Sendable { case system, light, dark }
+
+    var id: ThemeID
+    var scheme: Scheme
+    var canvas: RGB
+    var elevated: RGB
+    var accent: RGB
+
+    var isDark: Bool { canvas.luminance < 0.5 }
+    var canvasColor: Color { canvas.color }
+    var elevatedColor: Color { elevated.color }
+    var accentColor: Color { accent.color }
+    /// A hairline that reads on the canvas.
+    var hairline: Color { isDark ? .white.opacity(0.12) : .black.opacity(0.1) }
+
+    /// The scheme to pin on the window, or nil to follow `fallback` (the Theme setting).
+    func colorScheme(fallback: ColorScheme?) -> ColorScheme? {
+        switch scheme {
+        case .system: fallback
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    static let defaultAccent = RGB(hex: 0xFFB547)
+
+    private static func dark(_ id: ThemeID, _ canvas: UInt32, _ elevated: UInt32, _ accent: UInt32) -> AppearanceTheme {
+        AppearanceTheme(id: id, scheme: .dark, canvas: RGB(hex: canvas), elevated: RGB(hex: elevated), accent: RGB(hex: accent))
+    }
+
+    private static func light(_ id: ThemeID, _ canvas: UInt32, _ elevated: UInt32, _ accent: UInt32) -> AppearanceTheme {
+        AppearanceTheme(id: id, scheme: .light, canvas: RGB(hex: canvas), elevated: RGB(hex: elevated), accent: RGB(hex: accent))
+    }
+
+    static let dark = dark(.dark, 0x0A0A0C, 0x17171B, 0xFFB547)
+    static let light = light(.light, 0xF6F5F2, 0xFFFFFF, 0xC2410C)
+
+    /// Pure resolution, so the whole matrix is unit-testable.
+    /// - Parameters:
+    ///   - systemIsDark: whether the window currently renders dark (for `system`).
+    ///   - artwork: the playing item's palette, for `adaptive`; nil falls back to Dark.
+    static func resolve(_ id: ThemeID, systemIsDark: Bool, customAccent: RGB? = nil, artwork: ArtworkPalette? = nil) -> AppearanceTheme {
+        switch id {
+        case .system:
+            var t = systemIsDark ? dark : light
+            t.id = .system
+            t.scheme = .system // never pin: keep following the Theme setting
+            return t
+        case .light: return light
+        case .dark: return dark
+        case .oled: return dark(.oled, 0x000000, 0x0E0E10, 0xFFB547)
+        case .adaptive:
+            guard let artwork else {
+                var t = dark
+                t.id = .adaptive
+                return t
+            }
+            let base = RGB(artwork.background)
+            return AppearanceTheme(id: .adaptive, scheme: .dark, canvas: base.scaled(0.55),
+                                   elevated: base.scaled(0.9, lift: 0.04), accent: RGB(artwork.accent))
+        case .midnight: return dark(.midnight, 0x060B18, 0x101A33, 0x7AA7FF)
+        case .amethyst: return dark(.amethyst, 0x0D0716, 0x1B112B, 0xBF94FF)
+        case .crimson: return dark(.crimson, 0x120609, 0x241017, 0xFF4D6D)
+        case .ocean: return dark(.ocean, 0x03121A, 0x0B2331, 0x3FD0E0)
+        case .emerald: return dark(.emerald, 0x04120C, 0x0C231A, 0x4ADE9A)
+        case .frost: return light(.frost, 0xEDF2F6, 0xFFFFFF, 0x2F6FB0)
+        case .sunset: return dark(.sunset, 0x170A0A, 0x2A1514, 0xFF7A59)
+        case .obsidian: return dark(.obsidian, 0x0B0B0B, 0x1A1A1C, 0xC9C9D1)
+        case .custom:
+            var t = dark
+            t.id = .custom
+            t.accent = customAccent ?? defaultAccent
+            return t
+        }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var appearanceTheme: AppearanceTheme = .dark
+    @Entry var glassIntensity: GlassIntensity = .standard
+    @Entry var motionIntensity: MotionIntensity = .balanced
+}

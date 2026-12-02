@@ -76,8 +76,9 @@ struct RootTabView: View {
             .environment(searchHistory)
             .environment(\.locale, locale)
             .environment(\.layoutDirection, layoutDirection)
-            // Light and Dark force the theme on presented screens too (Theme.kt).
-            .preferredColorScheme(themed ? settings.themeMode.colorScheme : nil)
+            // Light and Dark force the theme on presented screens too (Theme.kt); so does a
+            // pinned appearance theme. Now Playing is unthemed: it draws over its artwork.
+            .appearanceRoot(AppearanceStore.shared, fallback: settings.themeMode.colorScheme, pinned: themed)
     }
 
     #if DEBUG

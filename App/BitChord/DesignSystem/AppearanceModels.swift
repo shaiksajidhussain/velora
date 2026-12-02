@@ -1,0 +1,241 @@
+import SwiftUI
+
+// The appearance vocabulary of the redesign: themes, Home and Now Playing layouts, Library
+// layouts, visual presets and motion/glass budgets. Adapted from the VELORA design system.
+// Every choice is presentation only: switching one never touches playback, the queue, accounts
+// or the network.
+
+/// The fourteen app themes. `system` follows the Theme setting (System / Light / Dark).
+enum ThemeID: String, CaseIterable, Identifiable, Sendable {
+    case system, light, dark, oled, adaptive, midnight, amethyst, crimson, ocean, emerald, frost, sunset, obsidian, custom
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .oled: "OLED Black"
+        case .adaptive: "Adaptive Artwork"
+        default: rawValue.capitalized
+        }
+    }
+}
+
+/// The eight Home layouts. Each renders the same Home feed; only the presentation differs.
+enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
+    case modernLuxury, cinematic, nativeElegance, futureGlass, editorialBento, signature, auroraGlass, mosaicFlow
+
+    static let `default` = HomeStyle.signature
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .modernLuxury: "Modern Luxury"
+        case .cinematic: "Cinematic"
+        case .nativeElegance: "Native Elegance"
+        case .futureGlass: "Future Glass"
+        case .editorialBento: "Editorial Bento"
+        case .signature: "Signature"
+        case .auroraGlass: "Aurora Glass"
+        case .mosaicFlow: "Mosaic Flow"
+        }
+    }
+
+    var summary: String {
+        switch self {
+        case .modernLuxury: "Black, silver hairlines and restrained type around one featured release."
+        case .cinematic: "A full-bleed hero and artwork-lit sections, like opening titles."
+        case .nativeElegance: "Light, airy and system-native, with calm cards and clear hierarchy."
+        case .futureGlass: "Glowing glass frames and category tiles over deep violet light."
+        case .editorialBento: "A magazine headline, a bento grid and numbered stories."
+        case .signature: "Warm amber glow, an arched hero and coloured shortcuts."
+        case .auroraGlass: "A slow aurora behind frosted glass and a masonry of artwork."
+        case .mosaicFlow: "Artwork first: an asymmetric mosaic from edge to edge."
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .modernLuxury: "diamond"
+        case .cinematic: "film"
+        case .nativeElegance: "leaf"
+        case .futureGlass: "cube.transparent"
+        case .editorialBento: "newspaper"
+        case .signature: "sun.horizon"
+        case .auroraGlass: "sparkles"
+        case .mosaicFlow: "square.grid.3x3.square"
+        }
+    }
+
+    /// Native Elegance and Editorial Bento are designed for light; the rest are artwork-lit and dark.
+    var scheme: ColorScheme { self == .nativeElegance || self == .editorialBento ? .light : .dark }
+}
+
+/// The twelve Now Playing layouts. All render the same player state.
+enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
+    case cinematic, classic, minimal, aurora, vinyl, glass, immersive, lyricsFocus, waveform, editorial, auroraGlass, mosaicFlow
+
+    static let `default` = PlayerStyle.cinematic
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .minimal: "Minimal OLED"
+        case .lyricsFocus: "Lyrics Focus"
+        case .auroraGlass: "Aurora Glass"
+        case .mosaicFlow: "Mosaic Flow"
+        default: rawValue.capitalized
+        }
+    }
+
+    var summary: String {
+        switch self {
+        case .cinematic: "Full-bleed art dissolving into light."
+        case .classic: "A centred cover, clear controls and nothing in the way."
+        case .minimal: "True black and type. Easiest on OLED and battery."
+        case .aurora: "The visual engine takes the stage; the cover becomes a small jewel."
+        case .vinyl: "A record that turns with the music and stops when you pause."
+        case .glass: "A floating Liquid Glass card over the artwork."
+        case .immersive: "The cover edge to edge, with live lyrics when they exist."
+        case .lyricsFocus: "Synced lyrics, large and readable."
+        case .waveform: "A level meter as the centrepiece, drawn from playback progress."
+        case .editorial: "A magazine spread: serif type, framed art, liner-note details."
+        case .auroraGlass: "A turning circular cover over a slow aurora."
+        case .mosaicFlow: "Artwork edge to edge, controls on a floating glass panel."
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .cinematic: "film"
+        case .classic: "square.on.square"
+        case .minimal: "circle.lefthalf.filled"
+        case .aurora: "sparkles"
+        case .vinyl: "record.circle"
+        case .glass: "rectangle.on.rectangle"
+        case .immersive: "rectangle.expand.vertical"
+        case .lyricsFocus: "quote.bubble"
+        case .waveform: "waveform"
+        case .editorial: "newspaper"
+        case .auroraGlass: "circle.circle"
+        case .mosaicFlow: "rectangle.portrait.bottomhalf.inset.filled"
+        }
+    }
+}
+
+/// Library presentations, independent of the Home layout, player style and theme.
+enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
+    case standard, auroraGlass, mosaicFlow
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .standard: "Standard"
+        case .auroraGlass: "Aurora Glass"
+        case .mosaicFlow: "Mosaic Flow"
+        }
+    }
+
+    var summary: String {
+        switch self {
+        case .standard: "Pinned shelves and your saved items, in your theme."
+        case .auroraGlass: "Frosted glass tiles over a slow aurora."
+        case .mosaicFlow: "Artwork first, edge to edge."
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .standard: "square.stack"
+        case .auroraGlass: "sparkles"
+        case .mosaicFlow: "square.grid.2x2"
+        }
+    }
+
+    /// Aurora and Mosaic are drawn dark; Standard follows the theme.
+    var scheme: ColorScheme? { self == .standard ? nil : .dark }
+}
+
+/// The eleven generated backdrops. All are generated visuals coloured by the artwork palette;
+/// none claims to analyse audio. Audio Pulse follows the playback clock, and says so.
+enum VisualPreset: String, CaseIterable, Identifiable, Sendable {
+    case livingAurora, nebula, liquidWaves, ambientGlow, cosmicParticles, silkFlow, dreamscape,
+         chromaticMotion, artworkParallax, cinematicDepth, audioPulse
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .livingAurora: "Living Aurora"
+        case .nebula: "Nebula"
+        case .liquidWaves: "Liquid Waves"
+        case .ambientGlow: "Ambient Glow"
+        case .cosmicParticles: "Cosmic Particles"
+        case .silkFlow: "Silk Flow"
+        case .dreamscape: "Dreamscape"
+        case .chromaticMotion: "Chromatic Motion"
+        case .artworkParallax: "Artwork Parallax"
+        case .cinematicDepth: "Cinematic Depth"
+        case .audioPulse: "Audio Pulse"
+        }
+    }
+
+    var summary: String {
+        switch self {
+        case .livingAurora: "Drifting light fields in the artwork's colours."
+        case .nebula: "Slow gas clouds and a twinkling star field."
+        case .liquidWaves: "Layered fluid bands with a specular edge."
+        case .ambientGlow: "Three breathing light pools. Lightest on battery."
+        case .cosmicParticles: "Motes drifting in three parallax layers."
+        case .silkFlow: "Satin folds that ripple and catch the light."
+        case .dreamscape: "Haze with slowly rising bokeh."
+        case .chromaticMotion: "Interference bands with a subtle colour split."
+        case .artworkParallax: "The cover itself, layered and drifting in depth."
+        case .cinematicDepth: "A blurred backdrop behind a floating, focused cover."
+        case .audioPulse: "A slow pulse kept in step with playback (generated, not audio analysis)."
+        }
+    }
+}
+
+/// Rendering budget for the generated visuals. Low Power Mode forces Battery Saver.
+enum RenderQuality: String, CaseIterable, Identifiable, Sendable {
+    case high, balanced, batterySaver
+
+    var id: String { rawValue }
+    var title: String { self == .batterySaver ? "Battery Saver" : rawValue.capitalized }
+    var frameInterval: Double {
+        switch self {
+        case .high: 1.0 / 60
+        case .balanced: 1.0 / 30
+        case .batterySaver: 1.0 / 15
+        }
+    }
+
+    static func effective(_ stored: RenderQuality, lowPower: Bool) -> RenderQuality { lowPower ? .batterySaver : stored }
+}
+
+/// How much the app moves. The system Reduce Motion setting always wins.
+enum MotionIntensity: String, CaseIterable, Identifiable, Sendable {
+    case off, calm, balanced, vivid
+
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+    var amount: Double {
+        switch self {
+        case .off: 0
+        case .calm: 0.5
+        case .balanced: 1
+        case .vivid: 1.35
+        }
+    }
+}
+
+/// How much Liquid Glass the chrome uses. Reduced swaps glass for solid surfaces.
+enum GlassIntensity: String, CaseIterable, Identifiable, Sendable {
+    case reduced, standard, rich
+
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+}

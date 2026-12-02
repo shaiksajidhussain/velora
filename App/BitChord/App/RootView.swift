@@ -41,8 +41,8 @@ struct AppShell: View {
             .environment(model.likeState)
             .environment(model.searchHistory)
             // Theme.kt: System follows the device; Light and Dark force it on every screen,
-            // presented sheets included.
-            .preferredColorScheme(model.settings.themeMode.colorScheme)
+            // presented sheets included. A pinned appearance theme (Frost, Midnight…) wins.
+            .appearanceRoot(AppearanceStore.shared, fallback: model.settings.themeMode.colorScheme)
             // The in-app language (LanguageBundle): number formats and right-to-left mirroring.
             .environment(\.locale, LanguageBundle.locale)
             .environment(\.layoutDirection, LanguageBundle.layoutDirection)

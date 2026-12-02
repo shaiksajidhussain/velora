@@ -1,0 +1,171 @@
+import SwiftUI
+
+// Spacing, motion, type and glass tokens for the redesign (adapted from the VELORA design system).
+// The existing `AppTheme` tokens stay valid; these sit beside them.
+
+enum Space {
+    static let xs: CGFloat = 4, s: CGFloat = 8, m: CGFloat = 12, l: CGFloat = 16, xl: CGFloat = 24, xxl: CGFloat = 32
+    /// Page inset: the same gutter every shelf lines up on.
+    static let inset: CGFloat = AppTheme.gutter + 4
+    static let cardCorner: CGFloat = 18
+    static let heroCorner: CGFloat = 28
+}
+
+enum Motion {
+    static let expand = Animation.spring(duration: 0.55, bounce: 0.12)
+    static let snappy = Animation.spring(duration: 0.32, bounce: 0.18)
+    static let palette = Animation.easeInOut(duration: 0.9)
+    static let gentle = Animation.easeInOut(duration: 0.35)
+
+    /// The animation to use under the current motion budget: none when motion is off.
+    static func scaled(_ animation: Animation, _ intensity: MotionIntensity) -> Animation? {
+        intensity == .off ? nil : animation
+    }
+}
+
+/// Scales fixed editorial sizes with Dynamic Type. Large display sizes grow more gently so
+/// headlines stay on screen at accessibility sizes.
+enum TypeScale {
+    static func factor(_ size: DynamicTypeSize) -> CGFloat {
+        switch size {
+        case .xSmall: 0.82
+        case .small: 0.88
+        case .medium: 0.94
+        case .large: 1
+        case .xLarge: 1.12
+        case .xxLarge: 1.24
+        case .xxxLarge: 1.35
+        case .accessibility1: 1.6
+        case .accessibility2: 1.9
+        case .accessibility3: 2.2
+        case .accessibility4: 2.5
+        case .accessibility5: 2.8
+        @unknown default: 1
+        }
+    }
+
+    static func scaled(_ base: CGFloat, for size: DynamicTypeSize) -> CGFloat {
+        let damping: CGFloat = base >= 40 ? 0.35 : base >= 26 ? 0.6 : 1
+        return (base * (1 + (factor(size) - 1) * damping)).rounded()
+    }
+}
+
+private struct ScaledFont: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let size: CGFloat
+    let weight: Font.Weight
+    let design: Font.Design
+    func body(content: Content) -> some View {
+        content.font(.system(size: TypeScale.scaled(size, for: typeSize), weight: weight, design: design))
+    }
+}
+
+private struct EyebrowFont: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var size: CGFloat
+    func body(content: Content) -> some View {
+        content.font(.system(size: TypeScale.scaled(size, for: typeSize), weight: .semibold).width(.expanded))
+    }
+}
+
+private struct FlexibleLineLimit: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let lines: Int
+    func body(content: Content) -> some View { content.lineLimit(typeSize > .large ? nil : lines) }
+}
+
+/// Liquid Glass on iOS 26, a material elsewhere or when the user asks for Reduced glass.
+private struct GlassSurface<S: Shape>: ViewModifier {
+    @Environment(\.glassIntensity) private var intensity
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    let tint: Color?
+    let interactive: Bool
+    let shape: S
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *), intensity != .reduced, !reduceTransparency {
+            var glass: Glass = intensity == .rich ? .clear : .regular
+            if let tint { glass = glass.tint(tint) }
+            if interactive { glass = glass.interactive() }
+            return AnyView(content.glassEffect(glass, in: shape))
+        }
+        return AnyView(content.background(reduceTransparency ? AnyShapeStyle(.background) : AnyShapeStyle(.regularMaterial), in: shape))
+    }
+}
+
+extension View {
+    /// Editorial serif (New York) that follows Dynamic Type.
+    func displayFont(_ size: CGFloat, weight: Font.Weight = .regular) -> some View {
+        modifier(ScaledFont(size: size, weight: weight, design: .serif))
+    }
+
+    /// System type at a designed size that follows Dynamic Type.
+    func scaledFont(_ size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
+        modifier(ScaledFont(size: size, weight: weight, design: design))
+    }
+
+    /// Tracked, expanded small label that follows Dynamic Type.
+    func eyebrowFont(_ size: CGFloat = 11) -> some View { modifier(EyebrowFont(size: size)) }
+
+    /// A line limit that applies at default text sizes only; larger sizes wrap.
+    func flexibleLineLimit(_ lines: Int) -> some View { modifier(FlexibleLineLimit(lines: lines)) }
+
+    /// Liquid Glass following the Glass Intensity setting and Reduce Transparency.
+    func glassSurface(in shape: some Shape = Capsule(), tint: Color? = nil, interactive: Bool = false) -> some View {
+        modifier(GlassSurface(tint: tint, interactive: interactive, shape: shape))
+    }
+}
+
+/// Small tracked uppercase label above a heading.
+struct Eyebrow: View {
+    let text: String
+    var color: Color = .secondary
+
+    init(_ text: String, color: Color = .secondary) {
+        self.text = text
+        self.color = color
+    }
+
+    var body: some View {
+        Text(text.uppercased()).eyebrowFont().tracking(1.2).foregroundStyle(color)
+    }
+}
+
+/// Honesty marker for generated motion and labelled content.
+struct SourceBadge: View {
+    let label: String
+    var dot: Color = .accentColor
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle().fill(dot).frame(width: 5, height: 5)
+            Text(label.uppercased()).eyebrowFont(9.5).tracking(1.1)
+        }
+        .foregroundStyle(.primary.opacity(0.85))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .glassSurface()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Circular glass button with a 44 pt minimum target.
+struct GlassIconButton: View {
+    let symbol: String
+    let label: String
+    var size: CGFloat = 44
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.38, weight: .semibold))
+                .frame(width: size, height: size)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .glassSurface(in: Circle(), interactive: true)
+        .accessibilityLabel(label)
+    }
+}
