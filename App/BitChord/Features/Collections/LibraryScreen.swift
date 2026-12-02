@@ -54,6 +54,10 @@ struct LibraryScreen: View {
             }
         }
         .collectionsListBottomInset()
+        .background { LibraryBackdrop(layout: AppearanceStore.shared.libraryAppearance) }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { LibraryLayoutSwitcher(appearance: AppearanceStore.shared) }
+        }
         .navigationTitle(L10n.library)
         .navigationBarTitleDisplayMode(.large)
         .refreshable {
@@ -159,6 +163,14 @@ struct LibraryGridShelf<Leading: View>: View {
     let leading: Leading?
     let onShowAll: () -> Void
 
+    private func card(_ item: ShelfItem, width: CGFloat?) -> some View {
+        LibraryShelfCard(item: item, width: width, isPinned: item.browseId.map(pinned.contains) ?? false)
+            .onTapGesture { onOpen(item) }
+            .onLongPressGesture(minimumDuration: 0.4) { onLongPress(item) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("libraryCard")
+    }
+
     init(shelf: HomeShelf, pinned: [String] = [], onOpen: @escaping (ShelfItem) -> Void, onLongPress: @escaping (ShelfItem) -> Void,
          @ViewBuilder leading: () -> Leading, onShowAll: @escaping () -> Void) {
         self.shelf = shelf
@@ -169,25 +181,42 @@ struct LibraryGridShelf<Leading: View>: View {
         self.onShowAll = onShowAll
     }
 
+    /// The Library layout (presentation only: the same shelves, cards and actions).
+    private var layout: LibraryAppearance { AppearanceStore.shared.libraryAppearance }
+
     var body: some View {
         let row = shelf.libraryRow(hasLeadingCard: leading != nil)
         VStack(alignment: .leading, spacing: 0) {
             CollectionsSectionHeader(title: localizedLibraryShelfTitle(shelf.title), subtitle: shelf.subtitle,
                                      onShowAll: row.showsShowAll ? onShowAll : nil)
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: CollectionsMetrics.gridSpacing) {
+            if layout == .mosaicFlow {
+                // Mosaic Flow: artwork first, a tight grid edge to edge instead of a sideways row.
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 4, alignment: .top)], alignment: .leading, spacing: 10) {
                     if let leading { leading }
                     ForEach(Array(row.items.enumerated()), id: \.offset) { _, item in
-                        LibraryShelfCard(item: item, isPinned: item.browseId.map(pinned.contains) ?? false)
-                            .onTapGesture { onOpen(item) }
-                            .onLongPressGesture(minimumDuration: 0.4) { onLongPress(item) }
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityIdentifier("libraryCard")
+                        card(item, width: nil)
                     }
                 }
-                .padding(.horizontal, CollectionsMetrics.gutter)
+                .padding(.horizontal, 4)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: CollectionsMetrics.gridSpacing) {
+                        if let leading { leading }
+                        ForEach(Array(row.items.enumerated()), id: \.offset) { _, item in
+                            if layout == .auroraGlass {
+                                // Aurora Glass: each card a frosted tile over the aurora.
+                                card(item, width: CollectionsMetrics.shelfCardWidth - 16)
+                                    .padding(8)
+                                    .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            } else {
+                                card(item, width: CollectionsMetrics.shelfCardWidth)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, CollectionsMetrics.gutter)
+                }
+                .scrollClipDisabled()
             }
-            .scrollClipDisabled()
         }
         .padding(.bottom, 26)
         // A container, so the heading's Show all and the cards keep their own identifiers.
@@ -205,5 +234,44 @@ extension LibraryGridShelf where Leading == EmptyView {
         self.onLongPress = onLongPress
         self.leading = nil
         self.onShowAll = onShowAll
+    }
+}
+
+/// The Library layout's canvas: the aurora for Aurora Glass, near-black for Mosaic Flow.
+private struct LibraryBackdrop: View {
+    let layout: LibraryAppearance
+    @Environment(\.appearanceTheme) private var theme
+
+    var body: some View {
+        Group {
+            switch layout {
+            case .standard: Color.clear
+            case .auroraGlass:
+                LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color, RGB(hex: 0xF472B6).color],
+                             base: RGB(hex: 0x050814).color, energy: 0.6)
+            case .mosaicFlow: RGB(hex: 0x050505).color
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
+/// Switches the Library layout in place.
+struct LibraryLayoutSwitcher: View {
+    @Bindable var appearance: AppearanceStore
+
+    var body: some View {
+        Menu {
+            Picker("Library layout", selection: $appearance.libraryAppearance.animation(Motion.expand)) {
+                ForEach(LibraryAppearance.allCases) { layout in
+                    Label(layout.title, systemImage: layout.symbol).tag(layout)
+                }
+            }
+        } label: {
+            Image(systemName: appearance.libraryAppearance.symbol)
+        }
+        .accessibilityLabel("Library layout, \(appearance.libraryAppearance.title)")
+        .accessibilityIdentifier("library.layoutSwitcher")
     }
 }
