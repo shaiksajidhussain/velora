@@ -248,6 +248,9 @@ private struct PortraitPlayer: View {
     @Namespace private var namespace
 
     @State private var sleeveFrame: CGRect = .zero
+    /// The player layout (presentation only: shape, backdrop and surfaces around the same player).
+    private var appearance: AppearanceStore { .shared }
+    private var style: PlayerStyle { appearance.playerStyle }
     @State private var deckBase: CGFloat = 300
     /// The deck is still sliding away: Android's `mounted` in `SlidingPlayerDeck`.
     @State private var deckMounted = false
@@ -309,6 +312,15 @@ private struct PortraitPlayer: View {
                         panelBlock
                     }
                 }
+                .overlay(alignment: .topTrailing) {
+                    if main {
+                        HStack(spacing: 8) {
+                            if style.usesVisualEngine { GeneratedMotionBadge() }
+                            PlayerStyleSwitcher(appearance: appearance)
+                        }
+                        .padding(.top, 2)
+                    }
+                }
                 .frame(maxWidth: NowPlayingLayout.maxWidth)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.horizontal, NowPlayingLayout.gutter)
@@ -318,6 +330,7 @@ private struct PortraitPlayer: View {
                 // nothing brings the player back under somebody choosing lines.
                 if deckShown || deckMounted {
                     PlayerDeck(song: song, model: model, spread: spread)
+                        .modifier(DeckSurface(onGlass: style.deckOnGlass && main))
                         .frame(maxWidth: NowPlayingLayout.maxWidth)
                         .padding(.horizontal, NowPlayingLayout.gutter)
                         .padding(.top, 8)
@@ -354,6 +367,11 @@ private struct PortraitPlayer: View {
         // The one real artwork, drawn over the faded player and placed by the dock.
         .overlayPreferenceValue(ArtworkSlotKey.self) { slots in
             artworkOverlay(slots, main: main, hero: hero)
+        }
+        // Lyrics Focus opens on the lyrics (when the layout is chosen, and each time it opens).
+        .onChange(of: style, initial: true) { _, now in
+            guard now.opensLyrics, model.panes.pane == .main else { return }
+            withAnimation(NowPlayingMotion.collapse) { model.panes.openLyrics() }
         }
         .onChange(of: heroMode, initial: true) { _, now in
             router.nowPlaying.reportBanner(now)
@@ -401,7 +419,9 @@ private struct PortraitPlayer: View {
     /// flip the screen between the banner and the sleeve (NowPlayingScreen.kt's `heroT`).
     private var heroMode: Bool {
         model.hero.isHero(
-            fullBleedArtwork: settings.fullBleedArtwork,
+            // Cinematic is the original player and keeps the Full-bleed setting; the other layouts
+            // decide for themselves.
+            fullBleedArtwork: style == .cinematic ? settings.fullBleedArtwork : style.forcesFullBleed,
             fillsWindow: NowPlayingLayout.fillsWindow(width: size.width),
             // The mini player's cover counts: the banner draws it until the player's own arrives.
             // A fresh player waiting on its own took a pull's first frame for a sleeve, flew the
@@ -439,10 +459,12 @@ private struct PortraitPlayer: View {
                     reduceMotion: reduceAnimation
                 )
             }
+            PlayerStyleBackdrop(style: style, preset: appearance.visualPreset, artwork: song.thumbnailUrl, image: artworkImage,
+                                main: main, isPlaying: player.isPlaying, position: { [player] in player.position })
             // The lyrics and the queue have no artwork edge to continue from, so they stand on
             // one blurred copy of the cover instead. Kept mounted; only its opacity changes.
             PlayerArtworkBlurBackdrop(url: url, palettes: app.palettes)
-                .opacity(main ? 0 : 1)
+                .opacity(main && style != .vinyl && style != .editorial && style != .lyricsFocus ? 0 : 1)
                 .animation(.easeInOut(duration: 0.36), value: main)
         }
     }
@@ -475,8 +497,18 @@ private struct PortraitPlayer: View {
                 Spacer(minLength: 0)
                 sleeve(side: side)
                 Spacer().frame(height: NowPlayingLayout.artTitleGap)
+                if style == .editorial {
+                    Text("Now Playing")
+                        .font(.system(size: 13, weight: .regular, design: .serif).italic())
+                        .foregroundStyle(.white.opacity(0.7))
+                        .padding(.bottom, 4)
+                }
                 PlayerCredits(song: song, model: model)
                     .matchedGeometryEffect(id: "credits", in: namespace)
+                if style == .waveform {
+                    WaveformProgress(seed: song.videoId)
+                        .padding(.top, 10)
+                }
                 Spacer(minLength: 0)
             }
             .frame(width: geo.size.width, height: geo.size.height)
@@ -511,7 +543,7 @@ private struct PortraitPlayer: View {
                 let rect = proxy[slot.bounds]
                 let image = artworkImage
                 let pose = main && !hero ? ArtworkPose(
-                    scale: PlayerArtworkPose.portraitScale(isPlaying: player.playWhenReady),
+                    scale: PlayerArtworkPose.portraitScale(isPlaying: player.playWhenReady) * style.sleeveScale,
                     offset: CGSize(width: PlayerSkipSwipe.artworkOffset(translation: model.swipeTranslation), height: -model.queuePull * 36)
                 ) : .rest
                 ZStack {
@@ -524,7 +556,9 @@ private struct PortraitPlayer: View {
                             onCanvasRendered: { model.canvas.rendered = $0 },
                             onCanvasFrame: canvasFrameHandler(main: true)
                         )
-                        .docked(open: rect, shape: ArtworkShape(corner: main ? 8 : 6, castsShadow: image != nil), pose: pose)
+                        .modifier(SleeveStyling(style: main ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving,
+                                                livingCover: appearance.livingCover))
+                        .docked(open: rect, shape: ArtworkShape(corner: main ? style.sleeveCorner(side: rect.width) : 6, castsShadow: image != nil), pose: pose)
                         .animation(reduceAnimation ? nil : .spring(response: 0.55, dampingFraction: 0.62), value: player.playWhenReady)
                         .transition(.opacity)
                     }
@@ -771,5 +805,32 @@ private struct PlayerDeckRevealLayout: Layout {
         let size = deck.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
         // No translation of its own: the shrinking frame moves the deck's top.
         deck.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(size))
+    }
+}
+
+/// The Glass, Aurora Glass and Mosaic Flow layouts stand the deck on a floating glass card.
+private struct DeckSurface: ViewModifier {
+    let onGlass: Bool
+
+    func body(content: Content) -> some View {
+        if onGlass {
+            content
+                .padding(.horizontal, 10)
+                .padding(.vertical, 12)
+                .glassSurface(in: RoundedRectangle(cornerRadius: 30, style: .continuous), tint: .black.opacity(0.15))
+        } else {
+            content
+        }
+    }
+}
+
+/// The Waveform layout's bar field, reading the position itself so only it redraws.
+private struct WaveformProgress: View {
+    let seed: String
+    @Environment(PlayerController.self) private var player
+
+    var body: some View {
+        let progress = player.duration > 0 ? min(max(player.position / player.duration, 0), 1) : 0
+        GeneratedWaveform(seed: seed, progress: progress, tint: .white)
     }
 }

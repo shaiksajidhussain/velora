@@ -52,6 +52,13 @@ struct RootTabView: View {
         }
         #if DEBUG
         .task { openAccountDebugTarget() }
+        .task {
+            // `-redesignOpenPlayer YES`: opens Now Playing over the restored queue, for
+            // screenshots of the player layouts. Plays nothing.
+            guard UserDefaults.standard.bool(forKey: "redesignOpenPlayer") else { return }
+            for _ in 0..<40 where player.currentSong == nil { try? await Task.sleep(for: .milliseconds(250)) }
+            if player.currentSong != nil { router.nowPlaying.open() }
+        }
         .dockProbe()
         #endif
     }
@@ -149,11 +156,20 @@ struct TabStack: View {
                         .environment(\.colorScheme, windowScheme)
                 }
         }
-        // The Home layout owns its canvas, navigation bar included; pages pushed from it keep the
-        // window's scheme.
-        .environment(\.colorScheme, tab == .home ? AppearanceStore.shared.homeStyle.scheme : windowScheme)
+        // The Home and Library layouts own their canvas, navigation bar included; pages pushed
+        // from them keep the window's scheme.
+        .environment(\.colorScheme, layoutScheme ?? windowScheme)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomAccessory(tab: tab)
+        }
+    }
+
+    /// The scheme the tab's chosen layout draws in, if it pins one.
+    private var layoutScheme: ColorScheme? {
+        switch tab {
+        case .home: AppearanceStore.shared.homeStyle.scheme
+        case .library: AppearanceStore.shared.libraryAppearance.scheme
+        case .explore, .search: nil
         }
     }
 

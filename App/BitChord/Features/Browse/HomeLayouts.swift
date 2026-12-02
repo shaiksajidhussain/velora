@@ -24,7 +24,7 @@ extension HomeStyle {
         switch self {
         case .modernLuxury: .black
         case .cinematic: RGB(hex: 0x07070A).color
-        case .nativeElegance: Color(uiColor: .systemGroupedBackground)
+        case .nativeElegance: .clear
         case .futureGlass: RGB(hex: 0x0B0620).color
         case .editorialBento: RGB(hex: 0xF4F1EA).color
         case .signature: RGB(hex: 0x0E0A06).color
@@ -439,6 +439,8 @@ struct StyledHomeHero: View {
 /// A compact control that switches the Home layout in place.
 struct HomeLayoutSwitcher: View {
     @Bindable var appearance: AppearanceStore
+    /// Icon only, for a toolbar (which draws its own glass).
+    var compact = false
 
     var body: some View {
         Menu {
@@ -448,15 +450,19 @@ struct HomeLayoutSwitcher: View {
                 }
             }
         } label: {
-            HStack(spacing: 6) {
+            if compact {
                 Image(systemName: appearance.homeStyle.symbol)
-                Text(appearance.homeStyle.title)
-                Image(systemName: "chevron.up.chevron.down").font(.caption2)
+            } else {
+                HStack(spacing: 6) {
+                    Image(systemName: appearance.homeStyle.symbol)
+                    Text(appearance.homeStyle.title)
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2)
+                }
+                .font(BrowseFont.titleSmall)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .glassSurface(interactive: true)
             }
-            .font(BrowseFont.titleSmall)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .glassSurface(interactive: true)
         }
         .accessibilityLabel("Home layout, \(appearance.homeStyle.title)")
         .accessibilityIdentifier("home.layoutSwitcher")

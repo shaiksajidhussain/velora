@@ -24,7 +24,8 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     case modernLuxury, cinematic, nativeElegance, futureGlass, editorialBento, signature, auroraGlass, mosaicFlow
 
-    static let `default` = HomeStyle.signature
+    /// The original BitChord Home, following the app theme.
+    static let `default` = HomeStyle.nativeElegance
 
     var id: String { rawValue }
 
@@ -45,7 +46,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .modernLuxury: "Black, silver hairlines and restrained type around one featured release."
         case .cinematic: "A full-bleed hero and artwork-lit sections, like opening titles."
-        case .nativeElegance: "Light, airy and system-native, with calm cards and clear hierarchy."
+        case .nativeElegance: "System-native, in your theme: calm cards and clear hierarchy."
         case .futureGlass: "Glowing glass frames and category tiles over deep violet light."
         case .editorialBento: "A magazine headline, a bento grid and numbered stories."
         case .signature: "Warm amber glow, an arched hero and coloured shortcuts."
@@ -67,8 +68,15 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Native Elegance and Editorial Bento are designed for light; the rest are artwork-lit and dark.
-    var scheme: ColorScheme { self == .nativeElegance || self == .editorialBento ? .light : .dark }
+    /// The scheme the layout draws in: nil follows the app theme (Native Elegance); Editorial
+    /// Bento is designed for light; the rest are artwork-lit and dark.
+    var scheme: ColorScheme? {
+        switch self {
+        case .nativeElegance: nil
+        case .editorialBento: .light
+        default: .dark
+        }
+    }
 }
 
 /// The twelve Now Playing layouts. All render the same player state.

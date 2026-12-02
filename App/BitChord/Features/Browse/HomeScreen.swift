@@ -30,9 +30,6 @@ struct HomeScreen: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HomeLayoutSwitcher(appearance: appearance)
-                        .padding(.horizontal, BrowseMetrics.gutter)
-                        .padding(.bottom, 12)
                     if !model.accounts.isSignedIn {
                         SignInBanner { model.router.present(.googleSignIn) }
                             .padding(.bottom, 8)
@@ -77,6 +74,10 @@ struct HomeScreen: View {
         // artwork-lit ones), whatever the app theme.
         .tint(appearance.homeStyle == .nativeElegance ? nil : appearance.homeStyle.accent)
         .animation(Motion.expand, value: appearance.homeStyle)
+        // The live layout switch sits in the bar's free leading slot, so it moves no content.
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { HomeLayoutSwitcher(appearance: appearance, compact: true) }
+        }
         .navigationTitle(L10n.listenNow)
         .navigationBarTitleDisplayMode(.large)
         .task {
