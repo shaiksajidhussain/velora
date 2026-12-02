@@ -137,6 +137,7 @@ struct RootTabView: View {
 struct TabStack: View {
     let tab: AppTab
     @Environment(AppRouter.self) private var router
+    @Environment(\.colorScheme) private var windowScheme
 
     var body: some View {
         NavigationStack(path: pathBinding) {
@@ -145,8 +146,12 @@ struct TabStack: View {
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: router.path(for: tab)))
+                        .environment(\.colorScheme, windowScheme)
                 }
         }
+        // The Home layout owns its canvas, navigation bar included; pages pushed from it keep the
+        // window's scheme.
+        .environment(\.colorScheme, tab == .home ? AppearanceStore.shared.homeStyle.scheme : windowScheme)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomAccessory(tab: tab)
         }

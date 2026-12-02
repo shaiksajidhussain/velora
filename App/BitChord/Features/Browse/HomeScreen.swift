@@ -22,12 +22,17 @@ struct HomeScreen: View {
     @State private var feed = HomeFeedModel()
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
+    /// The Home layout (presentation only; the feed and its actions are the same in all eight).
+    private var appearance: AppearanceStore { .shared }
 
     var body: some View {
         let state = feed.state
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    HomeLayoutSwitcher(appearance: appearance)
+                        .padding(.horizontal, BrowseMetrics.gutter)
+                        .padding(.bottom, 12)
                     if !model.accounts.isSignedIn {
                         SignInBanner { model.router.present(.googleSignIn) }
                             .padding(.bottom, 8)
@@ -66,7 +71,12 @@ struct HomeScreen: View {
             .refreshable {
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
             }
+            .background { HomeStyleBackdrop(style: appearance.homeStyle, heroArt: heroArt) }
         }
+        // Each layout owns its canvas (light for Native Elegance and Editorial Bento, dark for the
+        // artwork-lit ones), whatever the app theme.
+        .tint(appearance.homeStyle == .nativeElegance ? nil : appearance.homeStyle.accent)
+        .animation(Motion.expand, value: appearance.homeStyle)
         .navigationTitle(L10n.listenNow)
         .navigationBarTitleDisplayMode(.large)
         .task {
@@ -133,10 +143,17 @@ struct HomeScreen: View {
             RecentShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
         } else if index == 0 && !feed.recentlyPlayedLoading {
             // The loading skeleton already owns the hero slot until Recents lands.
-            HeroShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
-        } else {
+            StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
+        } else if appearance.homeStyle == .nativeElegance {
             HomeShelfRow(shelf: shelf, onOpen: open, onMenu: openMenu)
+        } else {
+            StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, onOpen: open, onMenu: openMenu)
         }
+    }
+
+    /// The artwork that lights the artwork-lit layouts: the first card of the feed.
+    private var heroArt: String? {
+        feed.state.value?.first?.items.first?.thumbnailUrl
     }
 
     /// The Recents shelf's title as the repository names it (HomeScreen.kt's `RECENTS_TITLE`).
