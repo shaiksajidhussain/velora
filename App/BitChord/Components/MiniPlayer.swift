@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Theming
 
 // Ports ui/components/MiniPlayer.kt: the frosted bar above the tab bar. Play/pause, next, a
 // horizontal swipe to change track, and a tap that opens Now Playing.
@@ -35,6 +36,10 @@ struct MiniPlayer: View {
     @Environment(PlayerController.self) private var player
     @Environment(AppRouter.self) private var router
     @Environment(AppSettings.self) private var settings
+    /// Read straight from the shared store so a host that builds the shell without the
+    /// appearance environment (tests) still works; Observation tracks the read either way.
+    private var appearance: AppearanceStore { .shared }
+    @Environment(\.appearanceTheme) private var appearanceTheme
 
     @State private var dragOffset: CGFloat = 0
     /// How far a pull has raised the bar (a rubber band on the finger's travel).
@@ -97,20 +102,22 @@ struct MiniPlayer: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background {
-            if settings.reduceDynamicBlur {
-                shape.fill(Color(.secondarySystemBackground))
-            } else {
-                shape.fill(.regularMaterial)
-            }
-        }
         .overlay(alignment: .bottom) {
-            MiniPlayerProgress()
+            MiniPlayerProgress(tint: appearanceTheme.accentColor)
                 .padding(.horizontal, 22)
                 .padding(.bottom, 1)
         }
-        .overlay(shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
-        .clipShape(shape)
+        .background {
+            // Premium surface: Liquid Glass lit by the artwork (Adaptive backgrounds), or a solid
+            // fill when Reduce Dynamic Blur or Reduced glass asks for one.
+            if appearance.adaptiveBackgrounds {
+                ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
+                    shape.fill(RGB(palette.accent).color.opacity(0.22))
+                }
+                .accessibilityHidden(true)
+            }
+        }
+        .modifier(MiniPlayerSurface(shape: shape, solid: settings.reduceDynamicBlur))
         .contentShape(shape)
         .onTapGesture {
             // Deliberately silent (Android): the sheet rising is its own confirmation.
@@ -250,6 +257,7 @@ struct MiniPlayer: View {
 /// second position only redraws this, not the bar (PlayerConnection.kt's `PlaybackPosition`).
 private struct MiniPlayerProgress: View {
     @Environment(PlayerController.self) private var player
+    var tint: Color = .primary
 
     var body: some View {
         let duration = player.duration
@@ -257,7 +265,7 @@ private struct MiniPlayerProgress: View {
         let fraction = duration > 0 ? min(max(position / duration, 0), 1) : 0
         GeometryReader { proxy in
             Capsule()
-                .fill(Color.primary.opacity(0.55))
+                .fill(tint.opacity(0.85))
                 .frame(width: proxy.size.width * fraction, height: 2)
         }
         .frame(height: 2)
@@ -265,5 +273,34 @@ private struct MiniPlayerProgress: View {
         .accessibilityIdentifier("miniPlayer.progress")
         .accessibilityLabel(L10n.nowPlaying)
         .accessibilityValue(String(format: "%.1f", position))
+    }
+}
+
+/// The mini player's surface: an interactive Liquid Glass capsule on iOS 26 (following the Glass
+/// Intensity setting), the old material bar elsewhere, a solid fill under Reduce Dynamic Blur.
+private struct MiniPlayerSurface<S: Shape>: ViewModifier {
+    let shape: S
+    let solid: Bool
+    @Environment(\.glassIntensity) private var intensity
+
+    func body(content: Content) -> some View {
+        if solid || intensity == .reduced {
+            solidBar(content)
+        } else {
+            glassBar(content)
+        }
+    }
+
+    private func solidBar(_ content: Content) -> some View {
+        content
+            .background { shape.fill(Color(uiColor: .secondarySystemBackground)) }
+            .clipShape(shape)
+    }
+
+    private func glassBar(_ content: Content) -> some View {
+        content
+            .clipShape(shape)
+            .glassSurface(in: shape, interactive: true)
+            .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
     }
 }

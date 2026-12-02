@@ -19,13 +19,7 @@ struct RootTabView: View {
 
     var body: some View {
         @Bindable var router = router
-        TabView(selection: tabSelection) {
-            ForEach(AppTab.allCases) { tab in
-                TabStack(tab: tab)
-                    .tabItem { Label(tab.title, systemImage: tab.symbol) }
-                    .tag(tab)
-            }
-        }
+        tabs
         .sheet(item: $router.sheet) { sheet in
             presented(SheetDestination(sheet: sheet))
         }
@@ -100,6 +94,30 @@ struct RootTabView: View {
         }
     }
     #endif
+
+    /// The tabs. On iOS 26 they are native Liquid Glass tabs: Search takes the search role (its
+    /// own floating button) and the bar shrinks while a page scrolls down.
+    @ViewBuilder
+    private var tabs: some View {
+        if #available(iOS 26.0, *) {
+            TabView(selection: tabSelection) {
+                ForEach(AppTab.allCases) { tab in
+                    Tab(tab.title, systemImage: tab.symbol, value: tab, role: tab == .search ? .search : nil) {
+                        TabStack(tab: tab)
+                    }
+                }
+            }
+            .tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            TabView(selection: tabSelection) {
+                ForEach(AppTab.allCases) { tab in
+                    TabStack(tab: tab)
+                        .tabItem { Label(tab.title, systemImage: tab.symbol) }
+                        .tag(tab)
+                }
+            }
+        }
+    }
 
     /// Goes through the router so re-selecting a tab pops it to its root and the Search tab
     /// focuses its field.
