@@ -88,7 +88,7 @@ struct MoodGenreTile: View {
 
     var body: some View {
         let color = MoodColor.color(for: item.title)
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: onTap) {
             ZStack(alignment: .topLeading) {
                 LinearGradient(colors: [color, color.darkened(0.68)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -115,6 +115,9 @@ struct MoodGenreTile: View {
             .frame(maxWidth: .infinity)
             .frame(height: 100)
             .clipShape(shape)
+            // VELORA: a glass edge and a soft glow in the tile's colour.
+            .overlay(shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.75))
+            .shadow(color: color.opacity(0.35), radius: 10, y: 5)
             .contentShape(shape)
         }
         .buttonStyle(.plain)

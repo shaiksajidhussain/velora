@@ -42,6 +42,11 @@ struct LyricVoiceStyle: Equatable {
     /// Takes only the width the words need rather than all it's offered (Compose's
     /// `weight(1f, fill = false)` slot), so what follows the line sits right after it.
     var hugs = false
+    /// Living Lyrics: the sung part of the line being sung glows in this colour (nil: off). The
+    /// glow is drawn from the lit copy, so it follows the lyric timings: word by word on a
+    /// word-synced line, the whole line at its start time otherwise. Nothing here is derived
+    /// from the audio.
+    var livingGlow: UIColor?
 }
 
 /// The UIKit side: the three layers and the arithmetic that fills them.
@@ -176,6 +181,19 @@ final class LyricLineUIView: UIView, LyricClockListener {
         if let fade { layer.add(fade, forKey: "fade") }
     }
 
+    /// Living Lyrics' halo, on the copy that carries the sung part: the lit copy for a sweeping
+    /// line, the whole-line copy for one that lights at once.
+    private func applyLivingGlow(live: Bool) {
+        let target = style.sweeps ? litLayer : dimLayer
+        for layer in [litLayer, dimLayer] {
+            let on = live && layer === target && style.livingGlow != nil
+            layer.shadowColor = style.livingGlow?.cgColor
+            layer.shadowOffset = .zero
+            layer.shadowRadius = on ? 9 : 0
+            layer.shadowOpacity = on ? 0.85 : 0
+        }
+    }
+
     /// Starts the translation particles over this line's letters.
     func playParticles() {
         particlesStartedAt = CACurrentMediaTime()
@@ -241,6 +259,7 @@ final class LyricLineUIView: UIView, LyricClockListener {
         drawnPhase = phase
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        applyLivingGlow(live: { if case .live = phase { return true }; return false }())
         litLayer.setNeedsDisplay()
         let liftChanges: Bool = { if case .live = phase { return style.rises }; return wasLive && style.rises }()
         if force || liftChanges {

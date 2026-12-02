@@ -895,10 +895,16 @@ private struct ScaledLyricVoice: View {
     let particleTrigger: Int
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.motionIntensity) private var motion
+    @Environment(\.appearanceTheme) private var theme
 
     var body: some View {
         var scaled = style
         scaled.typeface = style.typeface.scaled(for: UIContentSizeCategory(dynamicTypeSize))
+        // Living Lyrics glows only on the line being sung, and not under Reduce Motion / Motion Off.
+        if style.feather, AppearanceStore.shared.livingLyrics, motion != .off {
+            scaled.livingGlow = UIColor(theme.accentColor).withAlphaComponent(0.9)
+        }
         return LyricVoice(line: line, style: scaled, dimAlpha: dimAlpha, glowAlpha: glowAlpha, clock: clock,
                           particleTrigger: particleTrigger)
     }

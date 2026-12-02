@@ -307,7 +307,10 @@ struct ArtworkPaletteReader<Content: View>: View {
     }
 
     var body: some View {
-        let palette = tint.palette(for: url, scheme: .matching(colorScheme))
+        // "Adaptive artwork backgrounds" off: pages keep the theme's own colours.
+        let palette = AppearanceStore.shared.adaptiveBackgrounds
+            ? tint.palette(for: url, scheme: .matching(colorScheme))
+            : .untinted(.matching(colorScheme))
         content(palette)
             .animation(tint.fade(for: url, reduceAnimation: reduceMotion).map { .easeInOut(duration: $0) }, value: palette)
             .task(id: url) { await tint.load(url, artPixels: artPixels) }

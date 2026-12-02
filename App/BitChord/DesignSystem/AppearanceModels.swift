@@ -24,8 +24,8 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     case modernLuxury, cinematic, nativeElegance, futureGlass, editorialBento, signature, auroraGlass, mosaicFlow
 
-    /// The original BitChord Home, following the app theme.
-    static let `default` = HomeStyle.nativeElegance
+    /// VELORA Signature, drawn in the selected theme.
+    static let `default` = HomeStyle.signature
 
     var id: String { rawValue }
 
@@ -36,7 +36,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .nativeElegance: "Native Elegance"
         case .futureGlass: "Future Glass"
         case .editorialBento: "Editorial Bento"
-        case .signature: "Signature"
+        case .signature: "VELORA Signature"
         case .auroraGlass: "Aurora Glass"
         case .mosaicFlow: "Mosaic Flow"
         }
@@ -49,7 +49,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .nativeElegance: "System-native, in your theme: calm cards and clear hierarchy."
         case .futureGlass: "Glowing glass frames and category tiles over deep violet light."
         case .editorialBento: "A magazine headline, a bento grid and numbered stories."
-        case .signature: "Warm amber glow, an arched hero and coloured shortcuts."
+        case .signature: "VELORA's own: an arched hero and a warm glow, in your theme's colours."
         case .auroraGlass: "A slow aurora behind frosted glass and a masonry of artwork."
         case .mosaicFlow: "Artwork first: an asymmetric mosaic from edge to edge."
         }
@@ -68,11 +68,11 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// The scheme the layout draws in: nil follows the app theme (Native Elegance); Editorial
-    /// Bento is designed for light; the rest are artwork-lit and dark.
+    /// The scheme the layout draws in: nil follows the app theme (Signature, Native Elegance);
+    /// Editorial Bento is designed for light; the rest are artwork-lit and dark.
     var scheme: ColorScheme? {
         switch self {
-        case .nativeElegance: nil
+        case .nativeElegance, .signature: nil
         case .editorialBento: .light
         default: .dark
         }

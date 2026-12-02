@@ -72,7 +72,8 @@ struct HomeScreen: View {
         }
         // Each layout owns its canvas (light for Native Elegance and Editorial Bento, dark for the
         // artwork-lit ones), whatever the app theme.
-        .tint(appearance.homeStyle == .nativeElegance ? nil : appearance.homeStyle.accent)
+        .tint(appearance.homeStyle.followsTheme ? nil : appearance.homeStyle.accent)
+        .modifier(VeloraTagline())
         .animation(Motion.expand, value: appearance.homeStyle)
         // The live layout switch sits in the bar's free leading slot, so it moves no content.
         .toolbar {
@@ -259,5 +260,16 @@ struct BrowseMessage: View {
         .padding(.horizontal, BrowseMetrics.gutter + 12)
         .padding(.vertical, 48)
         .accessibilityIdentifier("browse.message")
+    }
+}
+
+/// VELORA's tagline under Home's large title (iOS 26 navigation subtitle).
+private struct VeloraTagline: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.navigationSubtitle(Brand.tagline)
+        } else {
+            content
+        }
     }
 }

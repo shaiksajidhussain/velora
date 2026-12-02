@@ -59,6 +59,19 @@ struct RootTabView: View {
             for _ in 0..<40 where player.currentSong == nil { try? await Task.sleep(for: .milliseconds(250)) }
             if player.currentSong != nil { router.nowPlaying.open() }
         }
+        .task {
+            // `-redesignOpen …` (RedesignDebugLaunch): screens for the redesign's screenshots.
+            switch RedesignDebugLaunch.target {
+            case "settings", "appearance", "themes", "homeGallery", "playerGallery", "libraryGallery", "presets":
+                router.open(.settings)
+            case "explore": router.select(.explore)
+            case "search": router.select(.search)
+            case "artist":
+                router.open(.artist(browseId: "UC_kRDKYrUlrbtrSiyu5Tflg", seed: BrowseItem(
+                    browseId: "UC_kRDKYrUlrbtrSiyu5Tflg", title: "Daft Punk", subtitle: "", thumbnailUrl: nil, type: .artist)))
+            default: break
+            }
+        }
         .dockProbe()
         #endif
     }
@@ -69,6 +82,7 @@ struct RootTabView: View {
     /// that wires its own player or settings keeps them.
     private func presented<Content: View>(_ content: Content, themed: Bool = true) -> some View {
         content
+            .modifier(SheetCanvas(themed: themed))
             .environment(model)
             .environment(router)
             .environment(player)
@@ -149,9 +163,11 @@ struct TabStack: View {
     var body: some View {
         NavigationStack(path: pathBinding) {
             root
+                .themedCanvas()
                 .appTopBar(TopBarPlacement(tab: tab, route: nil, path: router.path(for: tab)))
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
+                        .themedCanvas()
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: router.path(for: tab)))
                         .environment(\.colorScheme, windowScheme)
                 }
@@ -294,5 +310,13 @@ struct SheetDestination: View {
         case .partyInvite:
             NavigationStack { ListenTogetherScreen() }
         }
+    }
+}
+
+/// Sheets share the theme's canvas; Now Playing (unthemed) draws its own over the artwork.
+private struct SheetCanvas: ViewModifier {
+    let themed: Bool
+    func body(content: Content) -> some View {
+        if themed { content.themedCanvas() } else { content }
     }
 }

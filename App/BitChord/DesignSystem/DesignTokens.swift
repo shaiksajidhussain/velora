@@ -169,3 +169,24 @@ struct GlassIconButton: View {
         .accessibilityLabel(label)
     }
 }
+
+/// The theme's canvas behind a page or sheet, so every screen, list and sheet shares it. System
+/// leaves the system backgrounds alone; a page that paints itself (artwork washes, Home and
+/// Library layouts) draws over this.
+private struct ThemedCanvas: ViewModifier {
+    @Environment(\.appearanceTheme) private var theme
+
+    func body(content: Content) -> some View {
+        if theme.id == .system {
+            content
+        } else {
+            content
+                .scrollContentBackground(.hidden)
+                .background { theme.canvasColor.ignoresSafeArea() }
+        }
+    }
+}
+
+extension View {
+    func themedCanvas() -> some View { modifier(ThemedCanvas()) }
+}

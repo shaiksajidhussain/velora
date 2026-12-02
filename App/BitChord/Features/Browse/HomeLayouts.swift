@@ -6,6 +6,12 @@ import Theming
 // in the same order, with the same open and menu actions; only the presentation differs.
 
 extension HomeStyle {
+    /// Signature and Native Elegance are drawn in the app theme's colours.
+    var followsTheme: Bool { scheme == nil }
+
+    /// The layout's colour in a theme: the theme's own accent for the theme-following layouts.
+    func accent(in theme: AppearanceTheme) -> Color { followsTheme ? theme.accentColor : accent }
+
     /// The layout's signature colour. Cinematic and Aurora Glass take theirs from the artwork.
     var accent: Color {
         switch self {
@@ -40,10 +46,16 @@ extension HomeStyle {
 struct HomeStyleBackdrop: View {
     let style: HomeStyle
     let heroArt: String?
+    @Environment(\.appearanceTheme) private var theme
 
     var body: some View {
         ZStack {
-            style.canvas
+            if style.followsTheme {
+                // The theme's canvas; System keeps the system background (light or dark).
+                theme.id == .system ? Color.clear : theme.canvasColor
+            } else {
+                style.canvas
+            }
             switch style {
             case .cinematic:
                 ArtworkPaletteReader(artwork: heroArt) { palette in
@@ -53,7 +65,8 @@ struct HomeStyleBackdrop: View {
                 RadialGradient(colors: [RGB(hex: 0x5B21B6).color.opacity(0.55), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
                 RadialGradient(colors: [RGB(hex: 0x1D4ED8).color.opacity(0.35), .clear], center: .bottomLeading, startRadius: 0, endRadius: 480)
             case .signature:
-                RadialGradient(colors: [style.accent.opacity(0.42), .clear], center: UnitPoint(x: 0.5, y: 0.02), startRadius: 0, endRadius: 460)
+                RadialGradient(colors: [theme.accentColor.opacity(theme.isDark ? 0.42 : 0.22), .clear],
+                               center: UnitPoint(x: 0.5, y: 0.02), startRadius: 0, endRadius: 460)
             case .auroraGlass:
                 ArtworkPaletteReader(artwork: heroArt) { palette in
                     LivingAurora(colors: [RGB(palette.accent).color, style.accent, RGB(palette.wash).color, RGB(hex: 0x7C3AED).color],
@@ -227,7 +240,7 @@ struct StyledShelfCard: View {
             .frame(width: w, alignment: .leading)
         case .signature:
             VStack(alignment: .leading, spacing: 10) {
-                ArtTile(item: item, width: w, height: w * 1.22,
+                ArtTile(item: item, width: w, height: w,
                         shape: UnevenRoundedRectangle(topLeadingRadius: w / 2, bottomLeadingRadius: 14, bottomTrailingRadius: 14, topTrailingRadius: w / 2, style: .continuous))
                 TileCaption(item: item)
             }
@@ -311,6 +324,7 @@ struct StyledShelfRow: View {
 
 /// The first shelf, as the layout's hero.
 struct StyledHomeHero: View {
+    @Environment(\.appearanceTheme) private var theme
     let style: HomeStyle
     let shelf: HomeShelf
     let width: CGFloat
@@ -320,6 +334,8 @@ struct StyledHomeHero: View {
     var body: some View {
         if style == .nativeElegance || shelf.items.isEmpty {
             HeroShelf(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style == .signature {
+            signatureHero
         } else {
             VStack(alignment: .leading, spacing: 14) {
                 hero
@@ -331,6 +347,30 @@ struct StyledHomeHero: View {
             }
             .padding(.bottom, 4)
         }
+    }
+
+    /// Signature: the original hero row's size, each card an arch lit by the theme's glow.
+    private var signatureHero: some View {
+        let cardWidth = BrowseMetrics.heroCardWidth(width)
+        let height = cardWidth / BrowseMetrics.heroCardRatio
+        return VStack(alignment: .leading, spacing: 0) {
+            BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: BrowseMetrics.cardSpacing) {
+                    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                        tile(item, cardWidth, height,
+                             UnevenRoundedRectangle(topLeadingRadius: cardWidth / 2, bottomLeadingRadius: 18, bottomTrailingRadius: 18,
+                                                    topTrailingRadius: cardWidth / 2, style: .continuous))
+                            .shadow(color: theme.accentColor.opacity(0.35), radius: 18, y: 8)
+                            .prefetchingCovers(after: index, in: items, ahead: 2, pixels: ArtworkSize.header) { [$0.thumbnailUrl] }
+                    }
+                }
+                .padding(.horizontal, BrowseMetrics.gutter)
+                .padding(.vertical, 4)
+            }
+            .scrollClipDisabled()
+        }
+        .padding(.bottom, BrowseMetrics.shelfBottom)
     }
 
     private var heroCount: Int {
