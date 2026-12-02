@@ -13,7 +13,10 @@ import UIKit
 
 /// The home-screen icon choices, in Android's order. The raw value is the icon's file name.
 enum AppIconChoice: String, CaseIterable, Identifiable {
-    case `default` = "AppIcon"
+    /// VELORA's icon, the primary one.
+    case `default` = "VeloraIcon"
+    /// The upstream BitChord icon, kept as an alternate.
+    case classic = "AppIcon"
     case monochrome = "AppIconMonochrome"
     case glassDark = "AppIconGlassDark"
     case glassClear = "AppIconGlassClear"
@@ -30,7 +33,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .default: L10n.appIconDefault
+        case .default: Brand.name
+        case .classic: "BitChord"
         case .monochrome: L10n.appIconMonochrome
         case .glassDark: L10n.appIconLiquidGlassDark
         case .glassClear: L10n.appIconLiquidGlassClear

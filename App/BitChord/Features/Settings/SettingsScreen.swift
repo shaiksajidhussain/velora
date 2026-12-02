@@ -40,12 +40,37 @@ struct SettingsScreen: View {
     @State private var exportMonths = 0
     @State private var showExporter = false
     @State private var showImporter = false
+    #if DEBUG
+    @State private var debugOpensHub = false
+    #endif
 
     var body: some View {
         let search = SettingsSearch(query)
         let groups = SettingsCatalog.groups(visibility: visibility, search: search)
         ScrollViewReader { proxy in
             List {
+                // VELORA: the brand and the appearance hub lead the page (not settings rows, so
+                // they go while the list is narrowed by a search).
+                if search.isBlank {
+                    Section {
+                        BrandHeader()
+                            .listRowBackground(Color.clear)
+                        NavigationLink {
+                            AppearanceHubScreen()
+                        } label: {
+                            HStack(spacing: SettingsMetrics.iconGap) {
+                                SettingsIcon(symbol: "paintpalette")
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Appearance")
+                                    Text("Themes, layouts, visuals and motion")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("settings.appearance")
+                    }
+                }
                 ForEach(groups) { group in
                     SettingsGroup(header: group.header) {
                         ForEach(Array(group.rows.enumerated()), id: \.element.id) { index, spec in
@@ -93,6 +118,13 @@ struct SettingsScreen: View {
         .navigationTitle(L10n.settings)
         .navigationBarTitleDisplayMode(.large)
         .navigationDestination(isPresented: $openingSpotifyCanvas) { SpotifyCanvasSetupScreen() }
+        #if DEBUG
+        .navigationDestination(isPresented: $debugOpensHub) { AppearanceHubScreen() }
+        .task {
+            try? await Task.sleep(for: .milliseconds(600))
+            debugOpensHub = RedesignDebugLaunch.opensHub
+        }
+        #endif
         .task {
             for await status in app.network.statusUpdates() {
                 metered = status.isMetered
@@ -551,8 +583,9 @@ extension AutomixPerformanceMode {
 
 // MARK: - Colophon
 
-/// "bitchord 1.0  GitHub  Developer  Discord  Website" and the backend credit, centred under the
-/// last group (not localized on Android either: names and links).
+/// "VELORA 1.0 · Feel every sound.", the upstream BitChord credit and its links (GitHub,
+/// Developer, Discord, Website) and the backend credit, centred under the last group (not
+/// localized on Android either: names and links).
 private struct SettingsColophon: View {
     var body: some View {
         Text(Self.text)
@@ -570,7 +603,7 @@ private struct SettingsColophon: View {
             ("Discord", "https://discord.gg/pDdKfrdHY6"),
             ("Website", "https://bitchord.kushagrasingh.in/"),
         ]
-        var result = AttributedString("bitchord \(SettingsBackup.appVersion)")
+        var result = AttributedString("\(Brand.name) \(SettingsBackup.appVersion) · \(Brand.tagline)\n\(Brand.upstreamCredit)\n")
         for (label, url) in links {
             result += AttributedString("  ")
             var link = AttributedString(label)

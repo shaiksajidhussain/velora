@@ -1525,55 +1525,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde BitChord mit einem Add-on-Server"
+            "value" : "Verbinde VELORA mit einem Add-on-Server"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Point BitChord at an addon server you host or were given a link to"
+            "value" : "Point VELORA at an addon server you host or were given a link to"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apunta BitChord a un servidor de complementos que alojes o te hayan compartido"
+            "value" : "Apunta VELORA a un servidor de complementos que alojes o te hayan compartido"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pointez BitChord vers un serveur d'extension hébergé ou partagé"
+            "value" : "Pointez VELORA vers un serveur d'extension hébergé ou partagé"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "חבר את BitChord לשרת תוספים"
+            "value" : "חבר את VELORA לשרת תוספים"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord को किसी एडऑन सर्वर से कनेक्ट करें"
+            "value" : "VELORA को किसी एडऑन सर्वर से कनेक्ट करें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arahkan BitChord ke server addon yang Anda miliki atau bagikan tautan"
+            "value" : "Arahkan VELORA ke server addon yang Anda miliki atau bagikan tautan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collega BitChord a un server di componenti aggiuntivi che gestisci o di cui hai un link"
+            "value" : "Collega VELORA a un server di componenti aggiuntivi che gestisci o di cui hai un link"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ホストしているかリンクを受け取ったアドオン サーバーを BitChord に指定します"
+            "value" : "ホストしているかリンクを受け取ったアドオン サーバーを VELORA に指定します"
           }
         },
         "pl" : {
@@ -1585,37 +1585,37 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aponte o BitChord para um servidor de extensão que você hospeda ou recebeu um link"
+            "value" : "Aponte o VELORA para um servidor de extensão que você hospeda ou recebeu um link"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключите BitChord к серверу плагина"
+            "value" : "Подключите VELORA к серверу плагина"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Point BitChord at an addon server you host or were given a link to"
+            "value" : "Point VELORA at an addon server you host or were given a link to"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord'u barındırdığınız veya bağlantısını aldığınız bir eklenti sunucusuna yönlendirin"
+            "value" : "VELORA'u barındırdığınız veya bağlantısını aldığınız bir eklenti sunucusuna yönlendirin"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trỏ BitChord tới máy chủ tiện ích bạn tự lưu trữ hoặc được chia sẻ liên kết"
+            "value" : "Trỏ VELORA tới máy chủ tiện ích bạn tự lưu trữ hoặc được chia sẻ liên kết"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将 BitChord 指向你自建或获取链接的插件服务器"
+            "value" : "将 VELORA 指向你自建或获取链接的插件服务器"
           }
         }
       }
@@ -2082,19 +2082,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste the addon’s URL — either its root or its manifest.json. BitChord reads what it can search and stream, then asks it for tracks over plain HTTP."
+            "value" : "Paste the addon’s URL — either its root or its manifest.json. VELORA reads what it can search and stream, then asks it for tracks over plain HTTP."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pega la URL del complemento, ya sea la raíz o manifest.json. BitChord leerá qué puede buscar y reproducir."
+            "value" : "Pega la URL del complemento, ya sea la raíz o manifest.json. VELORA leerá qué puede buscar y reproducir."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collez l'URL de l'extension — racine ou manifest.json. BitChord lira ce qu'il peut rechercher et diffuser."
+            "value" : "Collez l'URL de l'extension — racine ou manifest.json. VELORA lira ce qu'il peut rechercher et diffuser."
           }
         },
         "he" : {
@@ -2118,13 +2118,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incolla l'URL del componente aggiuntivo — radice o manifest.json. BitChord leggerà i contenuti disponibili."
+            "value" : "Incolla l'URL del componente aggiuntivo — radice o manifest.json. VELORA leggerà i contenuti disponibili."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アドオンの URL（ルートまたは manifest.json）を貼り付けます。BitChord が検索および再生できる曲を読み取ります。"
+            "value" : "アドオンの URL（ルートまたは manifest.json）を貼り付けます。VELORA が検索および再生できる曲を読み取ります。"
           }
         },
         "pl" : {
@@ -2136,37 +2136,37 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cole a URL da extensão — raiz ou manifest.json. O BitChord lerá os conteúdos disponíveis."
+            "value" : "Cole a URL da extensão — raiz ou manifest.json. O VELORA lerá os conteúdos disponíveis."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вставьте URL плагина — корень или manifest.json. BitChord считает доступные треки."
+            "value" : "Вставьте URL плагина — корень или manifest.json. VELORA считает доступные треки."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste the addon’s URL — either its root or its manifest.json. BitChord reads what it can search and stream, then asks it for tracks over plain HTTP."
+            "value" : "Paste the addon’s URL — either its root or its manifest.json. VELORA reads what it can search and stream, then asks it for tracks over plain HTTP."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eklentinin URL'sini yapıştırın — kök dizin veya manifest.json. BitChord arama ve oynatma yeteneklerini okur."
+            "value" : "Eklentinin URL'sini yapıştırın — kök dizin veya manifest.json. VELORA arama ve oynatma yeteneklerini okur."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dán URL của tiện ích mở rộng — đường dẫn gốc hoặc manifest.json. BitChord sẽ đọc các mục có thể tìm kiếm và phát, sau đó yêu cầu bản nhạc qua giao thức HTTP tiêu chuẩn."
+            "value" : "Dán URL của tiện ích mở rộng — đường dẫn gốc hoặc manifest.json. VELORA sẽ đọc các mục có thể tìm kiếm và phát, sau đó yêu cầu bản nhạc qua giao thức HTTP tiêu chuẩn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "粘贴插件网址 — 根目录或 manifest.json 均可。BitChord 会读取其搜索和流式播放内容，并通过标准 HTTP 请求曲目。"
+            "value" : "粘贴插件网址 — 根目录或 manifest.json 均可。VELORA 会读取其搜索和流式播放内容，并通过标准 HTTP 请求曲目。"
           }
         }
       }
@@ -4595,97 +4595,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle die von BitChord verwendete Sprache."
+            "value" : "Wähle die von VELORA verwendete Sprache."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the language used by BitChord."
+            "value" : "Choose the language used by VELORA."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige el idioma que usa BitChord."
+            "value" : "Elige el idioma que usa VELORA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez la langue utilisée par BitChord."
+            "value" : "Choisissez la langue utilisée par VELORA."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "בחירת השפה שבה ישתמש BitChord."
+            "value" : "בחירת השפה שבה ישתמש VELORA."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord द्वारा उपयोग की जाने वाली भाषा चुनें।"
+            "value" : "VELORA द्वारा उपयोग की जाने वाली भाषा चुनें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilih bahasa yang digunakan BitChord."
+            "value" : "Pilih bahasa yang digunakan VELORA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli la lingua usata da BitChord."
+            "value" : "Scegli la lingua usata da VELORA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChordで使用する言語を選択してください。"
+            "value" : "VELORAで使用する言語を選択してください。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz język używany przez BitChord."
+            "value" : "Wybierz język używany przez VELORA."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha o idioma usado pelo BitChord."
+            "value" : "Escolha o idioma usado pelo VELORA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите язык, используемый в BitChord."
+            "value" : "Выберите язык, используемый в VELORA."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เลือกภาษาที่ใช้ใน BitChord"
+            "value" : "เลือกภาษาที่ใช้ใน VELORA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord tarafından kullanılan dili seçin."
+            "value" : "VELORA tarafından kullanılan dili seçin."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn ngôn ngữ sử dụng trong BitChord."
+            "value" : "Chọn ngôn ngữ sử dụng trong VELORA."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择 BitChord 使用的语言。"
+            "value" : "选择 VELORA 使用的语言。"
           }
         }
       }
@@ -4696,97 +4696,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord"
+            "value" : "VELORA"
           }
         }
       }
@@ -7193,97 +7193,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri BitChord sul telefono per accedere"
+            "value" : "Apri VELORA sul telefono per accedere"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord on your phone to sign in"
+            "value" : "Open VELORA on your phone to sign in"
           }
         }
       }
@@ -14667,97 +14667,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf diesem Gerät mit BitChord gezählt"
+            "value" : "Auf diesem Gerät mit VELORA gezählt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Counted on this device with BitChord"
+            "value" : "Counted on this device with VELORA"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calculado en este dispositivo con BitChord"
+            "value" : "Calculado en este dispositivo con VELORA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calculé sur cet appareil avec BitChord"
+            "value" : "Calculé sur cet appareil avec VELORA"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "נספר במכשיר זה עם BitChord"
+            "value" : "נספר במכשיר זה עם VELORA"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस डिवाइस पर BitChord के साथ गिना गया"
+            "value" : "इस डिवाइस पर VELORA के साथ गिना गया"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dihitung di perangkat ini dengan BitChord"
+            "value" : "Dihitung di perangkat ini dengan VELORA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conteggiato su questo dispositivo con BitChord"
+            "value" : "Conteggiato su questo dispositivo con VELORA"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChordでこのデバイス内で集計"
+            "value" : "VELORAでこのデバイス内で集計"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obliczono na tym urządzeniu z BitChord"
+            "value" : "Obliczono na tym urządzeniu z VELORA"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contabilizado neste dispositivo com BitChord"
+            "value" : "Contabilizado neste dispositivo com VELORA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подсчитано на этом устройстве с помощью BitChord"
+            "value" : "Подсчитано на этом устройстве с помощью VELORA"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "นับบนอุปกรณ์นี้ด้วย BitChord"
+            "value" : "นับบนอุปกรณ์นี้ด้วย VELORA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu cihazda BitChord ile sayıldı"
+            "value" : "Bu cihazda VELORA ile sayıldı"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Được thống kê trên thiết bị này bằng BitChord"
+            "value" : "Được thống kê trên thiết bị này bằng VELORA"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由 BitChord 在此设备上统计"
+            "value" : "由 VELORA 在此设备上统计"
           }
         }
       }
@@ -15778,97 +15778,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord-Hörer"
+            "value" : "VELORA-Hörer"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord listener"
+            "value" : "VELORA listener"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oyente de BitChord"
+            "value" : "Oyente de VELORA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auditeur BitChord"
+            "value" : "Auditeur VELORA"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מאזין BitChord"
+            "value" : "מאזין VELORA"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord श्रोता"
+            "value" : "VELORA श्रोता"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pendengar BitChord"
+            "value" : "Pendengar VELORA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ascoltatore BitChord"
+            "value" : "Ascoltatore VELORA"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChordリスナー"
+            "value" : "VELORAリスナー"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Słuchacz BitChord"
+            "value" : "Słuchacz VELORA"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvinte BitChord"
+            "value" : "Ouvinte VELORA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Слушатель BitChord"
+            "value" : "Слушатель VELORA"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ผู้ฟัง BitChord"
+            "value" : "ผู้ฟัง VELORA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord dinleyicisi"
+            "value" : "VELORA dinleyicisi"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Người nghe BitChord"
+            "value" : "Người nghe VELORA"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord 听众"
+            "value" : "VELORA 听众"
           }
         }
       }
@@ -17471,97 +17471,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Anmeldung öffnet Discords Login-Seite. Es wird nichts in BitChord eingegeben."
+            "value" : "Die Anmeldung öffnet Discords Login-Seite. Es wird nichts in VELORA eingegeben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signing in opens Discord's login page. Nothing is typed into BitChord."
+            "value" : "Signing in opens Discord's login page. Nothing is typed into VELORA."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El inicio de sesión abre la página de Discord. No se escribe nada dentro de BitChord."
+            "value" : "El inicio de sesión abre la página de Discord. No se escribe nada dentro de VELORA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La connexion ouvre la page de connexion de Discord. Rien n'est saisi dans BitChord."
+            "value" : "La connexion ouvre la page de connexion de Discord. Rien n'est saisi dans VELORA."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הכניסה פותחת את עמוד ההתחברות של דיסקורד. שום דבר אינו מוקלד ב-BitChord."
+            "value" : "הכניסה פותחת את עמוד ההתחברות של דיסקורד. שום דבר אינו מוקלד ב-VELORA."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "साइन इन करने पर Discord का लॉगिन पेज खुलता है। BitChord में कुछ भी टाइप नहीं किया जाता।"
+            "value" : "साइन इन करने पर Discord का लॉगिन पेज खुलता है। VELORA में कुछ भी टाइप नहीं किया जाता।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masuk akan membuka halaman login Discord. Tidak ada yang diketik ke BitChord."
+            "value" : "Masuk akan membuka halaman login Discord. Tidak ada yang diketik ke VELORA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'accesso apre la pagina di login di Discord. Nulla viene digitato in BitChord."
+            "value" : "L'accesso apre la pagina di login di Discord. Nulla viene digitato in VELORA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログインするとDiscordのログインページが開きます。BitChordに何かが入力されることはありません。"
+            "value" : "ログインするとDiscordのログインページが開きます。VELORAに何かが入力されることはありません。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Logowanie otwiera stronę logowania Discord. Nic nie jest wpisywane do BitChord."
+            "value" : "Logowanie otwiera stronę logowania Discord. Nic nie jest wpisywane do VELORA."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O login abre a página de login do Discord. Nada é digitado no BitChord."
+            "value" : "O login abre a página de login do Discord. Nada é digitado no VELORA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход открывает страницу входа Discord. В BitChord ничего не вводится."
+            "value" : "Вход открывает страницу входа Discord. В VELORA ничего не вводится."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การลงชื่อเข้าใช้จะเปิดหน้าเข้าสู่ระบบของ Discord ไม่มีการพิมพ์สิ่งใดลงใน BitChord"
+            "value" : "การลงชื่อเข้าใช้จะเปิดหน้าเข้าสู่ระบบของ Discord ไม่มีการพิมพ์สิ่งใดลงใน VELORA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giriş yapmak Discord'un giriş sayfasını açar. BitChord'a hiçbir şey yazılmaz."
+            "value" : "Giriş yapmak Discord'un giriş sayfasını açar. VELORA'a hiçbir şey yazılmaz."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đăng nhập sẽ mở trang đăng nhập của Discord. Không có thông tin nào được nhập vào BitChord."
+            "value" : "Đăng nhập sẽ mở trang đăng nhập của Discord. Không có thông tin nào được nhập vào VELORA."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "登录会打开 Discord 的登录页面，你不会在 BitChord 中输入任何内容。"
+            "value" : "登录会打开 Discord 的登录页面，你不会在 VELORA 中输入任何内容。"
           }
         }
       }
@@ -22708,97 +22708,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktiviere dies nur, wenn der Akkuverbrauch von BitChord auf Uneingeschränkt gesetzt ist. Android kann die Bildwiederholrate weiterhin einschränken, wenn das Gerät heiß ist oder der Akku schwach ist."
+            "value" : "Aktiviere dies nur, wenn der Akkuverbrauch von VELORA auf Uneingeschränkt gesetzt ist. Android kann die Bildwiederholrate weiterhin einschränken, wenn das Gerät heiß ist oder der Akku schwach ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enable only if BitChord's battery use is set to Unrestricted. Android can still limit the refresh rate when the device is hot or low on power."
+            "value" : "Enable only if VELORA's battery use is set to Unrestricted. Android can still limit the refresh rate when the device is hot or low on power."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actívalo solo si el uso de batería de BitChord está configurado como Sin restricciones. Android aún puede limitar la frecuencia si el dispositivo está caliente o tiene poca batería."
+            "value" : "Actívalo solo si el uso de batería de VELORA está configurado como Sin restricciones. Android aún puede limitar la frecuencia si el dispositivo está caliente o tiene poca batería."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez-le seulement si l'utilisation de la batterie de BitChord est réglée sur Illimitée. Android peut tout de même limiter le taux de rafraîchissement lorsque l'appareil est chaud ou en manque d'énergie."
+            "value" : "Activez-le seulement si l'utilisation de la batterie de VELORA est réglée sur Illimitée. Android peut tout de même limiter le taux de rafraîchissement lorsque l'appareil est chaud ou en manque d'énergie."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הפעל רק אם השימוש בסוללה של BitChord מוגדר ללא הגבלה. אנדרואיד עדיין יכולה להגביל את קצב הרענון כשהמכשיר חם או כשהסוללה חלשה."
+            "value" : "הפעל רק אם השימוש בסוללה של VELORA מוגדר ללא הגבלה. אנדרואיד עדיין יכולה להגביל את קצב הרענון כשהמכשיר חם או כשהסוללה חלשה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इसे तभी चालू करें जब BitChord की बैटरी उपयोग सेटिंग “अप्रतिबंधित” पर हो। डिवाइस गर्म होने या पावर कम होने पर Android फिर भी रिफ़्रेश रेट सीमित कर सकता है।"
+            "value" : "इसे तभी चालू करें जब VELORA की बैटरी उपयोग सेटिंग “अप्रतिबंधित” पर हो। डिवाइस गर्म होने या पावर कम होने पर Android फिर भी रिफ़्रेश रेट सीमित कर सकता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktifkan hanya jika penggunaan baterai BitChord diatur ke Tidak Dibatasi. Android tetap dapat membatasi refresh rate saat perangkat panas atau baterai lemah."
+            "value" : "Aktifkan hanya jika penggunaan baterai VELORA diatur ke Tidak Dibatasi. Android tetap dapat membatasi refresh rate saat perangkat panas atau baterai lemah."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attivala solo se l'uso della batteria di BitChord è impostato su Illimitato. Android può comunque limitare la frequenza di aggiornamento quando il dispositivo è caldo o ha poca batteria."
+            "value" : "Attivala solo se l'uso della batteria di VELORA è impostato su Illimitato. Android può comunque limitare la frequenza di aggiornamento quando il dispositivo è caldo o ha poca batteria."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChordのバッテリー使用が「制限なし」に設定されている場合のみ有効にしてください。デバイスが熱くなったり電力が少なくなったりすると、Androidがリフレッシュレートを制限することがあります。"
+            "value" : "VELORAのバッテリー使用が「制限なし」に設定されている場合のみ有効にしてください。デバイスが熱くなったり電力が少なくなったりすると、Androidがリフレッシュレートを制限することがあります。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Włącz tylko wtedy, gdy użycie baterii przez BitChord jest ustawione na Bez ograniczeń. Android nadal może ograniczyć częstotliwość odświeżania, gdy urządzenie jest gorące lub ma mało energii."
+            "value" : "Włącz tylko wtedy, gdy użycie baterii przez VELORA jest ustawione na Bez ograniczeń. Android nadal może ograniczyć częstotliwość odświeżania, gdy urządzenie jest gorące lub ma mało energii."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ative apenas se o uso de bateria do BitChord estiver definido como Irrestrito. O Android ainda pode limitar a taxa de atualização quando o dispositivo estiver quente ou com pouca bateria."
+            "value" : "Ative apenas se o uso de bateria do VELORA estiver definido como Irrestrito. O Android ainda pode limitar a taxa de atualização quando o dispositivo estiver quente ou com pouca bateria."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включайте только если для использования батареи BitChord установлено значение «Без ограничений». Android всё равно может ограничивать частоту обновления, если устройство нагревается или заряд низкий."
+            "value" : "Включайте только если для использования батареи VELORA установлено значение «Без ограничений». Android всё равно может ограничивать частоту обновления, если устройство нагревается или заряд низкий."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิดใช้งานเฉพาะเมื่อการใช้แบตเตอรี่ของ BitChord ตั้งเป็นไม่จำกัด Android ยังสามารถจำกัดอัตรารีเฟรชเมื่ออุปกรณ์ร้อนหรือแบตเตอรี่ต่ำ"
+            "value" : "เปิดใช้งานเฉพาะเมื่อการใช้แบตเตอรี่ของ VELORA ตั้งเป็นไม่จำกัด Android ยังสามารถจำกัดอัตรารีเฟรชเมื่ออุปกรณ์ร้อนหรือแบตเตอรี่ต่ำ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yalnızca BitChord'un pil kullanımı Sınırsız olarak ayarlıysa etkinleştirin. Cihaz ısındığında veya pil azaldığında Android yine de yenileme hızını sınırlayabilir."
+            "value" : "Yalnızca VELORA'un pil kullanımı Sınırsız olarak ayarlıysa etkinleştirin. Cihaz ısındığında veya pil azaldığında Android yine de yenileme hızını sınırlayabilir."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chỉ bật nếu mức sử dụng pin của BitChord được đặt thành Không hạn chế. Android vẫn có thể giới hạn tần số quét khi thiết bị nóng hoặc pin yếu."
+            "value" : "Chỉ bật nếu mức sử dụng pin của VELORA được đặt thành Không hạn chế. Android vẫn có thể giới hạn tần số quét khi thiết bị nóng hoặc pin yếu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "仅当 BitChord 的电量使用设置为“不受限制”时才启用。设备发热或电量不足时，Android 仍可能限制刷新率。"
+            "value" : "仅当 VELORA 的电量使用设置为“不受限制”时才启用。设备发热或电量不足时，Android 仍可能限制刷新率。"
           }
         }
       }
@@ -26849,97 +26849,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shapes the sound inside BitChord, before it reaches the system."
+            "value" : "Shapes the sound inside VELORA, before it reaches the system."
           }
         }
       }
@@ -29893,7 +29893,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Writes what BitChord does to a file on this device, to help find bugs. Turning it off deletes the file."
+            "value" : "Writes what VELORA does to a file on this device, to help find bugs. Turning it off deletes the file."
           }
         }
       }
@@ -30262,97 +30262,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stelle zuerst den Akkuverbrauch von BitChord auf Uneingeschränkt. Höhere Bildwiederholraten verbrauchen mehr Akku, CPU und GPU und können dein Gerät erwärmen."
+            "value" : "Stelle zuerst den Akkuverbrauch von VELORA auf Uneingeschränkt. Höhere Bildwiederholraten verbrauchen mehr Akku, CPU und GPU und können dein Gerät erwärmen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First set BitChord's battery usage to Unrestricted. Higher refresh rates use more battery, CPU and GPU, and may warm your device."
+            "value" : "First set VELORA's battery usage to Unrestricted. Higher refresh rates use more battery, CPU and GPU, and may warm your device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primero configura el uso de batería de BitChord como Sin restricciones. Las frecuencias altas usan más batería, CPU y GPU, y pueden calentar el dispositivo."
+            "value" : "Primero configura el uso de batería de VELORA como Sin restricciones. Las frecuencias altas usan más batería, CPU y GPU, y pueden calentar el dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réglez d'abord l'utilisation de la batterie de BitChord sur Illimitée. Des taux de rafraîchissement plus élevés consomment plus de batterie, de CPU et de GPU, et peuvent faire chauffer votre appareil."
+            "value" : "Réglez d'abord l'utilisation de la batterie de VELORA sur Illimitée. Des taux de rafraîchissement plus élevés consomment plus de batterie, de CPU et de GPU, et peuvent faire chauffer votre appareil."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "תחילה הגדר את השימוש בסוללה של BitChord ללא הגבלה. קצבי רענון גבוהים צורכים יותר סוללה, מעבד ומאיץ גרפי, ועשויים לחמם את המכשיר."
+            "value" : "תחילה הגדר את השימוש בסוללה של VELORA ללא הגבלה. קצבי רענון גבוהים צורכים יותר סוללה, מעבד ומאיץ גרפי, ועשויים לחמם את המכשיר."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पहले BitChord की बैटरी उपयोग सेटिंग को “अप्रतिबंधित” पर सेट करें। ज़्यादा रिफ़्रेश रेट ज़्यादा बैटरी, CPU और GPU इस्तेमाल करते हैं, और इससे आपका डिवाइस गर्म हो सकता है।"
+            "value" : "पहले VELORA की बैटरी उपयोग सेटिंग को “अप्रतिबंधित” पर सेट करें। ज़्यादा रिफ़्रेश रेट ज़्यादा बैटरी, CPU और GPU इस्तेमाल करते हैं, और इससे आपका डिवाइस गर्म हो सकता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atur dulu penggunaan baterai BitChord ke Tidak Dibatasi. Refresh rate yang lebih tinggi menggunakan lebih banyak baterai, CPU, dan GPU, serta dapat membuat perangkat Anda menjadi hangat."
+            "value" : "Atur dulu penggunaan baterai VELORA ke Tidak Dibatasi. Refresh rate yang lebih tinggi menggunakan lebih banyak baterai, CPU, dan GPU, serta dapat membuat perangkat Anda menjadi hangat."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposta prima l'uso della batteria di BitChord su Illimitato. Frequenze di aggiornamento più alte usano più batteria, CPU e GPU e possono scaldare il dispositivo."
+            "value" : "Imposta prima l'uso della batteria di VELORA su Illimitato. Frequenze di aggiornamento più alte usano più batteria, CPU e GPU e possono scaldare il dispositivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まずBitChordのバッテリー使用を「制限なし」に設定してください。リフレッシュレートを上げるとバッテリー、CPU、GPUの消費が増え、デバイスが熱くなることがあります。"
+            "value" : "まずVELORAのバッテリー使用を「制限なし」に設定してください。リフレッシュレートを上げるとバッテリー、CPU、GPUの消費が増え、デバイスが熱くなることがあります。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Najpierw ustaw użycie baterii przez BitChord na Bez ograniczeń. Wyższe częstotliwości odświeżania zużywają więcej baterii, procesora i układu graficznego oraz mogą nagrzewać urządzenie."
+            "value" : "Najpierw ustaw użycie baterii przez VELORA na Bez ograniczeń. Wyższe częstotliwości odświeżania zużywają więcej baterii, procesora i układu graficznego oraz mogą nagrzewać urządzenie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primeiro, defina o uso da bateria do BitChord como Irrestrito. Taxas de atualização mais altas usam mais bateria, CPU e GPU, e podem aquecer seu dispositivo."
+            "value" : "Primeiro, defina o uso da bateria do VELORA como Irrestrito. Taxas de atualização mais altas usam mais bateria, CPU e GPU, e podem aquecer seu dispositivo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сначала установите для использования батареи BitChord значение «Без ограничений». Более высокая частота обновления расходует больше заряда батареи, ресурсов процессора и графического процессора и может нагревать устройство."
+            "value" : "Сначала установите для использования батареи VELORA значение «Без ограничений». Более высокая частота обновления расходует больше заряда батареи, ресурсов процессора и графического процессора и может нагревать устройство."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตั้งค่าการใช้แบตเตอรี่ของ BitChord เป็นไม่จำกัดก่อน อัตรารีเฟรชที่สูงขึ้นใช้แบตเตอรี่ CPU และ GPU มากขึ้น และอาจทำให้อุปกรณ์ร้อนขึ้น"
+            "value" : "ตั้งค่าการใช้แบตเตอรี่ของ VELORA เป็นไม่จำกัดก่อน อัตรารีเฟรชที่สูงขึ้นใช้แบตเตอรี่ CPU และ GPU มากขึ้น และอาจทำให้อุปกรณ์ร้อนขึ้น"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önce BitChord'un pil kullanımını Sınırsız olarak ayarlayın. Daha yüksek yenileme hızları daha fazla pil, CPU ve GPU kullanır ve cihazınızı ısıtabilir."
+            "value" : "Önce VELORA'un pil kullanımını Sınırsız olarak ayarlayın. Daha yüksek yenileme hızları daha fazla pil, CPU ve GPU kullanır ve cihazınızı ısıtabilir."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trước tiên hãy đặt mức sử dụng pin của BitChord thành Không hạn chế. Tần số quét cao hơn sử dụng nhiều pin, CPU và GPU hơn, đồng thời có thể làm thiết bị ấm lên."
+            "value" : "Trước tiên hãy đặt mức sử dụng pin của VELORA thành Không hạn chế. Tần số quét cao hơn sử dụng nhiều pin, CPU và GPU hơn, đồng thời có thể làm thiết bị ấm lên."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先将 BitChord 的电量使用设置为“不受限制”。更高的刷新率会消耗更多电量、CPU 和 GPU 资源，并可能使设备发热。"
+            "value" : "请先将 VELORA 的电量使用设置为“不受限制”。更高的刷新率会消耗更多电量、CPU 和 GPU 资源，并可能使设备发热。"
           }
         }
       }
@@ -44986,97 +44986,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hör mit mir auf BitChord – Party-Code %1$@"
+            "value" : "Hör mit mir auf VELORA – Party-Code %1$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listen with me on BitChord — party code %1$@"
+            "value" : "Listen with me on VELORA — party code %1$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escucha conmigo en BitChord — código de fiesta %1$@"
+            "value" : "Escucha conmigo en VELORA — código de fiesta %1$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écoute avec moi sur BitChord — code de session %1$@"
+            "value" : "Écoute avec moi sur VELORA — code de session %1$@"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "תאזינו איתי ב-BitChord — קוד מסיבה %1$@"
+            "value" : "תאזינו איתי ב-VELORA — קוד מסיבה %1$@"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord पर मेरे साथ सुनो — पार्टी कोड %1$@"
+            "value" : "VELORA पर मेरे साथ सुनो — पार्टी कोड %1$@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dengarkan bareng aku di BitChord — kode pesta %1$@"
+            "value" : "Dengarkan bareng aku di VELORA — kode pesta %1$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ascolta con me su BitChord — codice party %1$@"
+            "value" : "Ascolta con me su VELORA — codice party %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord で一緒に聴こう — パーティーコード %1$@"
+            "value" : "VELORA で一緒に聴こう — パーティーコード %1$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posłuchaj ze mną w BitChord — kod imprezy %1$@"
+            "value" : "Posłuchaj ze mną w VELORA — kod imprezy %1$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouça comigo no BitChord — código da festa %1$@"
+            "value" : "Ouça comigo no VELORA — código da festa %1$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Слушай со мной в BitChord — код вечеринки %1$@"
+            "value" : "Слушай со мной в VELORA — код вечеринки %1$@"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "มาฟังกับฉันใน BitChord — รหัสปาร์ตี้ %1$@"
+            "value" : "มาฟังกับฉันใน VELORA — รหัสปาร์ตี้ %1$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord’da benimle dinle — parti kodu %1$@"
+            "value" : "VELORA’da benimle dinle — parti kodu %1$@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listen with me on BitChord — party code %1$@"
+            "value" : "Listen with me on VELORA — party code %1$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 BitChord 上和我一起听 — 派对代码 %1$@"
+            "value" : "在 VELORA 上和我一起听 — 派对代码 %1$@"
           }
         }
       }
@@ -68599,97 +68599,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Höre etwas mehr, und BitChord verwandelt deinen Verlauf in ein Replay."
+            "value" : "Höre etwas mehr, und VELORA verwandelt deinen Verlauf in ein Replay."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listen a little more and BitChord will turn your history into a Replay."
+            "value" : "Listen a little more and VELORA will turn your history into a Replay."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escucha un poco más y BitChord convertirá tu historial en un Replay."
+            "value" : "Escucha un poco más y VELORA convertirá tu historial en un Replay."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écoutez encore un peu et BitChord transformera votre historique en Replay."
+            "value" : "Écoutez encore un peu et VELORA transformera votre historique en Replay."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "האזן קצת יותר ו-BitChord יהפוך את ההיסטוריה שלך ל-Replay."
+            "value" : "האזן קצת יותר ו-VELORA יהפוך את ההיסטוריה שלך ל-Replay."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "थोड़ा और सुनें और BitChord आपके इतिहास को एक Replay में बदल देगा।"
+            "value" : "थोड़ा और सुनें और VELORA आपके इतिहास को एक Replay में बदल देगा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dengarkan sedikit lebih banyak dan BitChord akan mengubah riwayat Anda menjadi Replay."
+            "value" : "Dengarkan sedikit lebih banyak dan VELORA akan mengubah riwayat Anda menjadi Replay."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ascolta ancora un po' e BitChord trasformerà la tua cronologia in un Replay."
+            "value" : "Ascolta ancora un po' e VELORA trasformerà la tua cronologia in un Replay."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう少し聴くと、BitChordがあなたの履歴からReplayを作成します。"
+            "value" : "もう少し聴くと、VELORAがあなたの履歴からReplayを作成します。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posłuchaj trochę więcej, a BitChord przekształci twoją historię w Replay."
+            "value" : "Posłuchaj trochę więcej, a VELORA przekształci twoją historię w Replay."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouça um pouco mais e o BitChord criará um Replay."
+            "value" : "Ouça um pouco mais e o VELORA criará um Replay."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Слушайте немного больше, и BitChord превратит вашу историю в Replay."
+            "value" : "Слушайте немного больше, и VELORA превратит вашу историю в Replay."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ฟังเพลงเพิ่มอีกนิด แล้ว BitChord จะเปลี่ยนประวัติการฟังของคุณให้เป็น Replay"
+            "value" : "ฟังเพลงเพิ่มอีกนิด แล้ว VELORA จะเปลี่ยนประวัติการฟังของคุณให้เป็น Replay"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biraz daha dinle, BitChord geçmişini bir Replay'e dönüştürsün."
+            "value" : "Biraz daha dinle, VELORA geçmişini bir Replay'e dönüştürsün."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hãy nghe thêm một chút và BitChord sẽ biến lịch sử nghe của bạn thành bản tóm tắt Replay."
+            "value" : "Hãy nghe thêm một chút và VELORA sẽ biến lịch sử nghe của bạn thành bản tóm tắt Replay."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再多听一会儿，BitChord 就会把你的收听记录变成一份 Replay。"
+            "value" : "再多听一会儿，VELORA 就会把你的收听记录变成一份 Replay。"
           }
         }
       }
@@ -82929,97 +82929,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde BitChord mit einem freigegebenen Musikordner – einem NAS oder einer Windows-Freigabe per SMB."
+            "value" : "Verbinde VELORA mit einem freigegebenen Musikordner – einem NAS oder einer Windows-Freigabe per SMB."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Point BitChord at a shared music folder — a NAS or Windows share speaking SMB."
+            "value" : "Point VELORA at a shared music folder — a NAS or Windows share speaking SMB."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecta BitChord a una carpeta de música compartida: un NAS o una carpeta compartida de Windows por SMB."
+            "value" : "Conecta VELORA a una carpeta de música compartida: un NAS o una carpeta compartida de Windows por SMB."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relie BitChord à un dossier de musique partagé : un NAS ou un partage Windows via SMB."
+            "value" : "Relie VELORA à un dossier de musique partagé : un NAS ou un partage Windows via SMB."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כוונו את BitChord לתיקיית מוזיקה משותפת — NAS או שיתוף Windows דרך SMB."
+            "value" : "כוונו את VELORA לתיקיית מוזיקה משותפת — NAS או שיתוף Windows דרך SMB."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord को किसी शेयर किए गए संगीत फ़ोल्डर से जोड़ें — SMB वाला कोई NAS या Windows शेयर।"
+            "value" : "VELORA को किसी शेयर किए गए संगीत फ़ोल्डर से जोड़ें — SMB वाला कोई NAS या Windows शेयर।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arahkan BitChord ke folder musik bersama — NAS atau folder berbagi Windows lewat SMB."
+            "value" : "Arahkan VELORA ke folder musik bersama — NAS atau folder berbagi Windows lewat SMB."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collega BitChord a una cartella musicale condivisa: un NAS o una condivisione Windows via SMB."
+            "value" : "Collega VELORA a una cartella musicale condivisa: un NAS o una condivisione Windows via SMB."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChordを共有の音楽フォルダーに接続します — SMB対応のNASやWindows共有を使えます。"
+            "value" : "VELORAを共有の音楽フォルダーに接続します — SMB対応のNASやWindows共有を使えます。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wskaż BitChord udostępniony folder z muzyką – NAS lub udział Windows przez SMB."
+            "value" : "Wskaż VELORA udostępniony folder z muzyką – NAS lub udział Windows przez SMB."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecte o BitChord a uma pasta de música compartilhada: um NAS ou compartilhamento do Windows via SMB."
+            "value" : "Conecte o VELORA a uma pasta de música compartilhada: um NAS ou compartilhamento do Windows via SMB."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Укажите BitChord общую музыкальную папку — NAS или общую папку Windows по SMB."
+            "value" : "Укажите VELORA общую музыкальную папку — NAS или общую папку Windows по SMB."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เชื่อม BitChord กับโฟลเดอร์เพลงที่แชร์ — NAS หรือโฟลเดอร์แชร์ของ Windows ผ่าน SMB"
+            "value" : "เชื่อม VELORA กับโฟลเดอร์เพลงที่แชร์ — NAS หรือโฟลเดอร์แชร์ของ Windows ผ่าน SMB"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord'u paylaşılan bir müzik klasörüne yönlendir — SMB kullanan bir NAS ya da Windows paylaşımı."
+            "value" : "VELORA'u paylaşılan bir müzik klasörüne yönlendir — SMB kullanan bir NAS ya da Windows paylaşımı."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trỏ BitChord tới thư mục nhạc chia sẻ — NAS hoặc máy Windows hỗ trợ SMB."
+            "value" : "Trỏ VELORA tới thư mục nhạc chia sẻ — NAS hoặc máy Windows hỗ trợ SMB."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将 BitChord 指向一个共享音乐文件夹 — 支持 SMB 的 NAS 或 Windows 共享。"
+            "value" : "将 VELORA 指向一个共享音乐文件夹 — 支持 SMB 的 NAS 或 Windows 共享。"
           }
         }
       }
@@ -87806,97 +87806,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord konnte diesen Link nicht erkennen"
+            "value" : "VELORA konnte diesen Link nicht erkennen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord could not tell what that link is"
+            "value" : "VELORA could not tell what that link is"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord no pudo reconocer ese enlace"
+            "value" : "VELORA no pudo reconocer ese enlace"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord n'a pas reconnu ce lien"
+            "value" : "VELORA n'a pas reconnu ce lien"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord לא זיהה את הקישור הזה"
+            "value" : "VELORA לא זיהה את הקישור הזה"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord इस लिंक को पहचान नहीं सका"
+            "value" : "VELORA इस लिंक को पहचान नहीं सका"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord tidak mengenali tautan tersebut"
+            "value" : "VELORA tidak mengenali tautan tersebut"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord non riconosce questo link"
+            "value" : "VELORA non riconosce questo link"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord はそのリンクを認識できませんでした"
+            "value" : "VELORA はそのリンクを認識できませんでした"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord nie rozpoznał tego linku"
+            "value" : "VELORA nie rozpoznał tego linku"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O BitChord não reconheceu esse link"
+            "value" : "O VELORA não reconheceu esse link"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord не удалось распознать ссылку"
+            "value" : "VELORA не удалось распознать ссылку"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord could not tell what that link is"
+            "value" : "VELORA could not tell what that link is"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord bu bağlantıyı tanıyamadı"
+            "value" : "VELORA bu bağlantıyı tanıyamadı"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord không nhận dạng được liên kết đó"
+            "value" : "VELORA không nhận dạng được liên kết đó"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord 无法识别该链接"
+            "value" : "VELORA 无法识别该链接"
           }
         }
       }
@@ -88109,97 +88109,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn eine Quelle einen Titel nicht hat oder nicht erreichbar ist, versucht BitChord die nächste. Quellen über YouTube können dessen Aufnahme ersetzen, wenn sie eine bessere Version liefern."
+            "value" : "Wenn eine Quelle einen Titel nicht hat oder nicht erreichbar ist, versucht VELORA die nächste. Quellen über YouTube können dessen Aufnahme ersetzen, wenn sie eine bessere Version liefern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If a source does not have a track or cannot be reached, BitChord tries the next one. Sources above YouTube can replace its recording when they return a better version."
+            "value" : "If a source does not have a track or cannot be reached, VELORA tries the next one. Sources above YouTube can replace its recording when they return a better version."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si una fuente no tiene una canción o no responde, BitChord prueba la siguiente. Las fuentes situadas antes de YouTube pueden reemplazar su grabación si devuelven una versión mejor."
+            "value" : "Si una fuente no tiene una canción o no responde, VELORA prueba la siguiente. Las fuentes situadas antes de YouTube pueden reemplazar su grabación si devuelven una versión mejor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si une source n'a pas un titre ou est inaccessible, BitChord essaie la suivante. Les sources situées au-dessus de YouTube peuvent remplacer son enregistrement lorsqu'elles renvoient une meilleure version."
+            "value" : "Si une source n'a pas un titre ou est inaccessible, VELORA essaie la suivante. Les sources situées au-dessus de YouTube peuvent remplacer son enregistrement lorsqu'elles renvoient une meilleure version."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אם למקור אין רצועה, BitChord מנסה את הבא. מקורות מעל YouTube יכולים להחליפו כשהם מוצאים גרסה טובה יותר."
+            "value" : "אם למקור אין רצועה, VELORA מנסה את הבא. מקורות מעל YouTube יכולים להחליפו כשהם מוצאים גרסה טובה יותר."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अगर किसी स्रोत के पास कोई ट्रैक नहीं है या उस तक पहुंचा नहीं जा सकता, तो BitChord अगला स्रोत आज़माता है। YouTube से ऊपर के स्रोत बेहतर वर्शन मिलने पर उसकी रिकॉर्डिंग बदल सकते हैं।"
+            "value" : "अगर किसी स्रोत के पास कोई ट्रैक नहीं है या उस तक पहुंचा नहीं जा सकता, तो VELORA अगला स्रोत आज़माता है। YouTube से ऊपर के स्रोत बेहतर वर्शन मिलने पर उसकी रिकॉर्डिंग बदल सकते हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jika suatu sumber tidak memiliki trek atau tidak dapat dijangkau, BitChord mencoba sumber berikutnya. Sumber di atas YouTube dapat menggantikan rekamannya saat menghasilkan versi yang lebih baik."
+            "value" : "Jika suatu sumber tidak memiliki trek atau tidak dapat dijangkau, VELORA mencoba sumber berikutnya. Sumber di atas YouTube dapat menggantikan rekamannya saat menghasilkan versi yang lebih baik."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se una sorgente non ha un brano o non è raggiungibile, BitChord prova la successiva. Le sorgenti sopra YouTube possono sostituire la sua registrazione quando restituiscono una versione migliore."
+            "value" : "Se una sorgente non ha un brano o non è raggiungibile, VELORA prova la successiva. Le sorgenti sopra YouTube possono sostituire la sua registrazione quando restituiscono una versione migliore."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ソースにトラックがない、またはアクセスできない場合、BitChordは次のソースを試します。YouTubeより上のソースは、より良いバージョンが見つかった場合にその録音を置き換えられます。"
+            "value" : "ソースにトラックがない、またはアクセスできない場合、VELORAは次のソースを試します。YouTubeより上のソースは、より良いバージョンが見つかった場合にその録音を置き換えられます。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli źródło nie ma utworu lub jest niedostępne, BitChord próbuje następne. Źródła przed YouTube mogą je zastąpić, gdy znajdą lepszą wersję."
+            "value" : "Jeśli źródło nie ma utworu lub jest niedostępne, VELORA próbuje następne. Źródła przed YouTube mogą je zastąpić, gdy znajdą lepszą wersję."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se uma fonte não tiver a faixa, o BitChord tenta a próxima. Fontes acima do YouTube podem substituí-lo quando encontram uma versão melhor."
+            "value" : "Se uma fonte não tiver a faixa, o VELORA tenta a próxima. Fontes acima do YouTube podem substituí-lo quando encontram uma versão melhor."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если у источника нет трека или он недоступен, BitChord пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию."
+            "value" : "Если у источника нет трека или он недоступен, VELORA пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "หากแหล่งข้อมูลหนึ่งไม่มีแทร็กหรือเชื่อมต่อไม่ได้ BitChord จะลองแหล่งถัดไป แหล่งข้อมูลที่อยู่เหนือ YouTube สามารถแทนที่การบันทึกของ YouTube ได้เมื่อให้เวอร์ชันที่ดีกว่า"
+            "value" : "หากแหล่งข้อมูลหนึ่งไม่มีแทร็กหรือเชื่อมต่อไม่ได้ VELORA จะลองแหล่งถัดไป แหล่งข้อมูลที่อยู่เหนือ YouTube สามารถแทนที่การบันทึกของ YouTube ได้เมื่อให้เวอร์ชันที่ดีกว่า"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir kaynakta parça yoksa veya ulaşılamıyorsa BitChord bir sonrakini dener. YouTube üzerindeki kaynaklar daha iyi bir sürüm döndürdüklerinde onun kaydının yerini alabilir."
+            "value" : "Bir kaynakta parça yoksa veya ulaşılamıyorsa VELORA bir sonrakini dener. YouTube üzerindeki kaynaklar daha iyi bir sürüm döndürdüklerinde onun kaydının yerini alabilir."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nếu một nguồn không có bản nhạc hoặc không thể kết nối, BitChord sẽ thử nguồn tiếp theo. Các nguồn nằm trên YouTube có thể thay thế bản ghi âm của YouTube khi tìm được phiên bản tốt hơn."
+            "value" : "Nếu một nguồn không có bản nhạc hoặc không thể kết nối, VELORA sẽ thử nguồn tiếp theo. Các nguồn nằm trên YouTube có thể thay thế bản ghi âm của YouTube khi tìm được phiên bản tốt hơn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果某个来源没有该曲目或无法访问，BitChord 会尝试下一个来源。排在 YouTube 之前的来源如果返回更好的版本，可以替换其录音。"
+            "value" : "如果某个来源没有该曲目或无法访问，VELORA 会尝试下一个来源。排在 YouTube 之前的来源如果返回更好的版本，可以替换其录音。"
           }
         }
       }
@@ -92654,97 +92654,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs after BitChord's, on the whole audio session. Using both applies both."
+            "value" : "Runs after VELORA's, on the whole audio session. Using both applies both."
           }
         }
       }
@@ -96964,7 +96964,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord %1$@ đã sẵn sàng để tải xuống."
+            "value" : "VELORA %1$@ đã sẵn sàng để tải xuống."
           }
         },
         "zh-Hans" : {
@@ -97065,7 +97065,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang tải xuống BitChord %1$@…"
+            "value" : "Đang tải xuống VELORA %1$@…"
           }
         },
         "zh-Hans" : {
@@ -97166,7 +97166,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không thể tải xuống BitChord %1$@."
+            "value" : "Không thể tải xuống VELORA %1$@."
           }
         },
         "zh-Hans" : {
@@ -97267,7 +97267,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord %1$@ đã sẵn sàng để cài đặt."
+            "value" : "VELORA %1$@ đã sẵn sàng để cài đặt."
           }
         },
         "zh-Hans" : {
@@ -100732,97 +100732,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde BitChord mit einem WebDAV-Musikordner – deinem Nextcloud-Musikverzeichnis oder einem beliebigen WebDAV-Server."
+            "value" : "Verbinde VELORA mit einem WebDAV-Musikordner – deinem Nextcloud-Musikverzeichnis oder einem beliebigen WebDAV-Server."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Point BitChord at a WebDAV music folder — your Nextcloud Music directory or any server speaking WebDAV."
+            "value" : "Point VELORA at a WebDAV music folder — your Nextcloud Music directory or any server speaking WebDAV."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecta BitChord a una carpeta de música WebDAV: tu directorio de música de Nextcloud o cualquier servidor compatible con WebDAV."
+            "value" : "Conecta VELORA a una carpeta de música WebDAV: tu directorio de música de Nextcloud o cualquier servidor compatible con WebDAV."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relie BitChord à un dossier de musique WebDAV : ton dossier Musique Nextcloud ou n'importe quel serveur compatible WebDAV."
+            "value" : "Relie VELORA à un dossier de musique WebDAV : ton dossier Musique Nextcloud ou n'importe quel serveur compatible WebDAV."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כוונו את BitChord לתיקיית מוזיקה ב-WebDAV — תיקיית המוזיקה שלכם ב-Nextcloud או כל שרת שתומך ב-WebDAV."
+            "value" : "כוונו את VELORA לתיקיית מוזיקה ב-WebDAV — תיקיית המוזיקה שלכם ב-Nextcloud או כל שרת שתומך ב-WebDAV."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord को किसी WebDAV संगीत फ़ोल्डर से जोड़ें — आपकी Nextcloud Music डायरेक्टरी या WebDAV सपोर्ट करने वाला कोई भी सर्वर।"
+            "value" : "VELORA को किसी WebDAV संगीत फ़ोल्डर से जोड़ें — आपकी Nextcloud Music डायरेक्टरी या WebDAV सपोर्ट करने वाला कोई भी सर्वर।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arahkan BitChord ke folder musik WebDAV — direktori Musik Nextcloud kamu atau server apa pun yang mendukung WebDAV."
+            "value" : "Arahkan VELORA ke folder musik WebDAV — direktori Musik Nextcloud kamu atau server apa pun yang mendukung WebDAV."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collega BitChord a una cartella musicale WebDAV: la tua cartella Musica di Nextcloud o qualsiasi server compatibile WebDAV."
+            "value" : "Collega VELORA a una cartella musicale WebDAV: la tua cartella Musica di Nextcloud o qualsiasi server compatibile WebDAV."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChordをWebDAVの音楽フォルダーに接続します — NextcloudのMusicフォルダーや、WebDAVに対応した任意のサーバーを使えます。"
+            "value" : "VELORAをWebDAVの音楽フォルダーに接続します — NextcloudのMusicフォルダーや、WebDAVに対応した任意のサーバーを使えます。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wskaż BitChord folder z muzyką WebDAV – katalog Muzyka w Nextcloud lub dowolny serwer obsługujący WebDAV."
+            "value" : "Wskaż VELORA folder z muzyką WebDAV – katalog Muzyka w Nextcloud lub dowolny serwer obsługujący WebDAV."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecte o BitChord a uma pasta de música WebDAV: seu diretório de Música do Nextcloud ou qualquer servidor compatível com WebDAV."
+            "value" : "Conecte o VELORA a uma pasta de música WebDAV: seu diretório de Música do Nextcloud ou qualquer servidor compatível com WebDAV."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Укажите BitChord музыкальную папку WebDAV — каталог «Музыка» в Nextcloud или любой сервер с поддержкой WebDAV."
+            "value" : "Укажите VELORA музыкальную папку WebDAV — каталог «Музыка» в Nextcloud или любой сервер с поддержкой WebDAV."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เชื่อม BitChord กับโฟลเดอร์เพลง WebDAV — ไดเรกทอรีเพลงใน Nextcloud ของคุณหรือเซิร์ฟเวอร์ใดก็ได้ที่รองรับ WebDAV"
+            "value" : "เชื่อม VELORA กับโฟลเดอร์เพลง WebDAV — ไดเรกทอรีเพลงใน Nextcloud ของคุณหรือเซิร์ฟเวอร์ใดก็ได้ที่รองรับ WebDAV"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord'u bir WebDAV müzik klasörüne yönlendir — Nextcloud Müzik dizinin ya da WebDAV destekleyen herhangi bir sunucu."
+            "value" : "VELORA'u bir WebDAV müzik klasörüne yönlendir — Nextcloud Müzik dizinin ya da WebDAV destekleyen herhangi bir sunucu."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trỏ BitChord tới thư mục nhạc WebDAV — thư mục Music trên Nextcloud của bạn hoặc bất kỳ máy chủ nào hỗ trợ WebDAV."
+            "value" : "Trỏ VELORA tới thư mục nhạc WebDAV — thư mục Music trên Nextcloud của bạn hoặc bất kỳ máy chủ nào hỗ trợ WebDAV."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将 BitChord 指向一个 WebDAV 音乐文件夹 — 你的 Nextcloud 音乐目录或任何支持 WebDAV 的服务器。"
+            "value" : "将 VELORA 指向一个 WebDAV 音乐文件夹 — 你的 Nextcloud 音乐目录或任何支持 WebDAV 的服务器。"
           }
         }
       }
@@ -102550,97 +102550,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord öffnen"
+            "value" : "VELORA öffnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord"
+            "value" : "Open VELORA"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir BitChord"
+            "value" : "Abrir VELORA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir BitChord"
+            "value" : "Ouvrir VELORA"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פתיחת BitChord"
+            "value" : "פתיחת VELORA"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord खोलें"
+            "value" : "VELORA खोलें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka BitChord"
+            "value" : "Buka VELORA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri BitChord"
+            "value" : "Apri VELORA"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChordを開く"
+            "value" : "VELORAを開く"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open BitChord"
+            "value" : "Open VELORA"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir BitChord"
+            "value" : "Abrir VELORA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть BitChord"
+            "value" : "Открыть VELORA"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิด BitChord"
+            "value" : "เปิด VELORA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord'u Aç"
+            "value" : "VELORA'u Aç"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở BitChord"
+            "value" : "Mở VELORA"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 BitChord"
+            "value" : "打开 VELORA"
           }
         }
       }
@@ -104755,7 +104755,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BitChord Replay của bạn"
+            "value" : "VELORA Replay của bạn"
           }
         },
         "zh-Hans" : {
