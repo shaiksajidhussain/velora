@@ -12,7 +12,7 @@ struct LaunchSplash: View {
     @MainActor private static var played = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var visible = !LaunchSplash.played
+    @State private var visible = !LaunchSplash.played && !LaunchSplash.uiTesting
     @State private var glow = false
     @State private var ring: CGFloat = 0
     @State private var sweep = false
@@ -21,6 +21,15 @@ struct LaunchSplash: View {
     @State private var leaving = false
 
     private static let background = Color("LaunchBackground")
+
+    /// UI tests measure the first frames of the app itself; the mark would sit over them.
+    private static var uiTesting: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-uitesting")
+        #else
+        false
+        #endif
+    }
     private static let violet = Color(red: 0.84, green: 0.45, blue: 0.93)
     private static let magenta = Color(red: 0.75, green: 0.25, blue: 0.62)
 

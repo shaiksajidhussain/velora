@@ -465,13 +465,16 @@ struct LiquidSheen<S: Shape>: ViewModifier {
     var strength: Double = 1
     /// Offsets the cycle, so neighbouring cards don't flash in unison.
     var phase: Double = 0
+    /// False draws the still highlight only: shelves sweep their lead card and keep the rest
+    /// still, so a scrolling row doesn't run a repeating animation per card.
+    var moving = true
 
     @Environment(\.effectiveMotion) private var motion
     @Environment(\.colorScheme) private var colorScheme
     @State private var swept = false
     @State private var turned = false
 
-    private var animate: Bool { motion != .off && !PowerState.shared.lowPower }
+    private var animate: Bool { moving && motion != .off && !PowerState.shared.lowPower }
 
     func body(content: Content) -> some View {
         content.overlay {
@@ -555,8 +558,8 @@ struct ChromeRim<S: Shape>: ViewModifier {
 
 extension View {
     /// A moving glass reflection over the view, clipped to `shape`.
-    func liquidSheen(in shape: some Shape, strength: Double = 1, phase: Double = 0) -> some View {
-        modifier(LiquidSheen(shape: shape, strength: strength, phase: phase))
+    func liquidSheen(in shape: some Shape, strength: Double = 1, phase: Double = 0, moving: Bool = true) -> some View {
+        modifier(LiquidSheen(shape: shape, strength: strength, phase: phase, moving: moving))
     }
 
     /// A polished chrome rim round `shape`.

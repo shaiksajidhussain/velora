@@ -196,7 +196,7 @@ struct ExperienceShelfCard: View {
             .padding(6)
             .frame(width: w, alignment: .leading)
             .glassSurface(in: shape)
-            .liquidSheen(in: shape, strength: 0.8, phase: Double(position) * 0.13)
+            .liquidSheen(in: shape, strength: 0.8, phase: Double(position) * 0.13, moving: position == 0)
         case .auroraFlow:
             VStack(alignment: .leading, spacing: 10) {
                 ArtTile(item: item, width: w, height: w, shape: RoundedRectangle(cornerRadius: 26, style: .continuous))

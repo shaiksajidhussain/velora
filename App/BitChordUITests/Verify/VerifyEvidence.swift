@@ -14,9 +14,16 @@ extension XCTestCase {
     /// The app as a user starts it for a verification drive: `-uitesting` gives an empty queue, and
     /// `arguments` adds a demo mode or deep open (the screens under `Features/` read them, mostly in
     /// `*DebugLaunch.swift` and `*DemoService.swift`).
+    /// The default look, pinned in the launch-argument domain (not saved): these checks measure the
+    /// original player and screens, and a look left saved on the simulator must not change them.
+    static let defaultAppearance = [
+        "-appearance.theme", "system", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "signature",
+        "-appearance.playerStyle", "cinematic", "-appearance.libraryAppearance", "standard", "-appearance.glassIntensity", "standard",
+    ]
+
     func launchForVerify(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uitesting"] + arguments
+        app.launchArguments = ["-uitesting"] + Self.defaultAppearance + arguments
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "the app did not come to the front")
         return app

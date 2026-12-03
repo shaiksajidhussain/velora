@@ -248,7 +248,7 @@ struct LibraryGridShelf<Leading: View>: View {
                                     .padding(6)
                                     .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                                     .liquidSheen(in: RoundedRectangle(cornerRadius: 22, style: .continuous), strength: 0.7,
-                                                 phase: Double(position) * 0.13)
+                                                 phase: Double(position) * 0.13, moving: position == 0)
                             } else if layout == .posterWall {
                                 // Poster Wall: tall one-sheets.
                                 card(item, width: 124, aspect: 2.0 / 3, corner: 6)
