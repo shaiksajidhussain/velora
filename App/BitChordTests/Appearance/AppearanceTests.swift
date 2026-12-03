@@ -81,4 +81,27 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertFalse(store.livingCover)
         XCTAssertTrue(AppearanceStore(defaults: UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!).livingLyrics)
     }
+
+    /// The global background persists and resets; only the moving ones replace the pages' canvas.
+    @MainActor
+    func testGlobalBackgroundPersistsAndOnlyMovingOnesAreGlobal() {
+        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        let store = AppearanceStore(defaults: defaults)
+        XCTAssertEqual(store.background, .themeCanvas)
+        XCTAssertFalse(AppBackground.themeCanvas.isGlobal)
+        store.background = .livingAurora
+        XCTAssertEqual(AppearanceStore(defaults: defaults).background, .livingAurora)
+        XCTAssertTrue(AppBackground.livingAurora.isGlobal)
+        store.reset()
+        XCTAssertEqual(AppearanceStore(defaults: defaults).background, .themeCanvas)
+    }
+
+    /// Tokens follow the glass setting: richer glass, a more translucent card and stronger tint.
+    func testTokensFollowTheGlassSetting() {
+        let theme = AppearanceTheme.resolve(.midnight, systemIsDark: true)
+        XCTAssertEqual(AppearanceTokens(theme: theme, glass: .reduced).glassTint, 0)
+        XCTAssertLessThan(AppearanceTokens(theme: theme, glass: .standard).glassTint,
+                          AppearanceTokens(theme: theme, glass: .rich).glassTint)
+        XCTAssertEqual(AppearanceTokens(theme: theme, glass: .standard).corner, Space.cardCorner)
+    }
 }

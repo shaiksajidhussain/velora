@@ -25,6 +25,16 @@ struct AppearanceHubScreen: View {
                 link("Visual presets", appearance.visualPreset.title, "sparkles", "appearance.presets") { VisualPresetGalleryScreen() }
             }
             Section {
+                Picker("Background", selection: $appearance.background.animation(Motion.expand)) {
+                    ForEach(AppBackground.allCases) { Text($0.title).tag($0) }
+                }
+                .accessibilityIdentifier("appearance.background")
+            } header: {
+                Text("Background")
+            } footer: {
+                Text(appearance.background.summary + " Moving backgrounds hold still with Reduce Motion, Motion off or Low Power Mode, and pause in the background.")
+            }
+            Section {
                 Toggle("Layout colours", isOn: $appearance.layoutColors.animation(Motion.expand))
                     .accessibilityIdentifier("appearance.layoutColors")
             } footer: {

@@ -12,9 +12,11 @@ struct LivingAurora: View {
 
     @Environment(\.effectiveMotion) private var motion
     @Environment(\.scenePhase) private var scenePhase
+    private var power: PowerState { .shared }
 
     var body: some View {
-        let animate = motion != .off && scenePhase == .active
+        // Still while the scene is inactive or hidden, under Reduce Motion / Motion off, and in Low Power Mode.
+        let animate = motion != .off && scenePhase == .active && !power.lowPower
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animate)) { context in
             let t = animate ? context.date.timeIntervalSinceReferenceDate * 0.12 * energy * max(motion.amount, 0.3) : 0
             field(t)

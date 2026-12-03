@@ -26,6 +26,7 @@ final class AppearanceStore {
         static let livingLyrics = "appearance.livingLyrics"
         static let adaptiveBackgrounds = "appearance.adaptiveBackgrounds"
         static let layoutColors = "appearance.layoutColors"
+        static let background = "appearance.background"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -48,6 +49,8 @@ final class AppearanceStore {
     /// Home and Library layouts draw in their own designed colours and scheme instead of the theme's.
     /// Off by default: every layout follows the theme unless the person opts in.
     var layoutColors: Bool { didSet { save(layoutColors, Key.layoutColors) } }
+    /// The background behind every tab (AppearanceEngine).
+    var background: AppBackground { didSet { save(background.rawValue, Key.background) } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -71,6 +74,7 @@ final class AppearanceStore {
         livingLyrics = flag(Key.livingLyrics, true)
         adaptiveBackgrounds = flag(Key.adaptiveBackgrounds, true)
         layoutColors = flag(Key.layoutColors, false)
+        background = read(Key.background, AppBackground.themeCanvas)
     }
 
     private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
@@ -95,6 +99,7 @@ final class AppearanceStore {
         livingLyrics = true
         adaptiveBackgrounds = true
         layoutColors = false
+        background = .themeCanvas
     }
 }
 
@@ -106,12 +111,14 @@ extension View {
     ///
     /// Applied straight onto the view rather than through a wrapper view: an extra container at
     /// the root left the first tabs a frame behind a Light/Dark switch (ThemeWiringTests).
-    func appearanceRoot(_ appearance: AppearanceStore, fallback: ColorScheme?, pinned: Bool = true) -> some View {
+    /// `window: true` (the app's window only) lets a global background show behind the pages.
+    func appearanceRoot(_ appearance: AppearanceStore, fallback: ColorScheme?, pinned: Bool = true, window: Bool = false) -> some View {
         let theme = appearance.resolvedTheme
         return self
             .environment(\.appearanceTheme, theme)
             .environment(\.glassIntensity, appearance.glassIntensity)
             .environment(\.motionIntensity, appearance.motionIntensity)
+            .environment(\.globalBackgroundActive, window && appearance.background.isGlobal)
             .tint(theme.accentColor)
             .environment(appearance)
             .preferredColorScheme(pinned ? theme.colorScheme(fallback: fallback) : nil)

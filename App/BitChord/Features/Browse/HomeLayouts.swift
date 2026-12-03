@@ -64,10 +64,12 @@ struct HomeStyleBackdrop: View {
     let heroArt: String?
     @Environment(\.appearanceTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.globalBackgroundActive) private var global
 
     var body: some View {
         ZStack {
-            style.canvas
+            // Over a global background a theme-following layout keeps the background showing.
+            global && style.followsTheme ? Color.clear : style.canvas
             // Light themes take the artwork light at a lower strength, so dark text stays legible.
             Group {
                 switch style {

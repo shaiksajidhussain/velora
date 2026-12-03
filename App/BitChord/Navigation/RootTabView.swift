@@ -175,6 +175,12 @@ struct TabStack: View {
         // Only with Layout colours on: the Home or Library layout's designed scheme, navigation bar
         // included; pages pushed from it keep the window's. Off (the default) pins nothing.
         .modifier(LayoutScheme(scheme: layoutScheme))
+        // The global background, behind the stack (the tab view's own container is opaque and cannot
+        // be cleared on iOS). Its motion is a function of the clock, not of when it appeared, so each
+        // tab's copy shows the same frame at the same moment and switching tabs looks continuous.
+        .background {
+            if AppearanceStore.shared.background.isGlobal { GlobalBackdrop(background: AppearanceStore.shared.background) }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomAccessory(tab: tab)
         }

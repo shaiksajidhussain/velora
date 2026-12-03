@@ -244,11 +244,12 @@ private struct LibraryBackdrop: View {
     let layout: LibraryAppearance
     @Environment(\.appearanceTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.globalBackgroundActive) private var global
 
     var body: some View {
         let owns = layout.scheme != nil
         let base = owns ? RGB(hex: layout == .mosaicFlow ? 0x050505 : 0x050814).color
-            : (theme.id == .system ? Color(uiColor: .systemBackground) : theme.canvasColor)
+            : global ? Color.clear : (theme.id == .system ? Color(uiColor: .systemBackground) : theme.canvasColor)
         Group {
             switch layout {
             case .standard: Color.clear

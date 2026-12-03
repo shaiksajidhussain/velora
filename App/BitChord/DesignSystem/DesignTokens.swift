@@ -175,14 +175,31 @@ struct GlassIconButton: View {
 /// Library layouts) draws over this.
 private struct ThemedCanvas: ViewModifier {
     @Environment(\.appearanceTheme) private var theme
+    @Environment(\.globalBackgroundActive) private var global
 
     /// One structure whatever the theme: switching branches here changed the page's identity and
-    /// rebuilt the navigation stack under a theme change.
+    /// rebuilt the navigation stack under a theme change. Over a global background the page is clear.
     func body(content: Content) -> some View {
         let system = theme.id == .system
         content
-            .scrollContentBackground(system ? .automatic : .hidden)
-            .background { (system ? Color(uiColor: .systemBackground) : theme.canvasColor).ignoresSafeArea() }
+            .scrollContentBackground(system && !global ? .automatic : .hidden)
+            .background { (global ? Color.clear : system ? Color(uiColor: .systemBackground) : theme.canvasColor).ignoresSafeArea() }
+            .modifier(ClearNavigationContainer(active: global))
+    }
+}
+
+/// Clears the navigation stack's own opaque container so the global background below the tab view
+/// shows through (iOS 18+). Applied only while a global background is on: a page-drawn container
+/// background otherwise sways the glass bars' style (see HomeStyleBackdrop).
+private struct ClearNavigationContainer: ViewModifier {
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        if active, #available(iOS 18.0, *) {
+            content.containerBackground(Color.clear, for: .navigation)
+        } else {
+            content
+        }
     }
 }
 
