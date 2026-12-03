@@ -118,22 +118,22 @@ struct AppearanceTheme: Equatable, Sendable {
             let base = RGB(artwork.background)
             return AppearanceTheme(id: .adaptive, scheme: .dark, canvas: base.scaled(0.55),
                                    elevated: base.scaled(0.9, lift: 0.04), accent: RGB(artwork.accent))
-        case .midnight: return dark(.midnight, 0x060B18, 0x101A33, 0x7AA7FF)
         case .amethyst: return dark(.amethyst, 0x0D0716, 0x1B112B, 0xBF94FF)
         case .crimson: return dark(.crimson, 0x120609, 0x241017, 0xFF4D6D)
         case .ocean: return dark(.ocean, 0x03121A, 0x0B2331, 0x3FD0E0)
         case .emerald: return dark(.emerald, 0x04120C, 0x0C231A, 0x4ADE9A)
-        case .frost: return light(.frost, 0xEDF2F6, 0xFFFFFF, 0x2F6FB0)
-        case .sunset: return dark(.sunset, 0x170A0A, 0x2A1514, 0xFF7A59)
-        case .obsidian: return dark(.obsidian, 0x0B0B0B, 0x1A1A1C, 0xC9C9D1)
         // The Phase 3 experiences' themes.
-        case .pureLiquid: return dark(.pureLiquid, 0x080B10, 0x151B25, 0x9ED8FF)
         case .auroraFlow: return dark(.auroraFlow, 0x060914, 0x111A30, 0x6EE7B7)
-        case .livingCinema: return dark(.livingCinema, 0x0C0906, 0x1D1711, 0xF5C46B)
-        case .liquidChrome: return dark(.liquidChrome, 0x131518, 0x22252B, 0xB8C7DA)
-        case .nebulaGlass: return dark(.nebulaGlass, 0x0A0616, 0x1B1131, 0xF472B6)
-        case .liquidEmerald: return dark(.liquidEmerald, 0x021713, 0x0A2C25, 0x2DD4BF)
-        case .spatialGlass: return light(.spatialGlass, 0xE8EBF2, 0xFFFFFF, 0x5E5CE6)
+        // Phase 4's minimal themes: still colours, the accent at 4.5:1 or better on its canvas.
+        case .porcelain: return light(.porcelain, 0xFAFAF8, 0xFFFFFF, 0x2B4C7E)
+        case .carbon: return dark(.carbon, 0x111214, 0x1C1D20, 0xFF7A45)
+        case .softSage: return light(.softSage, 0xF1F4EF, 0xFFFFFF, 0x4A7354)
+        case .sandstone: return light(.sandstone, 0xF4EEE6, 0xFFFCF7, 0x8A5432)
+        case .nordic: return light(.nordic, 0xEEF1F4, 0xFFFFFF, 0x3B6E91)
+        case .midnightInk: return dark(.midnightInk, 0x0B1020, 0x151B2E, 0x8FB3FF)
+        case .roseQuartz: return light(.roseQuartz, 0xF8EFF0, 0xFFFFFF, 0xA04862)
+        case .espresso: return dark(.espresso, 0x17110D, 0x241B15, 0xD9A066)
+        case .titanium: return dark(.titanium, 0x1D1F22, 0x2A2D31, 0xC8D1DC)
         case .custom:
             var t = dark
             t.id = .custom

@@ -1,102 +1,117 @@
 import SwiftUI
 
-// The seven Experience Packs (Phase 3.5): each sets a theme, a background, a Home, Library and player
-// layout and the glass budget together, as one designed look. A pack is only a
-// starting point: every part can still be changed on its own afterwards, and the pack then shows as
-// "customised". Nothing here touches playback, accounts or the network.
+// The seven Experience Packs (Phase 4): each sets a theme, a background, the Home, Library and player
+// layouts and the glass budget together, as one designed look. A pack is only a starting point:
+// every part can still be changed on its own afterwards, and the pack then shows as "customised".
+// No pack relies on motion: every background and layout here is still. Nothing here touches
+// playback, accounts or the network. A pack saved by Phase 3 (its seven were retired) reads as none;
+// the choices it had set are kept as they are.
 
 enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
-    case pureLiquid, auroraFlow, livingCinema, liquidChrome, nebulaGlass, liquidEmerald, spatialGlass
+    case essential, oled, editorial, cinema, studio, liquid, soft
 
     var id: String { rawValue }
 
+    /// The recommended, most battery-efficient pack.
+    static let recommended = ExperiencePack.essential
+
     var title: String {
         switch self {
-        case .pureLiquid: "Pure Liquid"
-        case .auroraFlow: "Aurora Flow"
-        case .livingCinema: "Living Cinema"
-        case .liquidChrome: "Liquid Chrome"
-        case .nebulaGlass: "Nebula Glass"
-        case .liquidEmerald: "Liquid Emerald"
-        case .spatialGlass: "Spatial Glass"
+        case .essential: "Essential"
+        case .oled: "OLED"
+        case .editorial: "Editorial"
+        case .cinema: "Cinema"
+        case .studio: "Studio"
+        case .liquid: "Liquid"
+        case .soft: "Soft"
         }
     }
 
     var concept: String {
         switch self {
-        case .pureLiquid: "Clear glass and soft reflections over cool satin."
-        case .auroraFlow: "Everything floats on aurora light in violet, blue and green."
-        case .livingCinema: "The artwork is the screen: posters, full-bleed art and lyrics over it."
-        case .liquidChrome: "Polished steel, brushed metal and precise type."
-        case .nebulaGlass: "Round glass orbs of artwork in a pink and violet nebula."
-        case .liquidEmerald: "Deep jade water and tide lines."
-        case .spatialGlass: "Light, layered panes set in depth."
+        case .essential: "The plainest, lightest VELORA: your system's colours, solid surfaces, dense lists. Recommended for battery."
+        case .oled: "True black everywhere, for night listening and OLED screens."
+        case .editorial: "Type and whitespace, like a well-set magazine."
+        case .cinema: "Artwork large and edge to edge, in warm espresso tones."
+        case .studio: "Precise and technical, for listening closely."
+        case .liquid: "Glass surfaces on still midnight satin."
+        case .soft: "Calm, light and people-first."
         }
     }
 
-    var symbol: String { home.symbol }
+    var symbol: String {
+        switch self {
+        case .essential: "leaf"
+        case .oled: "circle.fill"
+        case .editorial: "newspaper"
+        case .cinema: "film"
+        case .studio: "dial.medium"
+        case .liquid: "drop"
+        case .soft: "cloud"
+        }
+    }
 
     var theme: ThemeID {
         switch self {
-        case .pureLiquid: .pureLiquid
-        case .auroraFlow: .auroraFlow
-        case .livingCinema: .livingCinema
-        case .liquidChrome: .liquidChrome
-        case .nebulaGlass: .nebulaGlass
-        case .liquidEmerald: .liquidEmerald
-        case .spatialGlass: .spatialGlass
+        case .essential: .system
+        case .oled: .oled
+        case .editorial: .porcelain
+        case .cinema: .espresso
+        case .studio: .carbon
+        case .liquid: .midnightInk
+        case .soft: .softSage
         }
     }
 
     var background: AppBackground {
         switch self {
-        // Phase 4: still backgrounds only. The themes carry each pack's colour.
-        case .pureLiquid: .silk
-        case .livingCinema: .artworkAdaptive
-        case .liquidChrome: .liquidMetal
-        case .auroraFlow, .nebulaGlass, .liquidEmerald, .spatialGlass: .themeCanvas
+        case .essential, .editorial, .soft: .themeCanvas
+        case .oled: .pureBlack
+        case .cinema: .artworkAdaptive
+        case .studio: .liquidMetal
+        case .liquid: .silk
         }
     }
 
     var home: HomeStyle {
         switch self {
-        case .pureLiquid: .pureLiquid
-        case .auroraFlow: .auroraFlow
-        case .livingCinema: .livingCinema
-        case .liquidChrome: .liquidChrome
-        case .nebulaGlass: .nebulaGlass
-        case .liquidEmerald: .liquidEmerald
-        case .spatialGlass: .spatialGlass
+        case .essential: .compactDaily
+        case .oled: .signature
+        case .editorial: .editorialStudio
+        case .cinema: .coverStories
+        case .studio: .modularBento
+        case .liquid: .coverflow
+        case .soft: .artistFirst
         }
     }
 
     var player: PlayerStyle {
         switch self {
-        case .pureLiquid: .pureLiquid
-        case .auroraFlow: .auroraFlow
-        case .livingCinema: .livingCinema
-        case .liquidChrome: .liquidChrome
-        case .nebulaGlass: .nebulaGlass
-        case .liquidEmerald: .liquidEmerald
-        case .spatialGlass: .spatialGlass
+        case .essential: .classic
+        case .oled: .essentialOLED
+        case .editorial: .typographyFirst
+        case .cinema: .fullBleed
+        case .studio: .hiFiStudio
+        case .liquid: .glass
+        case .soft: .lyricsFirst
         }
     }
 
     var library: LibraryAppearance {
         switch self {
-        case .pureLiquid, .liquidChrome: .liquidGlass
-        case .auroraFlow, .nebulaGlass: .auroraGlass
-        case .livingCinema: .posterWall
-        case .liquidEmerald: .mosaicFlow
-        case .spatialGlass: .index
+        case .essential, .studio: .standard
+        case .oled, .editorial: .index
+        case .cinema: .posterWall
+        case .liquid: .liquidGlass
+        case .soft: .mosaicFlow
         }
     }
 
     var glass: GlassIntensity {
         switch self {
-        case .pureLiquid, .spatialGlass, .nebulaGlass: .rich
-        case .livingCinema: .reduced
-        default: .standard
+        case .essential, .oled, .cinema: .reduced
+        case .liquid: .rich
+        case .editorial, .studio, .soft: .standard
         }
     }
 

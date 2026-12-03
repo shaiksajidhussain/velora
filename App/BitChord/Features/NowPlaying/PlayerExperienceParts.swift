@@ -1,121 +1,177 @@
 import BitChordCore
-import Lyrics
+import PlaybackPolicy
 import SwiftUI
 
-// What the seven Phase 3 player layouts add around the one player: the treatment of the cover
-// (inside its clip), a decoration behind it, and Living Cinema's large synced lyrics. All of it is
-// still (Phase 4): nothing here moves on a clock, and nothing reads the audio.
+// What fills the rest of the artwork's slot in the layouts that draw the cover smaller than the
+// slot, or over the banner: Typography First's large type, Hi-Fi Studio's panel, Full Bleed's title.
+// All of it is still apart from the studio clock, which ticks once a second while the song plays.
+// The panel shows only what the player measured on this item; nothing here analyses the audio.
 
-/// Inside the sleeve's clip: reflections for Pure Liquid and Liquid Chrome, the tide line for Liquid Emerald.
-struct SleeveSurface: ViewModifier {
+/// Drawn over the sleeve's slot (the card's place in the layout), above the banner.
+struct PlayerSlotFill: View {
     let style: PlayerStyle
+    let song: Song
+    /// The slot's side.
+    let side: CGFloat
 
-    func body(content: Content) -> some View {
+    var body: some View {
         switch style {
-        case .pureLiquid:
-            content.liquidSheen(in: Rectangle(), strength: 0.7)
-        case .liquidChrome:
-            content.liquidSheen(in: Rectangle(), strength: 0.45)
-        case .liquidEmerald:
-            content.mask(TideShape(phase: 0, amplitude: 9, depth: 0.88))
+        case .typographyFirst:
+            TypographyFill(song: song, side: side)
+        case .hiFiStudio:
+            StudioPanel(side: side)
+        case _ where style.titleOverArtwork:
+            FullBleedTitle(song: song)
         default:
-            content
+            EmptyView()
         }
     }
 }
 
-/// Behind the cover, sized to it: the glass slab, aurora glow, chrome ring, glass orb, water or panes.
-struct PlayerSleeveDecoration: View {
-    let style: PlayerStyle
-    /// The cover's drawn side.
+/// Typography First: the cover sits small top-left; the title, set large, fills the slot under it.
+/// The credits row below keeps every action, so this type is decoration for VoiceOver.
+private struct TypographyFill: View {
+    let song: Song
     let side: CGFloat
-    let accent: Color
 
     var body: some View {
-        Group {
-            switch style {
-            case .pureLiquid:
-                let slab = RoundedRectangle(cornerRadius: 40, style: .continuous)
-                Color.clear
-                    .frame(width: side + 32, height: side + 32)
-                    .glassSurface(in: slab, tint: .white.opacity(0.06))
-                    .liquidSheen(in: slab)
-            case .auroraFlow:
-                LivingAurora(colors: [accent, RGB(hex: 0x8B5CF6).color, RGB(hex: 0x38BDF8).color, RGB(hex: 0x22D3A6).color])
-                .frame(width: side * 1.25, height: side * 1.25)
-                .clipShape(Circle())
-                .blur(radius: 40)
-            case .liquidChrome:
-                let ring = RoundedRectangle(cornerRadius: 26, style: .continuous)
-                Color.clear
-                    .frame(width: side + 20, height: side + 20)
-                    .chromeRim(in: ring, width: 5)
-                    .shadow(color: .black.opacity(0.5), radius: 18, y: 10)
-            case .nebulaGlass:
-                Circle().fill(.clear).frame(width: side + 36, height: side + 36)
-                    .glassSurface(in: Circle(), tint: accent.opacity(0.12))
-                    .shadow(color: accent.opacity(0.45), radius: 30)
-            case .liquidEmerald:
-                TideShape(phase: 0, amplitude: 7, depth: 0.0)
-                    .fill(LinearGradient(colors: [accent.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom))
-                    .frame(width: side * 1.3, height: side * 0.4)
-                    .offset(y: side * 0.42)
-            case .spatialGlass:
-                ZStack {
-                    ForEach(0..<2, id: \.self) { i in
-                        RoundedRectangle(cornerRadius: 30, style: .continuous)
-                            .fill(.clear)
-                            .frame(width: side * 0.9, height: side * 0.9)
-                            .glassSurface(in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-                            .rotation3DEffect(.degrees(i == 0 ? 20 : -20), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
-                            .offset(x: i == 0 ? -side * 0.32 : side * 0.32, y: -12)
-                            .opacity(0.8)
-                    }
-                }
-            default:
-                EmptyView()
+        let cover = side * PlayerStyle.typographyFirst.sleeveScale
+        ZStack(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("NOW PLAYING")
+                    .font(.system(size: 11, weight: .semibold))
+                    .tracking(2)
+                    .foregroundStyle(.white.opacity(0.55))
+                Rectangle().fill(.white.opacity(0.35)).frame(width: 28, height: 1)
             }
+            .padding(.leading, cover + 16)
+            .padding(.top, 4)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(song.title)
+                    .font(.system(size: 44, weight: .bold, design: .serif))
+                    .foregroundStyle(.white)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.5)
+                Text(song.artist)
+                    .font(.system(size: 20, weight: .regular, design: .serif).italic())
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .padding(.top, cover + 14)
         }
+        .frame(width: side, height: side)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
 
-/// Living Cinema's lyrics: the line being sung and the next, large over the artwork. Drawn only
-/// for synced lyrics, from their own timings (with the lyrics offset setting); nothing otherwise.
-struct CinemaLyrics: View {
-    let session: LyricsSession
-    @Environment(PlayerController.self) private var player
-    @Environment(AppSettings.self) private var settings
+/// Full Bleed: the title large at the banner's foot.
+private struct FullBleedTitle: View {
+    let song: Song
 
     var body: some View {
-        let lines = session.lines ?? []
-        if settings.syncedLyrics, PlayerLyricLine.isSynced(lines) {
-            TimelineView(.periodic(from: .now, by: 0.25)) { _ in
-                let position = Int(player.position * 1000) + settings.lyricsOffsetMs
-                let current = LyricFocus.activeRows(lines, positionMs: position).first
-                VStack(alignment: .leading, spacing: 6) {
-                    if let current, !lines[current].text.isEmpty {
-                        Text(lines[current].text)
-                            .font(.system(size: 26, weight: .bold))
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.6), radius: 10)
-                            .id(current)
-                            .transition(.opacity.combined(with: .move(edge: .bottom)))
-                        if current + 1 < lines.count {
-                            Text(lines[current + 1].text)
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.5))
-                                .id("next-\(current)")
-                        }
-                    }
-                }
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .animation(.easeInOut(duration: 0.35), value: current)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("nowPlaying.cinemaLyrics")
+        Text(song.title)
+            .font(.system(size: 38, weight: .heavy))
+            .foregroundStyle(.white)
+            .lineLimit(2)
+            .minimumScaleFactor(0.6)
+            .shadow(color: .black.opacity(0.55), radius: 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .padding(.bottom, 10)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Hi-Fi Studio: a large monospaced clock and the measured stream, under the cover.
+private struct StudioPanel: View {
+    let side: CGFloat
+
+    @Environment(PlayerController.self) private var player
+
+    var body: some View {
+        let cover = side * PlayerStyle.hiFiStudio.sleeveScale
+        VStack(alignment: .leading, spacing: 10) {
+            Spacer(minLength: 0)
+            clock
+            Rectangle().fill(.white.opacity(0.14)).frame(height: 1)
+            specs
         }
+        .frame(width: side, height: side - cover - 10, alignment: .bottom)
+        .frame(width: side, height: side, alignment: .bottom)
+        .allowsHitTesting(false)
+    }
+
+    @ViewBuilder private var clock: some View {
+        // Ticks once a second while playing; still when paused.
+        if player.isPlaying {
+            TimelineView(.periodic(from: .now, by: 1)) { _ in clockText }
+        } else {
+            clockText
+        }
+    }
+
+    private var clockText: some View {
+        let elapsed = PlayerTime.format(player.position)
+        let total = PlayerTime.format(player.duration)
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(elapsed)
+                .font(.system(size: 40, weight: .light, design: .monospaced))
+                .foregroundStyle(.white)
+            Text("/ \(total)")
+                .font(.system(size: 15, weight: .regular, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.5))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(elapsed) of \(total)")
+    }
+
+    private var specs: some View {
+        let stats = PlayerQuality.snapshot(player: player)
+        return HStack(alignment: .top, spacing: 0) {
+            cell("FORMAT", StudioFigures.format(stats?.mimeType))
+            cell("BITRATE", stats?.bitrateKbps.map { "\($0) kbps" })
+            cell("RATE", stats?.sampleRateHz.map(StudioFigures.rate))
+            cell("CH", stats?.channels.map(String.init))
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("nowPlaying.studioPanel")
+    }
+
+    private func cell(_ label: String, _ value: String?) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(label)
+                .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                .tracking(1.2)
+                .foregroundStyle(.white.opacity(0.45))
+            // "—" until the decoder has reported on this item: never a guess.
+            Text(value ?? "—")
+                .font(.system(size: 13, weight: .medium, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.9))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// How the studio panel writes the measured figures.
+enum StudioFigures {
+    /// "audio/mp4a-latm" → "MP4A-LATM", "audio/opus" → "OPUS".
+    static func format(_ mimeType: String?) -> String? {
+        guard let mimeType, let slash = mimeType.firstIndex(of: "/") else { return nil }
+        let subtype = mimeType[mimeType.index(after: slash)...]
+        if subtype == "mp4a-latm" { return "AAC" }
+        if subtype == "raw" { return "PCM" }
+        return subtype.isEmpty ? nil : subtype.uppercased()
+    }
+
+    /// 44100 → "44.1 kHz", 48000 → "48 kHz".
+    static func rate(_ hertz: Int) -> String {
+        let khz = Double(hertz) / 1000
+        return khz == khz.rounded() ? "\(Int(khz)) kHz" : String(format: "%.1f kHz", locale: Locale(identifier: "en_US_POSIX"), khz)
     }
 }

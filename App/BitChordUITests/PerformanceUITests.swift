@@ -35,23 +35,23 @@ final class PerformanceUITests: XCTestCase {
     }
 
     func testHomeScrollSignatureStatic() {
-        scrollHome(["-appearance.theme", "midnight", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "signature"])
+        scrollHome(["-appearance.theme", "midnightInk", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "signature"])
     }
 
-    func testHomeScrollPureLiquid() {
-        scrollHome(["-appearance.theme", "pureLiquid", "-appearance.background", "silk", "-appearance.homeStyle", "pureLiquid"])
+    func testHomeScrollCoverflow() {
+        scrollHome(["-appearance.theme", "midnightInk", "-appearance.background", "silk", "-appearance.homeStyle", "coverflow"])
     }
 
-    func testHomeScrollAuroraFlow() {
-        scrollHome(["-appearance.theme", "auroraFlow", "-appearance.background", "livingAurora", "-appearance.homeStyle", "auroraFlow"])
+    func testHomeScrollBento() {
+        scrollHome(["-appearance.theme", "carbon", "-appearance.background", "liquidMetal", "-appearance.homeStyle", "modularBento"])
     }
 
-    func testHomeScrollLivingCinema() {
-        scrollHome(["-appearance.theme", "livingCinema", "-appearance.background", "artworkAdaptive", "-appearance.homeStyle", "livingCinema"])
+    func testHomeScrollCoverStories() {
+        scrollHome(["-appearance.theme", "espresso", "-appearance.background", "artworkAdaptive", "-appearance.homeStyle", "coverStories"])
     }
 
     func testLibraryScrollLiquidGlass() {
-        let app = launch(["-appearance.theme", "pureLiquid", "-appearance.background", "silk", "-appearance.libraryAppearance", "liquidGlass"])
+        let app = launch(["-appearance.theme", "midnightInk", "-appearance.background", "silk", "-appearance.libraryAppearance", "liquidGlass"])
         app.tabBars.firstMatch.buttons["Library"].tap()
         sleep(3)
         let scroll = app.scrollViews.firstMatch
@@ -61,12 +61,34 @@ final class PerformanceUITests: XCTestCase {
         }
     }
 
-    func testTabSwitchingWithAurora() {
-        let app = launch(["-appearance.theme", "auroraFlow", "-appearance.background", "livingAurora"])
+    func testTabSwitchingWithSilk() {
+        let app = launch(["-appearance.theme", "auroraFlow", "-appearance.background", "silk"])
         let tabs = app.tabBars.firstMatch.buttons
         measure(metrics: [XCTClockMetric(), XCTCPUMetric(application: app)], options: Self.options) {
             for i in [1, 2, 0] where tabs.count > i {
                 tabs.element(boundBy: i).tap()
+            }
+        }
+    }
+
+    /// Phase 4 memory: physical memory across repeated navigation (Home scroll, every tab, the
+    /// player opened and closed). Each iteration is five rounds; a leak shows as a steady rise.
+    func testNavigationMemoryGrowth() {
+        let app = launch(["-appearance.theme", "system", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "signature"])
+        let tabs = app.tabBars.firstMatch.buttons
+        let mini = app.descendants(matching: .any).matching(identifier: "miniPlayer").firstMatch
+        let options = XCTMeasureOptions()
+        options.iterationCount = 3
+        measure(metrics: [XCTMemoryMetric(application: app)], options: options) {
+            for _ in 0..<5 {
+                app.scrollViews.firstMatch.swipeUp(velocity: .fast)
+                app.scrollViews.firstMatch.swipeDown(velocity: .fast)
+                for i in [1, 2, 0] where tabs.count > i { tabs.element(boundBy: i).tap() }
+                if mini.waitForExistence(timeout: 3) {
+                    mini.tap()
+                    let close = app.buttons["nowPlaying.close"].firstMatch
+                    if close.waitForExistence(timeout: 5) { close.tap() }
+                }
             }
         }
     }
@@ -105,18 +127,18 @@ final class PerformanceUITests: XCTestCase {
     }
 
     func testPlayingCinematic() {
-        playing(["-appearance.theme", "midnight", "-appearance.background", "themeCanvas", "-appearance.playerStyle", "cinematic"])
+        playing(["-appearance.theme", "midnightInk", "-appearance.background", "themeCanvas", "-appearance.playerStyle", "cinematic"])
     }
 
     func testPlayingClassic() {
-        playing(["-appearance.theme", "midnight", "-appearance.background", "themeCanvas", "-appearance.playerStyle", "classic"])
+        playing(["-appearance.theme", "midnightInk", "-appearance.background", "themeCanvas", "-appearance.playerStyle", "classic"])
     }
 
-    func testPlayingNebula() {
-        playing(["-appearance.theme", "midnight", "-appearance.playerStyle", "nebulaGlass"])
+    func testPlayingGlass() {
+        playing(["-appearance.theme", "midnightInk", "-appearance.playerStyle", "glass"])
     }
 
     func testPlayingVinyl() {
-        playing(["-appearance.theme", "midnight", "-appearance.background", "themeCanvas", "-appearance.playerStyle", "vinyl"])
+        playing(["-appearance.theme", "midnightInk", "-appearance.background", "themeCanvas", "-appearance.playerStyle", "vinyl"])
     }
 }

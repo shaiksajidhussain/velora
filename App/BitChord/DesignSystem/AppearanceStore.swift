@@ -75,10 +75,21 @@ final class AppearanceStore {
             // bool(forKey:) also reads "YES"/"NO" from the launch-argument domain, which `as? Bool` does not.
             defaults.object(forKey: key) == nil ? fallback : defaults.bool(forKey: key)
         }
-        theme = read(Key.theme, ThemeID.system)
+        // A retired theme moves to its replacement, and is saved so.
+        let storedTheme = defaults.string(forKey: Key.theme)
+        let migratedTheme = ThemeID(stored: storedTheme)
+        theme = migratedTheme
+        if let storedTheme, storedTheme != migratedTheme.rawValue { defaults.set(migratedTheme.rawValue, forKey: Key.theme) }
         customAccent = defaults.string(forKey: Key.customAccent).flatMap(RGB.init(hexString:)) ?? AppearanceTheme.defaultAccent
-        homeStyle = read(Key.homeStyle, HomeStyle.default)
-        playerStyle = read(Key.playerStyle, PlayerStyle.default)
+        // Retired layouts move to their successor, and are saved so.
+        func migrated<T: RawRepresentable>(_ key: String, _ make: (String?) -> T) -> T where T.RawValue == String {
+            let raw = defaults.string(forKey: key)
+            let value = make(raw)
+            if let raw, raw != value.rawValue { defaults.set(value.rawValue, forKey: key) }
+            return value
+        }
+        homeStyle = migrated(Key.homeStyle, HomeStyle.init(stored:))
+        playerStyle = migrated(Key.playerStyle, PlayerStyle.init(stored:))
         libraryAppearance = read(Key.libraryAppearance, LibraryAppearance.standard)
         motionIntensity = read(Key.motionIntensity, MotionIntensity.balanced)
         glassIntensity = read(Key.glassIntensity, GlassIntensity.standard)

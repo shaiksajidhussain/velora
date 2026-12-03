@@ -4,10 +4,10 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // Phase 3: the originals preserved, the seven approved experiences added (Crimson Eclipse withdrawn).
-        XCTAssertEqual(ThemeID.allCases.count, 21)
-        XCTAssertEqual(HomeStyle.allCases.count, 15)
-        XCTAssertEqual(PlayerStyle.allCases.count, 19)
+        // Phase 4: the approved collection (20 themes, 10 Home and 10 player layouts).
+        XCTAssertEqual(ThemeID.allCases.count, 20)
+        XCTAssertEqual(HomeStyle.allCases.count, 10)
+        XCTAssertEqual(PlayerStyle.allCases.count, 10)
         XCTAssertEqual(LibraryAppearance.allCases.count, 6)
         XCTAssertEqual(AppBackground.allCases.count, 5)
         XCTAssertEqual(ExperiencePack.allCases.count, 7)
@@ -21,8 +21,8 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertFalse(system.isDark)
         XCTAssertNil(system.colorScheme(fallback: nil))
         XCTAssertEqual(system.colorScheme(fallback: .dark), .dark)
-        XCTAssertEqual(AppearanceTheme.resolve(.frost, systemIsDark: true).colorScheme(fallback: .dark), .light)
-        XCTAssertEqual(AppearanceTheme.resolve(.midnight, systemIsDark: false).colorScheme(fallback: .light), .dark)
+        XCTAssertEqual(AppearanceTheme.resolve(.nordic, systemIsDark: true).colorScheme(fallback: .dark), .light)
+        XCTAssertEqual(AppearanceTheme.resolve(.midnightInk, systemIsDark: false).colorScheme(fallback: .light), .dark)
     }
 
     func testCustomAccentAndHexRoundTrip() {
@@ -50,8 +50,8 @@ final class AppearanceThemeTests: XCTestCase {
     }
 
     /// Every layout follows the theme unless the person turns on Layout colours (Phase 3.0): no
-    /// layout pins a scheme by default; with the setting on, the designed-dark ones pin dark,
-    /// Editorial Bento light, and the theme-following ones (Signature, Native, Standard) still nothing.
+    /// layout pins a scheme by default; with the setting on, the designed-dark ones (Cinematic,
+    /// Mosaic Flow) pin dark, and every other Home layout still follows the theme.
     @MainActor
     func testLayoutsFollowTheThemeUnlessLayoutColoursIsOn() {
         let store = AppearanceStore.shared
@@ -65,7 +65,10 @@ final class AppearanceThemeTests: XCTestCase {
         for layout in LibraryAppearance.allCases { XCTAssertNil(layout.scheme, "\(layout)") }
         store.layoutColors = true
         XCTAssertEqual(HomeStyle.cinematic.scheme, .dark)
-        XCTAssertEqual(HomeStyle.editorialBento.scheme, .light)
+        XCTAssertEqual(HomeStyle.mosaicFlow.scheme, .dark)
+        for style in HomeStyle.allCases where style != .cinematic && style != .mosaicFlow {
+            XCTAssertNil(style.scheme, "\(style)")
+        }
         XCTAssertNil(HomeStyle.signature.scheme)
         XCTAssertNil(HomeStyle.nativeElegance.scheme)
         XCTAssertEqual(LibraryAppearance.auroraGlass.scheme, .dark)
@@ -100,7 +103,7 @@ final class AppearanceThemeTests: XCTestCase {
 
     /// Tokens follow the glass setting: richer glass, a more translucent card and stronger tint.
     func testTokensFollowTheGlassSetting() {
-        let theme = AppearanceTheme.resolve(.midnight, systemIsDark: true)
+        let theme = AppearanceTheme.resolve(.midnightInk, systemIsDark: true)
         XCTAssertEqual(AppearanceTokens(theme: theme, glass: .reduced).glassTint, 0)
         XCTAssertLessThan(AppearanceTokens(theme: theme, glass: .standard).glassTint,
                           AppearanceTokens(theme: theme, glass: .rich).glassTint)
@@ -125,8 +128,9 @@ final class AppearanceThemeTests: XCTestCase {
     func testOriginalsArePreserved() {
         XCTAssertEqual(HomeStyle.default, .signature)
         XCTAssertEqual(PlayerStyle.default, .cinematic)
-        XCTAssertEqual(Array(ThemeID.allCases.prefix(14)), [.system, .light, .dark, .oled, .adaptive, .midnight, .amethyst, .crimson, .ocean, .emerald, .frost, .sunset, .obsidian, .custom])
-        XCTAssertEqual(Array(PlayerStyle.allCases.prefix(12)).last, .mosaicFlow)
+        XCTAssertEqual(Array(ThemeID.allCases.prefix(10)), [.system, .light, .dark, .oled, .adaptive, .custom, .amethyst, .crimson, .ocean, .emerald])
+        XCTAssertEqual(Array(HomeStyle.allCases.prefix(4)), [.signature, .nativeElegance, .cinematic, .mosaicFlow])
+        XCTAssertEqual(Array(PlayerStyle.allCases.prefix(3)), [.cinematic, .classic, .vinyl])
         XCTAssertEqual(Array(LibraryAppearance.allCases.prefix(3)), [.standard, .auroraGlass, .mosaicFlow])
     }
 
@@ -202,24 +206,78 @@ final class AppearanceThemeTests: XCTestCase {
             XCTAssertEqual(reread.experience, pack)
             XCTAssertEqual(ExperiencePack.allCases.filter { $0.matches(store) }, [pack])
         }
-        ExperiencePack.livingCinema.apply(to: store)
+        ExperiencePack.cinema.apply(to: store)
         store.libraryAppearance = .index
-        XCTAssertFalse(ExperiencePack.livingCinema.matches(store))
-        XCTAssertEqual(store.homeStyle, .livingCinema)
-        XCTAssertEqual(store.playerStyle, .livingCinema)
+        XCTAssertFalse(ExperiencePack.cinema.matches(store))
+        XCTAssertEqual(store.homeStyle, .coverStories)
+        XCTAssertEqual(store.playerStyle, .fullBleed)
         XCTAssertEqual(store.background, .artworkAdaptive)
+        XCTAssertEqual(ExperiencePack.recommended, .essential)
+        // The recommended pack is the lightest: no global background, reduced glass.
+        XCTAssertEqual(ExperiencePack.essential.background, .themeCanvas)
+        XCTAssertEqual(ExperiencePack.essential.glass, .reduced)
     }
 
-    /// The experience layouts follow the theme by default; Spatial Glass is designed light.
+    /// Each player layout composes the player its own way: no two share the same set of choices.
     @MainActor
-    func testExperienceLayoutsFollowTheTheme() {
-        XCTAssertEqual(HomeStyle.spatialGlass.designScheme, .light)
-        XCTAssertEqual(HomeStyle.nebulaGlass.designScheme, .dark)
-        XCTAssertTrue(PlayerStyle.livingCinema.forcesFullBleed)
-        XCTAssertTrue(PlayerStyle.livingCinema.deckOnGlass)
-        XCTAssertTrue(PlayerStyle.livingCinema.showsCinemaLyrics)
-        // Phase 4: only Vinyl's record turns.
+    func testPlayerLayoutsAreStructurallyDistinct() {
+        let signatures = PlayerStyle.allCases.map { style in
+            "\(style.sleeveScale)|\(style.sleeveCorner(side: 300))|\(style.sleeveAnchor)|\(style.forcesFullBleed)|\(style.deckOnGlass)|"
+                + "\(style.deckCompact)|\(style.deckHairline)|\(style.drawsPaletteWash)|\(style.skipsMesh)|\(style.standsOnBlur)|"
+                + "\(style.spinsSleeve)|\(style.opensLyrics)|\(style.opensQueue)|\(style.titleOverArtwork)"
+        }
+        XCTAssertEqual(Set(signatures).count, PlayerStyle.allCases.count, signatures.joined(separator: "\n"))
+        // Only Vinyl's record turns; Lyrics First and Queue Focus open their pane.
         XCTAssertEqual(PlayerStyle.allCases.filter(\.spinsSleeve), [.vinyl])
+        XCTAssertEqual(PlayerStyle.allCases.filter(\.opensLyrics), [.lyricsFirst])
+        XCTAssertEqual(PlayerStyle.allCases.filter(\.opensQueue), [.queueFocus])
+        XCTAssertEqual(PlayerStyle.allCases.filter(\.skipsMesh), [.essentialOLED])
+    }
+
+    /// Phase 4 migration: every retired theme and layout reads as its nearest approved one and is
+    /// written back; unknown values fall back to the defaults.
+    @MainActor
+    func testRetiredThemesAndLayoutsMigrate() {
+        let themes: [(String, ThemeID)] = [
+            ("midnight", .midnightInk), ("pureLiquid", .midnightInk), ("obsidian", .carbon), ("liquidChrome", .titanium),
+            ("frost", .nordic), ("spatialGlass", .nordic), ("sunset", .crimson), ("livingCinema", .espresso),
+            ("nebulaGlass", .amethyst), ("liquidEmerald", .ocean), ("ocean", .ocean), ("nonsense", .system),
+        ]
+        let homes: [(String, HomeStyle)] = [
+            ("modernLuxury", .editorialStudio), ("editorialBento", .editorialStudio), ("livingCinema", .coverStories),
+            ("spatialGlass", .coverflow), ("futureGlass", .signature), ("cinematic", .cinematic), ("nonsense", .signature),
+        ]
+        let players: [(String, PlayerStyle)] = [
+            ("minimal", .essentialOLED), ("immersive", .fullBleed), ("livingCinema", .fullBleed), ("editorial", .typographyFirst),
+            ("lyricsFocus", .lyricsFirst), ("auroraGlass", .glass), ("waveform", .classic), ("vinyl", .vinyl), ("nonsense", .cinematic),
+        ]
+        for (stored, expected) in themes {
+            let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+            defaults.set(stored, forKey: AppearanceStore.Key.theme)
+            XCTAssertEqual(AppearanceStore(defaults: defaults).theme, expected, stored)
+            XCTAssertEqual(defaults.string(forKey: AppearanceStore.Key.theme), expected.rawValue, "\(stored) rewritten")
+        }
+        for (stored, expected) in homes {
+            let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+            defaults.set(stored, forKey: AppearanceStore.Key.homeStyle)
+            XCTAssertEqual(AppearanceStore(defaults: defaults).homeStyle, expected, stored)
+            XCTAssertEqual(defaults.string(forKey: AppearanceStore.Key.homeStyle), expected.rawValue, "\(stored) rewritten")
+        }
+        for (stored, expected) in players {
+            let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+            defaults.set(stored, forKey: AppearanceStore.Key.playerStyle)
+            XCTAssertEqual(AppearanceStore(defaults: defaults).playerStyle, expected, stored)
+            XCTAssertEqual(defaults.string(forKey: AppearanceStore.Key.playerStyle), expected.rawValue, "\(stored) rewritten")
+        }
+    }
+
+    /// The studio panel writes only measured figures, in a fixed form.
+    func testStudioFigures() {
+        XCTAssertEqual(StudioFigures.format("audio/mp4a-latm"), "AAC")
+        XCTAssertEqual(StudioFigures.format("audio/opus"), "OPUS")
+        XCTAssertNil(StudioFigures.format(nil))
+        XCTAssertEqual(StudioFigures.rate(44100), "44.1 kHz")
+        XCTAssertEqual(StudioFigures.rate(48000), "48 kHz")
     }
 
     /// Player Appearance's backdrop intensity persists, is clamped on read and resets.
@@ -246,6 +304,6 @@ final class AppearanceThemeTests: XCTestCase {
             XCTAssertLessThanOrEqual(abs(shift.height), room + 0.001, "\(style)")
             if style.sleeveScale == 1 { XCTAssertEqual(shift, .zero, "\(style)") }
         }
-        XCTAssertNotEqual(PlayerStyle.liquidChrome.sleeveShift(side: 300), .zero)
+        XCTAssertNotEqual(PlayerStyle.typographyFirst.sleeveShift(side: 300), .zero)
     }
 }

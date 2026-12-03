@@ -74,15 +74,11 @@ struct VisualStudioScreen: View {
             } footer: {
                 Text("Backgrounds are still: drawn once from your theme's colours (Artwork Adaptive: the playing cover's). None of them analyses the music.")
             }
-            Section("Motion and glass") {
-                Picker("Motion", selection: $appearance.motionIntensity) {
-                    ForEach(MotionIntensity.allCases) { Text($0.title).tag($0) }
+            Section {
+                NavigationLink { AppearanceHubScreen() } label: {
+                    Label("Motion, glass and lyrics", systemImage: "slider.horizontal.3")
                 }
-                Picker("Liquid Glass", selection: $appearance.glassIntensity) {
-                    ForEach(GlassIntensity.allCases) { Text($0.title).tag($0) }
-                }
-                Toggle("Living Lyrics", isOn: $appearance.livingLyrics)
-                Toggle("Layout colours", isOn: $appearance.layoutColors.animation(Motion.expand))
+                .accessibilityIdentifier("studio.more")
             }
         }
         .navigationTitle("Visual Studio")
@@ -135,6 +131,16 @@ struct ExperiencePackCard: View {
                 }
                 .frame(height: 110)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    if pack == .recommended {
+                        Text("Recommended")
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(theme.accentColor, in: Capsule())
+                            .foregroundStyle(theme.isDark ? .black : .white)
+                            .padding(8)
+                    }
+                }
                 .overlay {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .strokeBorder(selected ? theme.accentColor : Color.primary.opacity(0.1), lineWidth: selected ? 3 : 0.5)
@@ -211,69 +217,5 @@ struct BackgroundGalleryScreen: View {
         .navigationTitle("Backgrounds")
         .themedCanvas()
         .accessibilityIdentifier("screen.backgroundGallery")
-    }
-}
-
-// MARK: - Home gallery minis for the experience layouts
-
-/// A miniature hero for each Phase 3 Home layout, in its own visual language.
-struct ExperienceMiniHero: View {
-    let style: HomeStyle
-    let art: String?
-    let palette: ArtworkPalette
-    let w: CGFloat
-    @Environment(\.appearanceTheme) private var theme
-
-    var body: some View {
-        let accent = style.accent(in: theme)
-        switch style {
-        case .pureLiquid:
-            GalleryArt(art: art, palette: palette).frame(width: w - 12, height: w * 0.7)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .padding(6)
-                .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .liquidSheen(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        case .auroraFlow:
-            GalleryArt(art: art, palette: palette).frame(width: w, height: w * 0.62)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .background {
-                    LivingAurora(colors: [accent, RGB(hex: 0x8B5CF6).color, RGB(hex: 0x38BDF8).color])
-                        .clipShape(Capsule()).padding(-8).blur(radius: 12)
-                }
-        case .livingCinema:
-            GalleryArt(art: art, palette: palette).frame(width: w + 20, height: w * 1.05).offset(x: -10)
-                .overlay(alignment: .bottomLeading) {
-                    Text("NOW SHOWING").font(.system(size: 7, weight: .bold)).tracking(1).foregroundStyle(accent).padding(6)
-                }
-        case .liquidChrome:
-            GalleryArt(art: art, palette: palette).frame(width: w, height: w * 0.75)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .chromeRim(in: RoundedRectangle(cornerRadius: 10, style: .continuous), width: 2)
-        case .nebulaGlass:
-            GalleryArt(art: art, palette: palette).frame(width: w * 0.62, height: w * 0.62)
-                .clipShape(Circle())
-                .padding(5)
-                .glassSurface(in: Circle())
-                .shadow(color: accent.opacity(0.6), radius: 12)
-                .frame(maxWidth: .infinity)
-        case .liquidEmerald:
-            GalleryArt(art: art, palette: palette).frame(width: w, height: w * 0.8)
-                .clipShape(TideShape(phase: 0, amplitude: 5, depth: 0.85))
-        case .spatialGlass:
-            ZStack {
-                ForEach([2, 1, 0], id: \.self) { i in
-                    GalleryArt(art: art, palette: palette).frame(width: w * 0.5, height: w * 0.55)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .padding(3)
-                        .glassSurface(in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .scaleEffect(1 - CGFloat(i) * 0.12)
-                        .rotation3DEffect(.degrees(i == 0 ? 0 : (i == 1 ? -20 : 20)), axis: (x: 0, y: 1, z: 0))
-                        .offset(x: i == 0 ? 0 : (i == 1 ? -w * 0.24 : w * 0.24))
-                }
-            }
-            .frame(width: w, height: w * 0.62)
-        default:
-            EmptyView()
-        }
     }
 }

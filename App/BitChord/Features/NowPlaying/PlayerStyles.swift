@@ -2,71 +2,50 @@ import BitChordCore
 import SwiftUI
 import Theming
 
-// The Now Playing layouts (PlayerStyle).
+// The ten Now Playing layouts (PlayerStyle, Phase 4).
 //
-// The layouts restyle the one portrait player rather than replacing it: the artwork's shape and
-// size, the backdrop, the deck's surface and whether the cover goes full bleed. The player's
-// gestures, its dock transitions, the lyrics and queue panes and every control stay as they are,
-// so switching a layout never touches playback.
+// The layouts recompose the one portrait player rather than replacing it: the artwork's size, shape
+// and place in its slot, what fills the rest of the slot (large type, the studio panel), the
+// backdrop, and how the controls are set (full, compact, on glass, under a rule). The player's
+// gestures, its dock transitions, the lyrics and queue panes and every control stay as they are, so
+// switching a layout never touches playback.
 //
-// Every backdrop here is a still wash of the artwork's colours (Phase 4 retired the moving visual
-// presets). None of it is an official video or an analysis of the audio. The one thing that moves
-// is Vinyl's record, which turns while the song plays.
+// Every backdrop here is still. Nothing is an official video or an analysis of the audio: the
+// studio panel shows only what the player measured. The one thing that moves is Vinyl's record,
+// which turns only while the song plays on a visible player, and not in Low Power Mode or with
+// Reduce Motion (or the app's Motion setting) on.
 
 extension PlayerStyle {
     /// The artwork's corner on the card, given its side.
     func sleeveCorner(side: CGFloat) -> CGFloat {
         switch self {
-        case .vinyl, .auroraGlass, .nebulaGlass: side / 2
-        case .minimal, .editorial, .mosaicFlow: 2
-        case .glass, .spatialGlass: 26
-        case .aurora: 22
-        case .pureLiquid: 30
-        case .auroraFlow: 28
-        case .liquidEmerald: 20
-        case .liquidChrome: 16
+        case .vinyl: side / 2
+        case .essentialOLED, .typographyFirst: 2
+        case .hiFiStudio: 4
+        case .glass: 26
+        case .lyricsFirst, .queueFocus: 14
         default: 8
         }
     }
 
-    /// The artwork's scale on the card (Aurora makes the cover a small jewel).
+    /// The artwork's scale in its slot.
     var sleeveScale: CGFloat {
         switch self {
-        case .aurora: 0.6
-        case .minimal: 0.84
-        case .auroraGlass, .vinyl: 0.9
-        case .lyricsFocus: 0.72
-        case .waveform: 0.82
-        case .nebulaGlass: 0.78
-        case .pureLiquid, .auroraFlow, .spatialGlass: 0.86
-        case .liquidChrome, .liquidEmerald: 0.9
+        case .vinyl: 0.9
+        case .glass: 0.86
+        case .essentialOLED: 0.72
+        case .typographyFirst: 0.46
+        case .hiFiStudio: 0.56
         default: 1
         }
     }
 
-    /// The cover goes edge to edge (the full-bleed banner) on a phone.
-    var forcesFullBleed: Bool { self == .cinematic || self == .immersive || self == .mosaicFlow || self == .livingCinema }
-
-    /// The glass layouts float the transport on a Liquid Glass capsule (only the transport: the
-    /// whole deck in one big panel crowded the screen).
-    var deckOnGlass: Bool {
-        switch self {
-        case .glass, .mosaicFlow, .auroraGlass, .pureLiquid, .livingCinema, .nebulaGlass, .spatialGlass: true
-        default: false
-        }
-    }
-
-    /// Liquid Chrome rules a fine polished line over the deck instead.
-    var deckHairline: Bool { self == .liquidChrome }
-
-    /// Where the cover sits in its square slot when it is drawn smaller than the slot: the
-    /// layout's composition. Liquid Emerald hangs it high over its water, Spatial Glass rests it
-    /// on the title, Liquid Chrome sets it off-centre like a print.
+    /// Where a cover drawn smaller than its slot sits: Typography First sets it top-left over its
+    /// type, Hi-Fi Studio sets it top-centre over its panel.
     var sleeveAnchor: UnitPoint {
         switch self {
-        case .liquidEmerald: .top
-        case .spatialGlass: .bottom
-        case .liquidChrome: .bottomLeading
+        case .typographyFirst: .topLeading
+        case .hiFiStudio: .top
         default: .center
         }
     }
@@ -77,22 +56,40 @@ extension PlayerStyle {
         return CGSize(width: (sleeveAnchor.x - 0.5) * 2 * room, height: (sleeveAnchor.y - 0.5) * 2 * room)
     }
 
-    /// The layout lays a still wash of the artwork's colours over the mesh.
-    var drawsPaletteWash: Bool {
-        switch self {
-        case .aurora, .auroraGlass, .waveform, .pureLiquid, .auroraFlow, .liquidChrome, .nebulaGlass, .liquidEmerald, .spatialGlass: true
-        default: false
-        }
-    }
+    /// The cover goes edge to edge (the full-bleed banner) on a phone. Cinematic follows the
+    /// Full-bleed setting instead (see NowPlayingScreen).
+    var forcesFullBleed: Bool { self == .cinematic || self == .fullBleed }
 
-    /// Living Cinema draws the current synced line large over the artwork.
-    var showsCinemaLyrics: Bool { self == .livingCinema }
+    /// Full Bleed sets the title large over the banner's foot, on one solid colour from the cover:
+    /// Cinematic keeps the plain banner over the artwork's mesh.
+    var titleOverArtwork: Bool { self == .fullBleed }
+
+    /// Glass floats the transport on a Liquid Glass capsule.
+    var deckOnGlass: Bool { self == .glass }
+
+    /// The quieter layouts set the transport compact, giving the room to the artwork or the type.
+    var deckCompact: Bool { self == .essentialOLED || self == .typographyFirst || self == .hiFiStudio }
+
+    /// Hi-Fi Studio rules a fine line over the deck, like a rack panel.
+    var deckHairline: Bool { self == .hiFiStudio }
+
+    /// Glass lays a still wash of the artwork's colours over the mesh.
+    var drawsPaletteWash: Bool { self == .glass }
+
+    /// Essential OLED draws true black: the artwork mesh is not rendered at all.
+    var skipsMesh: Bool { self == .essentialOLED }
+
+    /// The layouts that stand on one blurred copy of the cover rather than the mesh.
+    var standsOnBlur: Bool { self == .vinyl || self == .typographyFirst || self == .lyricsFirst || self == .queueFocus }
 
     /// The record turns while the song plays (Vinyl only).
     var spinsSleeve: Bool { self == .vinyl }
 
     /// Opens on the lyrics pane.
-    var opensLyrics: Bool { self == .lyricsFocus }
+    var opensLyrics: Bool { self == .lyricsFirst }
+
+    /// Opens on the queue pane.
+    var opensQueue: Bool { self == .queueFocus }
 }
 
 // MARK: - Backdrop
@@ -106,23 +103,29 @@ struct PlayerStyleBackdrop: View {
     var body: some View {
         ZStack {
             switch style {
-            case .minimal:
+            case .essentialOLED:
                 Color.black
-            case .vinyl, .editorial:
-                Color.black.opacity(style == .editorial ? 0.55 : 0.35)
-            case .lyricsFocus:
+            case .vinyl, .lyricsFirst, .queueFocus:
                 Color.black.opacity(0.35)
-            case _ where style.drawsPaletteWash:
+            case .typographyFirst:
+                Color.black.opacity(0.6)
+            case .hiFiStudio:
+                Color(white: 0.05).opacity(0.86)
+            case .fullBleed:
+                // The banner's foot meets one solid colour: the cover's darkest.
+                ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
+                    RGB(palette.background).scaled(0.45).color
+                }
+            case .glass:
                 ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
                     PaletteWash(palette: palette)
-                        .animation(.easeInOut(duration: 0.6), value: palette)
                 }
                 .overlay(Color.black.opacity(0.18))
             default:
                 EmptyView()
             }
         }
-        .opacity(main ? 1 : 0)
+        .opacity(main || style == .essentialOLED ? 1 : 0)
         .animation(.easeInOut(duration: 0.36), value: main)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -131,7 +134,7 @@ struct PlayerStyleBackdrop: View {
 
 // MARK: - Palette wash
 
-/// A still aurora in the artwork's colours: the backdrop of the glass and experience layouts.
+/// A still aurora in the artwork's colours: the Glass backdrop.
 struct PaletteWash: View {
     let palette: ArtworkPalette
 
@@ -145,26 +148,33 @@ struct PaletteWash: View {
 
 // MARK: - Sleeve styling
 
-/// What a style adds to the artwork itself: Vinyl's grooves and its turn while the song plays, and
-/// the experience layouts' surface (SleeveSurface). Applied inside the sleeve's clip. Every other
-/// cover is still: Phase 3's Living Cover drift is retired.
+/// What a style adds to the artwork itself: Vinyl's grooves and its turn. Applied inside the
+/// sleeve's clip. Every other cover is drawn as it is.
 struct SleeveStyling: ViewModifier {
     let style: PlayerStyle
+    /// Playing on a player that is open and settled (not mid-transition).
     let isPlaying: Bool
 
     @Environment(\.effectiveMotion) private var motion
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// The record turns only while playing, visible, and allowed to move.
+    private var turns: Bool {
+        isPlaying && motion != .off && scenePhase == .active && !PowerState.shared.lowPower
+    }
 
     func body(content: Content) -> some View {
         if style.spinsSleeve {
-            // The only clock left on the player: a slow turn (about 8 rpm) at 30 fps while playing.
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !(isPlaying && motion != .off))) { context in
+            // The only clock on the player: a slow turn (about 8 rpm) at 30 fps. Paused, it
+            // schedules no frames at all.
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !turns)) { context in
                 let t = context.date.timeIntervalSinceReferenceDate
                 content
                     .overlay { grooves }
-                    .rotationEffect(.degrees(motion != .off ? (t * 33.3 / 60 * 360 * 0.25).truncatingRemainder(dividingBy: 360) : 0))
+                    .rotationEffect(.degrees(turns ? (t * 33.3 / 60 * 360 * 0.25).truncatingRemainder(dividingBy: 360) : 0))
             }
         } else {
-            content.modifier(SleeveSurface(style: style))
+            content
         }
     }
 

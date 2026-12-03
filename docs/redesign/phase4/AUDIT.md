@@ -1,4 +1,4 @@
-# Phase 4 — Audit (checkpoint 1) and still visuals (checkpoint 2)
+# Phase 4 — Audit, still visuals and memory
 
 Every number here is from the **iOS 26 simulator (iPhone 17 Pro) on a Mac**. Simulator CPU is the
 Mac's CPU running the app, so treat it as relative. Energy impact, GPU time, thermal state, ProMotion
@@ -90,15 +90,67 @@ Idle, app CPU over 20 s after settling:
 | Now Playing paused, Cinematic / Classic | 0.9 % | — (unchanged path) |
 | Library, Replay strip | 4.5 % | 0.2 % |
 
-Playing, app CPU time per 10 s (XCTCPUMetric, average of 5):
+Playing CPU: **not reported — simulator limitation.** The playing test taps Play and then requires
+the position to advance before it measures. On this simulator the stream never starts (the
+scrubber stays at `0:00, -3:30` for 30 s), so every run was discarded. The same test against the
+unchanged `phase3-final` build fails the same way (`testPlayingClassic`: "the position did not
+advance"), so it is not a Phase 4 regression. The earlier "playing" figures in Phase 3 were taken
+without this check and are not comparable. No CPU percentage here is a battery figure.
 
-Not reported yet. The test now requires the playback position to advance before it measures. On the
-current build the stream does not start on the simulator within 30 s, so every run was discarded.
-A control run on `phase3-final` decides whether that is a simulator/stream limitation or a
-regression (see the Phase 4 README).
+### After the new layouts (checkpoint 4)
 
-Memory (RSS) is unchanged at about 400–500 MB once Home has loaded. Nothing in checkpoint 2
-targeted memory; it is on the list for the optimisation checkpoint.
+A song restored in the queue (paused) on every run, both builds on the same simulator:
+
+| Screen | Phase 3 build | Phase 4 |
+|---|---|---|
+| Home, Signature | 14.3 % | 0.8 % |
+| Home, each of the six new layouts | — | 0.8 % |
+| Now Playing paused, each of the ten layouts | — | 0.8–0.9 % |
+
+Time Profiler on idle Phase 4 Home: 73 % of samples are the audio output thread
+(`HALC_ProxyIOContext::IOWorkLoop`, the mixer render) of the paused song; the UI's share is a few
+samples. That thread belongs to the playback engine and is present in both builds; it is recorded
+here as a finding for the playback work, not changed in this phase.
+
+## Memory (checkpoint 5)
+
+The 400–500 MB quoted before was resident size (RSS), which includes the shared, clean pages of
+the system libraries every app maps. The figure iOS uses against an app is its physical footprint
+(`footprint`, the same number Xcode's memory gauge shows):
+
+| Screen (after 15 s) | Footprint | Decoded images (CG Image) | RSS |
+|---|---|---|---|
+| Home, Signature | 110 MB | 21 MB | 460 MB |
+| Home, Mosaic Flow | 105 MB | 14 MB | 469 MB |
+| Now Playing, Glass | 98 MB | 2.4 MB | 472 MB |
+| Library | 101 MB | 2.7 MB | 473 MB |
+| Home layout gallery (10 tiles) | 114 MB | 12 MB | 497 MB |
+| Player layout gallery (10 tiles) | 109 MB | 7.8 MB | 491 MB |
+
+Growth over repeated navigation (`PerformanceUITests.testNavigationMemoryGrowth`: Home scroll,
+every tab, the player opened and closed, five rounds per iteration, XCTMemoryMetric):
+
+| Iteration | Physical memory added | Absolute |
+|---|---|---|
+| 1 (first visit to every screen) | 71 MB | 264 MB |
+| 2 | 0.28 MB | 264 MB |
+| 3 | 0.18 MB | 264 MB |
+
+Sampled every 5 s alongside, the footprint rose from 106 MB to about 250 MB as the feeds and covers
+loaded, then held flat for the rest of the run. No leak, retained player, or retained gallery was
+found. What was checked:
+
+- **Artwork cache**: decoded covers in an `NSCache` costed in decoded bytes, 20 % of RAM capped at
+  150 MB, purged by the system under memory pressure. A 100 MB disk cache under Caches, trimmed on
+  launch.
+- **Downsampling**: each cover is decoded for the box it is drawn in (`ArtworkSize`), with ImageIO
+  thumbnails. The same cover at two sizes is two bitmaps, by design (a row and the player).
+  Concurrent requests share one download and one decode.
+- **Galleries**: still schematics, no live layouts; opening one costs under 10 MB.
+- **Offscreen layouts**: only the chosen Home, Library and player layouts are built.
+
+Nothing was shrunk, since nothing was leaking: lowering the artwork cache would make scrolling
+reload covers. Memory warnings are left to `NSCache`'s own purge.
 
 ## Not measured
 

@@ -304,7 +304,11 @@ private struct LibraryBackdrop: View {
                 LinearGradient(colors: [theme.accentColor.opacity(0.16), .clear], startPoint: .top, endPoint: .center)
                     .background(base)
             case .auroraGlass:
-                LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color, RGB(hex: 0xF472B6).color],
+                // Its designed violet and sky only with Layout colours on; otherwise the theme's accent.
+                LivingAurora(colors: owns
+                                 ? [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color, RGB(hex: 0xF472B6).color]
+                                 : [theme.accentColor, theme.accent.scaled(0.6, lift: 0.2).color, theme.accentColor.opacity(0.5),
+                                    theme.accent.scaled(0.8, lift: 0.35).color],
                              base: base)
                     .opacity(!owns && colorScheme == .light ? 0.45 : 1)
                     .background(base)

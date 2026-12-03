@@ -323,7 +323,8 @@ private struct PortraitPlayer: View {
                 // scroll that would reveal it is refused (see the panel's lower-half tap), so
                 // nothing brings the player back under somebody choosing lines.
                 if deckShown || deckMounted {
-                    PlayerDeck(song: song, model: model, spread: spread, transportOnGlass: style.deckOnGlass && main)
+                    PlayerDeck(song: song, model: model, spread: spread, compact: style.deckCompact && main,
+                               transportOnGlass: style.deckOnGlass && main)
                         .overlay(alignment: .top) {
                             if style.deckHairline && main { ChromeHairline().offset(y: -6) }
                         }
@@ -364,10 +365,15 @@ private struct PortraitPlayer: View {
         .overlayPreferenceValue(ArtworkSlotKey.self) { slots in
             artworkOverlay(slots, main: main, hero: hero)
         }
-        // Lyrics Focus opens on the lyrics (when the layout is chosen, and each time it opens).
+        // Lyrics First opens on the lyrics and Queue Focus on the queue (when the layout is
+        // chosen, and each time the player opens).
         .onChange(of: style, initial: true) { _, now in
-            guard now.opensLyrics, model.panes.pane == .main else { return }
-            withAnimation(NowPlayingMotion.collapse) { model.panes.openLyrics() }
+            guard model.panes.pane == .main else { return }
+            if now.opensLyrics {
+                withAnimation(NowPlayingMotion.collapse) { model.panes.openLyrics() }
+            } else if now.opensQueue {
+                withAnimation(NowPlayingMotion.collapse) { model.panes.openQueue() }
+            }
         }
         .onChange(of: heroMode, initial: true) { _, now in
             router.nowPlaying.reportBanner(now)
@@ -445,7 +451,10 @@ private struct PortraitPlayer: View {
         let url = PlayerArtworkLoader.url(for: song)
         ZStack {
             ArtworkMeshBackdropStyle.fallback.color
-            if settings.legacyMeshGradient {
+            if style.skipsMesh {
+                // Essential OLED: true black, and the mesh is not rendered at all.
+                Color.black
+            } else if settings.legacyMeshGradient {
                 PlayerLegacyMeshBackdrop(palette: model.legacyPalette.palette, trackKey: song.videoId, reduceMotion: reduceAnimation)
             } else {
                 PlayerMeshBackdrop(
@@ -461,7 +470,7 @@ private struct PortraitPlayer: View {
             // The lyrics and the queue have no artwork edge to continue from, so they stand on
             // one blurred copy of the cover instead. Kept mounted; only its opacity changes.
             PlayerArtworkBlurBackdrop(url: url, palettes: app.palettes)
-                .opacity(main && style != .vinyl && style != .editorial && style != .lyricsFocus ? 0 : 1)
+                .opacity(style.skipsMesh || (main && !style.standsOnBlur) ? 0 : 1)
                 .animation(.easeInOut(duration: 0.36), value: main)
         }
     }
@@ -494,12 +503,6 @@ private struct PortraitPlayer: View {
                 Spacer(minLength: 0)
                 sleeve(side: side)
                 Spacer().frame(height: NowPlayingLayout.artTitleGap)
-                if style == .editorial {
-                    Text("Now Playing")
-                        .font(.system(size: 13, weight: .regular, design: .serif).italic())
-                        .foregroundStyle(.white.opacity(0.7))
-                        .padding(.bottom, 4)
-                }
                 PlayerCredits(song: song, model: model)
                     .matchedGeometryEffect(id: "credits", in: namespace)
                 Spacer(minLength: 0)
@@ -520,19 +523,9 @@ private struct PortraitPlayer: View {
                 if frame != sleeveFrame { sleeveFrame = frame }
             }
             .overlay(alignment: .bottom) { skipHint(side: side) }
-            // The layout's decoration behind the cover (Phase 3 layouts), sized to the cover as drawn.
-            .background {
-                PlayerSleeveDecoration(style: style, side: side * style.sleeveScale, accent: appearance.resolvedTheme.accentColor)
-                    .environment(\.colorScheme, .dark)
-                    .offset(style.sleeveShift(side: side))
-            }
-            // Living Cinema: the synced line over the full-bleed artwork.
-            .overlay(alignment: .bottomLeading) {
-                if style.showsCinemaLyrics {
-                    CinemaLyrics(session: model.lyrics)
-                        .padding(.bottom, 14)
-                }
-            }
+            // What the layout sets in the rest of the slot: large type, the studio panel, or the
+            // title over the banner.
+            .overlay { PlayerSlotFill(style: style, song: song, side: side) }
     }
 
     /// The cover as the player shows it: its own, or the mini player's until that is in memory.

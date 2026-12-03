@@ -22,7 +22,7 @@ struct HomeScreen: View {
     @State private var feed = HomeFeedModel()
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
-    /// The Home layout (presentation only; the feed and its actions are the same in all eight).
+    /// The Home layout (presentation only; the feed and its actions are the same in all ten).
     private var appearance: AppearanceStore { .shared }
 
     var body: some View {
@@ -70,8 +70,7 @@ struct HomeScreen: View {
             }
             .background { HomeStyleBackdrop(style: appearance.homeStyle, heroArt: heroArt) }
         }
-        // Each layout owns its canvas (light for Native Elegance and Editorial Bento, dark for the
-        // artwork-lit ones), whatever the app theme.
+        // Layouts follow the theme; only with Layout colours on do Cinematic and Mosaic Flow pin their own.
         .tint(appearance.homeStyle.followsTheme ? nil : appearance.homeStyle.accent)
         .modifier(VeloraTagline())
         .animation(Motion.expand, value: appearance.homeStyle)
@@ -167,7 +166,7 @@ struct HomeScreen: View {
         } else if appearance.homeStyle == .nativeElegance {
             HomeShelfRow(shelf: shelf, onOpen: open, onMenu: openMenu)
         } else {
-            StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, onOpen: open, onMenu: openMenu)
+            StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
         }
     }
 

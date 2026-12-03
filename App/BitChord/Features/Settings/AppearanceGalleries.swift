@@ -32,7 +32,7 @@ struct AppearanceHubScreen: View {
                 Toggle("Layout colours", isOn: $appearance.layoutColors.animation(Motion.expand))
                     .accessibilityIdentifier("appearance.layoutColors")
             } footer: {
-                Text("Off: every Home and Library layout draws in your theme. On: the layouts designed dark or light (Cinematic, Editorial Bento and others) use their own colours on their own screen.")
+                Text("Off: every Home and Library layout draws in your theme. On: the layouts designed dark or light (Cinematic and Mosaic Flow) use their own colours on their own screen.")
             }
             Section {
                 Toggle("Living Lyrics", isOn: $appearance.livingLyrics)
@@ -285,88 +285,6 @@ struct HomeLayoutGalleryScreen: View {
     }
 }
 
-/// A miniature Home in a layout: its canvas, its hero's shape and a shelf.
-struct HomeLayoutPreview: View {
-    let style: HomeStyle
-    let palette: ArtworkPalette
-    let art: String?
-    @Environment(\.appearanceTheme) private var theme
-    @Environment(\.colorScheme) private var windowScheme
-
-    var body: some View {
-        GeometryReader { proxy in
-            let w = proxy.size.width
-            ZStack(alignment: .top) {
-                HomeStyleBackdrop(style: style, heroArt: art)
-                VStack(alignment: .leading, spacing: 8) {
-                    if style == .editorialBento || style == .modernLuxury {
-                        Text("Listen Now").font(.system(size: 15, weight: .bold, design: .serif))
-                    } else {
-                        Text("Listen Now").font(.system(size: 15, weight: .heavy))
-                    }
-                    hero(w - 20)
-                    HStack(spacing: 6) {
-                        ForEach(0..<3, id: \.self) { _ in
-                            GalleryArt(art: art, palette: palette)
-                                .frame(width: (w - 32) / 3, height: (w - 32) / 3)
-                                .clipShape(card)
-                        }
-                    }
-                }
-                .padding(10)
-            }
-            .environment(\.colorScheme, style.scheme ?? windowScheme)
-            .foregroundStyle(.primary)
-        }
-    }
-
-    private var card: AnyShape {
-        switch style {
-        case .modernLuxury, .mosaicFlow: AnyShape(Rectangle())
-        case .signature: AnyShape(UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 4, bottomTrailingRadius: 4, topTrailingRadius: 20))
-        default: AnyShape(RoundedRectangle(cornerRadius: 6))
-        }
-    }
-
-    @ViewBuilder
-    private func hero(_ w: CGFloat) -> some View {
-        switch style {
-        case .signature:
-            GalleryArt(art: art, palette: palette)
-                .frame(width: w * 0.7, height: w * 0.8)
-                .clipShape(UnevenRoundedRectangle(topLeadingRadius: w * 0.35, bottomLeadingRadius: 8, bottomTrailingRadius: 8, topTrailingRadius: w * 0.35))
-                .shadow(color: theme.accentColor.opacity(0.5), radius: 10)
-                .frame(maxWidth: .infinity)
-        case .cinematic:
-            GalleryArt(art: art, palette: palette).frame(width: w + 20, height: w * 0.9).offset(x: -10)
-                .mask(LinearGradient(colors: [.black, .clear], startPoint: .center, endPoint: .bottom))
-        case .mosaicFlow, .editorialBento:
-            HStack(spacing: 3) {
-                GalleryArt(art: art, palette: palette).frame(width: w * 0.62, height: w * 0.62)
-                VStack(spacing: 3) {
-                    GalleryArt(art: art, palette: palette).frame(width: w * 0.38 - 3, height: w * 0.31 - 1.5)
-                    GalleryArt(art: art, palette: palette).frame(width: w * 0.38 - 3, height: w * 0.31 - 1.5)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: style == .mosaicFlow ? 0 : 4))
-        case .futureGlass, .auroraGlass:
-            GalleryArt(art: art, palette: palette).frame(width: w - 10, height: w * 0.6)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .padding(5)
-                .glassSurface(in: RoundedRectangle(cornerRadius: 14))
-        case .modernLuxury:
-            GalleryArt(art: art, palette: palette).frame(width: w, height: w * 0.75)
-                .overlay(Rectangle().strokeBorder(Color.white.opacity(0.4), lineWidth: 0.5))
-        case .nativeElegance:
-            GalleryArt(art: art, palette: palette).frame(width: w * 0.8, height: w * 0.7)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(alignment: .bottomLeading) { Capsule().fill(.white).frame(width: 40, height: 6).padding(8) }
-        default:
-            ExperienceMiniHero(style: style, art: art, palette: palette, w: w)
-        }
-    }
-}
-
 // MARK: - Now Playing layouts
 
 struct PlayerLayoutGalleryScreen: View {
@@ -391,58 +309,6 @@ struct PlayerLayoutGalleryScreen: View {
         .navigationTitle("Now Playing layout")
         .themedCanvas()
         .accessibilityIdentifier("screen.playerGallery")
-    }
-}
-
-/// A miniature player in a layout, using the player's own backdrop, sleeve styling and surfaces.
-struct PlayerLayoutPreview: View {
-    let style: PlayerStyle
-    let palette: ArtworkPalette
-    let art: String?
-
-    var body: some View {
-        GeometryReader { proxy in
-            let w = proxy.size.width
-            let side = (style.forcesFullBleed ? w : w - 28) * style.sleeveScale
-            ZStack(alignment: .top) {
-                LinearGradient(colors: [RGB(palette.background).color, .black], startPoint: .top, endPoint: .bottom)
-                if style.drawsPaletteWash { PaletteWash(palette: palette) }
-                if style == .minimal { Color.black }
-                VStack(spacing: 8) {
-                    GalleryArt(art: art, palette: palette)
-                        .frame(width: side, height: style.forcesFullBleed ? side * 1.05 : side)
-                        .modifier(SleeveStyling(style: style, isPlaying: false))
-                        .clipShape(RoundedRectangle(cornerRadius: style.sleeveCorner(side: side) * (style.sleeveCorner(side: side) >= side / 2 ? 1 : 0.6), style: .continuous))
-                        .background { PlayerSleeveDecoration(style: style, side: side, accent: RGB(palette.accent).color).scaleEffect(0.95) }
-                        .padding(.top, style.forcesFullBleed ? 0 : 18)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Capsule().fill(.white.opacity(0.9)).frame(width: 70, height: 7)
-                        Capsule().fill(.white.opacity(0.5)).frame(width: 46, height: 6)
-                        Capsule().fill(.white.opacity(0.3)).frame(height: 3).padding(.top, 4)
-                        HStack(spacing: 18) {
-                            Image(systemName: "backward.fill")
-                            Image(systemName: "play.fill").font(.system(size: 16))
-                            Image(systemName: "forward.fill")
-                        }
-                        .font(.system(size: 11))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 4)
-                    }
-                    .padding(style.deckOnGlass ? 8 : 0)
-                    .modifier(PreviewDeckSurface(onGlass: style.deckOnGlass))
-                    .padding(.horizontal, 12)
-                }
-            }
-        }
-        .environment(\.colorScheme, .dark)
-    }
-}
-
-struct PreviewDeckSurface: ViewModifier {
-    let onGlass: Bool
-    func body(content: Content) -> some View {
-        if onGlass { content.glassSurface(in: RoundedRectangle(cornerRadius: 12, style: .continuous)) } else { content }
     }
 }
 
