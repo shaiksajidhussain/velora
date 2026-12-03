@@ -299,16 +299,6 @@ struct ExperienceMiniHero: View {
                 }
             }
             .frame(width: w, height: w * 0.62)
-        case .crimsonEclipse:
-            ZStack {
-                LayoutClock { t in
-                    Circle().stroke(AngularGradient(colors: [accent, .clear, RGB(hex: 0xFF8A3D).color, .clear, accent], center: .center, angle: .degrees(t * 14)),
-                                    lineWidth: 8).blur(radius: 6)
-                }
-                .frame(width: w * 0.62, height: w * 0.62)
-                GalleryArt(art: art, palette: palette).frame(width: w * 0.52, height: w * 0.52).clipShape(Circle())
-            }
-            .frame(maxWidth: .infinity)
         default:
             EmptyView()
         }

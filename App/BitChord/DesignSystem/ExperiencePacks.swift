@@ -1,12 +1,12 @@
 import SwiftUI
 
-// The eight Experience Packs (Phase 3.5): each sets a theme, a background, a Home, Library and player
+// The seven Experience Packs (Phase 3.5): each sets a theme, a background, a Home, Library and player
 // layout, a visual preset and the glass budget together, as one designed look. A pack is only a
 // starting point: every part can still be changed on its own afterwards, and the pack then shows as
 // "customised". Nothing here touches playback, accounts or the network.
 
 enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
-    case pureLiquid, auroraFlow, livingCinema, liquidChrome, nebulaGlass, liquidEmerald, spatialGlass, crimsonEclipse
+    case pureLiquid, auroraFlow, livingCinema, liquidChrome, nebulaGlass, liquidEmerald, spatialGlass
 
     var id: String { rawValue }
 
@@ -19,7 +19,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: "Nebula Glass"
         case .liquidEmerald: "Liquid Emerald"
         case .spatialGlass: "Spatial Glass"
-        case .crimsonEclipse: "Crimson Eclipse"
         }
     }
 
@@ -32,7 +31,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: "Orbs of artwork drifting in a pink and violet nebula."
         case .liquidEmerald: "Deep jade water, tide lines and caustic light."
         case .spatialGlass: "Light, layered panes floating in depth, tilting toward you."
-        case .crimsonEclipse: "Black, sharp and lit only by a red corona."
         }
     }
 
@@ -47,7 +45,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: .nebulaGlass
         case .liquidEmerald: .liquidEmerald
         case .spatialGlass: .spatialGlass
-        case .crimsonEclipse: .crimsonEclipse
         }
     }
 
@@ -60,7 +57,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: .cosmicDrift
         case .liquidEmerald: .oceanFlow
         case .spatialGlass: .dreamFlow
-        case .crimsonEclipse: .liquidLava
         }
     }
 
@@ -73,7 +69,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: .nebulaGlass
         case .liquidEmerald: .liquidEmerald
         case .spatialGlass: .spatialGlass
-        case .crimsonEclipse: .crimsonEclipse
         }
     }
 
@@ -86,7 +81,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: .nebulaGlass
         case .liquidEmerald: .liquidEmerald
         case .spatialGlass: .spatialGlass
-        case .crimsonEclipse: .crimsonEclipse
         }
     }
 
@@ -94,7 +88,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .pureLiquid, .liquidChrome: .liquidGlass
         case .auroraFlow, .nebulaGlass: .auroraGlass
-        case .livingCinema, .crimsonEclipse: .posterWall
+        case .livingCinema: .posterWall
         case .liquidEmerald: .mosaicFlow
         case .spatialGlass: .index
         }
@@ -109,14 +103,13 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: .nebulaSwirl
         case .liquidEmerald: .emeraldTide
         case .spatialGlass: .spatialLayers
-        case .crimsonEclipse: .eclipseCorona
         }
     }
 
     var glass: GlassIntensity {
         switch self {
         case .pureLiquid, .spatialGlass, .nebulaGlass: .rich
-        case .crimsonEclipse, .livingCinema: .reduced
+        case .livingCinema: .reduced
         default: .standard
         }
     }

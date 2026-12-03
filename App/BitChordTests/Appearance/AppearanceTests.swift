@@ -4,14 +4,14 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // Phase 3 targets: the originals preserved, eight experiences added to each.
-        XCTAssertEqual(ThemeID.allCases.count, 22)
-        XCTAssertEqual(HomeStyle.allCases.count, 16)
-        XCTAssertEqual(PlayerStyle.allCases.count, 20)
-        XCTAssertEqual(VisualPreset.allCases.count, 19)
+        // Phase 3: the originals preserved, the seven approved experiences added (Crimson Eclipse withdrawn).
+        XCTAssertEqual(ThemeID.allCases.count, 21)
+        XCTAssertEqual(HomeStyle.allCases.count, 15)
+        XCTAssertEqual(PlayerStyle.allCases.count, 19)
+        XCTAssertEqual(VisualPreset.allCases.count, 18)
         XCTAssertEqual(LibraryAppearance.allCases.count, 6)
         XCTAssertEqual(AppBackground.allCases.count, 10)
-        XCTAssertEqual(ExperiencePack.allCases.count, 8)
+        XCTAssertEqual(ExperiencePack.allCases.count, 7)
         for id in ThemeID.allCases {
             XCTAssertEqual(AppearanceTheme.resolve(id, systemIsDark: true).id, id)
         }
@@ -186,7 +186,7 @@ final class AppearanceThemeTests: XCTestCase {
             XCTAssertTrue(style.hasGeneratedMotion)
         }
         XCTAssertEqual(HomeStyle.spatialGlass.designScheme, .light)
-        XCTAssertEqual(HomeStyle.crimsonEclipse.designScheme, .dark)
+        XCTAssertEqual(HomeStyle.nebulaGlass.designScheme, .dark)
         XCTAssertTrue(PlayerStyle.livingCinema.forcesFullBleed)
         XCTAssertTrue(PlayerStyle.livingCinema.deckOnGlass)
         XCTAssertTrue(PlayerStyle.livingCinema.showsCinemaLyrics)

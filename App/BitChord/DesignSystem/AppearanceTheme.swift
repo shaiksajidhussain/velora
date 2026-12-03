@@ -134,7 +134,6 @@ struct AppearanceTheme: Equatable, Sendable {
         case .nebulaGlass: return dark(.nebulaGlass, 0x0A0616, 0x1B1131, 0xF472B6)
         case .liquidEmerald: return dark(.liquidEmerald, 0x021713, 0x0A2C25, 0x2DD4BF)
         case .spatialGlass: return light(.spatialGlass, 0xE8EBF2, 0xFFFFFF, 0x5E5CE6)
-        case .crimsonEclipse: return dark(.crimsonEclipse, 0x050304, 0x170A0D, 0xE11D2E)
         case .custom:
             var t = dark
             t.id = .custom

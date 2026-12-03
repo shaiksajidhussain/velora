@@ -5,11 +5,11 @@ import SwiftUI
 // Every choice is presentation only: switching one never touches playback, the queue, accounts
 // or the network.
 
-/// The twenty-two app themes. `system` follows the Theme setting (System / Light / Dark). The last
-/// eight belong to the Phase 3 experiences.
+/// The twenty-one app themes. `system` follows the Theme setting (System / Light / Dark). The last
+/// seven belong to the Phase 3 experiences.
 enum ThemeID: String, CaseIterable, Identifiable, Sendable {
     case system, light, dark, oled, adaptive, midnight, amethyst, crimson, ocean, emerald, frost, sunset, obsidian, custom,
-         pureLiquid, auroraFlow, livingCinema, liquidChrome, nebulaGlass, liquidEmerald, spatialGlass, crimsonEclipse
+         pureLiquid, auroraFlow, livingCinema, liquidChrome, nebulaGlass, liquidEmerald, spatialGlass
 
     var id: String { rawValue }
 
@@ -24,16 +24,15 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: "Nebula Glass"
         case .liquidEmerald: "Liquid Emerald"
         case .spatialGlass: "Spatial Glass"
-        case .crimsonEclipse: "Crimson Eclipse"
         default: rawValue.capitalized
         }
     }
 }
 
-/// The sixteen Home layouts. Each renders the same Home feed; only the presentation differs.
+/// The fifteen Home layouts. Each renders the same Home feed; only the presentation differs.
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     case modernLuxury, cinematic, nativeElegance, futureGlass, editorialBento, signature, auroraGlass, mosaicFlow,
-         pureLiquid, auroraFlow, livingCinema, liquidChrome, nebulaGlass, liquidEmerald, spatialGlass, crimsonEclipse
+         pureLiquid, auroraFlow, livingCinema, liquidChrome, nebulaGlass, liquidEmerald, spatialGlass
 
     /// VELORA Signature, drawn in the selected theme.
     static let `default` = HomeStyle.signature
@@ -57,7 +56,6 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: "Nebula Glass"
         case .liquidEmerald: "Liquid Emerald"
         case .spatialGlass: "Spatial Glass"
-        case .crimsonEclipse: "Crimson Eclipse"
         }
     }
 
@@ -78,7 +76,6 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: "Orbs of artwork in glass rings, adrift in a nebula."
         case .liquidEmerald: "Artwork cut by a moving tide line, in deep jade glass."
         case .spatialGlass: "Floating panes in depth that tilt as you scroll."
-        case .crimsonEclipse: "An eclipsed hero with a red corona, sharp and dark."
         }
     }
 
@@ -99,7 +96,6 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: "moon.stars"
         case .liquidEmerald: "water.waves"
         case .spatialGlass: "square.3.layers.3d"
-        case .crimsonEclipse: "circle.circle.fill"
         }
     }
 
@@ -115,10 +111,10 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// The twenty Now Playing layouts. All render the same player state.
+/// The nineteen Now Playing layouts. All render the same player state.
 enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
     case cinematic, classic, minimal, aurora, vinyl, glass, immersive, lyricsFocus, waveform, editorial, auroraGlass, mosaicFlow,
-         pureLiquid, auroraFlow, livingCinema, liquidChrome, nebulaGlass, liquidEmerald, spatialGlass, crimsonEclipse
+         pureLiquid, auroraFlow, livingCinema, liquidChrome, nebulaGlass, liquidEmerald, spatialGlass
 
     static let `default` = PlayerStyle.cinematic
 
@@ -137,7 +133,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: "Nebula Glass"
         case .liquidEmerald: "Liquid Emerald"
         case .spatialGlass: "Spatial Glass"
-        case .crimsonEclipse: "Crimson Eclipse"
         default: rawValue.capitalized
         }
     }
@@ -163,7 +158,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: "The cover as an orb in a glass ring, inside a slow nebula swirl."
         case .liquidEmerald: "The cover cut by a moving tide line over jade water."
         case .spatialGlass: "A cover floating in depth, tilted toward you, on layered panes."
-        case .crimsonEclipse: "The cover as an eclipse, ringed by a turning red corona."
         }
     }
 
@@ -188,7 +182,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .nebulaGlass: "moon.stars"
         case .liquidEmerald: "water.waves"
         case .spatialGlass: "square.3.layers.3d"
-        case .crimsonEclipse: "circle.circle.fill"
         }
     }
 }
@@ -240,12 +233,12 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
     @MainActor var scheme: ColorScheme? { AppearanceStore.shared.layoutColors ? designScheme : nil }
 }
 
-/// The nineteen generated backdrops. All are generated visuals coloured by the artwork palette;
+/// The eighteen generated backdrops. All are generated visuals coloured by the artwork palette;
 /// none claims to analyse audio. Audio Pulse follows the playback clock, and says so.
 enum VisualPreset: String, CaseIterable, Identifiable, Sendable {
     case livingAurora, nebula, liquidWaves, ambientGlow, cosmicParticles, silkFlow, dreamscape,
          chromaticMotion, artworkParallax, cinematicDepth, audioPulse,
-         liquidReflection, auroraRibbons, lavaLamp, chromeFlow, nebulaSwirl, emeraldTide, spatialLayers, eclipseCorona
+         liquidReflection, auroraRibbons, lavaLamp, chromeFlow, nebulaSwirl, emeraldTide, spatialLayers
 
     var id: String { rawValue }
 
@@ -269,7 +262,6 @@ enum VisualPreset: String, CaseIterable, Identifiable, Sendable {
         case .nebulaSwirl: "Nebula Swirl"
         case .emeraldTide: "Emerald Tide"
         case .spatialLayers: "Spatial Layers"
-        case .eclipseCorona: "Eclipse Corona"
         }
     }
 
@@ -293,7 +285,6 @@ enum VisualPreset: String, CaseIterable, Identifiable, Sendable {
         case .nebulaSwirl: "A slow spiral of glowing dust round a bright core."
         case .emeraldTide: "Swells and caustic light under deep green water."
         case .spatialLayers: "Translucent panes floating at different depths."
-        case .eclipseCorona: "A dark disc ringed by a turning corona of light."
         }
     }
 }

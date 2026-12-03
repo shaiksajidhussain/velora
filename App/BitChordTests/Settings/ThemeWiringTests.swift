@@ -10,6 +10,16 @@ final class ThemeWiringTests: XCTestCase {
     /// Light and Dark are forced on the whole app, whatever the device uses (Theme.kt): the
     /// shell's own chrome and the screens inside it all take the chosen style.
     func testLightAndDarkAreForcedOnEveryScreenWhateverTheDeviceUses() async throws {
+        // The Theme setting only decides for the System appearance theme: a pinned one (Spatial
+        // Glass, Frost, Midnight…) wins by design. Isolated from whatever the host has persisted.
+        let appearance = AppearanceStore.shared
+        let (savedTheme, savedBackground) = (appearance.theme, appearance.background)
+        appearance.theme = .system
+        appearance.background = .themeCanvas
+        addTeardownBlock { @MainActor in
+            appearance.theme = savedTheme
+            appearance.background = savedBackground
+        }
         for (mode, device, chosen) in [
             (ThemeMode.light, UIUserInterfaceStyle.dark, UIUserInterfaceStyle.light),
             (.dark, .light, .dark),

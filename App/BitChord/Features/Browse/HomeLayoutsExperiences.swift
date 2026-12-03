@@ -2,16 +2,16 @@ import BitChordCore
 import SwiftUI
 import Theming
 
-// The eight Phase 3 Home layouts (Pure Liquid … Crimson Eclipse). Like the first eight they draw the
+// The seven Phase 3 Home layouts (Pure Liquid … Spatial Glass). Like the first eight they draw the
 // same feed HomeScreen loads, with the same open and menu actions; each has its own hero, card,
-// heading and canvas. All motion here (reflections, drifting posters, tides, coronas) is generated
+// heading and canvas. All motion here (reflections, drifting posters, tides, orbits) is generated
 // from the clock and held still by Reduce Motion, Motion off and Low Power Mode.
 
 extension HomeStyle {
     /// The Phase 3 experience layouts, drawn by this file.
     var isExperience: Bool {
         switch self {
-        case .pureLiquid, .auroraFlow, .livingCinema, .liquidChrome, .nebulaGlass, .liquidEmerald, .spatialGlass, .crimsonEclipse: true
+        case .pureLiquid, .auroraFlow, .livingCinema, .liquidChrome, .nebulaGlass, .liquidEmerald, .spatialGlass: true
         default: false
         }
     }
@@ -100,8 +100,6 @@ struct ExperienceHomeBackdrop: View {
                 RadialGradient(colors: [RGB(hex: 0xC4B5FD).color.opacity(0.45), .clear], center: .topLeading, startRadius: 0, endRadius: 420)
                 RadialGradient(colors: [RGB(hex: 0xF9A8D4).color.opacity(0.35), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 460)
             }
-        case .crimsonEclipse:
-            RadialGradient(colors: [accent.opacity(0.35), .clear], center: UnitPoint(x: 0.5, y: -0.05), startRadius: 0, endRadius: 380)
         default:
             EmptyView()
         }
@@ -166,11 +164,6 @@ struct ExperienceShelfHeader: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(size: 24, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
                     if let subtitle { Text(subtitle).font(.footnote).foregroundStyle(.secondary) }
-                }
-            case .crimsonEclipse:
-                HStack(spacing: 10) {
-                    Rectangle().fill(accent).frame(width: 3, height: 24)
-                    Text(title.uppercased()).font(.system(size: 20, weight: .heavy)).tracking(1.2).accessibilityAddTraits(.isHeader)
                 }
             default:
                 Text(title)
@@ -259,14 +252,6 @@ struct ExperienceShelfCard: View {
                     .rotation3DEffect(.degrees(phase.value * -22), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
                     .scaleEffect(1 - abs(phase.value) * 0.06)
             }
-        case .crimsonEclipse:
-            VStack(alignment: .leading, spacing: 8) {
-                ArtTile(item: item, width: w, height: w, shape: Rectangle())
-                    .overlay(alignment: .bottom) { Rectangle().fill(accent).frame(height: 3) }
-                Text(item.title).font(.system(size: 14, weight: .heavy)).lineLimit(1)
-                Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(BrowseFont.body).foregroundStyle(.secondary).lineLimit(1)
-            }
-            .frame(width: w, alignment: .leading)
         default:
             EmptyView()
         }
@@ -446,29 +431,6 @@ struct ExperienceHomeHero: View {
                 }
             }
             .frame(width: width, height: front * 1.12)
-        case .crimsonEclipse:
-            let side = inner * 0.72
-            gestures(
-                VStack(spacing: 18) {
-                    ZStack {
-                        // The corona: a turning ring of red light behind the disc.
-                        LayoutClock { t in
-                            Circle()
-                                .stroke(AngularGradient(colors: [accent, accent.opacity(0.1), RGB(hex: 0xFF8A3D).color, accent.opacity(0.05), accent],
-                                                        center: .center, angle: .degrees(t * 14)), lineWidth: 18)
-                                .blur(radius: 16)
-                        }
-                        .frame(width: side + 26, height: side + 26)
-                        ArtTile(item: first, width: side, height: side, shape: Circle(), pixels: ArtworkSize.header)
-                            // The eclipse's shadow edge.
-                            .overlay(Circle().fill(LinearGradient(colors: [.black.opacity(0.75), .clear], startPoint: .leading, endPoint: .center)))
-                    }
-                    .frame(height: side + 60)
-                    Text(first.title.uppercased()).font(.system(size: 26, weight: .heavy)).tracking(1.5).lineLimit(2).multilineTextAlignment(.center)
-                    Text(ShelfLocalization.cardSubtitle(first.subtitle)).font(BrowseFont.body).foregroundStyle(accent).lineLimit(1)
-                }
-                .frame(maxWidth: .infinity), first)
-                .padding(.horizontal, BrowseMetrics.gutter)
         default:
             EmptyView()
         }

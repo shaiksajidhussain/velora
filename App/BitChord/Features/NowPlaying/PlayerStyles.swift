@@ -16,7 +16,7 @@ extension PlayerStyle {
     /// The artwork's corner on the card, given its side.
     func sleeveCorner(side: CGFloat) -> CGFloat {
         switch self {
-        case .vinyl, .auroraGlass, .nebulaGlass, .crimsonEclipse: side / 2
+        case .vinyl, .auroraGlass, .nebulaGlass: side / 2
         case .minimal, .editorial, .mosaicFlow: 2
         case .glass, .spatialGlass: 26
         case .aurora: 22
@@ -36,7 +36,7 @@ extension PlayerStyle {
         case .auroraGlass, .vinyl: 0.9
         case .lyricsFocus: 0.72
         case .waveform: 0.82
-        case .nebulaGlass, .crimsonEclipse: 0.78
+        case .nebulaGlass: 0.78
         case .pureLiquid, .auroraFlow, .spatialGlass: 0.86
         case .liquidChrome, .liquidEmerald: 0.9
         default: 1
@@ -57,7 +57,7 @@ extension PlayerStyle {
     /// The generated visual engine draws the backdrop.
     var usesVisualEngine: Bool {
         switch self {
-        case .aurora, .auroraGlass, .waveform, .pureLiquid, .auroraFlow, .liquidChrome, .nebulaGlass, .liquidEmerald, .spatialGlass, .crimsonEclipse: true
+        case .aurora, .auroraGlass, .waveform, .pureLiquid, .auroraFlow, .liquidChrome, .nebulaGlass, .liquidEmerald, .spatialGlass: true
         default: false
         }
     }
@@ -188,8 +188,6 @@ struct VisualPresetView: View {
             ZStack { base; OceanFrame(t: t, colors: [RGB(hex: 0x065F46).color, RGB(hex: 0x10B981).color, colors[0], RGB(hex: 0x2DD4BF).color], dark: true) }
         case .spatialLayers:
             panes(t)
-        case .eclipseCorona:
-            corona(t)
         }
     }
 
@@ -271,24 +269,6 @@ struct VisualPresetView: View {
             }
         }
         .blur(radius: 1.5)
-    }
-
-    /// A dark disc ringed by a turning corona.
-    private func corona(_ t: Double) -> some View {
-        GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height) * 0.9
-            ZStack {
-                Color.black
-                Circle()
-                    .stroke(AngularGradient(colors: [colors[0], .clear, colors[3], .clear, colors[0]], center: .center, angle: .degrees(t * 10)),
-                            lineWidth: side * 0.12)
-                    .frame(width: side, height: side)
-                    .blur(radius: 30)
-                Circle().fill(Color.black).frame(width: side * 0.8, height: side * 0.8).blur(radius: 4)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .offset(y: -proxy.size.height * 0.12)
-        }
     }
 
     private func stars(_ t: Double) -> some View {

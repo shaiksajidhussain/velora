@@ -2,7 +2,7 @@ import BitChordCore
 import Lyrics
 import SwiftUI
 
-// What the eight Phase 3 player layouts add around the one player: the treatment of the cover
+// What the seven Phase 3 player layouts add around the one player: the treatment of the cover
 // (inside its clip), a decoration behind it, and Living Cinema's large synced lyrics. Generated
 // motion throughout; nothing here reads the audio.
 
@@ -26,7 +26,7 @@ struct SleeveSurface: ViewModifier {
     }
 }
 
-/// Behind the cover, sized to it: the glass slab, aurora glow, chrome ring, orbit, water, panes or corona.
+/// Behind the cover, sized to it: the glass slab, aurora glow, chrome ring, orbit, water or panes.
 struct PlayerSleeveDecoration: View {
     let style: PlayerStyle
     /// The cover's drawn side.
@@ -35,7 +35,7 @@ struct PlayerSleeveDecoration: View {
 
     static func moves(_ style: PlayerStyle) -> Bool {
         switch style {
-        case .pureLiquid, .auroraFlow, .liquidChrome, .nebulaGlass, .liquidEmerald, .crimsonEclipse: true
+        case .pureLiquid, .auroraFlow, .liquidChrome, .nebulaGlass, .liquidEmerald: true
         default: false
         }
     }
@@ -94,14 +94,6 @@ struct PlayerSleeveDecoration: View {
                             .offset(x: i == 0 ? -side * 0.32 : side * 0.32, y: -12)
                             .opacity(0.8)
                     }
-                }
-            case .crimsonEclipse:
-                LayoutClock { t in
-                    Circle()
-                        .stroke(AngularGradient(colors: [accent, accent.opacity(0.1), RGB(hex: 0xFF8A3D).color, accent.opacity(0.05), accent],
-                                                center: .center, angle: .degrees(t * 12)), lineWidth: 22)
-                        .frame(width: side + 30, height: side + 30)
-                        .blur(radius: 18)
                 }
             default:
                 EmptyView()

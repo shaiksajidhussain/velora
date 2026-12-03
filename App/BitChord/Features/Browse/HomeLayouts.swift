@@ -39,7 +39,6 @@ extension HomeStyle {
         case .nebulaGlass: RGB(hex: 0xF472B6).color
         case .liquidEmerald: RGB(hex: 0x2DD4BF).color
         case .spatialGlass: RGB(hex: 0x5E5CE6).color
-        case .crimsonEclipse: RGB(hex: 0xE11D2E).color
         }
     }
 
@@ -67,7 +66,6 @@ extension HomeStyle {
         case .nebulaGlass: RGB(hex: 0x0A0616).color
         case .liquidEmerald: RGB(hex: 0x021713).color
         case .spatialGlass: RGB(hex: 0xE8EBF2).color
-        case .crimsonEclipse: RGB(hex: 0x050304).color
         }
     }
 }
