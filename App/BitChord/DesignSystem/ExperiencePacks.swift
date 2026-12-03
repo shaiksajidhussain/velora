@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The seven Experience Packs (Phase 4): each sets a theme, a background, the Home, Library and player
+// The Experience Packs (seven from Phase 4, seven more after Phase 5): each sets a theme, a background, the Home, Library and player
 // layouts and the glass budget together, as one designed look. A pack is only a starting point:
 // every part can still be changed on its own afterwards, and the pack then shows as "customised".
 // No pack relies on motion: every background and layout here is still. Nothing here touches
@@ -8,7 +8,8 @@ import SwiftUI
 // the choices it had set are kept as they are.
 
 enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
-    case essential, oled, editorial, cinema, studio, liquid, soft
+    case essential, oled, editorial, cinema, studio, liquid, soft,
+         aurora, blush, lavender, coast, nordic, chrome, stage
 
     var id: String { rawValue }
 
@@ -24,6 +25,13 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .studio: "Studio"
         case .liquid: "Liquid"
         case .soft: "Soft"
+        case .aurora: "Aurora"
+        case .blush: "Blush"
+        case .lavender: "Lavender"
+        case .coast: "Coast"
+        case .nordic: "Nordic"
+        case .chrome: "Chrome"
+        case .stage: "Stage"
         }
     }
 
@@ -36,6 +44,13 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .studio: "Precise and technical, for listening closely."
         case .liquid: "Glass surfaces on still midnight satin."
         case .soft: "Calm, light and people-first."
+        case .aurora: "Northern-light colours in liquid pools, covers on a glass stage."
+        case .blush: "Warm peach and rose, soft keys and gentle light."
+        case .lavender: "Lilac calm with a turning record."
+        case .coast: "Pale sky and sea, tall covers like posters."
+        case .nordic: "Cool mint and clean lines, everything close at hand."
+        case .chrome: "Polished steel and glass, covers in orbit."
+        case .stage: "Deep crimson and the cover's own colours, like a concert hall."
         }
     }
 
@@ -48,6 +63,13 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .studio: "dial.medium"
         case .liquid: "drop"
         case .soft: "cloud"
+        case .aurora: "sparkles"
+        case .blush: "heart"
+        case .lavender: "smoke"
+        case .coast: "water.waves"
+        case .nordic: "snowflake"
+        case .chrome: "circle.hexagongrid"
+        case .stage: "music.mic"
         }
     }
 
@@ -60,6 +82,13 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .studio: .carbon
         case .liquid: .midnightInk
         case .soft: .softSage
+        case .aurora: .auroraFlow
+        case .blush: .roseQuartz
+        case .lavender: .amethyst
+        case .coast: .ocean
+        case .nordic: .nordic
+        case .chrome: .titanium
+        case .stage: .crimson
         }
     }
 
@@ -67,9 +96,14 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .essential, .editorial, .soft: .themeCanvas
         case .oled: .pureBlack
-        case .cinema: .artworkAdaptive
-        case .studio: .liquidMetal
+        case .cinema, .stage: .artworkAdaptive
+        case .studio, .chrome: .liquidMetal
         case .liquid: .silk
+        case .aurora: .liquid
+        case .blush: .softBlush
+        case .lavender: .softLavender
+        case .coast: .softSky
+        case .nordic: .softMint
         }
     }
 
@@ -82,6 +116,12 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .studio: .modularBento
         case .liquid: .coverflow
         case .soft: .artistFirst
+        case .aurora, .chrome: .coverflow
+        case .blush: .signature
+        case .lavender: .nativeElegance
+        case .coast: .mosaicFlow
+        case .nordic: .compactDaily
+        case .stage: .cinematic
         }
     }
 
@@ -94,6 +134,12 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .studio: .hiFiStudio
         case .liquid: .glass
         case .soft: .lyricsFirst
+        case .aurora: .glass
+        case .blush: .softTouch
+        case .lavender: .vinyl
+        case .coast, .stage: .portraitCinema
+        case .nordic: .queueFocus
+        case .chrome: .orbitGlass
         }
     }
 
@@ -103,15 +149,19 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .oled, .editorial: .index
         case .cinema: .posterWall
         case .liquid: .liquidGlass
-        case .soft: .mosaicFlow
+        case .soft, .blush: .mosaicFlow
+        case .aurora, .lavender: .auroraGlass
+        case .coast, .stage: .posterWall
+        case .nordic: .index
+        case .chrome: .liquidGlass
         }
     }
 
     var glass: GlassIntensity {
         switch self {
-        case .essential, .oled, .cinema: .reduced
-        case .liquid: .rich
-        case .editorial, .studio, .soft: .standard
+        case .essential, .oled, .cinema, .nordic, .stage: .reduced
+        case .liquid, .aurora, .chrome: .rich
+        case .editorial, .studio, .soft, .blush, .lavender, .coast: .standard
         }
     }
 

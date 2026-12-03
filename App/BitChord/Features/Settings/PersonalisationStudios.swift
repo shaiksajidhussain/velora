@@ -788,7 +788,7 @@ extension CustomPack {
     }
 }
 
-/// The saved packs, under the seven built-in ones.
+/// The saved packs, under the built-in ones.
 struct CustomPacksSection: View {
     @Bindable private var appearance = AppearanceStore.shared
     @State private var editing: CustomPack?
