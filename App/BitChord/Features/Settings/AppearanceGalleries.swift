@@ -226,7 +226,7 @@ struct ThemeGalleryScreen: View {
 }
 
 /// A miniature screen in a theme: canvas, a card, rows and the accent.
-private struct ThemePreview: View {
+struct ThemePreview: View {
     let theme: AppearanceTheme
 
     var body: some View {
@@ -292,7 +292,7 @@ struct HomeLayoutGalleryScreen: View {
 }
 
 /// A miniature Home in a layout: its canvas, its hero's shape and a shelf.
-private struct HomeLayoutPreview: View {
+struct HomeLayoutPreview: View {
     let style: HomeStyle
     let palette: ArtworkPalette
     let art: String?
@@ -402,7 +402,7 @@ struct PlayerLayoutGalleryScreen: View {
 }
 
 /// A miniature player in a layout, using the player's own backdrop, sleeve styling and surfaces.
-private struct PlayerLayoutPreview: View {
+struct PlayerLayoutPreview: View {
     let style: PlayerStyle
     let preset: VisualPreset
     let palette: ArtworkPalette
@@ -488,7 +488,7 @@ struct LibraryLayoutGalleryScreen: View {
     }
 }
 
-private struct LibraryLayoutPreview: View {
+struct LibraryLayoutPreview: View {
     let layout: LibraryAppearance
     let palette: ArtworkPalette
     let art: String?

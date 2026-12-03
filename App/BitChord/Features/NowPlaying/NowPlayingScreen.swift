@@ -315,15 +315,6 @@ private struct PortraitPlayer: View {
                         panelBlock
                     }
                 }
-                .overlay(alignment: .topTrailing) {
-                    if main {
-                        HStack(spacing: 8) {
-                            if style.hasGeneratedMotion { GeneratedMotionBadge() }
-                            PlayerStyleSwitcher(appearance: appearance)
-                        }
-                        .padding(.top, 2)
-                    }
-                }
                 .frame(maxWidth: NowPlayingLayout.maxWidth)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.horizontal, NowPlayingLayout.gutter)
@@ -332,8 +323,10 @@ private struct PortraitPlayer: View {
                 // scroll that would reveal it is refused (see the panel's lower-half tap), so
                 // nothing brings the player back under somebody choosing lines.
                 if deckShown || deckMounted {
-                    PlayerDeck(song: song, model: model, spread: spread)
-                        .modifier(DeckSurface(onGlass: style.deckOnGlass && main))
+                    PlayerDeck(song: song, model: model, spread: spread, transportOnGlass: style.deckOnGlass && main)
+                        .overlay(alignment: .top) {
+                            if style.deckHairline && main { ChromeHairline().offset(y: -6) }
+                        }
                         .frame(maxWidth: NowPlayingLayout.maxWidth)
                         .padding(.horizontal, NowPlayingLayout.gutter)
                         .padding(.top, 8)
@@ -462,6 +455,8 @@ private struct PortraitPlayer: View {
                     reduceMotion: reduceAnimation
                 )
             }
+            // Background intensity (Player Appearance): calms the artwork's colours toward black.
+            Color.black.opacity((1 - appearance.playerBackdropIntensity) * 0.75)
             PlayerStyleBackdrop(style: style, preset: appearance.visualPreset, artwork: song.thumbnailUrl, image: artworkImage,
                                 main: main, isPlaying: player.isPlaying, position: { [player] in player.position })
             // The lyrics and the queue have no artwork edge to continue from, so they stand on
@@ -534,6 +529,7 @@ private struct PortraitPlayer: View {
             .background {
                 PlayerSleeveDecoration(style: style, side: side * style.sleeveScale, accent: appearance.resolvedTheme.accentColor)
                     .environment(\.colorScheme, .dark)
+                    .offset(style.sleeveShift(side: side))
             }
             // Living Cinema: the synced line over the full-bleed artwork.
             .overlay(alignment: .bottomLeading) {
@@ -559,7 +555,8 @@ private struct PortraitPlayer: View {
                 let image = artworkImage
                 let pose = main && !hero ? ArtworkPose(
                     scale: PlayerArtworkPose.portraitScale(isPlaying: player.playWhenReady) * style.sleeveScale,
-                    offset: CGSize(width: PlayerSkipSwipe.artworkOffset(translation: model.swipeTranslation), height: -model.queuePull * 36)
+                    offset: CGSize(width: PlayerSkipSwipe.artworkOffset(translation: model.swipeTranslation) + style.sleeveShift(side: rect.width).width,
+                                   height: -model.queuePull * 36 + style.sleeveShift(side: rect.height).height)
                 ) : .rest
                 ZStack {
                     if !(main && hero) {
@@ -823,19 +820,13 @@ private struct PlayerDeckRevealLayout: Layout {
     }
 }
 
-/// The Glass, Aurora Glass and Mosaic Flow layouts stand the deck on a floating glass card.
-private struct DeckSurface: ViewModifier {
-    let onGlass: Bool
-
-    func body(content: Content) -> some View {
-        if onGlass {
-            content
-                .padding(.horizontal, 10)
-                .padding(.vertical, 12)
-                .glassSurface(in: RoundedRectangle(cornerRadius: 30, style: .continuous), tint: .black.opacity(0.15))
-        } else {
-            content
-        }
+/// Liquid Chrome's polished rule over the deck.
+private struct ChromeHairline: View {
+    var body: some View {
+        LinearGradient(colors: [.clear, .white.opacity(0.45), .white.opacity(0.15), .clear], startPoint: .leading, endPoint: .trailing)
+            .frame(height: 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

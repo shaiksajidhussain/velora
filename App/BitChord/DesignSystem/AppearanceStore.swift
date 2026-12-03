@@ -31,6 +31,7 @@ final class AppearanceStore {
         static let backgroundBrightness = "appearance.backgroundBrightness"
         static let backgroundIntensity = "appearance.backgroundIntensity"
         static let experience = "appearance.experience"
+        static let playerBackdropIntensity = "appearance.playerBackdropIntensity"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -65,6 +66,9 @@ final class AppearanceStore {
     }
     /// The Experience Pack last applied, if the choices still match it (ExperiencePack.matches).
     var experience: ExperiencePack? { didSet { save(experience?.rawValue ?? "", Key.experience) } }
+    /// How strongly the artwork's colours fill Now Playing (0.3…1). Lower is calmer and darker.
+    var playerBackdropIntensity: Double { didSet { save(playerBackdropIntensity, Key.playerBackdropIntensity) } }
+    static let playerBackdropRange: ClosedRange<Double> = 0.3...1
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -97,6 +101,7 @@ final class AppearanceStore {
             brightness: number(Key.backgroundBrightness, 1, BackgroundTuning.brightnessRange),
             intensity: number(Key.backgroundIntensity, 0.7, BackgroundTuning.intensityRange))
         experience = defaults.string(forKey: Key.experience).flatMap(ExperiencePack.init(rawValue:))
+        playerBackdropIntensity = number(Key.playerBackdropIntensity, 0.85, Self.playerBackdropRange)
     }
 
     private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
@@ -124,6 +129,7 @@ final class AppearanceStore {
         background = .themeCanvas
         backgroundTuning = BackgroundTuning()
         experience = nil
+        playerBackdropIntensity = 0.85
     }
 }
 

@@ -206,4 +206,31 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertFalse(BackgroundCanvas.animates(.pureBlack, running: true, motion: .vivid, active: true, lowPower: false))
         XCTAssertEqual(RenderQuality.effective(.high, lowPower: true), .batterySaver)
     }
+
+    /// Player Appearance's backdrop intensity persists, is clamped on read and resets.
+    @MainActor
+    func testPlayerBackdropIntensityPersistsClampsAndResets() {
+        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        let store = AppearanceStore(defaults: defaults)
+        XCTAssertEqual(store.playerBackdropIntensity, 0.85)
+        store.playerBackdropIntensity = 0.5
+        XCTAssertEqual(AppearanceStore(defaults: defaults).playerBackdropIntensity, 0.5)
+        defaults.set(0.0, forKey: AppearanceStore.Key.playerBackdropIntensity)
+        XCTAssertEqual(AppearanceStore(defaults: defaults).playerBackdropIntensity, AppearanceStore.playerBackdropRange.lowerBound)
+        store.reset()
+        XCTAssertEqual(AppearanceStore(defaults: defaults).playerBackdropIntensity, 0.85)
+    }
+
+    /// A layout's composition anchor keeps the cover inside its slot, and full-size covers never move.
+    func testSleeveShiftStaysInsideTheSlot() {
+        for style in PlayerStyle.allCases {
+            let side: CGFloat = 300
+            let shift = style.sleeveShift(side: side)
+            let room = side * (1 - style.sleeveScale) / 2
+            XCTAssertLessThanOrEqual(abs(shift.width), room + 0.001, "\(style)")
+            XCTAssertLessThanOrEqual(abs(shift.height), room + 0.001, "\(style)")
+            if style.sleeveScale == 1 { XCTAssertEqual(shift, .zero, "\(style)") }
+        }
+        XCTAssertNotEqual(PlayerStyle.liquidChrome.sleeveShift(side: 300), .zero)
+    }
 }

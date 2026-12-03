@@ -32,6 +32,11 @@ struct TopBarPlacement: Equatable {
         showsItems && tab == .library && route == nil
     }
 
+    /// The round palette (appearance) button: on Home itself, as in the original VELORA Home.
+    var showsAppearance: Bool {
+        showsItems && tab == .home && route == nil
+    }
+
     enum SortButton: Equatable {
         case songs(browseId: String)
         case library
@@ -82,6 +87,7 @@ private struct AppTopBarItems: ViewModifier {
                     case .library: LibrarySortButton()
                     case nil: EmptyView()
                     }
+                    if placement.showsAppearance { AppearanceButton() }
                     TopBarDownloadButton()
                     TopBarAccountButton()
                 }

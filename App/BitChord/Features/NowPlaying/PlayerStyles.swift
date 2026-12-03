@@ -46,12 +46,34 @@ extension PlayerStyle {
     /// The cover goes edge to edge (the full-bleed banner) on a phone.
     var forcesFullBleed: Bool { self == .cinematic || self == .immersive || self == .mosaicFlow || self == .livingCinema }
 
-    /// The deck stands on a floating glass card.
+    /// The glass layouts float the transport on a Liquid Glass capsule (only the transport: the
+    /// whole deck in one big panel crowded the screen).
     var deckOnGlass: Bool {
         switch self {
         case .glass, .mosaicFlow, .auroraGlass, .pureLiquid, .livingCinema, .nebulaGlass, .spatialGlass: true
         default: false
         }
+    }
+
+    /// Liquid Chrome rules a fine polished line over the deck instead.
+    var deckHairline: Bool { self == .liquidChrome }
+
+    /// Where the cover sits in its square slot when it is drawn smaller than the slot: the
+    /// layout's composition. Liquid Emerald hangs it high over its water, Spatial Glass rests it
+    /// on the title, Liquid Chrome sets it off-centre like a print.
+    var sleeveAnchor: UnitPoint {
+        switch self {
+        case .liquidEmerald: .top
+        case .spatialGlass: .bottom
+        case .liquidChrome: .bottomLeading
+        default: .center
+        }
+    }
+
+    /// The shift that puts a cover drawn at `sleeveScale` on its anchor, for a slot of `side`.
+    func sleeveShift(side: CGFloat) -> CGSize {
+        let room = side * (1 - sleeveScale) / 2
+        return CGSize(width: (sleeveAnchor.x - 0.5) * 2 * room, height: (sleeveAnchor.y - 0.5) * 2 * room)
     }
 
     /// The generated visual engine draws the backdrop.
@@ -466,33 +488,3 @@ struct GeneratedWaveform: View {
     }
 }
 
-// MARK: - Switcher
-
-/// Switches the player layout and the visual preset in place, from the player.
-struct PlayerStyleSwitcher: View {
-    @Bindable var appearance: AppearanceStore
-
-    var body: some View {
-        Menu {
-            Picker("Player layout", selection: $appearance.playerStyle.animation(Motion.expand)) {
-                ForEach(PlayerStyle.allCases) { style in
-                    Label(style.title, systemImage: style.symbol).tag(style)
-                }
-            }
-            if appearance.playerStyle.usesVisualEngine {
-                Picker("Visual preset", selection: $appearance.visualPreset) {
-                    ForEach(VisualPreset.allCases) { preset in Text(preset.title).tag(preset) }
-                }
-            }
-            Toggle("Living Cover", isOn: $appearance.livingCover)
-        } label: {
-            Image(systemName: appearance.playerStyle.symbol)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .glassSurface(in: Circle(), interactive: true)
-        }
-        .accessibilityLabel("Player layout, \(appearance.playerStyle.title)")
-        .accessibilityIdentifier("nowPlaying.layoutSwitcher")
-    }
-}

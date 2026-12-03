@@ -65,6 +65,7 @@ struct RootTabView: View {
             case "settings", "appearance", "themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio":
                 router.open(.settings)
             case "profile": router.open(.profile, in: .library)
+            case "appearanceSheet": router.present(.appearance)
             case "explore": router.select(.explore)
             case "search": router.select(.search)
             case "artist":
@@ -306,6 +307,11 @@ struct SheetDestination: View {
         case .lyricsOffset:
             LyricsOffsetSheet()
                 .presentationDetents([.medium])
+        case .playerAppearance:
+            PlayerAppearanceSheet()
+        case .appearance:
+            AppearanceSheet()
+                .presentationDetents([.large])
         case .translationLanguage:
             TranslationLanguageSheet()
         case .profileSwitcher:

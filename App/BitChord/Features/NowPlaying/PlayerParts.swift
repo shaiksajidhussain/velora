@@ -241,6 +241,8 @@ struct PlayerDeck: View {
     var spread: CGFloat = 0
     var showsActions = true
     var compact = false
+    /// The glass layouts float the transport on a Liquid Glass capsule.
+    var transportOnGlass = false
 
     @Environment(PlayerController.self) private var player
     @Environment(AppModel.self) private var app
@@ -259,6 +261,7 @@ struct PlayerDeck: View {
             PlayerScrubberView(scrub: model.scrub, loading: player.isSwappingVersion, badge: PlayerQuality.badge(player: player, app: app))
             Spacer().frame(height: (compact ? 0 : 8) + spread / 2)
             PlayerTransport(compact: compact)
+                .modifier(FloatingTransport(on: transportOnGlass))
             Spacer().frame(height: (compact ? 0 : 12) + spread / 2)
             if settings.hideVolumeBar {
                 // The slot keeps its footprint: a display preference shouldn't move the controls.
@@ -270,6 +273,22 @@ struct PlayerDeck: View {
                 Spacer().frame(height: 6)
                 PlayerActions(song: song, model: model)
             }
+        }
+    }
+}
+
+/// The transport on its own Liquid Glass capsule, the controls floating over the artwork.
+private struct FloatingTransport: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on {
+            content
+                .padding(.vertical, 4)
+                .padding(.horizontal, 6)
+                .glassSurface(in: Capsule(), tint: .black.opacity(0.12))
+                .padding(.horizontal, 10)
+        } else {
+            content
         }
     }
 }

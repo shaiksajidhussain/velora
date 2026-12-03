@@ -709,7 +709,12 @@ struct PlayerMarqueeText: View {
 
     static let pointsPerSecond: CGFloat = 26
     static let gap: CGFloat = 48
-    static let rest: TimeInterval = 5
+    /// The title rests readable between passes, and before the first: a crawl that starts the
+    /// moment the player opens reads as noise.
+    static let rest: TimeInterval = 8
+    static let firstHold: TimeInterval = 3
+    /// The soft edges the crawling line fades through, instead of a hard cut.
+    static let fade: CGFloat = 14
     static let artistStagger: TimeInterval = 3
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -734,7 +739,15 @@ struct PlayerMarqueeText: View {
                 .fixedSize()
                 .offset(x: scrolls ? offset : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .clipped()
+                .mask {
+                    // Soft trailing edge always; a leading one only while the line is moving.
+                    LinearGradient(stops: [
+                        .init(color: offset < 0 ? .clear : .black, location: 0),
+                        .init(color: .black, location: Self.fade / max(boxWidth, 1)),
+                        .init(color: .black, location: 1 - Self.fade / max(boxWidth, 1)),
+                        .init(color: .clear, location: 1),
+                    ], startPoint: .leading, endPoint: .trailing)
+                }
                 .opacity(scrolls ? 1 : 0)
             }
             .overlay(alignment: .leading) {
@@ -764,7 +777,7 @@ struct PlayerMarqueeText: View {
                 guard scrolls else { return }
                 let travel = textWidth + Self.gap
                 let duration = max(Double(travel / Self.pointsPerSecond), 0.4)
-                try? await Task.sleep(for: .seconds(startDelay))
+                try? await Task.sleep(for: .seconds(Self.firstHold + startDelay))
                 while !Task.isCancelled {
                     withAnimation(.linear(duration: duration)) { offset = -travel }
                     try? await Task.sleep(for: .seconds(duration))

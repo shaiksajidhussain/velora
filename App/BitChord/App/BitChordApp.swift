@@ -10,6 +10,8 @@ struct BitChordApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // VELORA's launch mark, over the app as it loads (never delaying it).
+                .overlay { LaunchSplash() }
         }
     }
 }

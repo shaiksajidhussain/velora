@@ -75,9 +75,15 @@ struct HomeScreen: View {
         .tint(appearance.homeStyle.followsTheme ? nil : appearance.homeStyle.accent)
         .modifier(VeloraTagline())
         .animation(Motion.expand, value: appearance.homeStyle)
-        // The live layout switch sits in the bar's free leading slot, so it moves no content.
+        // VELORA's mark in the bar's leading slot; the palette (all appearance galleries) sits
+        // with the account photo on the trailing side. Search is its own tab, so no second button.
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) { HomeLayoutSwitcher(appearance: appearance, compact: true) }
+            if #available(iOS 26.0, *) {
+                ToolbarItem(placement: .topBarLeading) { HomeBrandMark() }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .topBarLeading) { HomeBrandMark() }
+            }
         }
         .navigationTitle(L10n.listenNow)
         .navigationBarTitleDisplayMode(.large)
@@ -276,6 +282,21 @@ struct BrowseMessage: View {
 }
 
 /// VELORA's tagline under Home's large title (iOS 26 navigation subtitle).
+/// The original VELORA header mark: the logo and the letter-spaced wordmark.
+private struct HomeBrandMark: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            VeloraLogo(size: 26)
+            Wordmark(size: 14)
+        }
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Brand.name)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("home.brand")
+    }
+}
+
 private struct VeloraTagline: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {

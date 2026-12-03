@@ -519,36 +519,3 @@ struct StyledHomeHero: View {
 }
 
 // MARK: - Live switcher
-
-/// A compact control that switches the Home layout in place.
-struct HomeLayoutSwitcher: View {
-    @Bindable var appearance: AppearanceStore
-    /// Icon only, for a toolbar (which draws its own glass).
-    var compact = false
-
-    var body: some View {
-        Menu {
-            Picker("Home layout", selection: $appearance.homeStyle.animation(Motion.expand)) {
-                ForEach(HomeStyle.allCases) { style in
-                    Label(style.title, systemImage: style.symbol).tag(style)
-                }
-            }
-        } label: {
-            if compact {
-                Image(systemName: appearance.homeStyle.symbol)
-            } else {
-                HStack(spacing: 6) {
-                    Image(systemName: appearance.homeStyle.symbol)
-                    Text(appearance.homeStyle.title)
-                    Image(systemName: "chevron.up.chevron.down").font(.caption2)
-                }
-                .font(BrowseFont.titleSmall)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .glassSurface(interactive: true)
-            }
-        }
-        .accessibilityLabel("Home layout, \(appearance.homeStyle.title)")
-        .accessibilityIdentifier("home.layoutSwitcher")
-    }
-}
