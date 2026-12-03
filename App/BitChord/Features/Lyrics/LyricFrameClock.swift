@@ -162,6 +162,9 @@ final class LyricFrameClock {
         let wanted = isRunnable && (isPlaying || now() < animatingUntil)
         if wanted, displayLink == nil {
             let link = CADisplayLink(target: LyricDisplayLinkTarget(self), selector: #selector(LyricDisplayLinkTarget.step))
+            // The sweep redraws text on the CPU every frame; at ProMotion's 120 Hz that doubled the
+            // cost for no visible gain. 60 fps is smooth for a reading sweep (Phase 4 energy audit).
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
             link.add(to: .main, forMode: .common)
             displayLink = link
         } else if !wanted, let link = displayLink {

@@ -243,12 +243,11 @@ struct LibraryGridShelf<Leading: View>: View {
                                     .padding(8)
                                     .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                             } else if layout == .liquidGlass {
-                                // Liquid Glass: clear glass with a reflection gliding across each card.
+                                // Liquid Glass: clear glass with a still reflection on each card.
                                 card(item, width: CollectionsMetrics.shelfCardWidth - 12, corner: 16)
                                     .padding(6)
                                     .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                                    .liquidSheen(in: RoundedRectangle(cornerRadius: 22, style: .continuous), strength: 0.7,
-                                                 phase: Double(position) * 0.13, moving: position == 0)
+                                    .liquidSheen(in: RoundedRectangle(cornerRadius: 22, style: .continuous), strength: 0.7)
                             } else if layout == .posterWall {
                                 // Poster Wall: tall one-sheets.
                                 card(item, width: 124, aspect: 2.0 / 3, corner: 6)
@@ -306,7 +305,7 @@ private struct LibraryBackdrop: View {
                     .background(base)
             case .auroraGlass:
                 LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color, RGB(hex: 0xF472B6).color],
-                             base: base, energy: 0.6)
+                             base: base)
                     .opacity(!owns && colorScheme == .light ? 0.45 : 1)
                     .background(base)
             case .mosaicFlow: base

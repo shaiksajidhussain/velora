@@ -3,8 +3,8 @@ import Lyrics
 import SwiftUI
 
 // What the seven Phase 3 player layouts add around the one player: the treatment of the cover
-// (inside its clip), a decoration behind it, and Living Cinema's large synced lyrics. Generated
-// motion throughout; nothing here reads the audio.
+// (inside its clip), a decoration behind it, and Living Cinema's large synced lyrics. All of it is
+// still (Phase 4): nothing here moves on a clock, and nothing reads the audio.
 
 /// Inside the sleeve's clip: reflections for Pure Liquid and Liquid Chrome, the tide line for Liquid Emerald.
 struct SleeveSurface: ViewModifier {
@@ -15,30 +15,21 @@ struct SleeveSurface: ViewModifier {
         case .pureLiquid:
             content.liquidSheen(in: Rectangle(), strength: 0.7)
         case .liquidChrome:
-            content.liquidSheen(in: Rectangle(), strength: 0.45, phase: 0.4)
+            content.liquidSheen(in: Rectangle(), strength: 0.45)
         case .liquidEmerald:
-            LayoutClock { t in
-                content.mask(TideShape(phase: t * 0.8, amplitude: 9, depth: 0.88))
-            }
+            content.mask(TideShape(phase: 0, amplitude: 9, depth: 0.88))
         default:
             content
         }
     }
 }
 
-/// Behind the cover, sized to it: the glass slab, aurora glow, chrome ring, orbit, water or panes.
+/// Behind the cover, sized to it: the glass slab, aurora glow, chrome ring, glass orb, water or panes.
 struct PlayerSleeveDecoration: View {
     let style: PlayerStyle
     /// The cover's drawn side.
     let side: CGFloat
     let accent: Color
-
-    static func moves(_ style: PlayerStyle) -> Bool {
-        switch style {
-        case .pureLiquid, .auroraFlow, .liquidChrome, .nebulaGlass, .liquidEmerald: true
-        default: false
-        }
-    }
 
     var body: some View {
         Group {
@@ -48,11 +39,9 @@ struct PlayerSleeveDecoration: View {
                 Color.clear
                     .frame(width: side + 32, height: side + 32)
                     .glassSurface(in: slab, tint: .white.opacity(0.06))
-                    .liquidSheen(in: slab, phase: 0.3)
+                    .liquidSheen(in: slab)
             case .auroraFlow:
-                LayoutClock { t in
-                    AuroraFrame(t: t * 0.3, colors: [accent, RGB(hex: 0x8B5CF6).color, RGB(hex: 0x38BDF8).color, RGB(hex: 0x22D3A6).color])
-                }
+                LivingAurora(colors: [accent, RGB(hex: 0x8B5CF6).color, RGB(hex: 0x38BDF8).color, RGB(hex: 0x22D3A6).color])
                 .frame(width: side * 1.25, height: side * 1.25)
                 .clipShape(Circle())
                 .blur(radius: 40)
@@ -63,26 +52,14 @@ struct PlayerSleeveDecoration: View {
                     .chromeRim(in: ring, width: 5)
                     .shadow(color: .black.opacity(0.5), radius: 18, y: 10)
             case .nebulaGlass:
-                LayoutClock { t in
-                    ZStack {
-                        Circle().fill(.clear).frame(width: side + 36, height: side + 36)
-                            .glassSurface(in: Circle(), tint: accent.opacity(0.12))
-                        ForEach(0..<3, id: \.self) { i in
-                            Circle().fill(.white).frame(width: 5, height: 5)
-                                .shadow(color: accent, radius: 5)
-                                .offset(x: side / 2 + 34)
-                                .rotationEffect(.radians(t * (0.25 + Double(i) * 0.1) + Double(i) * 2.1))
-                        }
-                    }
-                }
-                .shadow(color: accent.opacity(0.45), radius: 30)
+                Circle().fill(.clear).frame(width: side + 36, height: side + 36)
+                    .glassSurface(in: Circle(), tint: accent.opacity(0.12))
+                    .shadow(color: accent.opacity(0.45), radius: 30)
             case .liquidEmerald:
-                LayoutClock { t in
-                    TideShape(phase: -t * 0.6, amplitude: 7, depth: 0.0)
-                        .fill(LinearGradient(colors: [accent.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom))
-                        .frame(width: side * 1.3, height: side * 0.4)
-                        .offset(y: side * 0.42)
-                }
+                TideShape(phase: 0, amplitude: 7, depth: 0.0)
+                    .fill(LinearGradient(colors: [accent.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom))
+                    .frame(width: side * 1.3, height: side * 0.4)
+                    .offset(y: side * 0.42)
             case .spatialGlass:
                 ZStack {
                     ForEach(0..<2, id: \.self) { i in

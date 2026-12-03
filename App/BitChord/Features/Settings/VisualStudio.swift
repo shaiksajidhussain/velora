@@ -2,17 +2,15 @@ import BitChordCore
 import SwiftUI
 import Theming
 
-// Visual Studio (Phase 3.5): one place for the whole look. Experience Packs set everything at once;
-// below them every part (theme, background, Home, Library and player layouts, preset) is chosen
-// independently, and the background's speed, brightness and intensity are tuned live. Everything is
-// saved in AppearanceStore as it changes. The motion status is reported, not assumed: Reduce Motion
-// and Low Power Mode are read from the system.
+// Visual Studio: one place for the whole look. Experience Packs set everything at once; below them
+// every part (theme, background, Home, Library and player layouts) is chosen independently, and the
+// background's brightness and intensity are tuned live. Everything is saved in AppearanceStore as it
+// changes. Every background is still (Phase 4).
 
 struct VisualStudioScreen: View {
     @Bindable private var appearance = AppearanceStore.shared
     @Environment(\.appearanceTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PlayerController.self) private var player
 
     var body: some View {
@@ -26,14 +24,11 @@ struct VisualStudioScreen: View {
                     .overlay(alignment: .bottomLeading) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(appearance.background.title).font(.headline)
-                            Text(motionStatus).font(.caption)
+                            Text(appearance.background.summary).font(.caption)
                         }
                         .padding(12)
                         .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .padding(10)
-                    }
-                    .overlay(alignment: .topTrailing) {
-                        if appearance.background.moves { GeneratedMotionBadge().padding(10) }
                     }
                     .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
                     .listRowBackground(Color.clear)
@@ -60,7 +55,7 @@ struct VisualStudioScreen: View {
             } header: {
                 Text("Experience Packs")
             } footer: {
-                Text("A pack sets the theme, background, layouts and preset together. Change any part afterwards and the rest stays.")
+                Text("A pack sets the theme, background and layouts together. Change any part afterwards and the rest stays.")
             }
             Section("Independently") {
                 link("Theme", appearance.theme.title, "paintpalette", "studio.theme") { ThemeGalleryScreen() }
@@ -68,18 +63,16 @@ struct VisualStudioScreen: View {
                 link("Home layout", appearance.homeStyle.title, appearance.homeStyle.symbol, "studio.home") { HomeLayoutGalleryScreen() }
                 link("Library layout", appearance.libraryAppearance.title, appearance.libraryAppearance.symbol, "studio.library") { LibraryLayoutGalleryScreen() }
                 link("Now Playing layout", appearance.playerStyle.title, appearance.playerStyle.symbol, "studio.player") { PlayerLayoutGalleryScreen() }
-                link("Visual preset", appearance.visualPreset.title, "sparkles", "studio.preset") { VisualPresetGalleryScreen() }
             }
             Section {
-                slider("Speed", value: $appearance.backgroundTuning.speed, range: BackgroundTuning.speedRange, id: "studio.speed") { "\(String(format: "%.2g", $0))×" }
                 slider("Brightness", value: $appearance.backgroundTuning.brightness, range: BackgroundTuning.brightnessRange, id: "studio.brightness") { "\(Int(($0 * 100).rounded()))%" }
                 slider("Intensity", value: $appearance.backgroundTuning.intensity, range: BackgroundTuning.intensityRange, id: "studio.intensity") { "\(Int(($0 * 100).rounded()))%" }
                 Button("Reset background tuning") { withAnimation { appearance.backgroundTuning = BackgroundTuning() } }
                     .disabled(appearance.backgroundTuning == BackgroundTuning())
             } header: {
-                Text("Background motion")
+                Text("Background")
             } footer: {
-                Text("Moving backgrounds are generated from the clock and your theme's colours (Artwork Fusion: the playing cover). None of them listens to or analyses the music.")
+                Text("Backgrounds are still: drawn once from your theme's colours (Artwork Adaptive: the playing cover's). None of them analyses the music.")
             }
             Section("Motion and glass") {
                 Picker("Motion", selection: $appearance.motionIntensity) {
@@ -88,16 +81,8 @@ struct VisualStudioScreen: View {
                 Picker("Liquid Glass", selection: $appearance.glassIntensity) {
                     ForEach(GlassIntensity.allCases) { Text($0.title).tag($0) }
                 }
-                Picker("Render quality", selection: $appearance.renderQuality) {
-                    ForEach(RenderQuality.allCases) { Text($0.title).tag($0) }
-                }
-                Toggle("Living Cover", isOn: $appearance.livingCover)
                 Toggle("Living Lyrics", isOn: $appearance.livingLyrics)
                 Toggle("Layout colours", isOn: $appearance.layoutColors.animation(Motion.expand))
-            }
-            Section("Status") {
-                LabeledContent("Reduce Motion", value: reduceMotion ? "On: motion held" : "Off")
-                LabeledContent("Low Power Mode", value: PowerState.shared.lowPower ? "On: motion held" : "Off")
             }
         }
         .navigationTitle("Visual Studio")
@@ -107,14 +92,6 @@ struct VisualStudioScreen: View {
 
     private var currentPack: String {
         ExperiencePack.allCases.first { $0.matches(appearance) }?.title ?? (appearance.experience.map { "\($0.title), customised" } ?? "None")
-    }
-
-    private var motionStatus: String {
-        if !appearance.background.moves { return "Still" }
-        if reduceMotion { return "Held still: Reduce Motion is on" }
-        if PowerState.shared.lowPower { return "Held still: Low Power Mode is on" }
-        if appearance.motionIntensity == .off { return "Held still: Motion is off" }
-        return "Moving · generated motion"
     }
 
     private func link<Destination: View>(_ title: String, _ value: String, _ symbol: String, _ id: String,
@@ -139,7 +116,7 @@ struct VisualStudioScreen: View {
 
 // MARK: - Experience Packs
 
-/// A pack as a small card: its theme's canvas and accent, its background moving behind its name.
+/// A pack as a small card: its theme's canvas and accent, its background behind its name.
 struct ExperiencePackCard: View {
     let pack: ExperiencePack
     let selected: Bool
@@ -186,7 +163,7 @@ struct ExperiencePackGalleryScreen: View {
                             withAnimation(Motion.palette) { pack.apply(to: appearance) }
                         }
                         Text(pack.concept).font(.callout)
-                        Text("\(pack.theme.title) theme · \(pack.background.title) · Home \(pack.home.title) · Library \(pack.library.title) · Player \(pack.player.title) · \(pack.preset.title)")
+                        Text("\(pack.theme.title) theme · \(pack.background.title) · Home \(pack.home.title) · Library \(pack.library.title) · Player \(pack.player.title)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -212,15 +189,14 @@ struct BackgroundGalleryScreen: View {
 
     var body: some View {
         ScrollView {
-            Text("The background behind every tab. Moving ones are generated motion: they never analyse the music, and they hold still with Reduce Motion, Motion off or Low Power Mode.")
+            Text("The background behind every tab. All are still, so they cost nothing while you read. Artwork Adaptive changes colour with the song.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, Space.inset)
                 .padding(.top, 8)
             LazyVGrid(columns: galleryColumns, spacing: 18) {
                 ForEach(AppBackground.allCases) { background in
-                    GalleryTile(title: background.title, summary: background.summary, selected: appearance.background == background,
-                                badge: background.moves ? "Generated motion" : nil) {
+                    GalleryTile(title: background.title, summary: background.summary, selected: appearance.background == background) {
                         withAnimation(Motion.expand) { appearance.background = background }
                     } preview: {
                         BackgroundCanvas(background: background, tuning: appearance.backgroundTuning, accent: theme.accentColor,
@@ -261,7 +237,7 @@ struct ExperienceMiniHero: View {
             GalleryArt(art: art, palette: palette).frame(width: w, height: w * 0.62)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .background {
-                    LayoutClock { t in AuroraFrame(t: t * 0.25, colors: [accent, RGB(hex: 0x8B5CF6).color, RGB(hex: 0x38BDF8).color]) }
+                    LivingAurora(colors: [accent, RGB(hex: 0x8B5CF6).color, RGB(hex: 0x38BDF8).color])
                         .clipShape(Capsule()).padding(-8).blur(radius: 12)
                 }
         case .livingCinema:
@@ -281,11 +257,8 @@ struct ExperienceMiniHero: View {
                 .shadow(color: accent.opacity(0.6), radius: 12)
                 .frame(maxWidth: .infinity)
         case .liquidEmerald:
-            LayoutClock { t in
-                GalleryArt(art: art, palette: palette).frame(width: w, height: w * 0.8)
-                    .clipShape(TideShape(phase: t * 0.9, amplitude: 5, depth: 0.85))
-            }
-            .frame(width: w, height: w * 0.8)
+            GalleryArt(art: art, palette: palette).frame(width: w, height: w * 0.8)
+                .clipShape(TideShape(phase: 0, amplitude: 5, depth: 0.85))
         case .spatialGlass:
             ZStack {
                 ForEach([2, 1, 0], id: \.self) { i in

@@ -39,7 +39,7 @@ final class PerformanceUITests: XCTestCase {
     }
 
     func testHomeScrollPureLiquid() {
-        scrollHome(["-appearance.theme", "pureLiquid", "-appearance.background", "silkMotion", "-appearance.homeStyle", "pureLiquid"])
+        scrollHome(["-appearance.theme", "pureLiquid", "-appearance.background", "silk", "-appearance.homeStyle", "pureLiquid"])
     }
 
     func testHomeScrollAuroraFlow() {
@@ -47,11 +47,11 @@ final class PerformanceUITests: XCTestCase {
     }
 
     func testHomeScrollLivingCinema() {
-        scrollHome(["-appearance.theme", "livingCinema", "-appearance.background", "artworkFusion", "-appearance.homeStyle", "livingCinema"])
+        scrollHome(["-appearance.theme", "livingCinema", "-appearance.background", "artworkAdaptive", "-appearance.homeStyle", "livingCinema"])
     }
 
     func testLibraryScrollLiquidGlass() {
-        let app = launch(["-appearance.theme", "pureLiquid", "-appearance.background", "silkMotion", "-appearance.libraryAppearance", "liquidGlass"])
+        let app = launch(["-appearance.theme", "pureLiquid", "-appearance.background", "silk", "-appearance.libraryAppearance", "liquidGlass"])
         app.tabBars.firstMatch.buttons["Library"].tap()
         sleep(3)
         let scroll = app.scrollViews.firstMatch
@@ -75,5 +75,48 @@ final class PerformanceUITests: XCTestCase {
         measure(metrics: [XCTApplicationLaunchMetric()], options: Self.options) {
             XCUIApplication().launch()
         }
+    }
+
+    // MARK: Now Playing while playing (Phase 4 baseline)
+
+    /// Opens the player on the queued track, starts it, and measures the app's CPU over 10 s of
+    /// playback with nothing touched: the cost of the layout's own drawing while music plays.
+    private func playing(_ look: [String]) {
+        let app = XCUIApplication()
+        app.launchArguments = look + ["-redesignOpenPlayer", "YES"]
+        app.launch()
+        let play = app.buttons["nowPlaying.playPause"]
+        XCTAssertTrue(play.waitForExistence(timeout: 25))
+        sleep(2)
+        play.tap()
+        // Only a measurement of a playing song counts: wait (up to 30 s) for the position to move.
+        let scrubber = app.descendants(matching: .any)["nowPlaying.scrubber"]
+        let before = scrubber.value as? String
+        var after = before
+        for _ in 0..<30 where after == before {
+            sleep(1)
+            after = scrubber.value as? String
+        }
+        XCTAssertNotEqual(before, after, "the position did not advance: \(before ?? "nil")")
+        print("PLAYBACK CHECK \(before ?? "nil") -> \(after ?? "nil")")
+        measure(metrics: [XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: Self.options) {
+            sleep(10)
+        }
+    }
+
+    func testPlayingCinematic() {
+        playing(["-appearance.theme", "midnight", "-appearance.background", "themeCanvas", "-appearance.playerStyle", "cinematic"])
+    }
+
+    func testPlayingClassic() {
+        playing(["-appearance.theme", "midnight", "-appearance.background", "themeCanvas", "-appearance.playerStyle", "classic"])
+    }
+
+    func testPlayingNebula() {
+        playing(["-appearance.theme", "midnight", "-appearance.playerStyle", "nebulaGlass"])
+    }
+
+    func testPlayingVinyl() {
+        playing(["-appearance.theme", "midnight", "-appearance.background", "themeCanvas", "-appearance.playerStyle", "vinyl"])
     }
 }

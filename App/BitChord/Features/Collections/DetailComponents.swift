@@ -82,10 +82,8 @@ struct ArtworkWash: View {
                 RadialGradient(colors: [palette.elevated.withAlpha(0.30).color, .clear],
                                center: UnitPoint(x: 0.96, y: washFraction + 0.30), startRadius: 0,
                                endRadius: proxy.size.width * 0.95)
-                // VELORA: a still aurora in the page's own colours for depth. Motion is off here on
-                // purpose: a reading page gets no unlabelled generated motion.
-                LivingAurora(colors: [palette.accent.color, palette.elevated.color, palette.wash.color], base: .clear, energy: 0)
-                    .environment(\.motionIntensity, .off)
+                // VELORA: a still aurora in the page's own colours for depth.
+                LivingAurora(colors: [palette.accent.color, palette.elevated.color, palette.wash.color], base: .clear)
                     .opacity(0.22)
                     .blendMode(.softLight)
             }

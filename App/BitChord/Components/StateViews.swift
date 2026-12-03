@@ -14,6 +14,10 @@ struct SkeletonBlock: View {
     var cornerRadius: CGFloat = 6
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    /// Only while on screen (see ``ShimmerBlock``): a skeleton left mounted off screen kept a
+    /// per-frame timeline running.
+    @State private var onScreen = false
     private static let period = 1.8
 
     var body: some View {
@@ -23,11 +27,13 @@ struct SkeletonBlock: View {
         if reduceMotion {
             block
         } else {
-            TimelineView(.animation) { context in
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !onScreen || scenePhase != .active)) { context in
                 let phase = context.date.timeIntervalSinceReferenceDate
                     .truncatingRemainder(dividingBy: Self.period) / Self.period
                 block.opacity(1 - 0.55 * (1 - cos(2 * .pi * phase)) / 2)
             }
+            .onAppear { onScreen = true }
+            .onDisappear { onScreen = false }
         }
     }
 }

@@ -67,14 +67,14 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .futureGlass: "Glowing glass frames and category tiles over deep violet light."
         case .editorialBento: "A magazine headline, a bento grid and numbered stories."
         case .signature: "VELORA's own: an arched hero and a warm glow, in your theme's colours."
-        case .auroraGlass: "A slow aurora behind frosted glass and a masonry of artwork."
+        case .auroraGlass: "Aurora light behind frosted glass and a masonry of artwork."
         case .mosaicFlow: "Artwork first: an asymmetric mosaic from edge to edge."
-        case .pureLiquid: "Clear glass slabs with reflections that glide across them."
-        case .auroraFlow: "Rounded light over a living aurora, with glowing halos."
-        case .livingCinema: "A full-screen, drifting poster carousel and tall one-sheets."
-        case .liquidChrome: "Polished chrome frames with a turning highlight, in steel type."
-        case .nebulaGlass: "Orbs of artwork in glass rings, adrift in a nebula."
-        case .liquidEmerald: "Artwork cut by a moving tide line, in deep jade glass."
+        case .pureLiquid: "Clear glass slabs with a soft reflection across each."
+        case .auroraFlow: "Rounded light over an aurora, with glowing halos."
+        case .livingCinema: "A full-screen poster carousel and tall one-sheets."
+        case .liquidChrome: "Polished chrome frames and steel type."
+        case .nebulaGlass: "Orbs of artwork in glass rings, set in a nebula."
+        case .liquidEmerald: "Artwork cut by a tide line, in deep jade glass."
         case .spatialGlass: "Floating panes in depth that tilt as you scroll."
         }
     }
@@ -142,21 +142,21 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .cinematic: "Full-bleed art dissolving into light."
         case .classic: "A centred cover, clear controls and nothing in the way."
         case .minimal: "True black and type. Easiest on OLED and battery."
-        case .aurora: "The visual engine takes the stage; the cover becomes a small jewel."
+        case .aurora: "The artwork's colours take the stage; the cover becomes a small jewel."
         case .vinyl: "A record that turns with the music and stops when you pause."
         case .glass: "A floating Liquid Glass card over the artwork."
         case .immersive: "The cover edge to edge, with live lyrics when they exist."
         case .lyricsFocus: "Synced lyrics, large and readable."
-        case .waveform: "A level meter as the centrepiece, drawn from playback progress."
+        case .waveform: "The cover over a still wash of its colours."
         case .editorial: "A magazine spread: serif type, framed art, liner-note details."
-        case .auroraGlass: "A turning circular cover over a slow aurora."
+        case .auroraGlass: "A circular cover over aurora light."
         case .mosaicFlow: "Artwork edge to edge, controls on a floating glass panel."
-        case .pureLiquid: "The cover in a thick glass slab, with reflections gliding over it."
-        case .auroraFlow: "A glowing cover adrift in aurora ribbons."
+        case .pureLiquid: "The cover in a thick glass slab, with a soft reflection."
+        case .auroraFlow: "A glowing cover in aurora light."
         case .livingCinema: "Artwork fills the screen; floating controls and synced lyrics over it."
-        case .liquidChrome: "A chrome-rimmed cover over flowing liquid metal."
-        case .nebulaGlass: "The cover as an orb in a glass ring, inside a slow nebula swirl."
-        case .liquidEmerald: "The cover cut by a moving tide line over jade water."
+        case .liquidChrome: "A chrome-rimmed cover over brushed metal."
+        case .nebulaGlass: "The cover as an orb in a glass ring, over nebula colours."
+        case .liquidEmerald: "The cover cut by a tide line over jade water."
         case .spatialGlass: "A cover floating in depth, tilted toward you, on layered panes."
         }
     }
@@ -206,9 +206,9 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
     var summary: String {
         switch self {
         case .standard: "Pinned shelves and your saved items, in your theme."
-        case .auroraGlass: "Frosted glass tiles over a slow aurora."
+        case .auroraGlass: "Frosted glass tiles over aurora light."
         case .mosaicFlow: "Artwork first, edge to edge."
-        case .liquidGlass: "Glass cards with reflections gliding across them."
+        case .liquidGlass: "Glass cards with a soft reflection on each."
         case .posterWall: "Tall one-sheet posters, like a cinema lobby."
         case .index: "A dense, numbered list: titles first, small artwork."
         }
@@ -231,79 +231,6 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
 
     /// The scheme the layout pins: its design scheme with Layout colours on, else none (the theme's).
     @MainActor var scheme: ColorScheme? { AppearanceStore.shared.layoutColors ? designScheme : nil }
-}
-
-/// The eighteen generated backdrops. All are generated visuals coloured by the artwork palette;
-/// none claims to analyse audio. Audio Pulse follows the playback clock, and says so.
-enum VisualPreset: String, CaseIterable, Identifiable, Sendable {
-    case livingAurora, nebula, liquidWaves, ambientGlow, cosmicParticles, silkFlow, dreamscape,
-         chromaticMotion, artworkParallax, cinematicDepth, audioPulse,
-         liquidReflection, auroraRibbons, lavaLamp, chromeFlow, nebulaSwirl, emeraldTide, spatialLayers
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .livingAurora: "Living Aurora"
-        case .nebula: "Nebula"
-        case .liquidWaves: "Liquid Waves"
-        case .ambientGlow: "Ambient Glow"
-        case .cosmicParticles: "Cosmic Particles"
-        case .silkFlow: "Silk Flow"
-        case .dreamscape: "Dreamscape"
-        case .chromaticMotion: "Chromatic Motion"
-        case .artworkParallax: "Artwork Parallax"
-        case .cinematicDepth: "Cinematic Depth"
-        case .audioPulse: "Audio Pulse"
-        case .liquidReflection: "Liquid Reflection"
-        case .auroraRibbons: "Aurora Ribbons"
-        case .lavaLamp: "Lava Lamp"
-        case .chromeFlow: "Chrome Flow"
-        case .nebulaSwirl: "Nebula Swirl"
-        case .emeraldTide: "Emerald Tide"
-        case .spatialLayers: "Spatial Layers"
-        }
-    }
-
-    var summary: String {
-        switch self {
-        case .livingAurora: "Drifting light fields in the artwork's colours."
-        case .nebula: "Slow gas clouds and a twinkling star field."
-        case .liquidWaves: "Layered fluid bands with a specular edge."
-        case .ambientGlow: "Three breathing light pools. Lightest on battery."
-        case .cosmicParticles: "Motes drifting in three parallax layers."
-        case .silkFlow: "Satin folds that ripple and catch the light."
-        case .dreamscape: "Haze with slowly rising bokeh."
-        case .chromaticMotion: "Interference bands with a subtle colour split."
-        case .artworkParallax: "The cover itself, layered and drifting in depth."
-        case .cinematicDepth: "A blurred backdrop behind a floating, focused cover."
-        case .audioPulse: "A slow pulse kept in step with playback (generated, not audio analysis)."
-        case .liquidReflection: "Light gliding across layers of clear glass."
-        case .auroraRibbons: "Curtains of aurora light that sway and shimmer."
-        case .lavaLamp: "Molten blobs that rise, merge and part."
-        case .chromeFlow: "Flowing liquid metal with travelling highlights."
-        case .nebulaSwirl: "A slow spiral of glowing dust round a bright core."
-        case .emeraldTide: "Swells and caustic light under deep green water."
-        case .spatialLayers: "Translucent panes floating at different depths."
-        }
-    }
-}
-
-/// Rendering budget for the generated visuals. Low Power Mode forces Battery Saver.
-enum RenderQuality: String, CaseIterable, Identifiable, Sendable {
-    case high, balanced, batterySaver
-
-    var id: String { rawValue }
-    var title: String { self == .batterySaver ? "Battery Saver" : rawValue.capitalized }
-    var frameInterval: Double {
-        switch self {
-        case .high: 1.0 / 60
-        case .balanced: 1.0 / 30
-        case .batterySaver: 1.0 / 15
-        }
-    }
-
-    static func effective(_ stored: RenderQuality, lowPower: Bool) -> RenderQuality { lowPower ? .batterySaver : stored }
 }
 
 /// How much the app moves. The system Reduce Motion setting always wins.

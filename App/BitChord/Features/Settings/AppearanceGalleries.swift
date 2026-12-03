@@ -2,8 +2,8 @@ import BitChordCore
 import SwiftUI
 import Theming
 
-// The appearance hub and its galleries: themes, Home, Now Playing and Library layouts and the
-// visual presets, each with a live preview drawn from the real components and the artwork of what
+// The appearance hub and its galleries: themes, backgrounds, and the Home, Now Playing and Library
+// layouts, each with a live preview drawn from the real components and the artwork of what
 // is playing. Choosing applies at once and is saved (AppearanceStore); nothing here touches
 // playback, accounts or the network.
 
@@ -27,7 +27,6 @@ struct AppearanceHubScreen: View {
                 link("Home layout", appearance.homeStyle.title, appearance.homeStyle.symbol, "appearance.home") { HomeLayoutGalleryScreen() }
                 link("Now Playing layout", appearance.playerStyle.title, appearance.playerStyle.symbol, "appearance.player") { PlayerLayoutGalleryScreen() }
                 link("Library layout", appearance.libraryAppearance.title, appearance.libraryAppearance.symbol, "appearance.library") { LibraryLayoutGalleryScreen() }
-                link("Visual presets", appearance.visualPreset.title, "sparkles", "appearance.presets") { VisualPresetGalleryScreen() }
             }
             Section {
                 Toggle("Layout colours", isOn: $appearance.layoutColors.animation(Motion.expand))
@@ -36,13 +35,12 @@ struct AppearanceHubScreen: View {
                 Text("Off: every Home and Library layout draws in your theme. On: the layouts designed dark or light (Cinematic, Editorial Bento and others) use their own colours on their own screen.")
             }
             Section {
-                Toggle("Living Cover", isOn: $appearance.livingCover)
                 Toggle("Living Lyrics", isOn: $appearance.livingLyrics)
                 Toggle("Adaptive artwork backgrounds", isOn: $appearance.adaptiveBackgrounds)
             } header: {
-                Text("Living visuals")
+                Text("Artwork and lyrics")
             } footer: {
-                Text("Living Cover and the visual presets are generated motion, labelled where they show. Living Lyrics follows the lyrics' own timings. Nothing here analyses the audio.")
+                Text("Living Lyrics lights the line being sung, from the lyrics' own timings. Adaptive backgrounds take their colours from the cover. Nothing here analyses the audio.")
             }
             Section("Motion and glass") {
                 Picker("Motion", selection: $appearance.motionIntensity) {
@@ -50,9 +48,6 @@ struct AppearanceHubScreen: View {
                 }
                 Picker("Liquid Glass", selection: $appearance.glassIntensity) {
                     ForEach(GlassIntensity.allCases) { Text($0.title).tag($0) }
-                }
-                Picker("Render quality", selection: $appearance.renderQuality) {
-                    ForEach(RenderQuality.allCases) { Text($0.title).tag($0) }
                 }
             }
             Section {
@@ -77,7 +72,7 @@ struct AppearanceHubScreen: View {
             case "backgrounds": BackgroundGalleryScreen()
             case "packs": ExperiencePackGalleryScreen()
             case "studio": VisualStudioScreen()
-            default: VisualPresetGalleryScreen()
+            default: ThemeGalleryScreen()
             }
         }
         .task {
@@ -273,8 +268,7 @@ struct HomeLayoutGalleryScreen: View {
             ScrollView {
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
                     ForEach(HomeStyle.allCases) { style in
-                        GalleryTile(title: style.title, summary: style.summary, selected: appearance.homeStyle == style,
-                                    badge: style.hasGeneratedMotion ? "Generated motion" : nil) {
+                        GalleryTile(title: style.title, summary: style.summary, selected: appearance.homeStyle == style) {
                             withAnimation(Motion.expand) { appearance.homeStyle = style }
                         } preview: {
                             HomeLayoutPreview(style: style, palette: palette, art: art)
@@ -383,11 +377,10 @@ struct PlayerLayoutGalleryScreen: View {
             ScrollView {
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
                     ForEach(PlayerStyle.allCases) { style in
-                        GalleryTile(title: style.title, summary: style.summary, selected: appearance.playerStyle == style,
-                                    badge: style.hasGeneratedMotion ? "Generated motion" : nil) {
+                        GalleryTile(title: style.title, summary: style.summary, selected: appearance.playerStyle == style) {
                             withAnimation(Motion.expand) { appearance.playerStyle = style }
                         } preview: {
-                            PlayerLayoutPreview(style: style, preset: appearance.visualPreset, palette: palette, art: art)
+                            PlayerLayoutPreview(style: style, palette: palette, art: art)
                         }
                         .accessibilityIdentifier("playerLayout.\(style.rawValue)")
                     }
@@ -404,10 +397,8 @@ struct PlayerLayoutGalleryScreen: View {
 /// A miniature player in a layout, using the player's own backdrop, sleeve styling and surfaces.
 struct PlayerLayoutPreview: View {
     let style: PlayerStyle
-    let preset: VisualPreset
     let palette: ArtworkPalette
     let art: String?
-    @Environment(PlayerController.self) private var player
 
     var body: some View {
         GeometryReader { proxy in
@@ -415,23 +406,18 @@ struct PlayerLayoutPreview: View {
             let side = (style.forcesFullBleed ? w : w - 28) * style.sleeveScale
             ZStack(alignment: .top) {
                 LinearGradient(colors: [RGB(palette.background).color, .black], startPoint: .top, endPoint: .bottom)
-                if style.usesVisualEngine {
-                    VisualPresetView(preset: preset, palette: palette, isPlaying: player.isPlaying, position: { player.position })
-                }
+                if style.drawsPaletteWash { PaletteWash(palette: palette) }
                 if style == .minimal { Color.black }
                 VStack(spacing: 8) {
                     GalleryArt(art: art, palette: palette)
                         .frame(width: side, height: style.forcesFullBleed ? side * 1.05 : side)
-                        .modifier(SleeveStyling(style: style, isPlaying: player.isPlaying, livingCover: AppearanceStore.shared.livingCover))
+                        .modifier(SleeveStyling(style: style, isPlaying: false))
                         .clipShape(RoundedRectangle(cornerRadius: style.sleeveCorner(side: side) * (style.sleeveCorner(side: side) >= side / 2 ? 1 : 0.6), style: .continuous))
                         .background { PlayerSleeveDecoration(style: style, side: side, accent: RGB(palette.accent).color).scaleEffect(0.95) }
                         .padding(.top, style.forcesFullBleed ? 0 : 18)
                     VStack(alignment: .leading, spacing: 4) {
                         Capsule().fill(.white.opacity(0.9)).frame(width: 70, height: 7)
                         Capsule().fill(.white.opacity(0.5)).frame(width: 46, height: 6)
-                        if style == .waveform {
-                            GeneratedWaveform(seed: art ?? "preview", progress: 0.4, tint: .white).frame(height: 18)
-                        }
                         Capsule().fill(.white.opacity(0.3)).frame(height: 3).padding(.top, 4)
                         HStack(spacing: 18) {
                             Image(systemName: "backward.fill")
@@ -470,8 +456,7 @@ struct LibraryLayoutGalleryScreen: View {
             ScrollView {
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
                     ForEach(LibraryAppearance.allCases) { layout in
-                        GalleryTile(title: layout.title, summary: layout.summary, selected: appearance.libraryAppearance == layout,
-                                    badge: layout == .auroraGlass || layout == .liquidGlass ? "Generated motion" : nil) {
+                        GalleryTile(title: layout.title, summary: layout.summary, selected: appearance.libraryAppearance == layout) {
                             withAnimation(Motion.expand) { appearance.libraryAppearance = layout }
                         } preview: {
                             LibraryLayoutPreview(layout: layout, palette: palette, art: art)
@@ -502,7 +487,7 @@ struct LibraryLayoutPreview: View {
                 switch layout {
                 case .standard, .index: Color(uiColor: .systemBackground)
                 case .auroraGlass:
-                    LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color], base: RGB(hex: 0x050814).color, energy: 0.6)
+                    LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color], base: RGB(hex: 0x050814).color)
                 case .mosaicFlow, .liquidGlass, .posterWall: RGB(hex: 0x050505).color
                 }
                 VStack(alignment: .leading, spacing: 8) {
@@ -549,39 +534,5 @@ struct LibraryLayoutPreview: View {
             .environment(\.colorScheme, layout.scheme ?? windowScheme)
             .foregroundStyle(.primary)
         }
-    }
-}
-
-// MARK: - Visual presets
-
-struct VisualPresetGalleryScreen: View {
-    @Bindable private var appearance = AppearanceStore.shared
-    @Environment(PlayerController.self) private var player
-
-    var body: some View {
-        NowPlayingPalette { palette, _ in
-            ScrollView {
-                Text("Every preset is generated from the artwork's colours. None is an official video, and none analyses the audio: Audio Pulse follows the playback clock.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, Space.inset)
-                    .padding(.top, 8)
-                LazyVGrid(columns: galleryColumns, spacing: 18) {
-                    ForEach(VisualPreset.allCases) { preset in
-                        GalleryTile(title: preset.title, summary: preset.summary, selected: appearance.visualPreset == preset,
-                                    badge: "Generated motion") {
-                            withAnimation(Motion.expand) { appearance.visualPreset = preset }
-                        } preview: {
-                            VisualPresetView(preset: preset, palette: palette, image: nil, isPlaying: player.isPlaying, position: { player.position })
-                        }
-                        .accessibilityIdentifier("preset.\(preset.rawValue)")
-                    }
-                }
-                .padding(Space.inset)
-            }
-        }
-        .navigationTitle("Visual presets")
-        .themedCanvas()
-        .accessibilityIdentifier("screen.presetGallery")
     }
 }

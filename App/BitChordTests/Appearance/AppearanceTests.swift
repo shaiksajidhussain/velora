@@ -8,9 +8,8 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(ThemeID.allCases.count, 21)
         XCTAssertEqual(HomeStyle.allCases.count, 15)
         XCTAssertEqual(PlayerStyle.allCases.count, 19)
-        XCTAssertEqual(VisualPreset.allCases.count, 18)
         XCTAssertEqual(LibraryAppearance.allCases.count, 6)
-        XCTAssertEqual(AppBackground.allCases.count, 10)
+        XCTAssertEqual(AppBackground.allCases.count, 5)
         XCTAssertEqual(ExperiencePack.allCases.count, 7)
         for id in ThemeID.allCases {
             XCTAssertEqual(AppearanceTheme.resolve(id, systemIsDark: true).id, id)
@@ -40,12 +39,12 @@ final class AppearanceThemeTests: XCTestCase {
         store.theme = .ocean
         store.playerStyle = .vinyl
         store.homeStyle = .mosaicFlow
-        store.livingCover = false
+        store.livingLyrics = false
         let reloaded = AppearanceStore(defaults: defaults)
         XCTAssertEqual(reloaded.theme, .ocean)
         XCTAssertEqual(reloaded.playerStyle, .vinyl)
         XCTAssertEqual(reloaded.homeStyle, .mosaicFlow)
-        XCTAssertFalse(reloaded.livingCover)
+        XCTAssertFalse(reloaded.livingLyrics)
         reloaded.reset()
         XCTAssertEqual(AppearanceStore(defaults: defaults).theme, .system)
     }
@@ -78,23 +77,23 @@ final class AppearanceThemeTests: XCTestCase {
     func testFlagsReadStringBooleans() {
         let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
         defaults.set("YES", forKey: AppearanceStore.Key.layoutColors)
-        defaults.set("NO", forKey: AppearanceStore.Key.livingCover)
+        defaults.set("NO", forKey: AppearanceStore.Key.livingLyrics)
         let store = AppearanceStore(defaults: defaults)
         XCTAssertTrue(store.layoutColors)
-        XCTAssertFalse(store.livingCover)
+        XCTAssertFalse(store.livingLyrics)
         XCTAssertTrue(AppearanceStore(defaults: UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!).livingLyrics)
     }
 
-    /// The global background persists and resets; only the moving ones replace the pages' canvas.
+    /// The global background persists and resets; every one but Theme Default replaces the pages' canvas.
     @MainActor
-    func testGlobalBackgroundPersistsAndOnlyMovingOnesAreGlobal() {
+    func testGlobalBackgroundPersistsAndReplacesTheCanvas() {
         let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
         let store = AppearanceStore(defaults: defaults)
         XCTAssertEqual(store.background, .themeCanvas)
         XCTAssertFalse(AppBackground.themeCanvas.isGlobal)
-        store.background = .livingAurora
-        XCTAssertEqual(AppearanceStore(defaults: defaults).background, .livingAurora)
-        XCTAssertTrue(AppBackground.livingAurora.isGlobal)
+        store.background = .silk
+        XCTAssertEqual(AppearanceStore(defaults: defaults).background, .silk)
+        XCTAssertTrue(AppBackground.silk.isGlobal)
         store.reset()
         XCTAssertEqual(AppearanceStore(defaults: defaults).background, .themeCanvas)
     }
@@ -116,11 +115,10 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(Set(palettes).count, palettes.count)
         XCTAssertEqual(Set(HomeStyle.allCases.map(\.summary)).count, HomeStyle.allCases.count)
         XCTAssertEqual(Set(PlayerStyle.allCases.map(\.summary)).count, PlayerStyle.allCases.count)
-        XCTAssertEqual(Set(VisualPreset.allCases.map(\.summary)).count, VisualPreset.allCases.count)
         XCTAssertEqual(Set(LibraryAppearance.allCases.map(\.summary)).count, LibraryAppearance.allCases.count)
         XCTAssertEqual(Set(AppBackground.allCases.map(\.summary)).count, AppBackground.allCases.count)
         XCTAssertEqual(Set(HomeStyle.allCases.map(\.title)).count, HomeStyle.allCases.count)
-        XCTAssertEqual(Set(ExperiencePack.allCases.map(\.background)).count, ExperiencePack.allCases.count)
+        XCTAssertEqual(Set(ExperiencePack.allCases.map(\.theme)).count, ExperiencePack.allCases.count)
     }
 
     /// The originals stay where they were, with their defaults.
@@ -132,28 +130,61 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(Array(LibraryAppearance.allCases.prefix(3)), [.standard, .auroraGlass, .mosaicFlow])
     }
 
-    /// Ten backgrounds: Static and Pure OLED Black hold still; Pure OLED Black pins the window dark.
-    func testBackgroundsMoveOnlyWhereTheySayTheyDo() {
-        XCTAssertFalse(AppBackground.themeCanvas.moves)
-        XCTAssertFalse(AppBackground.pureBlack.moves)
-        XCTAssertTrue(AppBackground.pureBlack.isGlobal)
+    /// Five still backgrounds; Pure OLED Black pins the window dark and only Theme Default leaves
+    /// the pages their own canvas.
+    func testTheFiveStillBackgrounds() {
+        XCTAssertEqual(AppBackground.allCases, [.themeCanvas, .pureBlack, .silk, .liquidMetal, .artworkAdaptive])
         XCTAssertTrue(AppBackground.pureBlack.forcesDark)
-        for background in AppBackground.allCases where background != .themeCanvas && background != .pureBlack {
-            XCTAssertTrue(background.moves, "\(background)")
-            XCTAssertFalse(background.forcesDark)
+        for background in AppBackground.allCases where background != .pureBlack {
+            XCTAssertFalse(background.forcesDark, "\(background)")
         }
     }
 
-    /// Speed, brightness and intensity persist, clamp on read and reset.
+    /// Phase 4 migration: the retired moving backgrounds read as their still counterpart, or as
+    /// Theme Default, and the new value is written back. Unknown values fall back safely too.
+    @MainActor
+    func testRetiredBackgroundsMigrate() {
+        let cases: [(String, AppBackground)] = [
+            ("silkMotion", .silk), ("artworkFusion", .artworkAdaptive), ("liquidMetal", .liquidMetal),
+            ("livingAurora", .themeCanvas), ("liquidLava", .themeCanvas), ("oceanFlow", .themeCanvas),
+            ("cosmicDrift", .themeCanvas), ("dreamFlow", .themeCanvas), ("pureBlack", .pureBlack), ("nonsense", .themeCanvas),
+        ]
+        for (stored, expected) in cases {
+            let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+            defaults.set(stored, forKey: AppearanceStore.Key.background)
+            XCTAssertEqual(AppearanceStore(defaults: defaults).background, expected, stored)
+            XCTAssertEqual(defaults.string(forKey: AppearanceStore.Key.background), expected.rawValue, "\(stored) rewritten")
+        }
+        XCTAssertEqual(AppBackground(stored: nil), .themeCanvas)
+    }
+
+    /// Phase 4 migration: the retired settings (visual preset, render quality, Living Cover,
+    /// background speed) are removed from storage; everything else survives.
+    @MainActor
+    func testRetiredSettingsAreRemoved() {
+        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        defaults.set("nebulaSwirl", forKey: "appearance.visualPreset")
+        defaults.set("high", forKey: "appearance.renderQuality")
+        defaults.set(false, forKey: "appearance.livingCover")
+        defaults.set(1.4, forKey: "appearance.backgroundSpeed")
+        defaults.set("vinyl", forKey: AppearanceStore.Key.playerStyle)
+        defaults.set(0.4, forKey: AppearanceStore.Key.backgroundIntensity)
+        let store = AppearanceStore(defaults: defaults)
+        for key in AppearanceStore.Key.retired { XCTAssertNil(defaults.object(forKey: key), key) }
+        XCTAssertEqual(store.playerStyle, .vinyl)
+        XCTAssertEqual(store.backgroundTuning.intensity, 0.4)
+    }
+
+    /// Brightness and intensity persist, clamp on read and reset.
     @MainActor
     func testBackgroundTuningPersistsClampsAndResets() {
         let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
         let store = AppearanceStore(defaults: defaults)
         XCTAssertEqual(store.backgroundTuning, BackgroundTuning())
-        store.backgroundTuning = BackgroundTuning(speed: 1.5, brightness: 0.8, intensity: 0.3)
-        XCTAssertEqual(AppearanceStore(defaults: defaults).backgroundTuning, BackgroundTuning(speed: 1.5, brightness: 0.8, intensity: 0.3))
-        defaults.set(9.0, forKey: AppearanceStore.Key.backgroundSpeed)
-        XCTAssertEqual(AppearanceStore(defaults: defaults).backgroundTuning.speed, BackgroundTuning.speedRange.upperBound)
+        store.backgroundTuning = BackgroundTuning(brightness: 0.8, intensity: 0.3)
+        XCTAssertEqual(AppearanceStore(defaults: defaults).backgroundTuning, BackgroundTuning(brightness: 0.8, intensity: 0.3))
+        defaults.set(9.0, forKey: AppearanceStore.Key.backgroundBrightness)
+        XCTAssertEqual(AppearanceStore(defaults: defaults).backgroundTuning.brightness, BackgroundTuning.brightnessRange.upperBound)
         store.reset()
         XCTAssertEqual(AppearanceStore(defaults: defaults).backgroundTuning, BackgroundTuning())
     }
@@ -176,35 +207,19 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertFalse(ExperiencePack.livingCinema.matches(store))
         XCTAssertEqual(store.homeStyle, .livingCinema)
         XCTAssertEqual(store.playerStyle, .livingCinema)
-        XCTAssertEqual(store.background, .artworkFusion)
+        XCTAssertEqual(store.background, .artworkAdaptive)
     }
 
     /// The experience layouts follow the theme by default; Spatial Glass is designed light.
     @MainActor
     func testExperienceLayoutsFollowTheTheme() {
-        for style in HomeStyle.allCases where style.isExperience {
-            XCTAssertTrue(style.hasGeneratedMotion)
-        }
         XCTAssertEqual(HomeStyle.spatialGlass.designScheme, .light)
         XCTAssertEqual(HomeStyle.nebulaGlass.designScheme, .dark)
         XCTAssertTrue(PlayerStyle.livingCinema.forcesFullBleed)
         XCTAssertTrue(PlayerStyle.livingCinema.deckOnGlass)
         XCTAssertTrue(PlayerStyle.livingCinema.showsCinemaLyrics)
-        XCTAssertTrue(PlayerStyle.pureLiquid.hasGeneratedMotion)
-        XCTAssertFalse(PlayerStyle.classic.hasGeneratedMotion)
-    }
-
-    /// Moving backgrounds hold still under Reduce Motion / Motion off, Low Power Mode, an inactive
-    /// scene and a hidden tab; Static and Pure OLED Black never move.
-    func testBackgroundMotionGate() {
-        XCTAssertTrue(BackgroundCanvas.animates(.liquidLava, running: true, motion: .balanced, active: true, lowPower: false))
-        XCTAssertFalse(BackgroundCanvas.animates(.liquidLava, running: true, motion: .off, active: true, lowPower: false))
-        XCTAssertFalse(BackgroundCanvas.animates(.liquidLava, running: true, motion: .balanced, active: true, lowPower: true))
-        XCTAssertFalse(BackgroundCanvas.animates(.liquidLava, running: true, motion: .balanced, active: false, lowPower: false))
-        XCTAssertFalse(BackgroundCanvas.animates(.liquidLava, running: false, motion: .balanced, active: true, lowPower: false))
-        XCTAssertFalse(BackgroundCanvas.animates(.themeCanvas, running: true, motion: .vivid, active: true, lowPower: false))
-        XCTAssertFalse(BackgroundCanvas.animates(.pureBlack, running: true, motion: .vivid, active: true, lowPower: false))
-        XCTAssertEqual(RenderQuality.effective(.high, lowPower: true), .batterySaver)
+        // Phase 4: only Vinyl's record turns.
+        XCTAssertEqual(PlayerStyle.allCases.filter(\.spinsSleeve), [.vinyl])
     }
 
     /// Player Appearance's backdrop intensity persists, is clamped on read and resets.

@@ -4,8 +4,8 @@ import Theming
 
 // The seven Phase 3 Home layouts (Pure Liquid … Spatial Glass). Like the first eight they draw the
 // same feed HomeScreen loads, with the same open and menu actions; each has its own hero, card,
-// heading and canvas. All motion here (reflections, drifting posters, tides, orbits) is generated
-// from the clock and held still by Reduce Motion, Motion off and Low Power Mode.
+// heading and canvas. Everything here is still (Phase 4): reflections, posters, tides and orbs are
+// drawn once, and only scrolling moves them.
 
 extension HomeStyle {
     /// The Phase 3 experience layouts, drawn by this file.
@@ -13,27 +13,6 @@ extension HomeStyle {
         switch self {
         case .pureLiquid, .auroraFlow, .livingCinema, .liquidChrome, .nebulaGlass, .liquidEmerald, .spatialGlass: true
         default: false
-        }
-    }
-
-    /// Whether a card or hero of the layout moves by itself (labelled in the gallery).
-    var hasGeneratedMotion: Bool { isExperience || self == .auroraGlass }
-}
-
-// MARK: - Clock
-
-/// The clock for a layout's own motion: seconds, or a fixed moment when motion is held.
-struct LayoutClock<Content: View>: View {
-    var interval: Double = 1.0 / 30
-    @ViewBuilder let content: (Double) -> Content
-
-    @Environment(\.effectiveMotion) private var motion
-    @Environment(\.scenePhase) private var scenePhase
-
-    var body: some View {
-        let animate = motion != .off && scenePhase == .active && !PowerState.shared.lowPower
-        TimelineView(.animation(minimumInterval: interval, paused: !animate)) { context in
-            content(animate ? context.date.timeIntervalSinceReferenceDate * max(motion.amount, 0.5) : 0)
         }
     }
 }
@@ -78,10 +57,8 @@ struct ExperienceHomeBackdrop: View {
         case .pureLiquid:
             RadialGradient(colors: [accent.opacity(0.28), .clear], center: UnitPoint(x: 0.85, y: 0), startRadius: 0, endRadius: 520)
         case .auroraFlow:
-            LayoutClock { t in
-                AuroraFrame(t: t * 0.1, colors: [accent, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color, RGB(hex: 0x22D3A6).color])
-            }
-            .opacity(0.7)
+            LivingAurora(colors: [accent, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color, RGB(hex: 0x22D3A6).color], base: .clear)
+                .opacity(0.7)
         case .livingCinema:
             ArtworkPaletteReader(artwork: heroArt) { palette in
                 LinearGradient(colors: [RGB(palette.background).scaled(0.8).color.opacity(0.9), .clear], startPoint: .top, endPoint: .center)
@@ -196,7 +173,7 @@ struct ExperienceShelfCard: View {
             .padding(6)
             .frame(width: w, alignment: .leading)
             .glassSurface(in: shape)
-            .liquidSheen(in: shape, strength: 0.8, phase: Double(position) * 0.13, moving: position == 0)
+            .liquidSheen(in: shape, strength: 0.8)
         case .auroraFlow:
             VStack(alignment: .leading, spacing: 10) {
                 ArtTile(item: item, width: w, height: w, shape: RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -312,13 +289,13 @@ struct ExperienceHomeHero: View {
         let first = items[0]
         switch style {
         case .pureLiquid:
-            // A thick glass slab holding the cover; reflections glide over both.
+            // A thick glass slab holding the cover, with a still reflection over both.
             let slab = RoundedRectangle(cornerRadius: 32, style: .continuous)
             gestures(
                 VStack(alignment: .leading, spacing: 12) {
                     ArtTile(item: first, width: inner - 24, height: (inner - 24) * 0.82, shape: RoundedRectangle(cornerRadius: 22, style: .continuous),
                             pixels: ArtworkSize.header)
-                        .liquidSheen(in: RoundedRectangle(cornerRadius: 22, style: .continuous), strength: 0.6, phase: 0.5)
+                        .liquidSheen(in: RoundedRectangle(cornerRadius: 22, style: .continuous), strength: 0.6)
                     caption(first, size: 24, weight: .light).padding(.horizontal, 6).padding(.bottom, 6)
                 }
                 .padding(12)
@@ -333,9 +310,7 @@ struct ExperienceHomeHero: View {
                             pixels: ArtworkSize.header)
                         .background {
                             // An aurora ribbon glowing out from behind the art.
-                            LayoutClock { t in
-                                AuroraFrame(t: t * 0.25, colors: [accent, RGB(hex: 0x8B5CF6).color, RGB(hex: 0x38BDF8).color, RGB(hex: 0x22D3A6).color])
-                            }
+                            LivingAurora(colors: [accent, RGB(hex: 0x8B5CF6).color, RGB(hex: 0x38BDF8).color, RGB(hex: 0x22D3A6).color])
                             .clipShape(Capsule())
                             .padding(-18)
                             .blur(radius: 26)
@@ -345,7 +320,7 @@ struct ExperienceHomeHero: View {
                 }, first)
                 .padding(.horizontal, BrowseMetrics.gutter)
         case .livingCinema:
-            // A paging carousel of full-width posters, each drifting slowly (Ken Burns).
+            // A paging carousel of full-width posters.
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     ForEach(Array(items.prefix(heroCount).enumerated()), id: \.offset) { index, item in
@@ -375,18 +350,6 @@ struct ExperienceHomeHero: View {
             gestures(
                 VStack(spacing: 16) {
                     ZStack {
-                        // Two motes orbiting the orb.
-                        LayoutClock { t in
-                            ZStack {
-                                ForEach(0..<2, id: \.self) { i in
-                                    Circle().fill(i == 0 ? accent : RGB(hex: 0xA78BFA).color)
-                                        .frame(width: 8, height: 8)
-                                        .shadow(color: accent, radius: 6)
-                                        .offset(x: side * 0.6)
-                                        .rotationEffect(.radians(t * (0.35 + Double(i) * 0.15) + Double(i) * .pi))
-                                }
-                            }
-                        }
                         ArtTile(item: first, width: side, height: side, shape: Circle(), pixels: ArtworkSize.header)
                             .padding(10)
                             .glassSurface(in: Circle(), tint: accent.opacity(0.18))
@@ -399,10 +362,8 @@ struct ExperienceHomeHero: View {
         case .liquidEmerald:
             gestures(
                 VStack(alignment: .leading, spacing: 6) {
-                    LayoutClock { t in
-                        ArtTile(item: first, width: inner, height: inner * 0.92, shape: TideShape(phase: t * 0.9, amplitude: 10, depth: 0.86),
-                                pixels: ArtworkSize.header)
-                    }
+                    ArtTile(item: first, width: inner, height: inner * 0.92, shape: TideShape(phase: 0, amplitude: 10, depth: 0.86),
+                            pixels: ArtworkSize.header)
                     .frame(width: inner, height: inner * 0.92)
                     .background(alignment: .bottom) {
                         // The water the tide line falls into.
@@ -438,16 +399,10 @@ struct ExperienceHomeHero: View {
 
     private func cinemaPoster(_ item: ShelfItem, index: Int) -> some View {
         let h = width * 1.25
-        return LayoutClock { t in
-            Color.clear
-                .overlay {
-                    ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0)
-                        .scaleEffect(1.12 + 0.06 * sin(t * 0.08 + Double(index)))
-                        .offset(x: 14 * sin(t * 0.05 + Double(index)), y: 10 * cos(t * 0.04 + Double(index)))
-                }
-                .clipped()
-        }
-        .frame(width: width, height: h)
+        return Color.clear
+            .overlay { ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0) }
+            .clipped()
+            .frame(width: width, height: h)
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("NOW SHOWING · \(index + 1)/\(min(items.count, heroCount))")

@@ -47,20 +47,6 @@ final class LibraryReplayEntryTests: XCTestCase {
         // is checked on the running app (SearchAndPlayE2ETests and the screenshots): SwiftUI builds
         // its accessibility tree only for a live accessibility client.
     }
-
-    /// LibraryScreen.kt's banner mesh runs `continuous`: a linear orbit, one full turn every
-    /// `defaultDriftDuration × 4`, that never wraps back; with Reduce Motion it rests at phase 0.
-    func testTheBannerMeshOrbitsLinearlyAndRestsUnderReduceMotion() {
-        let orbit = MeshGradientMotion.phaseChange(animated: true, reduceAnimation: false, continuous: true)
-        let lap = MeshGradientMotion.defaultDriftDuration * 4
-        XCTAssertEqual(ReplayBannerMesh.phase(for: orbit, elapsed: 0), 0)
-        XCTAssertEqual(ReplayBannerMesh.phase(for: orbit, elapsed: lap / 2), .pi, accuracy: 1e-9)
-        XCTAssertEqual(ReplayBannerMesh.phase(for: orbit, elapsed: lap * 1.5), 3 * .pi, accuracy: 1e-9,
-                       "the orbit keeps going rather than jumping back each lap")
-
-        let still = MeshGradientMotion.phaseChange(animated: true, reduceAnimation: true, continuous: true)
-        XCTAssertEqual(ReplayBannerMesh.phase(for: still, elapsed: 123), 0)
-    }
 }
 
 @MainActor

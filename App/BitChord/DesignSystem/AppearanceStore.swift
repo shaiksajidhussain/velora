@@ -18,20 +18,20 @@ final class AppearanceStore {
         static let homeStyle = "appearance.homeStyle"
         static let playerStyle = "appearance.playerStyle"
         static let libraryAppearance = "appearance.libraryAppearance"
-        static let visualPreset = "appearance.visualPreset"
-        static let renderQuality = "appearance.renderQuality"
         static let motionIntensity = "appearance.motionIntensity"
         static let glassIntensity = "appearance.glassIntensity"
-        static let livingCover = "appearance.livingCover"
         static let livingLyrics = "appearance.livingLyrics"
         static let adaptiveBackgrounds = "appearance.adaptiveBackgrounds"
         static let layoutColors = "appearance.layoutColors"
         static let background = "appearance.background"
-        static let backgroundSpeed = "appearance.backgroundSpeed"
         static let backgroundBrightness = "appearance.backgroundBrightness"
         static let backgroundIntensity = "appearance.backgroundIntensity"
         static let experience = "appearance.experience"
         static let playerBackdropIntensity = "appearance.playerBackdropIntensity"
+
+        /// Settings retired in Phase 4 with the moving visuals (the visual presets, their render
+        /// quality, Living Cover's drift and the background speed). Removed from storage on launch.
+        static let retired = ["appearance.visualPreset", "appearance.renderQuality", "appearance.livingCover", "appearance.backgroundSpeed"]
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -41,12 +41,8 @@ final class AppearanceStore {
     var homeStyle: HomeStyle { didSet { save(homeStyle.rawValue, Key.homeStyle) } }
     var playerStyle: PlayerStyle { didSet { save(playerStyle.rawValue, Key.playerStyle) } }
     var libraryAppearance: LibraryAppearance { didSet { save(libraryAppearance.rawValue, Key.libraryAppearance) } }
-    var visualPreset: VisualPreset { didSet { save(visualPreset.rawValue, Key.visualPreset) } }
-    var renderQuality: RenderQuality { didSet { save(renderQuality.rawValue, Key.renderQuality) } }
     var motionIntensity: MotionIntensity { didSet { save(motionIntensity.rawValue, Key.motionIntensity) } }
     var glassIntensity: GlassIntensity { didSet { save(glassIntensity.rawValue, Key.glassIntensity) } }
-    /// Slow Ken Burns drift on the Now Playing cover (generated motion, never a video).
-    var livingCover: Bool { didSet { save(livingCover, Key.livingCover) } }
     /// Line-by-line emphasis and glow on synced lyrics.
     var livingLyrics: Bool { didSet { save(livingLyrics, Key.livingLyrics) } }
     /// Pages and the player tint themselves from the artwork.
@@ -56,10 +52,9 @@ final class AppearanceStore {
     var layoutColors: Bool { didSet { save(layoutColors, Key.layoutColors) } }
     /// The background behind every tab (AppearanceEngine).
     var background: AppBackground { didSet { save(background.rawValue, Key.background) } }
-    /// Speed, brightness and intensity of the moving backgrounds.
+    /// Brightness and intensity of the background's colour.
     var backgroundTuning: BackgroundTuning {
         didSet {
-            save(backgroundTuning.speed, Key.backgroundSpeed)
             save(backgroundTuning.brightness, Key.backgroundBrightness)
             save(backgroundTuning.intensity, Key.backgroundIntensity)
         }
@@ -72,6 +67,7 @@ final class AppearanceStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        for key in Key.retired { defaults.removeObject(forKey: key) }
         func read<T: RawRepresentable>(_ key: String, _ fallback: T) -> T where T.RawValue == String {
             defaults.string(forKey: key).flatMap(T.init(rawValue:)) ?? fallback
         }
@@ -84,20 +80,22 @@ final class AppearanceStore {
         homeStyle = read(Key.homeStyle, HomeStyle.default)
         playerStyle = read(Key.playerStyle, PlayerStyle.default)
         libraryAppearance = read(Key.libraryAppearance, LibraryAppearance.standard)
-        visualPreset = read(Key.visualPreset, VisualPreset.livingAurora)
-        renderQuality = read(Key.renderQuality, RenderQuality.balanced)
         motionIntensity = read(Key.motionIntensity, MotionIntensity.balanced)
         glassIntensity = read(Key.glassIntensity, GlassIntensity.standard)
-        livingCover = flag(Key.livingCover, true)
         livingLyrics = flag(Key.livingLyrics, true)
         adaptiveBackgrounds = flag(Key.adaptiveBackgrounds, true)
         layoutColors = flag(Key.layoutColors, false)
-        background = read(Key.background, AppBackground.themeCanvas)
+        // A retired background moves to its still counterpart (or Theme Default), and is saved so.
+        let storedBackground = defaults.string(forKey: Key.background)
+        let migratedBackground = AppBackground(stored: storedBackground)
+        background = migratedBackground
+        if let storedBackground, storedBackground != migratedBackground.rawValue {
+            defaults.set(migratedBackground.rawValue, forKey: Key.background)
+        }
         func number(_ key: String, _ fallback: Double, _ range: ClosedRange<Double>) -> Double {
             defaults.object(forKey: key) == nil ? fallback : min(max(defaults.double(forKey: key), range.lowerBound), range.upperBound)
         }
         backgroundTuning = BackgroundTuning(
-            speed: number(Key.backgroundSpeed, 1, BackgroundTuning.speedRange),
             brightness: number(Key.backgroundBrightness, 1, BackgroundTuning.brightnessRange),
             intensity: number(Key.backgroundIntensity, 0.7, BackgroundTuning.intensityRange))
         experience = defaults.string(forKey: Key.experience).flatMap(ExperiencePack.init(rawValue:))
@@ -118,11 +116,8 @@ final class AppearanceStore {
         homeStyle = .default
         playerStyle = .default
         libraryAppearance = .standard
-        visualPreset = .livingAurora
-        renderQuality = .balanced
         motionIntensity = .balanced
         glassIntensity = .standard
-        livingCover = true
         livingLyrics = true
         adaptiveBackgrounds = true
         layoutColors = false

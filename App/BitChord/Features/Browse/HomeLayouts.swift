@@ -100,7 +100,7 @@ struct HomeStyleBackdrop: View {
                 case .auroraGlass:
                     ArtworkPaletteReader(artwork: heroArt) { palette in
                         LivingAurora(colors: [RGB(palette.accent).color, style.accent, RGB(palette.wash).color, RGB(hex: 0x7C3AED).color],
-                                     base: style.canvas, energy: 0.7)
+                                     base: style.canvas)
                             .opacity(0.85)
                     }
                 case .modernLuxury, .nativeElegance, .editorialBento, .mosaicFlow:

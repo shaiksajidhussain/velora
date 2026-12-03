@@ -457,8 +457,7 @@ private struct PortraitPlayer: View {
             }
             // Background intensity (Player Appearance): calms the artwork's colours toward black.
             Color.black.opacity((1 - appearance.playerBackdropIntensity) * 0.75)
-            PlayerStyleBackdrop(style: style, preset: appearance.visualPreset, artwork: song.thumbnailUrl, image: artworkImage,
-                                main: main, isPlaying: player.isPlaying, position: { [player] in player.position })
+            PlayerStyleBackdrop(style: style, artwork: song.thumbnailUrl, main: main)
             // The lyrics and the queue have no artwork edge to continue from, so they stand on
             // one blurred copy of the cover instead. Kept mounted; only its opacity changes.
             PlayerArtworkBlurBackdrop(url: url, palettes: app.palettes)
@@ -503,10 +502,6 @@ private struct PortraitPlayer: View {
                 }
                 PlayerCredits(song: song, model: model)
                     .matchedGeometryEffect(id: "credits", in: namespace)
-                if style == .waveform {
-                    WaveformProgress(seed: song.videoId)
-                        .padding(.top, 10)
-                }
                 Spacer(minLength: 0)
             }
             .frame(width: geo.size.width, height: geo.size.height)
@@ -568,8 +563,7 @@ private struct PortraitPlayer: View {
                             onCanvasRendered: { model.canvas.rendered = $0 },
                             onCanvasFrame: canvasFrameHandler(main: true)
                         )
-                        .modifier(SleeveStyling(style: main ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving,
-                                                livingCover: appearance.livingCover))
+                        .modifier(SleeveStyling(style: main ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
                         .docked(open: rect, shape: ArtworkShape(corner: main ? style.sleeveCorner(side: rect.width) : 6, castsShadow: image != nil), pose: pose)
                         .animation(reduceAnimation ? nil : .spring(response: 0.55, dampingFraction: 0.62), value: player.playWhenReady)
                         .transition(.opacity)
@@ -827,16 +821,5 @@ private struct ChromeHairline: View {
             .frame(height: 1)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-    }
-}
-
-/// The Waveform layout's bar field, reading the position itself so only it redraws.
-private struct WaveformProgress: View {
-    let seed: String
-    @Environment(PlayerController.self) private var player
-
-    var body: some View {
-        let progress = player.duration > 0 ? min(max(player.position / player.duration, 0), 1) : 0
-        GeneratedWaveform(seed: seed, progress: progress, tint: .white)
     }
 }

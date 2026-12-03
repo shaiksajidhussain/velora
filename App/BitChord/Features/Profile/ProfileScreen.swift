@@ -320,7 +320,6 @@ private struct MakeItYoursBlock: View {
                 tile("Home", appearance.homeStyle.title, appearance.homeStyle.symbol, "profile.home") { HomeLayoutGalleryScreen() }
                 tile("Library", appearance.libraryAppearance.title, appearance.libraryAppearance.symbol, "profile.library") { LibraryLayoutGalleryScreen() }
                 tile("Now Playing", appearance.playerStyle.title, appearance.playerStyle.symbol, "profile.player") { PlayerLayoutGalleryScreen() }
-                tile("Visual preset", appearance.visualPreset.title, "sparkles", "profile.presets") { VisualPresetGalleryScreen() }
             }
             .padding(.horizontal, Space.inset)
         }

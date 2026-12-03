@@ -83,23 +83,17 @@ private struct ReplayBanner: View {
     }
 }
 
-/// MeshGradientBackground with `continuous = true` and a 28 blur: the four stock blobs orbiting a
-/// full turn every `defaultDriftDuration × 4`, linearly and for as long as the strip is on screen.
-/// Held at phase 0 when Reduce Motion is on (`MeshGradientMotion.phaseChange`).
+/// MeshGradientBackground's four stock blobs with a 28 blur, held still at phase 0 (Phase 4: the
+/// orbit redrew the strip 30 times a second for as long as the Library was open).
 struct ReplayBannerMesh: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var palettes = MeshPaletteModel(cache: .shared)
-    /// Where the orbit started; phases are measured from here so they stay small numbers.
-    @State private var start = Date()
 
     var body: some View {
         let colors = MeshGradientColors(palette: palettes.currentPalette(for: nil))
-        let change = MeshGradientMotion.phaseChange(animated: true, reduceAnimation: reduceMotion, continuous: true)
         GeometryReader { proxy in
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+            Group {
                 Canvas { context, size in
-                    let phase = Self.phase(for: change, elapsed: timeline.date.timeIntervalSince(start))
-                    for blob in MeshGradientLayout.blobs(colors: colors, phase: phase, in: size) {
+                    for blob in MeshGradientLayout.blobs(colors: colors, phase: 0, in: size) {
                         let rect = CGRect(x: blob.center.x - blob.radius, y: blob.center.y - blob.radius,
                                           width: blob.radius * 2, height: blob.radius * 2)
                         context.fill(Path(ellipseIn: rect), with: .radialGradient(
@@ -123,18 +117,4 @@ struct ReplayBannerMesh: View {
         .allowsHitTesting(false)
     }
 
-    /// The drift phase (radians) `elapsed` seconds in: an orbit advances linearly and never wraps
-    /// (the blobs' speeds differ, so a lap doesn't land where it began); anything else rests where it
-    /// snapped.
-    static func phase(for change: MeshGradientMotion.PhaseChange, elapsed: TimeInterval) -> Double {
-        switch change {
-        case .orbit(let radians, let duration):
-            guard duration > 0 else { return 0 }
-            return max(elapsed, 0) / duration * radians
-        case .snap(let phase):
-            return phase
-        case .settle:
-            return 0
-        }
-    }
 }

@@ -34,7 +34,7 @@ struct AppearanceSheet: View {
                                 HomeLayoutPreview(style: appearance.homeStyle, palette: palette, art: art)
                             } destination: { HomeLayoutGalleryScreen() }
                             tile("Now Playing", appearance.playerStyle.title, id: "player") {
-                                PlayerLayoutPreview(style: appearance.playerStyle, preset: appearance.visualPreset, palette: palette, art: art)
+                                PlayerLayoutPreview(style: appearance.playerStyle, palette: palette, art: art)
                             } destination: { PlayerLayoutGalleryScreen() }
                             tile("Library", appearance.libraryAppearance.title, id: "library") {
                                 LibraryLayoutPreview(layout: appearance.libraryAppearance, palette: palette, art: art)

@@ -16,13 +16,17 @@ struct ShimmerBlock<S: Shape>: View {
     var shape: S
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    /// Only on screen: a skeleton built ahead of the scroll (prefetch) or left in a tab not shown
+    /// kept a per-frame timeline running on an idle Home (Phase 4 profile).
+    @State private var onScreen = false
     private static var period: Double { 1.4 }
 
     var body: some View {
         if reduceMotion {
             shape.fill(Color(.secondarySystemFill))
         } else {
-            TimelineView(.animation) { context in
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !onScreen || scenePhase != .active)) { context in
                 let phase = context.date.timeIntervalSinceReferenceDate
                     .truncatingRemainder(dividingBy: Self.period) / Self.period
                 shape
@@ -41,6 +45,8 @@ struct ShimmerBlock<S: Shape>: View {
                         .clipShape(shape)
                     }
             }
+            .onAppear { onScreen = true }
+            .onDisappear { onScreen = false }
         }
     }
 }

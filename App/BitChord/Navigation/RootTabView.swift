@@ -178,10 +178,9 @@ struct TabStack: View {
         // included; pages pushed from it keep the window's. Off (the default) pins nothing.
         .modifier(LayoutScheme(scheme: layoutScheme))
         // The global background, behind the stack (the tab view's own container is opaque and cannot
-        // be cleared on iOS). Its motion is a function of the clock, not of when it appeared, so each
-        // tab's copy shows the same frame at the same moment and switching tabs looks continuous.
+        // be cleared on iOS). Still, so every tab's copy is the same picture.
         .background {
-            if AppearanceStore.shared.background.isGlobal { GlobalBackdrop(background: AppearanceStore.shared.background, active: router.selectedTab == tab) }
+            if AppearanceStore.shared.background.isGlobal { GlobalBackdrop(background: AppearanceStore.shared.background) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomAccessory(tab: tab)
