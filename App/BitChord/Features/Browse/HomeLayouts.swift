@@ -6,14 +6,23 @@ import Theming
 // in the same order, with the same open and menu actions; only the presentation differs.
 
 extension HomeStyle {
-    /// Signature and Native Elegance are drawn in the app theme's colours.
-    var followsTheme: Bool { scheme == nil }
+    /// Whether the layout draws in its own designed colours: only with Layout colours on, and only
+    /// for the layouts designed in a fixed scheme. Otherwise it follows the app theme.
+    @MainActor var ownsColors: Bool { AppearanceStore.shared.layoutColors && designScheme != nil }
 
-    /// The layout's colour in a theme: the theme's own accent for the theme-following layouts.
-    func accent(in theme: AppearanceTheme) -> Color { followsTheme ? theme.accentColor : accent }
+    /// The scheme the layout pins on its screen, or nil to keep the theme's.
+    @MainActor var scheme: ColorScheme? { ownsColors ? designScheme : nil }
 
-    /// The layout's signature colour. Cinematic and Aurora Glass take theirs from the artwork.
-    var accent: Color {
+    @MainActor var followsTheme: Bool { !ownsColors }
+
+    /// The layout's colour in a theme: the theme's accent unless the layout owns its colours.
+    @MainActor func accent(in theme: AppearanceTheme) -> Color { ownsColors ? designAccent : theme.accentColor }
+
+    /// The layout's colour: the theme's accent, or the designed one with Layout colours on.
+    @MainActor var accent: Color { accent(in: AppearanceStore.shared.resolvedTheme) }
+
+    /// The layout's designed signature colour.
+    var designAccent: Color {
         switch self {
         case .modernLuxury: RGB(hex: 0xC9C9D1).color
         case .cinematic: RGB(hex: 0xFFD6A0).color
@@ -26,7 +35,14 @@ extension HomeStyle {
         }
     }
 
-    var canvas: Color {
+    /// The layout's canvas: the theme's, or the designed one with Layout colours on.
+    @MainActor var canvas: Color {
+        let theme = AppearanceStore.shared.resolvedTheme
+        guard ownsColors else { return theme.id == .system ? Color(uiColor: .systemBackground) : theme.canvasColor }
+        return designCanvas
+    }
+
+    var designCanvas: Color {
         switch self {
         case .modernLuxury: .black
         case .cinematic: RGB(hex: 0x07070A).color
@@ -47,37 +63,40 @@ struct HomeStyleBackdrop: View {
     let style: HomeStyle
     let heroArt: String?
     @Environment(\.appearanceTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
-            if style.followsTheme {
-                // The theme's canvas; System keeps the system background (light or dark).
-                theme.id == .system ? Color.clear : theme.canvasColor
-            } else {
-                style.canvas
-            }
-            switch style {
-            case .cinematic:
-                ArtworkPaletteReader(artwork: heroArt) { palette in
-                    LinearGradient(colors: [RGB(palette.background).scaled(0.9).color, style.canvas], startPoint: .top, endPoint: .center)
+            style.canvas
+            // Light themes take the artwork light at a lower strength, so dark text stays legible.
+            Group {
+                switch style {
+                case .cinematic:
+                    ArtworkPaletteReader(artwork: heroArt) { palette in
+                        LinearGradient(colors: [RGB(palette.background).scaled(0.9).color, style.canvas], startPoint: .top, endPoint: .center)
+                    }
+                case .futureGlass:
+                    RadialGradient(colors: [RGB(hex: 0x5B21B6).color.opacity(0.55), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
+                    RadialGradient(colors: [RGB(hex: 0x1D4ED8).color.opacity(0.35), .clear], center: .bottomLeading, startRadius: 0, endRadius: 480)
+                case .signature:
+                    RadialGradient(colors: [style.accent(in: theme).opacity(colorScheme == .dark ? 0.42 : 0.5), .clear],
+                                   center: UnitPoint(x: 0.5, y: 0.02), startRadius: 0, endRadius: 460)
+                case .auroraGlass:
+                    ArtworkPaletteReader(artwork: heroArt) { palette in
+                        LivingAurora(colors: [RGB(palette.accent).color, style.accent, RGB(palette.wash).color, RGB(hex: 0x7C3AED).color],
+                                     base: style.canvas, energy: 0.7)
+                            .opacity(0.85)
+                    }
+                case .modernLuxury, .nativeElegance, .editorialBento, .mosaicFlow:
+                    EmptyView()
                 }
-            case .futureGlass:
-                RadialGradient(colors: [RGB(hex: 0x5B21B6).color.opacity(0.55), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
-                RadialGradient(colors: [RGB(hex: 0x1D4ED8).color.opacity(0.35), .clear], center: .bottomLeading, startRadius: 0, endRadius: 480)
-            case .signature:
-                RadialGradient(colors: [theme.accentColor.opacity(theme.isDark ? 0.42 : 0.22), .clear],
-                               center: UnitPoint(x: 0.5, y: 0.02), startRadius: 0, endRadius: 460)
-            case .auroraGlass:
-                ArtworkPaletteReader(artwork: heroArt) { palette in
-                    LivingAurora(colors: [RGB(palette.accent).color, style.accent, RGB(palette.wash).color, RGB(hex: 0x7C3AED).color],
-                                 base: style.canvas, energy: 0.7)
-                        .opacity(0.85)
-                }
-            case .modernLuxury, .nativeElegance, .editorialBento, .mosaicFlow:
-                EmptyView()
             }
+            .opacity(style.followsTheme && colorScheme == .light ? 0.45 : 1)
         }
-        .ignoresSafeArea()
+        // Following the theme, not under the top bar: a page layer drawn beneath the Liquid Glass
+        // bar makes it take the window's style rather than the theme's (ThemeWiringTests); the theme
+        // canvas fills that strip. A layout that owns its colours pins its scheme, bar included.
+        .ignoresSafeArea(edges: style.followsTheme ? [.horizontal, .bottom] : .all)
         .accessibilityHidden(true)
     }
 }

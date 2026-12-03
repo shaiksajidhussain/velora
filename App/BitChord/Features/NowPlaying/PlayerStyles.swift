@@ -96,7 +96,7 @@ struct VisualPresetView: View {
     var isPlaying = true
     var position: () -> TimeInterval = { 0 }
 
-    @Environment(\.motionIntensity) private var motion
+    @Environment(\.effectiveMotion) private var motion
     @Environment(\.scenePhase) private var scenePhase
     @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
 
@@ -277,7 +277,7 @@ struct SleeveStyling: ViewModifier {
     let isPlaying: Bool
     let livingCover: Bool
 
-    @Environment(\.motionIntensity) private var motion
+    @Environment(\.effectiveMotion) private var motion
 
     func body(content: Content) -> some View {
         let spins = style == .vinyl || style == .auroraGlass

@@ -55,6 +55,9 @@ struct NowPlayingScreen: View {
             .ignoresSafeArea()
         }
         .preferredColorScheme(.dark)
+        // The player is drawn dark whatever the theme: preferredColorScheme alone left its glass and
+        // materials light under Light and Frost (theme audit), white text on light glass.
+        .environment(\.colorScheme, .dark)
         // Capped where the fixed-height strips (caption, lyric line, credits) still hold their text;
         // the sheets presented from here are outside the cap and scale fully.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)

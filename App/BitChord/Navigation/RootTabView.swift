@@ -169,18 +169,18 @@ struct TabStack: View {
                     RouteDestination(route: route)
                         .themedCanvas()
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: router.path(for: tab)))
-                        .environment(\.colorScheme, windowScheme)
+                        .modifier(LayoutScheme(scheme: layoutScheme == nil ? nil : windowScheme))
                 }
         }
-        // The Home and Library layouts own their canvas, navigation bar included; pages pushed
-        // from them keep the window's scheme.
-        .environment(\.colorScheme, layoutScheme ?? windowScheme)
+        // Only with Layout colours on: the Home or Library layout's designed scheme, navigation bar
+        // included; pages pushed from it keep the window's. Off (the default) pins nothing.
+        .modifier(LayoutScheme(scheme: layoutScheme))
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomAccessory(tab: tab)
         }
     }
 
-    /// The scheme the tab's chosen layout draws in, if it pins one.
+    /// The scheme the tab's layout pins, with Layout colours on.
     private var layoutScheme: ColorScheme? {
         switch tab {
         case .home: AppearanceStore.shared.homeStyle.scheme

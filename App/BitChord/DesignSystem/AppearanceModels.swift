@@ -68,9 +68,10 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// The scheme the layout draws in: nil follows the app theme (Signature, Native Elegance);
-    /// Editorial Bento is designed for light; the rest are artwork-lit and dark.
-    var scheme: ColorScheme? {
+    /// The scheme the layout was designed in: nil follows the app theme (Signature, Native Elegance);
+    /// Editorial Bento is designed for light; the rest are artwork-lit and dark. Used only when the
+    /// person turns on Layout colours (`AppearanceStore.layoutColors`); otherwise every layout follows the theme.
+    var designScheme: ColorScheme? {
         switch self {
         case .nativeElegance, .signature: nil
         case .editorialBento: .light
@@ -162,8 +163,11 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Aurora and Mosaic are drawn dark; Standard follows the theme.
-    var scheme: ColorScheme? { self == .standard ? nil : .dark }
+    /// Aurora and Mosaic were designed dark; Standard follows the theme. Applied only with Layout colours on.
+    var designScheme: ColorScheme? { self == .standard ? nil : .dark }
+
+    /// The scheme the layout pins: its design scheme with Layout colours on, else none (the theme's).
+    @MainActor var scheme: ColorScheme? { AppearanceStore.shared.layoutColors ? designScheme : nil }
 }
 
 /// The eleven generated backdrops. All are generated visuals coloured by the artwork palette;

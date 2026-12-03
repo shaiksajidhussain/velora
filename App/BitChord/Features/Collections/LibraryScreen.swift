@@ -237,22 +237,31 @@ extension LibraryGridShelf where Leading == EmptyView {
     }
 }
 
-/// The Library layout's canvas: the aurora for Aurora Glass, near-black for Mosaic Flow.
+/// The Library layout's canvas: the aurora for Aurora Glass. Following the theme, the aurora rests
+/// on the theme's canvas (softer on light themes) and Mosaic Flow is the theme's canvas; with Layout
+/// colours on, both take their designed near-black.
 private struct LibraryBackdrop: View {
     let layout: LibraryAppearance
     @Environment(\.appearanceTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        let owns = layout.scheme != nil
+        let base = owns ? RGB(hex: layout == .mosaicFlow ? 0x050505 : 0x050814).color
+            : (theme.id == .system ? Color(uiColor: .systemBackground) : theme.canvasColor)
         Group {
             switch layout {
             case .standard: Color.clear
             case .auroraGlass:
                 LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color, RGB(hex: 0xF472B6).color],
-                             base: RGB(hex: 0x050814).color, energy: 0.6)
-            case .mosaicFlow: RGB(hex: 0x050505).color
+                             base: base, energy: 0.6)
+                    .opacity(!owns && colorScheme == .light ? 0.45 : 1)
+                    .background(base)
+            case .mosaicFlow: base
             }
         }
-        .ignoresSafeArea()
+        // Following the theme, kept out from under the top bar (see HomeStyleBackdrop).
+        .ignoresSafeArea(edges: owns ? .all : [.horizontal, .bottom])
         .accessibilityHidden(true)
     }
 }

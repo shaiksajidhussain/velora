@@ -46,4 +46,39 @@ final class AppearanceThemeTests: XCTestCase {
         reloaded.reset()
         XCTAssertEqual(AppearanceStore(defaults: defaults).theme, .system)
     }
+
+    /// Every layout follows the theme unless the person turns on Layout colours (Phase 3.0): no
+    /// layout pins a scheme by default; with the setting on, the designed-dark ones pin dark,
+    /// Editorial Bento light, and the theme-following ones (Signature, Native, Standard) still nothing.
+    @MainActor
+    func testLayoutsFollowTheThemeUnlessLayoutColoursIsOn() {
+        let store = AppearanceStore.shared
+        let saved = store.layoutColors
+        defer { store.layoutColors = saved }
+        store.layoutColors = false
+        for style in HomeStyle.allCases {
+            XCTAssertNil(style.scheme, "\(style)")
+            XCTAssertTrue(style.followsTheme, "\(style)")
+        }
+        for layout in LibraryAppearance.allCases { XCTAssertNil(layout.scheme, "\(layout)") }
+        store.layoutColors = true
+        XCTAssertEqual(HomeStyle.cinematic.scheme, .dark)
+        XCTAssertEqual(HomeStyle.editorialBento.scheme, .light)
+        XCTAssertNil(HomeStyle.signature.scheme)
+        XCTAssertNil(HomeStyle.nativeElegance.scheme)
+        XCTAssertEqual(LibraryAppearance.auroraGlass.scheme, .dark)
+        XCTAssertNil(LibraryAppearance.standard.scheme)
+    }
+
+    /// Flags read "YES"/"NO" strings (the launch-argument domain) as well as stored Booleans.
+    @MainActor
+    func testFlagsReadStringBooleans() {
+        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        defaults.set("YES", forKey: AppearanceStore.Key.layoutColors)
+        defaults.set("NO", forKey: AppearanceStore.Key.livingCover)
+        let store = AppearanceStore(defaults: defaults)
+        XCTAssertTrue(store.layoutColors)
+        XCTAssertFalse(store.livingCover)
+        XCTAssertTrue(AppearanceStore(defaults: UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!).livingLyrics)
+    }
 }

@@ -895,7 +895,7 @@ private struct ScaledLyricVoice: View {
     let particleTrigger: Int
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.motionIntensity) private var motion
+    @Environment(\.effectiveMotion) private var motion
     @Environment(\.appearanceTheme) private var theme
 
     var body: some View {

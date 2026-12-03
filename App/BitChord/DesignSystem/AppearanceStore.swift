@@ -25,6 +25,7 @@ final class AppearanceStore {
         static let livingCover = "appearance.livingCover"
         static let livingLyrics = "appearance.livingLyrics"
         static let adaptiveBackgrounds = "appearance.adaptiveBackgrounds"
+        static let layoutColors = "appearance.layoutColors"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -44,6 +45,9 @@ final class AppearanceStore {
     var livingLyrics: Bool { didSet { save(livingLyrics, Key.livingLyrics) } }
     /// Pages and the player tint themselves from the artwork.
     var adaptiveBackgrounds: Bool { didSet { save(adaptiveBackgrounds, Key.adaptiveBackgrounds) } }
+    /// Home and Library layouts draw in their own designed colours and scheme instead of the theme's.
+    /// Off by default: every layout follows the theme unless the person opts in.
+    var layoutColors: Bool { didSet { save(layoutColors, Key.layoutColors) } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -51,7 +55,8 @@ final class AppearanceStore {
             defaults.string(forKey: key).flatMap(T.init(rawValue:)) ?? fallback
         }
         func flag(_ key: String, _ fallback: Bool) -> Bool {
-            defaults.object(forKey: key) as? Bool ?? fallback
+            // bool(forKey:) also reads "YES"/"NO" from the launch-argument domain, which `as? Bool` does not.
+            defaults.object(forKey: key) == nil ? fallback : defaults.bool(forKey: key)
         }
         theme = read(Key.theme, ThemeID.system)
         customAccent = defaults.string(forKey: Key.customAccent).flatMap(RGB.init(hexString:)) ?? AppearanceTheme.defaultAccent
@@ -65,9 +70,15 @@ final class AppearanceStore {
         livingCover = flag(Key.livingCover, true)
         livingLyrics = flag(Key.livingLyrics, true)
         adaptiveBackgrounds = flag(Key.adaptiveBackgrounds, true)
+        layoutColors = flag(Key.layoutColors, false)
     }
 
     private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
+
+    /// The theme the whole app draws in: the one source of truth for colours.
+    var resolvedTheme: AppearanceTheme {
+        AppearanceTheme.resolve(theme, systemIsDark: false, customAccent: customAccent)
+    }
 
     /// Back to the defaults, without touching any other setting.
     func reset() {
@@ -83,36 +94,31 @@ final class AppearanceStore {
         livingCover = true
         livingLyrics = true
         adaptiveBackgrounds = true
-    }
-}
-
-/// Resolves the theme for the window it sits in and hands it, and the motion and glass budgets,
-/// to everything below.
-struct AppearanceRoot<Content: View>: View {
-    @Environment(AppearanceStore.self) private var appearance
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        let theme = AppearanceTheme.resolve(appearance.theme, systemIsDark: colorScheme == .dark,
-                                            customAccent: appearance.customAccent)
-        content
-            .environment(\.appearanceTheme, theme)
-            .environment(\.glassIntensity, appearance.glassIntensity)
-            .environment(\.motionIntensity, reduceMotion ? .off : appearance.motionIntensity)
-            .tint(theme.accentColor)
+        layoutColors = false
     }
 }
 
 extension View {
-    /// The appearance environment for a window or a presented sheet. `fallback` is the scheme the
-    /// original Theme setting asks for; a pinned theme (Light, Frost, the dark themes) wins.
-    /// `pinned: false` leaves the scheme alone (Now Playing draws its own, over the artwork).
+    /// The appearance environment for a window or a presented sheet: the resolved theme, the
+    /// glass and motion budgets, the accent tint and the colour scheme, all from one store.
+    /// `fallback` is the scheme the Theme setting asks for; a pinned theme (Light, Frost, the dark
+    /// themes) wins. `pinned: false` leaves the scheme alone (Now Playing draws its own).
+    ///
+    /// Applied straight onto the view rather than through a wrapper view: an extra container at
+    /// the root left the first tabs a frame behind a Light/Dark switch (ThemeWiringTests).
     func appearanceRoot(_ appearance: AppearanceStore, fallback: ColorScheme?, pinned: Bool = true) -> some View {
-        let theme = AppearanceTheme.resolve(appearance.theme, systemIsDark: fallback == .dark)
-        return AppearanceRoot { self }
+        let theme = appearance.resolvedTheme
+        return self
+            .environment(\.appearanceTheme, theme)
+            .environment(\.glassIntensity, appearance.glassIntensity)
+            .environment(\.motionIntensity, appearance.motionIntensity)
+            .tint(theme.accentColor)
             .environment(appearance)
             .preferredColorScheme(pinned ? theme.colorScheme(fallback: fallback) : nil)
     }
+}
+
+extension EnvironmentValues {
+    /// The motion budget after the system's Reduce Motion, which always wins.
+    var effectiveMotion: MotionIntensity { accessibilityReduceMotion ? .off : motionIntensity }
 }

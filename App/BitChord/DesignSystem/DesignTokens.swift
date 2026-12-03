@@ -176,17 +176,32 @@ struct GlassIconButton: View {
 private struct ThemedCanvas: ViewModifier {
     @Environment(\.appearanceTheme) private var theme
 
+    /// One structure whatever the theme: switching branches here changed the page's identity and
+    /// rebuilt the navigation stack under a theme change.
     func body(content: Content) -> some View {
-        if theme.id == .system {
-            content
-        } else {
-            content
-                .scrollContentBackground(.hidden)
-                .background { theme.canvasColor.ignoresSafeArea() }
-        }
+        let system = theme.id == .system
+        content
+            .scrollContentBackground(system ? .automatic : .hidden)
+            .background { (system ? Color(uiColor: .systemBackground) : theme.canvasColor).ignoresSafeArea() }
     }
 }
 
 extension View {
     func themedCanvas() -> some View { modifier(ThemedCanvas()) }
+}
+
+/// Pins a colour scheme on a subtree, navigation bar included; nil pins nothing. Used for a layout's
+/// designed scheme when the person has turned on Layout colours.
+struct LayoutScheme: ViewModifier {
+    let scheme: ColorScheme?
+
+    func body(content: Content) -> some View {
+        if let scheme {
+            content
+                .environment(\.colorScheme, scheme)
+                .toolbarColorScheme(scheme, for: .navigationBar)
+        } else {
+            content
+        }
+    }
 }

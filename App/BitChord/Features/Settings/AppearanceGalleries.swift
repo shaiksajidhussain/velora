@@ -25,6 +25,12 @@ struct AppearanceHubScreen: View {
                 link("Visual presets", appearance.visualPreset.title, "sparkles", "appearance.presets") { VisualPresetGalleryScreen() }
             }
             Section {
+                Toggle("Layout colours", isOn: $appearance.layoutColors.animation(Motion.expand))
+                    .accessibilityIdentifier("appearance.layoutColors")
+            } footer: {
+                Text("Off: every Home and Library layout draws in your theme. On: the layouts designed dark or light (Cinematic, Editorial Bento and others) use their own colours on their own screen.")
+            }
+            Section {
                 Toggle("Living Cover", isOn: $appearance.livingCover)
                 Toggle("Living Lyrics", isOn: $appearance.livingLyrics)
                 Toggle("Adaptive artwork backgrounds", isOn: $appearance.adaptiveBackgrounds)
@@ -54,6 +60,7 @@ struct AppearanceHubScreen: View {
             }
         }
         .navigationTitle("Appearance")
+        .themedCanvas()
         .accessibilityIdentifier("screen.appearance")
         #if DEBUG
         .navigationDestination(isPresented: $debugGallery) {
@@ -195,6 +202,7 @@ struct ThemeGalleryScreen: View {
             }
         }
         .navigationTitle("Themes")
+        .themedCanvas()
         .accessibilityIdentifier("screen.themeGallery")
     }
 
@@ -270,6 +278,7 @@ struct HomeLayoutGalleryScreen: View {
             }
         }
         .navigationTitle("Home layout")
+        .themedCanvas()
         .accessibilityIdentifier("screen.homeGallery")
     }
 }
@@ -377,6 +386,7 @@ struct PlayerLayoutGalleryScreen: View {
             }
         }
         .navigationTitle("Now Playing layout")
+        .themedCanvas()
         .accessibilityIdentifier("screen.playerGallery")
     }
 }
@@ -462,6 +472,7 @@ struct LibraryLayoutGalleryScreen: View {
             }
         }
         .navigationTitle("Library layout")
+        .themedCanvas()
         .accessibilityIdentifier("screen.libraryGallery")
     }
 }
@@ -541,6 +552,7 @@ struct VisualPresetGalleryScreen: View {
             }
         }
         .navigationTitle("Visual presets")
+        .themedCanvas()
         .accessibilityIdentifier("screen.presetGallery")
     }
 }

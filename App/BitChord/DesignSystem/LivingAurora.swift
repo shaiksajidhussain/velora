@@ -10,7 +10,7 @@ struct LivingAurora: View {
     /// 0…1.5: how far and fast the fields drift.
     var energy: Double = 1
 
-    @Environment(\.motionIntensity) private var motion
+    @Environment(\.effectiveMotion) private var motion
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {

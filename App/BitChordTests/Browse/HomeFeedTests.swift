@@ -401,6 +401,12 @@ extension HomeFeedTests {
     /// asks for page two once. That page adds two shelves and pushes the tail below the fold: no
     /// further request may follow while the reader stays at the top.
     func testHomeDoesNotPageWhileTheTailIsOffScreen() async throws {
+        // The count of one assumes the first page's tail fits the window, which depends on the
+        // layout's shelf heights: pin the layout this was measured with (the logic is the same in all).
+        let appearance = AppearanceStore.shared
+        let style = appearance.homeStyle
+        appearance.homeStyle = .nativeElegance
+        defer { appearance.homeStyle = style }
         let app = makeBrowseTestApp()
         await host(HomeScreen(), app: app, timeout: 5) { Self.continuationRequests() > 0 }
         // Let page two land and the page settle: the count must hold still for a stretch long

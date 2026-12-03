@@ -51,12 +51,27 @@ struct AppearanceTheme: Equatable, Sendable {
     var elevated: RGB
     var accent: RGB
 
+    /// The resolved palette's own lightness. For System this is the variant it was resolved for;
+    /// views that draw System should read the colour scheme instead (or use the colours below,
+    /// which adapt by themselves).
     var isDark: Bool { canvas.luminance < 0.5 }
-    var canvasColor: Color { canvas.color }
-    var elevatedColor: Color { elevated.color }
-    var accentColor: Color { accent.color }
+    /// System's colours adapt to the window's light or dark appearance by themselves, so nothing
+    /// above the screens has to read the colour scheme to resolve them.
+    var followsSystem: Bool { scheme == .system }
+    var canvasColor: Color { followsSystem ? Self.dynamic(Self.light.canvas, Self.dark.canvas) : canvas.color }
+    var elevatedColor: Color { followsSystem ? Self.dynamic(Self.light.elevated, Self.dark.elevated) : elevated.color }
+    var accentColor: Color { followsSystem ? Self.dynamic(Self.light.accent, Self.dark.accent) : accent.color }
     /// A hairline that reads on the canvas.
-    var hairline: Color { isDark ? .white.opacity(0.12) : .black.opacity(0.1) }
+    var hairline: Color {
+        followsSystem ? Color(uiColor: .separator) : (isDark ? .white.opacity(0.12) : .black.opacity(0.1))
+    }
+
+    private static func dynamic(_ light: RGB, _ dark: RGB) -> Color {
+        Color(uiColor: UIColor { traits in
+            let c = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: c.r, green: c.g, blue: c.b, alpha: 1)
+        })
+    }
 
     /// The scheme to pin on the window, or nil to follow `fallback` (the Theme setting).
     func colorScheme(fallback: ColorScheme?) -> ColorScheme? {
