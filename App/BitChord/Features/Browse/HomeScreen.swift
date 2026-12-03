@@ -159,7 +159,19 @@ struct HomeScreen: View {
     private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat) -> some View {
         let open: (ShelfItem) -> Void = { item in openItem(item, shelfTitle: shelf.title) }
         if index == 0 && Self.isRecents(shelf) {
-            RecentShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
+            if settings.homeRecentsViewType == .list || appearance.homeStyle == .nativeElegance {
+                // Columns of tracks (or Native Elegance's own cards): the original Recents.
+                RecentShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
+            } else {
+                // As cards, Recents takes the layout's cards like every other shelf, keeping
+                // its button to switch to the track columns.
+                StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
+                    .overlay(alignment: .topTrailing) {
+                        RecentsLayoutToggle()
+                            .padding(.trailing, BrowseMetrics.gutter - 4)
+                            .padding(.top, 10)
+                    }
+            }
         } else if index == heroIndex && !feed.recentlyPlayedLoading {
             // The layout's hero: the first shelf, or the one after Recents when Recents leads
             // (signed in), so every layout keeps its signature opening. The loading skeleton

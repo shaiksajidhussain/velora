@@ -223,6 +223,16 @@ struct RecentShelf: View {
     }
 
     private func toggle(isList: Bool) -> some View {
+        RecentsLayoutToggle()
+    }
+}
+
+/// The Recents heading's button: flips between columns of tracks and cards, remembered.
+struct RecentsLayoutToggle: View {
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        let isList = settings.homeRecentsViewType == .list
         Button {
             Haptics.shared.play(.select)
             settings.homeRecentsViewType = isList ? .grid : .list
