@@ -25,6 +25,7 @@ struct LibraryScreen: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 LibraryPinnedRow(open: { model.router.open($0) })
+                SmartCollectionsShelf()
                 ReplayEntry(cards: store.replayCards, holder: store.service.accountName,
                             memberSince: store.replayMemberSince) { _ in
                     // Android opens Replay at the tapped card's chart (the banner: the intro). The

@@ -89,6 +89,8 @@ enum AppRoute: Hashable {
     case replay
     /// Profile: identity, the listening dashboard and the appearance galleries (Features/Profile).
     case profile
+    /// A Smart Collection (Features/Collections/SmartCollections), by its raw value.
+    case smartCollection(String)
     /// "Show all" on a library shelf.
     case libraryShowAll(browseId: String, title: String)
 

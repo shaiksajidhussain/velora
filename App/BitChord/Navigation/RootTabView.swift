@@ -273,6 +273,8 @@ struct RouteDestination: View {
             ListenTogetherScreen()
         case .profile:
             ProfileScreen()
+        case .smartCollection(let raw):
+            if let collection = SmartCollection(rawValue: raw) { SmartCollectionScreen(collection: collection) }
         case .replay:
             ReplayScreen()
         case .libraryShowAll(let browseId, let title):
