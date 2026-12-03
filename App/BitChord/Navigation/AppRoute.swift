@@ -87,6 +87,8 @@ enum AppRoute: Hashable {
     case discord
     case listenTogether
     case replay
+    /// Profile: identity, the listening dashboard and the appearance galleries (Features/Profile).
+    case profile
     /// "Show all" on a library shelf.
     case libraryShowAll(browseId: String, title: String)
 

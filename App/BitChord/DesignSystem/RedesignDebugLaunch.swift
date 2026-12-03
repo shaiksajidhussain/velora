@@ -5,13 +5,13 @@ import Foundation
 ///
 /// - `-redesignOpenPlayer YES`: opens Now Playing over the restored queue (plays nothing).
 /// - `-redesignOpen <target>`: settings, appearance, themes, homeGallery, playerGallery,
-///   libraryGallery, presets, explore, search, artist.
+///   libraryGallery, presets, backgrounds, packs, studio, explore, search, artist.
 enum RedesignDebugLaunch {
     static var target: String? { UserDefaults.standard.string(forKey: "redesignOpen") }
 
     /// The gallery the appearance hub should push, if any.
     static var gallery: String? {
-        guard let target, ["themes", "homeGallery", "playerGallery", "libraryGallery", "presets"].contains(target) else { return nil }
+        guard let target, ["themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio"].contains(target) else { return nil }
         return target
     }
 

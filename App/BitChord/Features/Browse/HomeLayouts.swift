@@ -32,6 +32,14 @@ extension HomeStyle {
         case .signature: RGB(hex: 0xFFB547).color
         case .auroraGlass: RGB(hex: 0x8FD3FF).color
         case .mosaicFlow: RGB(hex: 0x4F7BFF).color
+        case .pureLiquid: RGB(hex: 0x9ED8FF).color
+        case .auroraFlow: RGB(hex: 0x6EE7B7).color
+        case .livingCinema: RGB(hex: 0xF5C46B).color
+        case .liquidChrome: RGB(hex: 0xB8C7DA).color
+        case .nebulaGlass: RGB(hex: 0xF472B6).color
+        case .liquidEmerald: RGB(hex: 0x2DD4BF).color
+        case .spatialGlass: RGB(hex: 0x5E5CE6).color
+        case .crimsonEclipse: RGB(hex: 0xE11D2E).color
         }
     }
 
@@ -52,6 +60,14 @@ extension HomeStyle {
         case .signature: RGB(hex: 0x0E0A06).color
         case .auroraGlass: RGB(hex: 0x050814).color
         case .mosaicFlow: RGB(hex: 0x050505).color
+        case .pureLiquid: RGB(hex: 0x080B10).color
+        case .auroraFlow: RGB(hex: 0x060914).color
+        case .livingCinema: RGB(hex: 0x0C0906).color
+        case .liquidChrome: RGB(hex: 0x131518).color
+        case .nebulaGlass: RGB(hex: 0x0A0616).color
+        case .liquidEmerald: RGB(hex: 0x021713).color
+        case .spatialGlass: RGB(hex: 0xE8EBF2).color
+        case .crimsonEclipse: RGB(hex: 0x050304).color
         }
     }
 }
@@ -91,6 +107,9 @@ struct HomeStyleBackdrop: View {
                     }
                 case .modernLuxury, .nativeElegance, .editorialBento, .mosaicFlow:
                     EmptyView()
+                default:
+                    // The experience layouts: their own canvas light, unless a background is moving behind.
+                    if !(global && style.followsTheme) { ExperienceHomeBackdrop(style: style, heroArt: heroArt) }
                 }
             }
             .opacity(style.followsTheme && colorScheme == .light ? 0.45 : 1)
@@ -148,6 +167,8 @@ struct StyledShelfHeader: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, BrowseMetrics.gutter)
             .padding(.vertical, 10)
+        case _ where style.isExperience:
+            ExperienceShelfHeader(style: style, shelf: shelf)
         default:
             BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle)
         }
@@ -191,7 +212,7 @@ struct ArtTile<S: Shape>: View {
 }
 
 /// Title and subtitle under a tile.
-private struct TileCaption: View {
+struct TileCaption: View {
     let item: ShelfItem
     var serif = false
 
@@ -278,6 +299,8 @@ struct StyledShelfCard: View {
             let tall = position % 3 == 0
             ArtTile(item: item, width: tall ? 168 : 132, height: tall ? 210 : 132, shape: RoundedRectangle(cornerRadius: 6, style: .continuous),
                     overlayCaption: true, titleFont: BrowseFont.titleSmall)
+        default:
+            ExperienceShelfCard(style: style, item: item, position: position)
         }
     }
 }
@@ -357,6 +380,8 @@ struct StyledHomeHero: View {
             HeroShelf(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style == .signature {
             signatureHero
+        } else if style.isExperience {
+            ExperienceHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else {
             VStack(alignment: .leading, spacing: 14) {
                 hero
@@ -489,7 +514,7 @@ struct StyledHomeHero: View {
                 }
             }
             .frame(width: width)
-        case .nativeElegance:
+        default:
             EmptyView()
         }
     }

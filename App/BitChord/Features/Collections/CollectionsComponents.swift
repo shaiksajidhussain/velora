@@ -122,13 +122,16 @@ struct LibraryShelfCard: View {
     let item: ShelfItem
     var width: CGFloat? = CollectionsMetrics.shelfCardWidth
     var isPinned = false
+    /// Width over height of the cover: 1, or 2:3 for Poster Wall.
+    var aspect: CGFloat = 1
+    var corner: CGFloat = 12
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             cover
-                .aspectRatio(1, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5))
+                .aspectRatio(aspect, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: corner, style: .continuous).strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5))
             HStack(spacing: 4) {
                 if isPinned {
                     Image(systemName: "pin.fill")
@@ -152,8 +155,9 @@ struct LibraryShelfCard: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The cover alone (also Index's row thumbnail).
     @ViewBuilder
-    private var cover: some View {
+    var cover: some View {
         switch item.browseId {
         case LocalBrowseID.downloads:
             FolderTile(colors: [Color(argb: 0xFF1E_3C72), Color(argb: 0xFF2A_5298)], symbol: AppSymbol.download)

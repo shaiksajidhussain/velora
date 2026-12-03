@@ -27,6 +27,10 @@ final class AppearanceStore {
         static let adaptiveBackgrounds = "appearance.adaptiveBackgrounds"
         static let layoutColors = "appearance.layoutColors"
         static let background = "appearance.background"
+        static let backgroundSpeed = "appearance.backgroundSpeed"
+        static let backgroundBrightness = "appearance.backgroundBrightness"
+        static let backgroundIntensity = "appearance.backgroundIntensity"
+        static let experience = "appearance.experience"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -51,6 +55,16 @@ final class AppearanceStore {
     var layoutColors: Bool { didSet { save(layoutColors, Key.layoutColors) } }
     /// The background behind every tab (AppearanceEngine).
     var background: AppBackground { didSet { save(background.rawValue, Key.background) } }
+    /// Speed, brightness and intensity of the moving backgrounds.
+    var backgroundTuning: BackgroundTuning {
+        didSet {
+            save(backgroundTuning.speed, Key.backgroundSpeed)
+            save(backgroundTuning.brightness, Key.backgroundBrightness)
+            save(backgroundTuning.intensity, Key.backgroundIntensity)
+        }
+    }
+    /// The Experience Pack last applied, if the choices still match it (ExperiencePack.matches).
+    var experience: ExperiencePack? { didSet { save(experience?.rawValue ?? "", Key.experience) } }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -75,6 +89,14 @@ final class AppearanceStore {
         adaptiveBackgrounds = flag(Key.adaptiveBackgrounds, true)
         layoutColors = flag(Key.layoutColors, false)
         background = read(Key.background, AppBackground.themeCanvas)
+        func number(_ key: String, _ fallback: Double, _ range: ClosedRange<Double>) -> Double {
+            defaults.object(forKey: key) == nil ? fallback : min(max(defaults.double(forKey: key), range.lowerBound), range.upperBound)
+        }
+        backgroundTuning = BackgroundTuning(
+            speed: number(Key.backgroundSpeed, 1, BackgroundTuning.speedRange),
+            brightness: number(Key.backgroundBrightness, 1, BackgroundTuning.brightnessRange),
+            intensity: number(Key.backgroundIntensity, 0.7, BackgroundTuning.intensityRange))
+        experience = defaults.string(forKey: Key.experience).flatMap(ExperiencePack.init(rawValue:))
     }
 
     private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
@@ -100,6 +122,8 @@ final class AppearanceStore {
         adaptiveBackgrounds = true
         layoutColors = false
         background = .themeCanvas
+        backgroundTuning = BackgroundTuning()
+        experience = nil
     }
 }
 
@@ -121,7 +145,8 @@ extension View {
             .environment(\.globalBackgroundActive, window && appearance.background.isGlobal)
             .tint(theme.accentColor)
             .environment(appearance)
-            .preferredColorScheme(pinned ? theme.colorScheme(fallback: fallback) : nil)
+            // Pure OLED Black is a dark-only background: it pins the window dark like a dark theme.
+            .preferredColorScheme(pinned ? (window && appearance.background.forcesDark ? .dark : theme.colorScheme(fallback: fallback)) : nil)
     }
 }
 

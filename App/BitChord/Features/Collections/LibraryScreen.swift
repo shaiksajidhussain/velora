@@ -24,6 +24,7 @@ struct LibraryScreen: View {
         let store = store
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                LibraryPinnedRow(open: { model.router.open($0) })
                 ReplayEntry(cards: store.replayCards, holder: store.service.accountName,
                             memberSince: store.replayMemberSince) { _ in
                     // Android opens Replay at the tapped card's chart (the banner: the intro). The
@@ -163,8 +164,8 @@ struct LibraryGridShelf<Leading: View>: View {
     let leading: Leading?
     let onShowAll: () -> Void
 
-    private func card(_ item: ShelfItem, width: CGFloat?) -> some View {
-        LibraryShelfCard(item: item, width: width, isPinned: item.browseId.map(pinned.contains) ?? false)
+    private func card(_ item: ShelfItem, width: CGFloat?, aspect: CGFloat = 1, corner: CGFloat = 12) -> some View {
+        LibraryShelfCard(item: item, width: width, isPinned: item.browseId.map(pinned.contains) ?? false, aspect: aspect, corner: corner)
             .onTapGesture { onOpen(item) }
             .onLongPressGesture(minimumDuration: 0.4) { onLongPress(item) }
             .accessibilityAddTraits(.isButton)
@@ -189,7 +190,39 @@ struct LibraryGridShelf<Leading: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             CollectionsSectionHeader(title: localizedLibraryShelfTitle(shelf.title), subtitle: shelf.subtitle,
                                      onShowAll: row.showsShowAll ? onShowAll : nil)
-            if layout == .mosaicFlow {
+            if layout == .index {
+                // Index: the shelf as a dense numbered list, titles first.
+                VStack(spacing: 0) {
+                    if let leading { leading.padding(.horizontal, CollectionsMetrics.gutter).padding(.bottom, 8) }
+                    ForEach(Array(row.items.enumerated()), id: \.offset) { rank, item in
+                        HStack(spacing: 14) {
+                            Text(String(format: "%02d", rank + 1))
+                                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 24, alignment: .leading)
+                                .accessibilityHidden(true)
+                            LibraryShelfCard(item: item).cover
+                                .frame(width: 46, height: 46)
+                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.title).font(CollectionsType.title).lineLimit(1)
+                                Text(item.subtitle).font(CollectionsType.bodySmall).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                                .flipsForRightToLeftLayoutDirection(true)
+                        }
+                        .padding(.vertical, 7)
+                        .padding(.horizontal, CollectionsMetrics.gutter)
+                        .contentShape(Rectangle())
+                        .onTapGesture { onOpen(item) }
+                        .onLongPressGesture(minimumDuration: 0.4) { onLongPress(item) }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityIdentifier("libraryCard")
+                    }
+                }
+            } else if layout == .mosaicFlow {
                 // Mosaic Flow: artwork first, a tight grid edge to edge instead of a sideways row.
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 4, alignment: .top)], alignment: .leading, spacing: 10) {
                     if let leading { leading }
@@ -202,12 +235,23 @@ struct LibraryGridShelf<Leading: View>: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: CollectionsMetrics.gridSpacing) {
                         if let leading { leading }
-                        ForEach(Array(row.items.enumerated()), id: \.offset) { _, item in
+                        ForEach(Array(row.items.enumerated()), id: \.offset) { position, item in
                             if layout == .auroraGlass {
                                 // Aurora Glass: each card a frosted tile over the aurora.
                                 card(item, width: CollectionsMetrics.shelfCardWidth - 16)
                                     .padding(8)
                                     .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            } else if layout == .liquidGlass {
+                                // Liquid Glass: clear glass with a reflection gliding across each card.
+                                card(item, width: CollectionsMetrics.shelfCardWidth - 12, corner: 16)
+                                    .padding(6)
+                                    .glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                    .liquidSheen(in: RoundedRectangle(cornerRadius: 22, style: .continuous), strength: 0.7,
+                                                 phase: Double(position) * 0.13)
+                            } else if layout == .posterWall {
+                                // Poster Wall: tall one-sheets.
+                                card(item, width: 124, aspect: 2.0 / 3, corner: 6)
+                                    .shadow(color: .black.opacity(0.3), radius: 8, y: 5)
                             } else {
                                 card(item, width: CollectionsMetrics.shelfCardWidth)
                             }
@@ -248,11 +292,17 @@ private struct LibraryBackdrop: View {
 
     var body: some View {
         let owns = layout.scheme != nil
-        let base = owns ? RGB(hex: layout == .mosaicFlow ? 0x050505 : 0x050814).color
+        let base = owns ? RGB(hex: layout == .auroraGlass ? 0x050814 : 0x050505).color
             : global ? Color.clear : (theme.id == .system ? Color(uiColor: .systemBackground) : theme.canvasColor)
         Group {
             switch layout {
-            case .standard: Color.clear
+            case .standard, .index: Color.clear
+            case .liquidGlass:
+                RadialGradient(colors: [theme.accentColor.opacity(0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
+                    .background(base)
+            case .posterWall:
+                LinearGradient(colors: [theme.accentColor.opacity(0.16), .clear], startPoint: .top, endPoint: .center)
+                    .background(base)
             case .auroraGlass:
                 LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color, RGB(hex: 0xF472B6).color],
                              base: base, energy: 0.6)
@@ -283,5 +333,53 @@ struct LibraryLayoutSwitcher: View {
         }
         .accessibilityLabel("Library layout, \(appearance.libraryAppearance.title)")
         .accessibilityIdentifier("library.layoutSwitcher")
+    }
+}
+
+/// VELORA's pinned row, restored at the top of the Library: Profile with the listening dashboard,
+/// History and Local Files. Each opens this app's own page; none shows a number it doesn't have.
+private struct LibraryPinnedRow: View {
+    let open: (AppRoute) -> Void
+    @Environment(\.appearanceTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
+            Button { open(.profile) } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Image(systemName: "chart.bar.xaxis").font(.title2).foregroundStyle(theme.accentColor)
+                    Spacer(minLength: 0)
+                    Text("Profile & stats").displayFont(20, weight: .semibold).foregroundStyle(.primary)
+                    Text("Minutes, streaks, heatmap").font(.caption).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
+                .padding(14)
+                .themedCard(in: RoundedRectangle(cornerRadius: 20, style: .continuous), glow: true)
+            }
+            .accessibilityIdentifier("library.profile")
+            VStack(spacing: 10) {
+                pinned("History", "clock.arrow.circlepath", .history, "library.history")
+                pinned("Local Files", "internaldrive", .localMusic, "library.local")
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, CollectionsMetrics.gutter)
+        .padding(.top, 4)
+        .padding(.bottom, 14)
+    }
+
+    private func pinned(_ title: String, _ symbol: String, _ route: AppRoute, _ id: String) -> some View {
+        Button { open(route) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: symbol).foregroundStyle(theme.accentColor).frame(width: 22)
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+            .padding(.horizontal, 12)
+            .themedCard(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .accessibilityIdentifier(id)
     }
 }

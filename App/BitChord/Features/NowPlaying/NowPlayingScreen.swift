@@ -318,7 +318,7 @@ private struct PortraitPlayer: View {
                 .overlay(alignment: .topTrailing) {
                     if main {
                         HStack(spacing: 8) {
-                            if style.usesVisualEngine { GeneratedMotionBadge() }
+                            if style.hasGeneratedMotion { GeneratedMotionBadge() }
                             PlayerStyleSwitcher(appearance: appearance)
                         }
                         .padding(.top, 2)
@@ -530,6 +530,18 @@ private struct PortraitPlayer: View {
                 if frame != sleeveFrame { sleeveFrame = frame }
             }
             .overlay(alignment: .bottom) { skipHint(side: side) }
+            // The layout's decoration behind the cover (Phase 3 layouts), sized to the cover as drawn.
+            .background {
+                PlayerSleeveDecoration(style: style, side: side * style.sleeveScale, accent: appearance.resolvedTheme.accentColor)
+                    .environment(\.colorScheme, .dark)
+            }
+            // Living Cinema: the synced line over the full-bleed artwork.
+            .overlay(alignment: .bottomLeading) {
+                if style.showsCinemaLyrics {
+                    CinemaLyrics(session: model.lyrics)
+                        .padding(.bottom, 14)
+                }
+            }
     }
 
     /// The cover as the player shows it: its own, or the mini player's until that is in memory.

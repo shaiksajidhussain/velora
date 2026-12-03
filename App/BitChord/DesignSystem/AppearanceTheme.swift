@@ -126,6 +126,15 @@ struct AppearanceTheme: Equatable, Sendable {
         case .frost: return light(.frost, 0xEDF2F6, 0xFFFFFF, 0x2F6FB0)
         case .sunset: return dark(.sunset, 0x170A0A, 0x2A1514, 0xFF7A59)
         case .obsidian: return dark(.obsidian, 0x0B0B0B, 0x1A1A1C, 0xC9C9D1)
+        // The Phase 3 experiences' themes.
+        case .pureLiquid: return dark(.pureLiquid, 0x080B10, 0x151B25, 0x9ED8FF)
+        case .auroraFlow: return dark(.auroraFlow, 0x060914, 0x111A30, 0x6EE7B7)
+        case .livingCinema: return dark(.livingCinema, 0x0C0906, 0x1D1711, 0xF5C46B)
+        case .liquidChrome: return dark(.liquidChrome, 0x131518, 0x22252B, 0xB8C7DA)
+        case .nebulaGlass: return dark(.nebulaGlass, 0x0A0616, 0x1B1131, 0xF472B6)
+        case .liquidEmerald: return dark(.liquidEmerald, 0x021713, 0x0A2C25, 0x2DD4BF)
+        case .spatialGlass: return light(.spatialGlass, 0xE8EBF2, 0xFFFFFF, 0x5E5CE6)
+        case .crimsonEclipse: return dark(.crimsonEclipse, 0x050304, 0x170A0D, 0xE11D2E)
         case .custom:
             var t = dark
             t.id = .custom

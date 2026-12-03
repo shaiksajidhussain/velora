@@ -17,22 +17,17 @@ struct AppearanceHubScreen: View {
             Section {
                 BrandHeader().listRowBackground(Color.clear)
             }
+            Section {
+                link("Visual Studio", appearance.experience?.title ?? "Everything in one place", "wand.and.stars", "appearance.studio") { VisualStudioScreen() }
+                link("Experience Packs", ExperiencePack.allCases.first { $0.matches(appearance) }?.title ?? "None", "square.stack.3d.up", "appearance.packs") { ExperiencePackGalleryScreen() }
+            }
             Section("Galleries") {
+                link("Background", appearance.background.title, appearance.background.symbol, "appearance.background") { BackgroundGalleryScreen() }
                 link("Themes", "\(appearance.theme.title)", "paintpalette", "appearance.themes") { ThemeGalleryScreen() }
                 link("Home layout", appearance.homeStyle.title, appearance.homeStyle.symbol, "appearance.home") { HomeLayoutGalleryScreen() }
                 link("Now Playing layout", appearance.playerStyle.title, appearance.playerStyle.symbol, "appearance.player") { PlayerLayoutGalleryScreen() }
                 link("Library layout", appearance.libraryAppearance.title, appearance.libraryAppearance.symbol, "appearance.library") { LibraryLayoutGalleryScreen() }
                 link("Visual presets", appearance.visualPreset.title, "sparkles", "appearance.presets") { VisualPresetGalleryScreen() }
-            }
-            Section {
-                Picker("Background", selection: $appearance.background.animation(Motion.expand)) {
-                    ForEach(AppBackground.allCases) { Text($0.title).tag($0) }
-                }
-                .accessibilityIdentifier("appearance.background")
-            } header: {
-                Text("Background")
-            } footer: {
-                Text(appearance.background.summary + " Moving backgrounds hold still with Reduce Motion, Motion off or Low Power Mode, and pause in the background.")
             }
             Section {
                 Toggle("Layout colours", isOn: $appearance.layoutColors.animation(Motion.expand))
@@ -79,6 +74,9 @@ struct AppearanceHubScreen: View {
             case "homeGallery": HomeLayoutGalleryScreen()
             case "playerGallery": PlayerLayoutGalleryScreen()
             case "libraryGallery": LibraryLayoutGalleryScreen()
+            case "backgrounds": BackgroundGalleryScreen()
+            case "packs": ExperiencePackGalleryScreen()
+            case "studio": VisualStudioScreen()
             default: VisualPresetGalleryScreen()
             }
         }
@@ -109,7 +107,7 @@ struct AppearanceHubScreen: View {
 // MARK: - Shared gallery pieces
 
 /// The artwork palette of what is playing (or the theme's own), for the live previews.
-private struct NowPlayingPalette<Content: View>: View {
+struct NowPlayingPalette<Content: View>: View {
     @Environment(PlayerController.self) private var player
     @ViewBuilder let content: (ArtworkPalette, String?) -> Content
 
@@ -120,7 +118,7 @@ private struct NowPlayingPalette<Content: View>: View {
 }
 
 /// A gallery tile: the live preview, its name and line, and a tick when chosen.
-private struct GalleryTile<Preview: View>: View {
+struct GalleryTile<Preview: View>: View {
     let title: String
     let summary: String
     let selected: Bool
@@ -161,10 +159,10 @@ private struct GalleryTile<Preview: View>: View {
     }
 }
 
-private let galleryColumns = [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)]
+let galleryColumns = [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)]
 
 /// A mini artwork for the previews: the playing cover, or a gradient in the palette.
-private struct GalleryArt: View {
+struct GalleryArt: View {
     let art: String?
     let palette: ArtworkPalette
 
@@ -276,7 +274,7 @@ struct HomeLayoutGalleryScreen: View {
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
                     ForEach(HomeStyle.allCases) { style in
                         GalleryTile(title: style.title, summary: style.summary, selected: appearance.homeStyle == style,
-                                    badge: style == .auroraGlass ? "Generated motion" : nil) {
+                                    badge: style.hasGeneratedMotion ? "Generated motion" : nil) {
                             withAnimation(Motion.expand) { appearance.homeStyle = style }
                         } preview: {
                             HomeLayoutPreview(style: style, palette: palette, art: art)
@@ -369,6 +367,8 @@ private struct HomeLayoutPreview: View {
             GalleryArt(art: art, palette: palette).frame(width: w * 0.8, height: w * 0.7)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .overlay(alignment: .bottomLeading) { Capsule().fill(.white).frame(width: 40, height: 6).padding(8) }
+        default:
+            ExperienceMiniHero(style: style, art: art, palette: palette, w: w)
         }
     }
 }
@@ -384,7 +384,7 @@ struct PlayerLayoutGalleryScreen: View {
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
                     ForEach(PlayerStyle.allCases) { style in
                         GalleryTile(title: style.title, summary: style.summary, selected: appearance.playerStyle == style,
-                                    badge: style.usesVisualEngine ? "Generated motion" : nil) {
+                                    badge: style.hasGeneratedMotion ? "Generated motion" : nil) {
                             withAnimation(Motion.expand) { appearance.playerStyle = style }
                         } preview: {
                             PlayerLayoutPreview(style: style, preset: appearance.visualPreset, palette: palette, art: art)
@@ -423,7 +423,8 @@ private struct PlayerLayoutPreview: View {
                     GalleryArt(art: art, palette: palette)
                         .frame(width: side, height: style.forcesFullBleed ? side * 1.05 : side)
                         .modifier(SleeveStyling(style: style, isPlaying: player.isPlaying, livingCover: AppearanceStore.shared.livingCover))
-                        .clipShape(RoundedRectangle(cornerRadius: style.sleeveCorner(side: side) * 0.6, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: style.sleeveCorner(side: side) * (style.sleeveCorner(side: side) >= side / 2 ? 1 : 0.6), style: .continuous))
+                        .background { PlayerSleeveDecoration(style: style, side: side, accent: RGB(palette.accent).color).scaleEffect(0.95) }
                         .padding(.top, style.forcesFullBleed ? 0 : 18)
                     VStack(alignment: .leading, spacing: 4) {
                         Capsule().fill(.white.opacity(0.9)).frame(width: 70, height: 7)
@@ -452,7 +453,7 @@ private struct PlayerLayoutPreview: View {
     }
 }
 
-private struct PreviewDeckSurface: ViewModifier {
+struct PreviewDeckSurface: ViewModifier {
     let onGlass: Bool
     func body(content: Content) -> some View {
         if onGlass { content.glassSurface(in: RoundedRectangle(cornerRadius: 12, style: .continuous)) } else { content }
@@ -470,7 +471,7 @@ struct LibraryLayoutGalleryScreen: View {
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
                     ForEach(LibraryAppearance.allCases) { layout in
                         GalleryTile(title: layout.title, summary: layout.summary, selected: appearance.libraryAppearance == layout,
-                                    badge: layout == .auroraGlass ? "Generated motion" : nil) {
+                                    badge: layout == .auroraGlass || layout == .liquidGlass ? "Generated motion" : nil) {
                             withAnimation(Motion.expand) { appearance.libraryAppearance = layout }
                         } preview: {
                             LibraryLayoutPreview(layout: layout, palette: palette, art: art)
@@ -499,14 +500,31 @@ private struct LibraryLayoutPreview: View {
             let w = proxy.size.width
             ZStack(alignment: .topLeading) {
                 switch layout {
-                case .standard: Color(uiColor: .systemBackground)
+                case .standard, .index: Color(uiColor: .systemBackground)
                 case .auroraGlass:
                     LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color], base: RGB(hex: 0x050814).color, energy: 0.6)
-                case .mosaicFlow: RGB(hex: 0x050505).color
+                case .mosaicFlow, .liquidGlass, .posterWall: RGB(hex: 0x050505).color
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Library").font(.system(size: 15, weight: .heavy))
-                    if layout == .mosaicFlow {
+                    if layout == .index {
+                        ForEach(0..<6, id: \.self) { i in
+                            HStack(spacing: 6) {
+                                Text("0\(i + 1)").font(.system(size: 8, design: .monospaced)).foregroundStyle(.secondary)
+                                GalleryArt(art: art, palette: palette).frame(width: 18, height: 18).clipShape(RoundedRectangle(cornerRadius: 3))
+                                Capsule().fill(Color.primary.opacity(0.6)).frame(width: 50, height: 5)
+                            }
+                        }
+                    } else if layout == .posterWall {
+                        ForEach(0..<2, id: \.self) { _ in
+                            Capsule().fill(Color.primary.opacity(0.7)).frame(width: 50, height: 7)
+                            HStack(spacing: 5) {
+                                ForEach(0..<3, id: \.self) { _ in
+                                    GalleryArt(art: art, palette: palette).frame(width: (w - 30) / 3, height: (w - 30) / 2).clipShape(RoundedRectangle(cornerRadius: 3))
+                                }
+                            }
+                        }
+                    } else if layout == .mosaicFlow {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 3), spacing: 3) {
                             ForEach(0..<9, id: \.self) { _ in GalleryArt(art: art, palette: palette).aspectRatio(1, contentMode: .fill).clipped() }
                         }
@@ -518,8 +536,9 @@ private struct LibraryLayoutPreview: View {
                                     GalleryArt(art: art, palette: palette)
                                         .frame(width: (w - 40) / 2 - (layout == .auroraGlass ? 8 : 0), height: (w - 40) / 2 - (layout == .auroraGlass ? 8 : 0))
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
-                                        .padding(layout == .auroraGlass ? 4 : 0)
-                                        .modifier(PreviewDeckSurface(onGlass: layout == .auroraGlass))
+                                        .padding(layout == .auroraGlass || layout == .liquidGlass ? 4 : 0)
+                                        .modifier(PreviewDeckSurface(onGlass: layout == .auroraGlass || layout == .liquidGlass))
+                                        .liquidSheen(in: RoundedRectangle(cornerRadius: 12), strength: layout == .liquidGlass ? 0.8 : 0)
                                 }
                             }
                         }

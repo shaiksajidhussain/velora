@@ -62,8 +62,9 @@ struct RootTabView: View {
         .task {
             // `-redesignOpen …` (RedesignDebugLaunch): screens for the redesign's screenshots.
             switch RedesignDebugLaunch.target {
-            case "settings", "appearance", "themes", "homeGallery", "playerGallery", "libraryGallery", "presets":
+            case "settings", "appearance", "themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio":
                 router.open(.settings)
+            case "profile": router.select(.library); router.open(.profile)
             case "explore": router.select(.explore)
             case "search": router.select(.search)
             case "artist":
@@ -179,7 +180,7 @@ struct TabStack: View {
         // be cleared on iOS). Its motion is a function of the clock, not of when it appeared, so each
         // tab's copy shows the same frame at the same moment and switching tabs looks continuous.
         .background {
-            if AppearanceStore.shared.background.isGlobal { GlobalBackdrop(background: AppearanceStore.shared.background) }
+            if AppearanceStore.shared.background.isGlobal { GlobalBackdrop(background: AppearanceStore.shared.background, active: router.selectedTab == tab) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomAccessory(tab: tab)
@@ -269,6 +270,8 @@ struct RouteDestination: View {
             DiscordScreen()
         case .listenTogether:
             ListenTogetherScreen()
+        case .profile:
+            ProfileScreen()
         case .replay:
             ReplayScreen()
         case .libraryShowAll(let browseId, let title):
