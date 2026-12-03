@@ -3,42 +3,39 @@ import UIKit
 
 // Ports AppIcon.kt and the "App icon" row of ui/screens/SettingsSheet.kt (Advanced group).
 //
-// Android enables one launcher activity-alias at a time; iOS swaps alternate icons with
-// `setAlternateIconName`. Each choice is an Icon Composer file in the app target, listed in the
-// ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES build setting. Android's Liquid Glass (light) is
-// the default here, and the home screen's own Dark, Clear and Tinted styles apply on top of
-// whichever icon is chosen. The Samsung and Pixel variants differ from the rest only in their
-// mask, and iOS draws one shape, so they have no iOS form. The Neon icons are left out on size:
-// Xcode stores every icon as pre-rendered full-size images, about 6 MB each in the IPA.
+// iOS swaps alternate icons with `setAlternateIconName`. Every choice is the VELORA logo in a
+// different finish, one app icon set each in the asset catalog, listed in the
+// ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES build setting. The home screen's own Dark, Clear
+// and Tinted styles apply on top of whichever icon is chosen.
 
-/// The home-screen icon choices, in Android's order. The raw value is the icon's file name.
+/// The home-screen icon choices. The raw value is the icon set's name.
 enum AppIconChoice: String, CaseIterable, Identifiable {
     /// VELORA's icon, the primary one.
     case `default` = "VeloraIcon"
-    /// The upstream BitChord icon, kept as an alternate.
-    case classic = "AppIcon"
-    case monochrome = "AppIconMonochrome"
-    case glassDark = "AppIconGlassDark"
-    case glassClear = "AppIconGlassClear"
-    case glassClearDark = "AppIconGlassClearDark"
+    case monochrome = "VeloraMonochrome"
+    case liquidGlass = "VeloraLiquidGlass"
+    case oled = "VeloraOLED"
+    case light = "VeloraLight"
+    case aurora = "VeloraAurora"
+    case gradient = "VeloraGradient"
 
     var id: Self { self }
 
     /// What `setAlternateIconName` takes: nil puts the primary icon back.
     var alternateName: String? { self == .default ? nil : rawValue }
 
-    /// The tile image, rendered in light and dark into the asset catalog: an app icon can't be
-    /// loaded as an image at run time.
+    /// The tile image in the asset catalog: an app icon can't be loaded as an image at run time.
     var preview: String { rawValue + "Preview" }
 
     var label: String {
         switch self {
-        case .default: Brand.name
-        case .classic: "BitChord"
-        case .monochrome: L10n.appIconMonochrome
-        case .glassDark: L10n.appIconLiquidGlassDark
-        case .glassClear: L10n.appIconLiquidGlassClear
-        case .glassClearDark: L10n.appIconLiquidGlassClearDark
+        case .default: "Original"
+        case .monochrome: "Monochrome"
+        case .liquidGlass: "Liquid Glass"
+        case .oled: "OLED Black"
+        case .light: "Light"
+        case .aurora: "Aurora"
+        case .gradient: "Gradient"
         }
     }
 
@@ -77,6 +74,11 @@ struct AppIconPickerRow: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 68, height: 68)
+                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 15, style: .continuous)
+                            .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: isSelected ? 2.5 : 0.5)
+                    }
                 Text(choice.label)
                     .font(.caption)
                     .fontWeight(isSelected ? .bold : .regular)

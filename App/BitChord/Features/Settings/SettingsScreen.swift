@@ -69,6 +69,7 @@ struct SettingsScreen: View {
                             }
                         }
                         .accessibilityIdentifier("settings.appearance")
+                        DeveloperRow()
                     }
                 }
                 ForEach(groups) { group in
@@ -599,11 +600,11 @@ private struct SettingsColophon: View {
     private static var text: AttributedString {
         let links: [(String, String)] = [
             ("GitHub", "https://github.com/kushagrasinghx/BitChord"),
-            ("Developer", "https://github.com/kushagrasinghx"),
+            ("Upstream developer", "https://github.com/kushagrasinghx"),
             ("Discord", "https://discord.gg/pDdKfrdHY6"),
             ("Website", "https://bitchord.kushagrasingh.in/"),
         ]
-        var result = AttributedString("\(Brand.name) \(SettingsBackup.appVersion) · \(Brand.tagline)\n\(Brand.upstreamCredit)\n")
+        var result = AttributedString("\(Brand.name) \(SettingsBackup.appVersion) · \(Brand.tagline)\n\(Developer.credit)\n\nOpen Source Credits\n\(Brand.upstreamCredit)\n")
         for (label, url) in links {
             result += AttributedString("  ")
             var link = AttributedString(label)

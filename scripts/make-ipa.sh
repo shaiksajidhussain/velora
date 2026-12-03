@@ -2,14 +2,19 @@
 # Build a Release IPA for testers to sideload (AltStore, SideStore, Sideloadly, …): the app and its
 # two extensions, ad-hoc signed with their entitlements so the sideloader re-signs them with the
 # tester's own Apple ID and remaps the shared app group. No Apple Developer account is needed here.
-#   scripts/make-ipa.sh            → build/BitChord-<version>-<build>.ipa
+#   scripts/make-ipa.sh            → build/VELORA-<version>-<build>.ipa
 # JOBS=n caps parallel compile jobs (default 3), as in the other scripts.
 set -euo pipefail
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 cd "$(dirname "$0")/.."
 
 DERIVED=.derived-release
-xcodebuild build -workspace BitChord.xcworkspace -scheme BitChord -configuration Release \
+# The packages already resolved for the Debug build are reused: resolving them afresh here crashed
+# Xcode's package resolver.
+PACKAGES=build/DerivedData/SourcePackages
+RESOLVE=()
+[ -d "$PACKAGES" ] && RESOLVE=(-scmProvider system -clonedSourcePackagesDirPath "$PACKAGES" -disableAutomaticPackageResolution)
+xcodebuild build -workspace BitChord.xcworkspace -scheme BitChord -configuration Release "${RESOLVE[@]}" \
   -destination 'generic/platform=iOS' -derivedDataPath "$DERIVED" -jobs "${JOBS:-3}" -quiet \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
 
@@ -35,7 +40,7 @@ codesign --force --sign - --timestamp=none --entitlements App/Config/BitChordSha
 codesign --force --sign - --timestamp=none --entitlements App/Config/BitChord.entitlements "$STAGED"
 
 mkdir -p build
-OUT="build/BitChord-$VERSION-$BUILD.ipa"
+OUT="build/VELORA-$VERSION-$BUILD.ipa"
 rm -f "$OUT"
 (cd "$STAGE" && zip -qry - Payload) > "$OUT"
 echo "$OUT ($(du -h "$OUT" | cut -f1))"

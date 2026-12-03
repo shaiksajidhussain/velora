@@ -5,7 +5,7 @@ import XCTest
 /// The App icon row (Android 1.8.2 AppIcon.kt): what it offers must be what the build ships.
 @MainActor
 final class AppIconPickerTests: XCTestCase {
-    /// Each alternate is an .icon file the ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES setting
+    /// Each alternate is an icon set the ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES setting
     /// compiles into the Info.plist. A choice missing there fails at `setAlternateIconName`, and an
     /// icon shipped but not offered is dead weight; both show up here, on the built app.
     func testEveryChoiceShipsAsAnAlternateIcon() throws {
@@ -38,7 +38,9 @@ final class AppIconPickerTests: XCTestCase {
     /// default, which is what the system falls back to.
     func testTheSelectedTileFollowsTheSystemsIconName() {
         XCTAssertEqual(AppIconChoice(alternateName: nil), .default)
-        XCTAssertEqual(AppIconChoice(alternateName: "AppIconMonochrome"), .monochrome)
+        XCTAssertEqual(AppIconChoice(alternateName: "VeloraMonochrome"), .monochrome)
+        // A BitChord icon chosen by an older build reads as the default VELORA icon.
+        XCTAssertEqual(AppIconChoice(alternateName: "AppIconMonochrome"), .default)
         XCTAssertEqual(AppIconChoice(alternateName: "AppIconRetired"), .default)
     }
 
