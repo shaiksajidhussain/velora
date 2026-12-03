@@ -158,10 +158,12 @@ struct HomeScreen: View {
     @ViewBuilder
     private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat) -> some View {
         let open: (ShelfItem) -> Void = { item in openItem(item, shelfTitle: shelf.title) }
-        if index == 0 && shelf.title.caseInsensitiveCompare(Self.recentsTitle) == .orderedSame {
+        if index == 0 && Self.isRecents(shelf) {
             RecentShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
-        } else if index == 0 && !feed.recentlyPlayedLoading {
-            // The loading skeleton already owns the hero slot until Recents lands.
+        } else if index == heroIndex && !feed.recentlyPlayedLoading {
+            // The layout's hero: the first shelf, or the one after Recents when Recents leads
+            // (signed in), so every layout keeps its signature opening. The loading skeleton
+            // owns the slot until Recents lands.
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
         } else if appearance.homeStyle == .nativeElegance {
             HomeShelfRow(shelf: shelf, onOpen: open, onMenu: openMenu)
@@ -170,9 +172,20 @@ struct HomeScreen: View {
         }
     }
 
-    /// The artwork that lights the artwork-lit layouts: the first card of the feed.
+    /// The shelf the layout opens with: the first, or the next one when Recents leads.
+    private var heroIndex: Int {
+        guard let first = feed.state.value?.first, Self.isRecents(first) else { return 0 }
+        return 1
+    }
+
+    private static func isRecents(_ shelf: HomeShelf) -> Bool {
+        shelf.title.caseInsensitiveCompare(recentsTitle) == .orderedSame
+    }
+
+    /// The artwork that lights the artwork-lit layouts: the hero's first card.
     private var heroArt: String? {
-        feed.state.value?.first?.items.first?.thumbnailUrl
+        guard let shelves = feed.state.value, shelves.indices.contains(heroIndex) else { return nil }
+        return shelves[heroIndex].items.first?.thumbnailUrl
     }
 
     /// The Recents shelf's title as the repository names it (HomeScreen.kt's `RECENTS_TITLE`).

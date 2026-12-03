@@ -77,6 +77,12 @@ struct HomeStyleBackdrop: View {
                 }
             }
             .opacity(style.followsTheme && colorScheme == .light ? 0.45 : 1)
+            // Kept out from under the top bar (below), the glow fades in from the bar's edge
+            // rather than starting there at full strength, which drew a hard line under the title.
+            .mask {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: style.followsTheme ? 0.16 : 0)],
+                               startPoint: .top, endPoint: .bottom)
+            }
         }
         // Following the theme, not under the top bar: a page layer drawn beneath the Liquid Glass
         // bar makes it take the window's style rather than the theme's (ThemeWiringTests); the theme
