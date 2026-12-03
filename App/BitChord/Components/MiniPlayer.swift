@@ -57,8 +57,12 @@ struct MiniPlayer: View {
     }
 
     private func content(_ song: Song) -> some View {
-        let shape = Capsule(style: .continuous)
-        return HStack(spacing: 10) {
+        // Mini-player style (Phase 5): the shape, surface and width change; the taps, swipes,
+        // safe area and playback state are the same in every style.
+        let style = appearance.miniPlayerStyle
+        let shape = style == .edgeToEdge ? AnyShape(Rectangle()) : AnyShape(Capsule(style: .continuous))
+        let tinted = style == .artworkTinted
+        return HStack(spacing: style == .capsule ? 8 : 10) {
             ArtworkImage(song: song, pixels: ArtworkSize.row)
                 .frame(width: 40, height: 40)
                 .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
@@ -75,11 +79,13 @@ struct MiniPlayer: View {
                         Image(systemName: AppSymbol.explicit).font(.caption2).foregroundStyle(.secondary)
                     }
                 }
-                Text(song.artist)
-                    .font(AppTheme.Typeface.bodySmall)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .accessibilityIdentifier("miniPlayer.artist")
+                if style != .capsule {
+                    Text(song.artist)
+                        .font(AppTheme.Typeface.bodySmall)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("miniPlayer.artist")
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .offset(x: dragOffset * 0.35)
@@ -100,8 +106,9 @@ struct MiniPlayer: View {
             .accessibilityLabel(L10n.widgetNext)
             .accessibilityIdentifier("miniPlayer.next")
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, style == .edgeToEdge ? AppTheme.gutter + 4 : 12)
+        .padding(.vertical, style == .capsule ? 5 : 8)
+        .foregroundStyle(tinted ? Color.white : Color.primary, tinted ? Color.white.opacity(0.7) : Color.secondary)
         .overlay(alignment: .bottom) {
             MiniPlayerProgress(tint: appearanceTheme.accentColor)
                 .padding(.horizontal, 22)
@@ -110,14 +117,20 @@ struct MiniPlayer: View {
         .background {
             // Premium surface: Liquid Glass lit by the artwork (Adaptive backgrounds), or a solid
             // fill when Reduce Dynamic Blur or Reduced glass asks for one.
-            if appearance.adaptiveBackgrounds {
+            // Artwork Tinted: one solid fill in the cover's darkest colour (white type on it).
+            if tinted {
+                ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
+                    shape.fill(RGB(palette.background).scaled(0.5).color)
+                }
+                .accessibilityHidden(true)
+            } else if appearance.adaptiveBackgrounds, style != .edgeToEdge {
                 ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
                     shape.fill(RGB(palette.accent).color.opacity(0.22))
                 }
                 .accessibilityHidden(true)
             }
         }
-        .modifier(MiniPlayerSurface(shape: shape, solid: settings.reduceDynamicBlur))
+        .modifier(MiniPlayerSurface(shape: shape, solid: settings.reduceDynamicBlur || style == .edgeToEdge || tinted))
         .contentShape(shape)
         .onTapGesture {
             // Deliberately silent (Android): the sheet rising is its own confirmation.
@@ -129,8 +142,8 @@ struct MiniPlayer: View {
             cancelDrag(cancelled)
         }
         .offset(y: -lift)
-        .padding(.horizontal, AppTheme.gutter)
-        .frame(maxWidth: AppTheme.floatingBarMaxWidth)
+        .padding(.horizontal, style == .edgeToEdge ? 0 : AppTheme.gutter)
+        .frame(maxWidth: style == .capsule ? 340 : (style == .edgeToEdge ? .infinity : AppTheme.floatingBarMaxWidth))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("miniPlayer")
         .accessibilityAction(named: Text(L10n.nowPlaying)) { router.nowPlaying.open() }

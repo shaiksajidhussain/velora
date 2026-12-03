@@ -8,13 +8,15 @@ import SwiftUI
 /// What a themed surface is drawn with, derived from the theme and the glass setting.
 struct AppearanceTokens {
     let accent: Color
-    let cardFill: Color
-    let cardStroke: Color
+    var cardFill: Color
+    var cardStroke: Color
     let shadow: Color
     let glow: Color
-    let corner: CGFloat
+    var corner: CGFloat
     /// How much of the accent tints glass, 0…1.
     let glassTint: Double
+    /// A custom theme's own corner, which replaces the card's designed one.
+    var cornerOverride: CGFloat?
 
     init(theme: AppearanceTheme, glass: GlassIntensity) {
         accent = theme.accentColor
@@ -32,6 +34,16 @@ struct AppearanceTokens {
         case .reduced: 0
         case .standard: 0.08
         case .rich: 0.16
+        }
+        cornerOverride = nil
+        // A custom theme sets its own card colour, glass, border and corner.
+        if let studio = theme.studio {
+            let card = RGB(hexString: studio.card) ?? theme.elevated
+            let text = RGB(hexString: studio.primaryText) ?? (theme.isDark ? RGB(hex: 0xFFFFFF) : RGB(hex: 0x000000))
+            cardFill = card.color.opacity(studio.glassOpacity)
+            cardStroke = text.color.opacity(0.03 + 0.3 * studio.borderIntensity)
+            corner = studio.cornerRadius
+            cornerOverride = studio.cornerRadius
         }
     }
 }
@@ -52,6 +64,14 @@ private struct ThemedCard<S: InsettableShape>: ViewModifier {
     @Environment(\.appearanceTokens) private var tokens
 
     func body(content: Content) -> some View {
+        if let corner = tokens.cornerOverride {
+            styled(content, RoundedRectangle(cornerRadius: corner, style: .continuous))
+        } else {
+            styled(content, shape)
+        }
+    }
+
+    private func styled(_ content: Content, _ shape: some InsettableShape) -> some View {
         content
             .background(shape.fill(tokens.cardFill))
             .overlay(shape.strokeBorder(tokens.cardStroke, lineWidth: 0.5))

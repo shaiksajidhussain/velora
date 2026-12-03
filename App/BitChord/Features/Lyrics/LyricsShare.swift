@@ -250,6 +250,9 @@ struct LyricsPickBar: View {
                     in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
+        // A container of its own: an identifier on a plain stack is handed down to its children and
+        // replaced theirs, so Cancel and Share both answered as "lyrics.pickBar".
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lyrics.pickBar")
     }
 }

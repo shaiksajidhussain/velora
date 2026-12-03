@@ -12,9 +12,14 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
     // Aurora keeps Aurora Flow's stored value, so a saved choice reads unchanged.
     case system, light, dark, oled, adaptive, custom,
          amethyst, crimson, ocean, emerald, auroraFlow,
-         porcelain, carbon, softSage, sandstone, nordic, midnightInk, roseQuartz, espresso, titanium
+         porcelain, carbon, softSage, sandstone, nordic, midnightInk, roseQuartz, espresso, titanium,
+         // Phase 5: the person's own theme from Custom Theme Studio (AppearanceStore.customTheme).
+         studio
 
     var id: String { rawValue }
+
+    /// The twenty designed themes; the studio slot is offered by Custom Theme Studio instead.
+    static var builtIn: [ThemeID] { allCases.filter { $0 != .studio } }
 
     var title: String {
         switch self {
@@ -25,6 +30,7 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
         case .softSage: "Soft Sage"
         case .midnightInk: "Midnight Ink"
         case .roseQuartz: "Rose Quartz"
+        case .studio: "My Theme"
         default: rawValue.capitalized
         }
     }
@@ -126,7 +132,10 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
 
 /// The ten Now Playing layouts (Phase 4). All render the same player state, controls and gestures.
 enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
-    case cinematic, classic, vinyl, glass, essentialOLED, fullBleed, typographyFirst, hiFiStudio, lyricsFirst, queueFocus
+    // Phase 5 upgraded four in place under new names (Vinyl Studio, Floating Glass Dock,
+    // Immersive Fullscreen, Typography OLED: the stored values are unchanged) and added three.
+    case cinematic, classic, vinyl, glass, essentialOLED, fullBleed, typographyFirst, hiFiStudio, lyricsFirst, queueFocus,
+         orbitGlass, portraitCinema, softTouch
 
     static let `default` = PlayerStyle.cinematic
 
@@ -150,14 +159,17 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .cinematic: "Cinematic"
         case .classic: "Classic"
-        case .vinyl: "Vinyl"
-        case .glass: "Glass"
+        case .vinyl: "Vinyl Studio"
+        case .glass: "Floating Glass Dock"
         case .essentialOLED: "Essential OLED"
-        case .fullBleed: "Full Bleed"
-        case .typographyFirst: "Typography First"
+        case .fullBleed: "Immersive Fullscreen"
+        case .typographyFirst: "Typography OLED"
         case .hiFiStudio: "Hi-Fi Studio"
         case .lyricsFirst: "Lyrics First"
         case .queueFocus: "Queue Focus"
+        case .orbitGlass: "Orbit Glass"
+        case .portraitCinema: "Portrait Cinema"
+        case .softTouch: "Soft Touch"
         }
     }
 
@@ -165,14 +177,17 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .cinematic: "Full-bleed art dissolving into light."
         case .classic: "A centred cover, clear controls and nothing in the way."
-        case .vinyl: "A record that turns while the song plays and stops when you pause."
-        case .glass: "The controls on a floating Liquid Glass panel over the artwork."
+        case .vinyl: "The cover as a record's label, with grooves and a tonearm. Turning is optional."
+        case .glass: "The cover fills the screen; one compact glass panel holds everything else."
         case .essentialOLED: "True black, the cover and white type. Lightest on OLED and battery."
-        case .fullBleed: "The cover edge to edge, fading into its own darkest colour."
-        case .typographyFirst: "The title set large as the picture; the cover is a small credit."
+        case .fullBleed: "The cover edge to edge behind floating controls, with contrast from the cover."
+        case .typographyFirst: "Pure black, the title set large; the cover is a small credit."
         case .hiFiStudio: "Stream format and quality, large time readouts and a row of keys."
         case .lyricsFirst: "Opens on synced lyrics at full size, with compact controls."
         case .queueFocus: "The song as a header card and the queue filling the screen."
+        case .orbitGlass: "A round cover in a glass ring of progress, the next and last songs either side."
+        case .portraitCinema: "A tall poster of the cover, a round play key and the current lyric beneath."
+        case .softTouch: "Sculpted, soft-shadowed surfaces in pastel or your theme's colours."
         }
     }
 
@@ -188,6 +203,9 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .hiFiStudio: "dial.medium"
         case .lyricsFirst: "quote.bubble"
         case .queueFocus: "list.number"
+        case .orbitGlass: "circle.circle"
+        case .portraitCinema: "rectangle.portrait"
+        case .softTouch: "hand.point.up.left"
         }
     }
 }

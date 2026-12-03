@@ -43,6 +43,7 @@ struct AppShell: View {
             // Theme.kt: System follows the device; Light and Dark force it on every screen,
             // presented sheets included. A pinned appearance theme (Frost, Midnight…) wins.
             .appearanceRoot(AppearanceStore.shared, fallback: model.settings.themeMode.colorScheme, window: true)
+            .modifier(ThemeScheduleClock(appearance: AppearanceStore.shared))
             // The in-app language (LanguageBundle): number formats and right-to-left mirroring.
             .environment(\.locale, LanguageBundle.locale)
             .environment(\.layoutDirection, LanguageBundle.layoutDirection)

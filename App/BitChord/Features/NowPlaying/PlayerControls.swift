@@ -27,6 +27,8 @@ struct PlayerThinSlider: View {
     var transitionWindow: ClosedRange<Double>?
     var idleHeight: CGFloat = 7
     var activeHeight: CGFloat = 12
+    /// The played part's colour (Progress Bar Studio's accent; white by default).
+    var tint: Color = .white
 
     @State private var dragging = false
     /// Resets on its own when the system takes the touch away, which `onEnded` never hears about.
@@ -48,7 +50,7 @@ struct PlayerThinSlider: View {
                 }
                 let filled = width * min(max(value, 0), 1)
                 if filled > 0 && !loading {
-                    Capsule().fill(Color.white.opacity(0.92))
+                    Capsule().fill(tint.opacity(0.92))
                         .frame(width: min(max(filled, height), width))
                         .transition(.opacity)
                 }
@@ -120,6 +122,7 @@ struct PlayerScrubberView: View {
     var badge: PlaybackQualityBadge?
 
     @Environment(PlayerController.self) private var player
+    @Environment(\.progressOptions) private var options
 
     var body: some View {
         let duration = max(player.duration, 0)
@@ -127,7 +130,7 @@ struct PlayerScrubberView: View {
         let labels = PlayerTime.labels(fraction: shown, duration: duration)
         let window = scrub.scrubbing ? nil : player.engine.transitionWindow.map { $0.start...$0.end }
         VStack(spacing: 0) {
-            PlayerThinSlider(
+            PlayerProgressBar(
                 value: shown,
                 onChange: { scrub.drag(to: $0) },
                 onEnd: {
@@ -142,13 +145,15 @@ struct PlayerScrubberView: View {
                 transitionWindow: window
             )
             ZStack {
-                HStack {
-                    Text(labels.elapsed)
-                    Spacer()
-                    Text(duration > 0 ? labels.remaining : "--:--")
+                if options.timeLabels != .hidden {
+                    HStack {
+                        Text(labels.elapsed)
+                        Spacer()
+                        Text(duration > 0 ? (options.timeLabels == .elapsedAndTotal ? PlayerTime.format(duration) : labels.remaining) : "--:--")
+                    }
+                    .font(.caption.weight(.medium).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.55))
                 }
-                .font(.caption.weight(.medium).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.55))
                 if let badge {
                     PlayerQualityBadgeView(badge: badge)
                         .padding(.horizontal, 44)
@@ -250,17 +255,24 @@ struct PlayerTransportRow: View {
     var onPlayPause: () -> Void
     var onNext: () -> Void
 
+    @Environment(\.playerControlStyle) private var controlStyle
+
     var body: some View {
-        let skip: CGFloat = compact ? 30 : 36
-        let play: CGFloat = compact ? 40 : 50
+        let compact = compact || controlStyle == .compact
+        let shaped = controlStyle == .circular || controlStyle == .glass || controlStyle == .softTouch
+        let skip: CGFloat = (compact ? 30 : 36) * (shaped ? 0.72 : 1)
+        let play: CGFloat = (compact ? 40 : 50) * (shaped ? 0.62 : 1)
         let touch: CGFloat = compact ? 64 : 84
+        let weight: Font.Weight = controlStyle == .minimal ? .ultraLight : .regular
         HStack {
             Spacer(minLength: 0)
             Button {
                 Haptics.shared.play(.skipPrevious)
                 onPrevious()
             } label: {
-                Image(systemName: AppSymbol.previous).font(.system(size: skip)).frame(width: touch * 0.75, height: touch)
+                Image(systemName: AppSymbol.previous).font(.system(size: skip, weight: weight))
+                    .modifier(ControlKeyFace(style: controlStyle, diameter: touch * 0.66))
+                    .frame(width: touch * 0.75, height: touch)
             }
             .disabled(!previousEnabled)
             .opacity(previousEnabled ? 1 : 0.3)
@@ -276,8 +288,9 @@ struct PlayerTransportRow: View {
                         onPlayPause()
                     } label: {
                         Image(systemName: isPlaying ? AppSymbol.pause : AppSymbol.play)
-                            .font(.system(size: play))
+                            .font(.system(size: play, weight: weight))
                             .contentTransition(.symbolEffect(.replace))
+                            .modifier(ControlKeyFace(style: controlStyle, diameter: touch * 0.86, primary: true))
                             .frame(width: touch, height: touch)
                     }
                     .accessibilityLabel(isPlaying ? L10n.pause : L10n.play)
@@ -290,7 +303,9 @@ struct PlayerTransportRow: View {
                 Haptics.shared.play(.skipNext)
                 onNext()
             } label: {
-                Image(systemName: AppSymbol.next).font(.system(size: skip)).frame(width: touch * 0.75, height: touch)
+                Image(systemName: AppSymbol.next).font(.system(size: skip, weight: weight))
+                    .modifier(ControlKeyFace(style: controlStyle, diameter: touch * 0.66))
+                    .frame(width: touch * 0.75, height: touch)
             }
             .disabled(!nextEnabled)
             .opacity(nextEnabled ? 1 : 0.3)
@@ -302,6 +317,38 @@ struct PlayerTransportRow: View {
         .foregroundStyle(.white)
         .animation(.easeOut(duration: 0.2), value: previousEnabled)
         .animation(.easeOut(duration: 0.2), value: nextEnabled)
+    }
+}
+
+/// The shape behind a transport key (Player Control Studio). Classic, Minimal and Compact draw
+/// the bare glyph; the others set it in a still circle. The touch target is the row's, unchanged.
+struct ControlKeyFace: ViewModifier {
+    let style: ControlStyle
+    let diameter: CGFloat
+    var primary = false
+
+    func body(content: Content) -> some View {
+        switch style {
+        case .circular:
+            content
+                .frame(width: diameter, height: diameter)
+                .background(Circle().fill(Color.white.opacity(primary ? 0.16 : 0)))
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.4), lineWidth: 1.2))
+        case .glass:
+            content
+                .frame(width: diameter, height: diameter)
+                .glassSurface(in: Circle(), tint: .black.opacity(0.1))
+        case .softTouch:
+            content
+                .frame(width: diameter, height: diameter)
+                .background(
+                    Circle().fill(Color.white.opacity(primary ? 0.12 : 0.07))
+                        .shadow(color: .black.opacity(0.4), radius: 8, x: 5, y: 5)
+                        .shadow(color: .white.opacity(0.07), radius: 6, x: -4, y: -4)
+                )
+        case .classic, .minimal, .compact:
+            content
+        }
     }
 }
 

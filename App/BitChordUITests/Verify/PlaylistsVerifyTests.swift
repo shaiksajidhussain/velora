@@ -56,6 +56,8 @@ final class PlaylistsVerifyTests: XCTestCase {
         XCTAssertTrue(button.isEnabled, "two ticked: the button is on")
         capture(app, "6-picker-two-ticked")
 
+        let probe = app.descendants(matching: .any).matching(identifier: "notice.probe").firstMatch
+        let noticesBefore = Self.noticeCount(probe)
         button.tap()
         // The playlists are live YouTube Music ones, so a ticked list may already hold the song:
         // the demo cannot reach "Failed" (its writes never leave the device), but it can land on
@@ -63,10 +65,16 @@ final class PlaylistsVerifyTests: XCTestCase {
         // pinned by the store tests; here the proof is that the batch leaves one notice.
         let notice = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ OR label == %@",
                                                           "Added to", "Already in playlist")).firstMatch
-        XCTAssertTrue(notice.waitForExistence(timeout: 30), "the batch left no notice")
-        capture(app, "7-notice")
-        XCTAssertTrue(["Added to 2 playlists", "Added to playlist", "Already in playlist"].contains(notice.label),
-                      "unexpected notice for a two-playlist batch: \(notice.label)")
+        // The notice clears itself after 2.5 s, and XCUITest answers only once the app is idle, so
+        // a query can land after it has gone: the app's record of posted notices is the proof.
+        let deadline = Date().addingTimeInterval(30)
+        while Self.noticeCount(probe) == noticesBefore, Date() < deadline { Thread.sleep(forTimeInterval: 0.5) }
+        let posted = (probe.value as? String) ?? ""
+        XCTAssertEqual(Self.noticeCount(probe), noticesBefore + 1, "the batch did not leave exactly one notice: \(posted)")
+        let last = posted.components(separatedBy: "last=").last ?? ""
+        XCTAssertTrue(["Added to 2 playlists", "Added to playlist", "Already in playlist"].contains(last),
+                      "unexpected notice for a two-playlist batch: \(posted)")
+        if notice.exists { capture(app, "7-notice") }
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "sheet.playlistPicker").firstMatch.exists,
                        "the batch left the picker up")
     }
@@ -109,5 +117,10 @@ final class PlaylistsVerifyTests: XCTestCase {
             .firstMatch
         XCTAssertTrue(meta.waitForExistence(timeout: 30), "the header shows no play time next to the track count")
         capture(app, "3-page-header-play-time")
+    }
+
+    private static func noticeCount(_ probe: XCUIElement) -> Int {
+        guard probe.exists, let value = probe.value as? String else { return 0 }
+        return Int(value.split(separator: " ").first?.dropFirst("count=".count) ?? "") ?? 0
     }
 }

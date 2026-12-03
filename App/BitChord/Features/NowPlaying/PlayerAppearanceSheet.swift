@@ -7,6 +7,7 @@ import Theming
 /// player's backdrops are still, and only Vinyl's record turns while the song plays.
 struct PlayerAppearanceSheet: View {
     @Bindable private var appearance = AppearanceStore.shared
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -40,6 +41,21 @@ struct PlayerAppearanceSheet: View {
                             }
                         }
                         .padding(.horizontal, Space.inset)
+                        if appearance.playerStyle == .vinyl {
+                            Toggle("Turn the record while playing", isOn: $appearance.vinylTurns)
+                                .padding(.horizontal, Space.inset)
+                                .accessibilityIdentifier("playerAppearance.vinylTurns")
+                        }
+                        Button {
+                            appearance.immersivePlayer = true
+                            dismiss()
+                        } label: {
+                            Label("Hide controls", systemImage: "eye.slash")
+                        }
+                        .disabled(UIAccessibility.isVoiceOverRunning)
+                        .padding(.horizontal, Space.inset)
+                        .accessibilityHint("Shows only the artwork. Tap the screen to bring the controls back.")
+                        .accessibilityIdentifier("playerAppearance.immersive")
                         motionNote
                             .padding(.horizontal, Space.inset)
                     }
@@ -88,7 +104,7 @@ struct PlayerAppearanceSheet: View {
     /// The honest line about motion, for the layout chosen.
     private var motionNote: some View {
         let style = appearance.playerStyle
-        let text = style.spinsSleeve
+        let text = style.spinsSleeve && appearance.vinylTurns
             ? "The record turns while the song plays. Nothing else on the player moves by itself, and nothing analyses the audio."
             : "\(style.title) is still: its backdrop is drawn from the artwork's colours. Clips that play on the cover are the track's own canvas, when one exists."
         return Label {

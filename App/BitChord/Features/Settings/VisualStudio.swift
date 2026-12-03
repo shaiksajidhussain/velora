@@ -176,6 +176,8 @@ struct ExperiencePackGalleryScreen: View {
                     .padding(14)
                     .themedCard()
                 }
+                CustomPacksSection()
+                    .padding(.top, 8)
             }
             .padding(Space.inset)
         }

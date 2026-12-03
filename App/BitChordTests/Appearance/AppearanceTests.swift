@@ -4,10 +4,15 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // Phase 4: the approved collection (20 themes, 10 Home and 10 player layouts).
-        XCTAssertEqual(ThemeID.allCases.count, 20)
+        // Phase 5: 20 designed themes plus the studio slot, 10 Home and 13 player layouts.
+        XCTAssertEqual(ThemeID.builtIn.count, 20)
+        XCTAssertEqual(ThemeID.allCases.count, 21)
         XCTAssertEqual(HomeStyle.allCases.count, 10)
-        XCTAssertEqual(PlayerStyle.allCases.count, 10)
+        XCTAssertEqual(PlayerStyle.allCases.count, 13)
+        XCTAssertEqual(ProgressStyle.allCases.count, 9)
+        XCTAssertEqual(ControlStyle.allCases.count, 6)
+        XCTAssertEqual(MiniPlayerStyle.allCases.count, 4)
+        XCTAssertEqual(CustomTheme.templates.count, 8)
         XCTAssertEqual(LibraryAppearance.allCases.count, 6)
         XCTAssertEqual(AppBackground.allCases.count, 5)
         XCTAssertEqual(ExperiencePack.allCases.count, 7)
@@ -34,7 +39,7 @@ final class AppearanceThemeTests: XCTestCase {
 
     @MainActor
     func testStorePersistsAndResets() {
-        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        let defaults = scratchDefaults()
         let store = AppearanceStore(defaults: defaults)
         store.theme = .ocean
         store.playerStyle = .vinyl
@@ -78,19 +83,19 @@ final class AppearanceThemeTests: XCTestCase {
     /// Flags read "YES"/"NO" strings (the launch-argument domain) as well as stored Booleans.
     @MainActor
     func testFlagsReadStringBooleans() {
-        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        let defaults = scratchDefaults()
         defaults.set("YES", forKey: AppearanceStore.Key.layoutColors)
         defaults.set("NO", forKey: AppearanceStore.Key.livingLyrics)
         let store = AppearanceStore(defaults: defaults)
         XCTAssertTrue(store.layoutColors)
         XCTAssertFalse(store.livingLyrics)
-        XCTAssertTrue(AppearanceStore(defaults: UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!).livingLyrics)
+        XCTAssertTrue(AppearanceStore(defaults: scratchDefaults()).livingLyrics)
     }
 
     /// The global background persists and resets; every one but Theme Default replaces the pages' canvas.
     @MainActor
     func testGlobalBackgroundPersistsAndReplacesTheCanvas() {
-        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        let defaults = scratchDefaults()
         let store = AppearanceStore(defaults: defaults)
         XCTAssertEqual(store.background, .themeCanvas)
         XCTAssertFalse(AppBackground.themeCanvas.isGlobal)
@@ -112,7 +117,7 @@ final class AppearanceThemeTests: XCTestCase {
 
     /// No two themes share a palette, and no two layouts or presets share a name or a line.
     func testNothingIsASuperficialDuplicate() {
-        let palettes = ThemeID.allCases.filter { ![.system, .adaptive, .custom].contains($0) }
+        let palettes = ThemeID.allCases.filter { ![.system, .adaptive, .custom, .studio].contains($0) }
             .map { AppearanceTheme.resolve($0, systemIsDark: true) }
             .map { "\($0.canvas.hexString)\($0.accent.hexString)" }
         XCTAssertEqual(Set(palettes).count, palettes.count)
@@ -154,7 +159,7 @@ final class AppearanceThemeTests: XCTestCase {
             ("cosmicDrift", .themeCanvas), ("dreamFlow", .themeCanvas), ("pureBlack", .pureBlack), ("nonsense", .themeCanvas),
         ]
         for (stored, expected) in cases {
-            let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+            let defaults = scratchDefaults()
             defaults.set(stored, forKey: AppearanceStore.Key.background)
             XCTAssertEqual(AppearanceStore(defaults: defaults).background, expected, stored)
             XCTAssertEqual(defaults.string(forKey: AppearanceStore.Key.background), expected.rawValue, "\(stored) rewritten")
@@ -166,7 +171,7 @@ final class AppearanceThemeTests: XCTestCase {
     /// background speed) are removed from storage; everything else survives.
     @MainActor
     func testRetiredSettingsAreRemoved() {
-        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        let defaults = scratchDefaults()
         defaults.set("nebulaSwirl", forKey: "appearance.visualPreset")
         defaults.set("high", forKey: "appearance.renderQuality")
         defaults.set(false, forKey: "appearance.livingCover")
@@ -182,7 +187,7 @@ final class AppearanceThemeTests: XCTestCase {
     /// Brightness and intensity persist, clamp on read and reset.
     @MainActor
     func testBackgroundTuningPersistsClampsAndResets() {
-        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        let defaults = scratchDefaults()
         let store = AppearanceStore(defaults: defaults)
         XCTAssertEqual(store.backgroundTuning, BackgroundTuning())
         store.backgroundTuning = BackgroundTuning(brightness: 0.8, intensity: 0.3)
@@ -196,7 +201,7 @@ final class AppearanceThemeTests: XCTestCase {
     /// A pack sets every part; changing one part afterwards keeps the rest and the pack no longer matches.
     @MainActor
     func testExperiencePacksApplyPersistAndStayIndependent() {
-        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        let defaults = scratchDefaults()
         let store = AppearanceStore(defaults: defaults)
         for pack in ExperiencePack.allCases {
             pack.apply(to: store)
@@ -223,15 +228,20 @@ final class AppearanceThemeTests: XCTestCase {
     func testPlayerLayoutsAreStructurallyDistinct() {
         let signatures = PlayerStyle.allCases.map { style in
             "\(style.sleeveScale)|\(style.sleeveCorner(side: 300))|\(style.sleeveAnchor)|\(style.forcesFullBleed)|\(style.deckOnGlass)|"
-                + "\(style.deckCompact)|\(style.deckHairline)|\(style.drawsPaletteWash)|\(style.skipsMesh)|\(style.standsOnBlur)|"
-                + "\(style.spinsSleeve)|\(style.opensLyrics)|\(style.opensQueue)|\(style.titleOverArtwork)"
+                + "\(style.deckOnPanel)|\(style.deckCompact)|\(style.deckHairline)|\(style.drawsSoftSurface)|\(style.skipsMesh)|"
+                + "\(style.standsOnBlur)|\(style.spinsSleeve)|\(style.opensLyrics)|\(style.opensQueue)|\(String(describing: style.fixedArtwork))"
         }
         XCTAssertEqual(Set(signatures).count, PlayerStyle.allCases.count, signatures.joined(separator: "\n"))
         // Only Vinyl's record turns; Lyrics First and Queue Focus open their pane.
         XCTAssertEqual(PlayerStyle.allCases.filter(\.spinsSleeve), [.vinyl])
         XCTAssertEqual(PlayerStyle.allCases.filter(\.opensLyrics), [.lyricsFirst])
         XCTAssertEqual(PlayerStyle.allCases.filter(\.opensQueue), [.queueFocus])
-        XCTAssertEqual(PlayerStyle.allCases.filter(\.skipsMesh), [.essentialOLED])
+        XCTAssertEqual(PlayerStyle.allCases.filter(\.skipsMesh), [.essentialOLED, .typographyFirst])
+        // The four upgraded in place keep their stored values under the new names.
+        XCTAssertEqual(PlayerStyle(stored: "vinyl").title, "Vinyl Studio")
+        XCTAssertEqual(PlayerStyle(stored: "glass").title, "Floating Glass Dock")
+        XCTAssertEqual(PlayerStyle(stored: "fullBleed").title, "Immersive Fullscreen")
+        XCTAssertEqual(PlayerStyle(stored: "typographyFirst").title, "Typography OLED")
     }
 
     /// Phase 4 migration: every retired theme and layout reads as its nearest approved one and is
@@ -252,19 +262,19 @@ final class AppearanceThemeTests: XCTestCase {
             ("lyricsFocus", .lyricsFirst), ("auroraGlass", .glass), ("waveform", .classic), ("vinyl", .vinyl), ("nonsense", .cinematic),
         ]
         for (stored, expected) in themes {
-            let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+            let defaults = scratchDefaults()
             defaults.set(stored, forKey: AppearanceStore.Key.theme)
             XCTAssertEqual(AppearanceStore(defaults: defaults).theme, expected, stored)
             XCTAssertEqual(defaults.string(forKey: AppearanceStore.Key.theme), expected.rawValue, "\(stored) rewritten")
         }
         for (stored, expected) in homes {
-            let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+            let defaults = scratchDefaults()
             defaults.set(stored, forKey: AppearanceStore.Key.homeStyle)
             XCTAssertEqual(AppearanceStore(defaults: defaults).homeStyle, expected, stored)
             XCTAssertEqual(defaults.string(forKey: AppearanceStore.Key.homeStyle), expected.rawValue, "\(stored) rewritten")
         }
         for (stored, expected) in players {
-            let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+            let defaults = scratchDefaults()
             defaults.set(stored, forKey: AppearanceStore.Key.playerStyle)
             XCTAssertEqual(AppearanceStore(defaults: defaults).playerStyle, expected, stored)
             XCTAssertEqual(defaults.string(forKey: AppearanceStore.Key.playerStyle), expected.rawValue, "\(stored) rewritten")
@@ -283,7 +293,7 @@ final class AppearanceThemeTests: XCTestCase {
     /// Player Appearance's backdrop intensity persists, is clamped on read and resets.
     @MainActor
     func testPlayerBackdropIntensityPersistsClampsAndResets() {
-        let defaults = UserDefaults(suiteName: "AppearanceTests-\(UUID().uuidString)")!
+        let defaults = scratchDefaults()
         let store = AppearanceStore(defaults: defaults)
         XCTAssertEqual(store.playerBackdropIntensity, 0.85)
         store.playerBackdropIntensity = 0.5

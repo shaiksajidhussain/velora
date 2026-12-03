@@ -28,6 +28,19 @@ final class AppearanceStore {
         static let backgroundIntensity = "appearance.backgroundIntensity"
         static let experience = "appearance.experience"
         static let playerBackdropIntensity = "appearance.playerBackdropIntensity"
+        // Phase 5.
+        static let progress = "appearance.progress"
+        static let controlStyle = "appearance.controlStyle"
+        static let controlDensity = "appearance.controlDensity"
+        static let artworkPresentation = "appearance.artworkPresentation"
+        static let miniPlayerStyle = "appearance.miniPlayerStyle"
+        static let vinylTurns = "appearance.vinylTurns"
+        static let customThemes = "appearance.customThemes"
+        static let customTheme = "appearance.customTheme"
+        static let customPacks = "appearance.customPacks"
+        static let customPack = "appearance.customPack"
+        static let schedule = "appearance.themeSchedule"
+        static let lowPowerOLED = "appearance.lowPowerOLED"
 
         /// Settings retired in Phase 4 with the moving visuals (the visual presets, their render
         /// quality, Living Cover's drift and the background speed). Removed from storage on launch.
@@ -64,6 +77,36 @@ final class AppearanceStore {
     /// How strongly the artwork's colours fill Now Playing (0.3…1). Lower is calmer and darker.
     var playerBackdropIntensity: Double { didSet { save(playerBackdropIntensity, Key.playerBackdropIntensity) } }
     static let playerBackdropRange: ClosedRange<Double> = 0.3...1
+
+    // MARK: Phase 5
+
+    /// Progress Bar Studio's style and options.
+    var progress: ProgressOptions { didSet { saveJSON(progress, Key.progress) } }
+    var controlStyle: ControlStyle { didSet { save(controlStyle.rawValue, Key.controlStyle) } }
+    var controlDensity: ControlDensity { didSet { save(controlDensity.rawValue, Key.controlDensity) } }
+    var artworkPresentation: ArtworkPresentation { didSet { save(artworkPresentation.rawValue, Key.artworkPresentation) } }
+    var miniPlayerStyle: MiniPlayerStyle { didSet { save(miniPlayerStyle.rawValue, Key.miniPlayerStyle) } }
+    /// Vinyl Studio's record turns while playing (it never turns paused, hidden, in Low Power Mode
+    /// or under Reduce Motion, whatever this says).
+    var vinylTurns: Bool { didSet { save(vinylTurns, Key.vinylTurns) } }
+    /// The themes made in Custom Theme Studio, and the one the studio slot uses.
+    var customThemes: [CustomTheme] { didSet { saveJSON(customThemes, Key.customThemes) } }
+    var customThemeID: UUID? { didSet { save(customThemeID?.uuidString ?? "", Key.customTheme) } }
+    /// The saved Experience Packs, and the one last applied (while the choices still match it).
+    var customPacks: [CustomPack] { didSet { saveJSON(customPacks, Key.customPacks) } }
+    var customPackID: UUID? { didSet { save(customPackID?.uuidString ?? "", Key.customPack) } }
+    /// Day and night themes.
+    var schedule: ThemeSchedule { didSet { saveJSON(schedule, Key.schedule) } }
+    /// Pure OLED Black while Low Power Mode is on.
+    var lowPowerOLED: Bool { didSet { save(lowPowerOLED, Key.lowPowerOLED) } }
+    /// Immersive player: the controls hidden until the next tap. Not saved: it ends with the player.
+    var immersivePlayer = false
+    /// Moves when the schedule's period changes, so the theme re-resolves (see ThemeScheduleClock).
+    var clock = Date()
+
+    var customTheme: CustomTheme? {
+        customThemes.first { $0.id == customThemeID } ?? customThemes.first
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -111,13 +154,42 @@ final class AppearanceStore {
             intensity: number(Key.backgroundIntensity, 0.7, BackgroundTuning.intensityRange))
         experience = defaults.string(forKey: Key.experience).flatMap(ExperiencePack.init(rawValue:))
         playerBackdropIntensity = number(Key.playerBackdropIntensity, 0.85, Self.playerBackdropRange)
+        // Phase 5: each read on its own, so one unreadable value never resets the others.
+        func json<T: Decodable>(_ key: String, _ fallback: T) -> T {
+            guard let data = defaults.data(forKey: key) ?? defaults.string(forKey: key)?.data(using: .utf8) else { return fallback }
+            return (try? JSONDecoder().decode(T.self, from: data)) ?? fallback
+        }
+        progress = json(Key.progress, ProgressOptions()).sanitised()
+        controlStyle = read(Key.controlStyle, ControlStyle.default)
+        controlDensity = read(Key.controlDensity, ControlDensity.automatic)
+        artworkPresentation = read(Key.artworkPresentation, ArtworkPresentation.automatic)
+        miniPlayerStyle = read(Key.miniPlayerStyle, MiniPlayerStyle.default)
+        vinylTurns = flag(Key.vinylTurns, true)
+        customThemes = json(Key.customThemes, [CustomTheme]()).map { $0.sanitised() }
+        customThemeID = defaults.string(forKey: Key.customTheme).flatMap(UUID.init(uuidString:))
+        customPacks = json(Key.customPacks, [CustomPack]()).map { $0.sanitised() }
+        customPackID = defaults.string(forKey: Key.customPack).flatMap(UUID.init(uuidString:))
+        schedule = json(Key.schedule, ThemeSchedule())
+        lowPowerOLED = flag(Key.lowPowerOLED, false)
     }
 
     private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
 
+    private func saveJSON<T: Encodable>(_ value: T, _ key: String) {
+        if let data = try? JSONEncoder().encode(value) { defaults.set(data, forKey: key) }
+    }
+
+    /// The theme in use right now: Low Power Mode's OLED override first, then the schedule, then
+    /// the chosen theme.
+    var activeTheme: ThemeID {
+        if lowPowerOLED && PowerState.shared.lowPower { return .oled }
+        if schedule.enabled { return ThemeID(stored: schedule.themeValue(at: clock)) }
+        return theme
+    }
+
     /// The theme the whole app draws in: the one source of truth for colours.
     var resolvedTheme: AppearanceTheme {
-        AppearanceTheme.resolve(theme, systemIsDark: false, customAccent: customAccent)
+        AppearanceTheme.resolve(activeTheme, systemIsDark: false, customAccent: customAccent, studio: customTheme)
     }
 
     /// Back to the defaults, without touching any other setting.
@@ -136,6 +208,42 @@ final class AppearanceStore {
         backgroundTuning = BackgroundTuning()
         experience = nil
         playerBackdropIntensity = 0.85
+        resetPlayerLayouts()
+        resetProgress()
+        resetControls()
+        miniPlayerStyle = .default
+        schedule = ThemeSchedule()
+        lowPowerOLED = false
+        // Saved custom themes and packs are the person's work: a reset never deletes them.
+        customPackID = nil
+    }
+
+    // MARK: Reset by category
+
+    func resetThemes() {
+        theme = .system
+        customAccent = AppearanceTheme.defaultAccent
+        schedule = ThemeSchedule()
+        lowPowerOLED = false
+    }
+
+    func resetBackgrounds() {
+        background = .themeCanvas
+        backgroundTuning = BackgroundTuning()
+    }
+
+    func resetPlayerLayouts() {
+        playerStyle = .default
+        playerBackdropIntensity = 0.85
+        vinylTurns = true
+    }
+
+    func resetProgress() { progress = ProgressOptions() }
+
+    func resetControls() {
+        controlStyle = .default
+        controlDensity = .automatic
+        artworkPresentation = .automatic
     }
 }
 
@@ -151,7 +259,10 @@ extension View {
     func appearanceRoot(_ appearance: AppearanceStore, fallback: ColorScheme?, pinned: Bool = true, window: Bool = false) -> some View {
         let theme = appearance.resolvedTheme
         return self
+            .modifier(StudioText(studio: theme.studio))
             .environment(\.appearanceTheme, theme)
+            .environment(\.progressOptions, appearance.progress)
+            .environment(\.playerControlStyle, appearance.controlStyle)
             .environment(\.glassIntensity, appearance.glassIntensity)
             .environment(\.motionIntensity, appearance.motionIntensity)
             .environment(\.globalBackgroundActive, window && appearance.background.isGlobal)
@@ -162,7 +273,37 @@ extension View {
     }
 }
 
+/// A custom theme's primary and secondary text colours, for every view that doesn't set its own.
+private struct StudioText: ViewModifier {
+    let studio: CustomTheme?
+    func body(content: Content) -> some View {
+        if let studio, let primary = RGB(hexString: studio.primaryText), let secondary = RGB(hexString: studio.secondaryText) {
+            content.foregroundStyle(primary.color, secondary.color)
+        } else {
+            content
+        }
+    }
+}
+
+/// Keeps the scheduled theme current: wakes once at the next change of period, never on a tick.
+struct ThemeScheduleClock: ViewModifier {
+    let appearance: AppearanceStore
+    func body(content: Content) -> some View {
+        content.task(id: appearance.schedule) {
+            guard appearance.schedule.enabled else { return }
+            while !Task.isCancelled {
+                appearance.clock = Date()
+                let next = appearance.schedule.nextChange(after: Date())
+                try? await Task.sleep(for: .seconds(max(next.timeIntervalSinceNow, 1) + 1))
+            }
+        }
+    }
+}
+
 extension EnvironmentValues {
+    /// The player's control style (Player Control Studio).
+    @Entry var playerControlStyle: ControlStyle = .classic
+
     /// The motion budget after the system's Reduce Motion, which always wins.
     var effectiveMotion: MotionIntensity { accessibilityReduceMotion ? .off : motionIntensity }
 }

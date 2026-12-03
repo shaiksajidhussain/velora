@@ -152,15 +152,10 @@ struct NowPlayingScreen: View {
         .dockProbe()
         .task {
             // Screenshots and manual checks: `-nowPlayingOrientation landscape` turns the window
-            // on its side (the simulator can't be rotated from the command line), and
-            // `-nowPlayingNerdStats YES` / `-nowPlayingFullBleed NO` set those two switches.
+            // on its side (the simulator can't be rotated from the command line).
+            // `-nowPlayingNerdStats` / `-nowPlayingFullBleed` are read through NowPlayingDebug and
+            // never written to the settings: written, a drive's NO stayed saved after it.
             let arguments = UserDefaults.standard
-            if arguments.object(forKey: "nowPlayingNerdStats") != nil {
-                settings.showNerdStats = arguments.bool(forKey: "nowPlayingNerdStats")
-            }
-            if arguments.object(forKey: "nowPlayingFullBleed") != nil {
-                settings.fullBleedArtwork = arguments.bool(forKey: "nowPlayingFullBleed")
-            }
             guard arguments.string(forKey: "nowPlayingOrientation") == "landscape" else { return }
             try? await Task.sleep(for: .seconds(1))
             let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -254,6 +249,17 @@ private struct PortraitPlayer: View {
     /// The player layout (presentation only: shape, backdrop and surfaces around the same player).
     private var appearance: AppearanceStore { .shared }
     private var style: PlayerStyle { appearance.playerStyle }
+    /// The artwork shape chosen in Player Controls, when this layout allows it.
+    private var presentation: ArtworkPresentation { appearance.artworkPresentation }
+    /// Compact or spacious controls: the person's choice, else the layout's.
+    private var deckCompact: Bool {
+        if appearance.controlStyle == .compact { return true }
+        switch appearance.controlDensity {
+        case .compact: return true
+        case .spacious: return false
+        case .automatic: return style.deckCompact
+        }
+    }
     @State private var deckBase: CGFloat = 300
     /// The deck is still sliding away: Android's `mounted` in `SlidingPlayerDeck`.
     @State private var deckMounted = false
@@ -273,6 +279,8 @@ private struct PortraitPlayer: View {
         let bannerHeight = sleeveFrame == .zero ? 0 : sleeveFrame.maxY + NowPlayingLayout.artTitleGap / 2
         let spread = self.spread
         let deckShown = model.panes.deckShown(picking: lyricsShare?.picking ?? false)
+        // Immersive: only the artwork, until a tap (never under VoiceOver, which needs the controls).
+        let immersive = appearance.immersivePlayer && main && !UIAccessibility.isVoiceOverRunning
         ZStack(alignment: .top) {
             backdrop(main: main, seam: hero ? bannerHeight : 0)
                 .dockFade()
@@ -323,8 +331,10 @@ private struct PortraitPlayer: View {
                 // scroll that would reveal it is refused (see the panel's lower-half tap), so
                 // nothing brings the player back under somebody choosing lines.
                 if deckShown || deckMounted {
-                    PlayerDeck(song: song, model: model, spread: spread, compact: style.deckCompact && main,
+                    PlayerDeck(song: song, model: model, spread: spread, compact: deckCompact && main,
                                transportOnGlass: style.deckOnGlass && main)
+                        // Soft Touch sculpts its keys unless another key style was chosen.
+                        .environment(\.playerControlStyle, style == .softTouch && appearance.controlStyle == .classic ? .softTouch : appearance.controlStyle)
                         .overlay(alignment: .top) {
                             if style.deckHairline && main { ChromeHairline().offset(y: -6) }
                         }
@@ -353,8 +363,21 @@ private struct PortraitPlayer: View {
             }
             .padding(.top, insets.top)
             .padding(.bottom, max(insets.bottom, 12) + 4)
+            .opacity(immersive ? 0 : 1)
+            .allowsHitTesting(!immersive)
+            .animation(.easeInOut(duration: 0.3), value: immersive)
             .dockFade()
             .zIndex(2)
+            if immersive {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { appearance.immersivePlayer = false }
+                    .accessibilityElement()
+                    .accessibilityLabel("Show controls")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("nowPlaying.showControls")
+                    .zIndex(4)
+            }
             // On the backdrop, under the banner and the artwork overlay: the artwork stays sharp, and
             // the handle and caption above it are cut by the same edge instead of being shaded.
             DockEdgeShade()
@@ -375,6 +398,9 @@ private struct PortraitPlayer: View {
                 withAnimation(NowPlayingMotion.collapse) { model.panes.openQueue() }
             }
         }
+        // Immersive ends with the player, and when the pane changes.
+        .onDisappear { appearance.immersivePlayer = false }
+        .onChange(of: model.panes.pane) { appearance.immersivePlayer = false }
         .onChange(of: heroMode, initial: true) { _, now in
             router.nowPlaying.reportBanner(now)
         }
@@ -423,7 +449,8 @@ private struct PortraitPlayer: View {
         model.hero.isHero(
             // Cinematic is the original player and keeps the Full-bleed setting; the other layouts
             // decide for themselves.
-            fullBleedArtwork: style == .cinematic ? settings.fullBleedArtwork : style.forcesFullBleed,
+            fullBleedArtwork: style.fullBleed(presentation: presentation,
+                                              cinematicSetting: NowPlayingDebug.flag("nowPlayingFullBleed", or: settings.fullBleedArtwork)),
             fillsWindow: NowPlayingLayout.fillsWindow(width: size.width),
             // The mini player's cover counts: the banner draws it until the player's own arrives.
             // A fresh player waiting on its own took a pull's first frame for a sleeve, flew the
@@ -467,6 +494,20 @@ private struct PortraitPlayer: View {
             // Background intensity (Player Appearance): calms the artwork's colours toward black.
             Color.black.opacity((1 - appearance.playerBackdropIntensity) * 0.75)
             PlayerStyleBackdrop(style: style, artwork: song.thumbnailUrl, main: main)
+            // Floating Glass Dock: one compact glass panel under the credits and the controls.
+            if style.deckOnPanel {
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
+                    .environment(\.colorScheme, .dark)
+                    .padding(.top, max(seam - 30, insets.top + 120))
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, max(insets.bottom - 6, 8))
+                    .opacity(main ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.36), value: main)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             // The lyrics and the queue have no artwork edge to continue from, so they stand on
             // one blurred copy of the cover instead. Kept mounted; only its opacity changes.
             PlayerArtworkBlurBackdrop(url: url, palettes: app.palettes)
@@ -525,7 +566,7 @@ private struct PortraitPlayer: View {
             .overlay(alignment: .bottom) { skipHint(side: side) }
             // What the layout sets in the rest of the slot: large type, the studio panel, or the
             // title over the banner.
-            .overlay { PlayerSlotFill(style: style, song: song, side: side) }
+            .overlay { PlayerSlotFill(style: style, song: song, side: side, presentation: presentation) }
     }
 
     /// The cover as the player shows it: its own, or the mini player's until that is in memory.
@@ -557,11 +598,12 @@ private struct PortraitPlayer: View {
                             onCanvasFrame: canvasFrameHandler(main: true)
                         )
                         .modifier(SleeveStyling(style: main ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
-                        .docked(open: rect, shape: ArtworkShape(corner: main ? style.sleeveCorner(side: rect.width) : 6, castsShadow: image != nil), pose: pose)
+                        .docked(open: rect, shape: ArtworkShape(corner: main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
+                                                                castsShadow: image != nil), pose: pose)
                         .animation(reduceAnimation ? nil : .spring(response: 0.55, dampingFraction: 0.62), value: player.playWhenReady)
                         .transition(.opacity)
                     }
-                    if main, settings.showNerdStats {
+                    if main, NowPlayingDebug.flag("nowPlayingNerdStats", or: settings.showNerdStats) {
                         PlayerNerdStatsOverlay(
                             statsLine: PlayerNerdStatsText.line(PlayerQuality.snapshot(player: player)),
                             automixLine: PlayerNerdStatsText.automixLine(smartFadeEnabled: settings.smartFadeEnabled, inParty: model.party.inParty, song: song),
@@ -814,5 +856,17 @@ private struct ChromeHairline: View {
             .frame(height: 1)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+/// Launch-argument overrides for screenshots and verify drives (DEBUG only). They shadow a setting
+/// for the run without saving anything.
+enum NowPlayingDebug {
+    static func flag(_ key: String, or setting: Bool) -> Bool {
+        #if DEBUG
+        let arguments = UserDefaults.standard
+        if arguments.object(forKey: key) != nil { return arguments.bool(forKey: key) }
+        #endif
+        return setting
     }
 }

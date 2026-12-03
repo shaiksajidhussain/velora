@@ -218,9 +218,9 @@ struct PlayerLayoutPreview: View {
         } else if style == .hiFiStudio {
             Color(white: 0.06)
         } else if style.standsOnBlur {
-            GalleryArt(art: art, palette: palette).blur(radius: 18).overlay(Color.black.opacity(style == .typographyFirst ? 0.6 : 0.4))
-        } else if style.drawsPaletteWash {
-            PaletteWash(palette: palette)
+            GalleryArt(art: art, palette: palette).blur(radius: 18).overlay(Color.black.opacity(0.4))
+        } else if style.drawsSoftSurface {
+            SoftTouchSurface.colour(palette: palette, lightTheme: false).color
         } else {
             LinearGradient(colors: [RGB(palette.background).color, .black], startPoint: .top, endPoint: .bottom)
         }
@@ -245,12 +245,20 @@ struct PlayerLayoutPreview: View {
                 .frame(width: w, height: w * 0.95)
                 .clipped()
                 .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-                .overlay(alignment: .bottomLeading) {
-                    if style == .fullBleed {
-                        VStack(alignment: .leading, spacing: 4) { line(w * 0.7, 12, 1); line(w * 0.45, 12, 1) }.padding(12)
+                .overlay(alignment: .bottom) {
+                    if style == .portraitCinema {
+                        Image(systemName: "play.fill").font(.system(size: 14)).foregroundStyle(.white)
+                            .frame(width: 34, height: 34).glassSurface(in: Circle()).padding(.bottom, 10)
                     }
                 }
-            credits(w)
+            if style.deckOnPanel {
+                credits(w)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(.ultraThinMaterial).padding(.horizontal, 6))
+            } else {
+                credits(w)
+            }
         } else {
             let side = slot * style.sleeveScale
             ZStack(alignment: Alignment(horizontal: style.sleeveAnchor == .topLeading ? .leading : .center, vertical: .top)) {
@@ -264,6 +272,40 @@ struct PlayerLayoutPreview: View {
                         line(slot * 0.4, 6, 0.5).padding(.top, 2)
                     }
                     .frame(width: slot, height: slot, alignment: .bottomLeading)
+                case .vinyl:
+                    ZStack {
+                        Circle().fill(Color(white: 0.06)).frame(width: slot * 0.96, height: slot * 0.96)
+                        ForEach(0..<6, id: \.self) { i in
+                            Circle().strokeBorder(.white.opacity(0.06), lineWidth: 0.5).padding(CGFloat(i) * 6 + 4)
+                        }
+                        .frame(width: slot * 0.96, height: slot * 0.96)
+                    }
+                    .zIndex(-1)
+                    ZStack {
+                        Capsule().fill(Color(white: 0.8)).frame(width: 2.5, height: slot * 0.6)
+                            .rotationEffect(.degrees(22), anchor: .top)
+                            .frame(width: slot, height: slot, alignment: .topTrailing)
+                            .offset(x: -slot * 0.08)
+                    }
+                case .orbitGlass:
+                    ZStack {
+                        Circle().strokeBorder(.white.opacity(0.18), lineWidth: 5).frame(width: side + 14, height: side + 14)
+                        Circle().trim(from: 0, to: 0.35).stroke(.white, lineWidth: 2).rotationEffect(.degrees(-90))
+                            .frame(width: side + 9, height: side + 9)
+                        HStack {
+                            GalleryArt(art: art, palette: palette).frame(width: 22, height: 22).clipShape(Circle()).opacity(0.6)
+                            Spacer()
+                            GalleryArt(art: art, palette: palette).frame(width: 22, height: 22).clipShape(Circle()).opacity(0.6)
+                        }
+                        .frame(width: slot + 8)
+                    }
+                    .frame(width: slot, height: slot)
+                case .softTouch:
+                    Circle().fill(.white.opacity(0.06)).frame(width: side + 16, height: side + 16)
+                        .shadow(color: .black.opacity(0.45), radius: 8, x: 5, y: 5)
+                        .shadow(color: .white.opacity(0.08), radius: 6, x: -4, y: -4)
+                        .frame(width: slot, height: slot)
+                        .zIndex(-1)
                 case .hiFiStudio:
                     VStack(alignment: .leading, spacing: 5) {
                         Text("1:24").font(.system(size: 22, weight: .light, design: .monospaced)).foregroundStyle(.white)
@@ -342,8 +384,11 @@ struct PlayerLayoutPreview: View {
             Capsule().fill(.white.opacity(0.3)).frame(height: 3)
             HStack(spacing: compact ? 14 : 20) {
                 Image(systemName: "backward.fill")
+                    .modifier(PreviewKey(soft: style == .softTouch, side: 20))
                 Image(systemName: "play.fill").font(.system(size: compact ? 12 : 17))
+                    .modifier(PreviewKey(soft: style == .softTouch, side: 28))
                 Image(systemName: "forward.fill")
+                    .modifier(PreviewKey(soft: style == .softTouch, side: 20))
             }
             .font(.system(size: compact ? 9 : 12))
             .foregroundStyle(.white)
@@ -352,6 +397,20 @@ struct PlayerLayoutPreview: View {
             .modifier(PreviewDeckSurface(onGlass: style.deckOnGlass))
         }
         .padding(.horizontal, 12)
+    }
+}
+
+/// Soft Touch's sculpted keys, in miniature.
+private struct PreviewKey: ViewModifier {
+    let soft: Bool
+    let side: CGFloat
+    func body(content: Content) -> some View {
+        if soft {
+            content.frame(width: side, height: side)
+                .background(Circle().fill(.white.opacity(0.08)).shadow(color: .black.opacity(0.4), radius: 3, x: 2, y: 2))
+        } else {
+            content
+        }
     }
 }
 

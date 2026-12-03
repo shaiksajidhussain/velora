@@ -104,7 +104,16 @@ final class PlayerController {
     /// nerds), loudness. Nil until the stream resolves, and for files on the device.
     private(set) var currentStream: ResolvedStream?
     /// The latest queue action's notice, for the toast above the mini player.
+    #if DEBUG
+    var notice: QueueNotice? {
+        didSet { if let notice, notice.id != oldValue?.id { postedNotices.append(notice.message) } }
+    }
+    /// Every notice posted since launch, for a verify drive: a notice clears itself after a moment,
+    /// and XCUITest, which answers only once the app is idle, can read the screen after it has gone.
+    var postedNotices: [String] = []
+    #else
     var notice: QueueNotice?
+    #endif
     /// A version swap (song ↔ video, revert, upgrade) is under way.
     private(set) var isSwappingVersion = false
     /// How far the last song ↔ music video switch got lining the two cuts up (fetching,

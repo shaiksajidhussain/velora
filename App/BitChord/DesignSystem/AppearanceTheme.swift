@@ -50,6 +50,9 @@ struct AppearanceTheme: Equatable, Sendable {
     var canvas: RGB
     var elevated: RGB
     var accent: RGB
+    /// The person's own theme, when it is the one in use: its fill, text, card, glass, border
+    /// and corner values, which the canvas and the tokens read.
+    var studio: CustomTheme?
 
     /// The resolved palette's own lightness. For System this is the variant it was resolved for;
     /// views that draw System should read the colour scheme instead (or use the colours below,
@@ -99,7 +102,8 @@ struct AppearanceTheme: Equatable, Sendable {
     /// - Parameters:
     ///   - systemIsDark: whether the window currently renders dark (for `system`).
     ///   - artwork: the playing item's palette, for `adaptive`; nil falls back to Dark.
-    static func resolve(_ id: ThemeID, systemIsDark: Bool, customAccent: RGB? = nil, artwork: ArtworkPalette? = nil) -> AppearanceTheme {
+    static func resolve(_ id: ThemeID, systemIsDark: Bool, customAccent: RGB? = nil, artwork: ArtworkPalette? = nil,
+                        studio: CustomTheme? = nil) -> AppearanceTheme {
         switch id {
         case .system:
             var t = systemIsDark ? dark : light
@@ -139,6 +143,16 @@ struct AppearanceTheme: Equatable, Sendable {
             t.id = .custom
             t.accent = customAccent ?? defaultAccent
             return t
+        case .studio:
+            // No theme saved yet: Dark, so the slot is never blank.
+            guard let studio else {
+                var t = dark
+                t.id = .studio
+                return t
+            }
+            return AppearanceTheme(id: .studio, scheme: studio.isDark ? .dark : .light, canvas: studio.canvas,
+                                   elevated: RGB(hexString: studio.card) ?? studio.canvas,
+                                   accent: RGB(hexString: studio.accent) ?? defaultAccent, studio: studio)
         }
     }
 }

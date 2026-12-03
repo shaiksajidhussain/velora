@@ -28,7 +28,7 @@ final class PlayerDockVerifyTests: XCTestCase {
         let from = mini(app).coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
         from.press(
             forDuration: 0.05,
-            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.4)),
+            thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)),
             withVelocity: .slow,
             thenHoldForDuration: 0.6
         )
@@ -44,6 +44,9 @@ final class PlayerDockVerifyTests: XCTestCase {
         let high = try XCTUnwrap(number("high", in: afterHold))
         XCTAssertGreaterThan(holds, 5, "the pull stopped reaching the dock once the cover was up (risk 1): \(afterHold)")
         XCTAssertGreaterThan(high - low, 0.1, "t did not change after the cover appeared: \(afterHold)")
+        // A half pull must stay under half for "docks again" to be the right outcome (past half a
+        // release opens): on a taller screen a fixed target reaches further, so check the drive.
+        XCTAssertLessThan(high, 0.5, "the drive's half pull went past half; move its target: \(afterHold)")
         XCTAssertTrue(waitForProbe(app, "presented=0"), "a released half pull should dock again: \(probe(app))")
         capture(app, "5-half-pull-released")
 
@@ -81,7 +84,12 @@ final class PlayerDockVerifyTests: XCTestCase {
             capture(app, "slow-open-\(step)")
         }
         XCTAssertEqual(seen, seen.sorted(), "an open went backwards: \(seen)")
-        XCTAssertTrue(seen.contains { $0 > 0.02 && $0 < 0.98 }, "no frame between the mini player and open was seen: \(seen)")
+        // XCUITest answers a query only once the app is idle, so a read rarely lands mid-slide:
+        // the slide's own frame record is the proof that it passed through the fractions between.
+        let settled = probe(app)
+        let between = try XCTUnwrap(number("trip", in: settled), "no trip in \(settled)")
+        XCTAssertGreaterThanOrEqual(between, 5, "no frame between the mini player and open was drawn: \(settled), sampled \(seen)")
+        XCTAssertEqual(number("mono", in: settled), 1, "an open went backwards frame to frame: \(settled)")
     }
 
     func testTheArtworkFliesFromTheMiniCoverToItsCardAndBackWhileTheCoverStandsAside() throws {
@@ -227,6 +235,11 @@ final class PlayerDockVerifyTests: XCTestCase {
             if end.split(separator: " ").allSatisfy({ sample.raw.contains($0) }) { break }
             Thread.sleep(forTimeInterval: 0.15)
         }
+        // XCUITest answers only once the app is idle, so reads rarely land mid-flight: add the
+        // readings the probe kept while the slide was between its ends (every one is checked).
+        let flight = app.descendants(matching: .any).matching(identifier: "dock.flight").firstMatch
+        let kept = flight.exists ? (flight.value as? String ?? "") : ""
+        samples += kept.split(separator: "|").map { DockSample(String($0)) }
         return samples
     }
 

@@ -183,7 +183,14 @@ private struct ThemedCanvas: ViewModifier {
         let system = theme.id == .system
         content
             .scrollContentBackground(system && !global ? .automatic : .hidden)
-            .background { (global ? Color.clear : system ? Color(uiColor: .systemBackground) : theme.canvasColor).ignoresSafeArea() }
+            .background {
+                ZStack {
+                    (global ? Color.clear : system ? Color(uiColor: .systemBackground) : theme.canvasColor)
+                    // A custom theme's fill: still, drawn once.
+                    if !global, let studio = theme.studio { studio.fillView }
+                }
+                .ignoresSafeArea()
+            }
             .modifier(ClearNavigationContainer(active: global))
     }
 }

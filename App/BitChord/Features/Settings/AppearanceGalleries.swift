@@ -19,14 +19,28 @@ struct AppearanceHubScreen: View {
             }
             Section {
                 link("Visual Studio", appearance.experience?.title ?? "Everything in one place", "wand.and.stars", "appearance.studio") { VisualStudioScreen() }
-                link("Experience Packs", ExperiencePack.allCases.first { $0.matches(appearance) }?.title ?? "None", "square.stack.3d.up", "appearance.packs") { ExperiencePackGalleryScreen() }
             }
-            Section("Galleries") {
-                link("Background", appearance.background.title, appearance.background.symbol, "appearance.background") { BackgroundGalleryScreen() }
-                link("Themes", "\(appearance.theme.title)", "paintpalette", "appearance.themes") { ThemeGalleryScreen() }
-                link("Home layout", appearance.homeStyle.title, appearance.homeStyle.symbol, "appearance.home") { HomeLayoutGalleryScreen() }
-                link("Now Playing layout", appearance.playerStyle.title, appearance.playerStyle.symbol, "appearance.player") { PlayerLayoutGalleryScreen() }
-                link("Library layout", appearance.libraryAppearance.title, appearance.libraryAppearance.symbol, "appearance.library") { LibraryLayoutGalleryScreen() }
+            Section("Colour") {
+                link("Themes", appearance.theme == .studio ? (appearance.customTheme?.name ?? "My Theme") : appearance.theme.title,
+                     "paintpalette", "appearance.themes") { ThemeGalleryScreen() }
+                link("Custom Theme Studio", appearance.customThemes.isEmpty ? "Make your own" : "\(appearance.customThemes.count) saved",
+                     "swatchpalette", "appearance.themeStudio") { ThemeStudioScreen() }
+                link("Backgrounds", appearance.background.title, appearance.background.symbol, "appearance.background") { BackgroundGalleryScreen() }
+            }
+            Section("Layouts") {
+                link("Home Layouts", appearance.homeStyle.title, appearance.homeStyle.symbol, "appearance.home") { HomeLayoutGalleryScreen() }
+                link("Library Layouts", appearance.libraryAppearance.title, appearance.libraryAppearance.symbol, "appearance.library") { LibraryLayoutGalleryScreen() }
+                link("Player Layouts", appearance.playerStyle.title, appearance.playerStyle.symbol, "appearance.player") { PlayerLayoutGalleryScreen() }
+            }
+            Section("Player") {
+                link("Progress Bar Studio", appearance.progress.style.title, "slider.horizontal.below.rectangle", "appearance.progress") { ProgressStudioScreen() }
+                link("Player Controls", appearance.controlStyle.title, "playpause", "appearance.controls") { PlayerControlsScreen() }
+                link("Mini Player", appearance.miniPlayerStyle.title, "rectangle.bottomhalf.filled", "appearance.mini") { MiniPlayerStyleScreen() }
+            }
+            Section {
+                link("Experience Packs", packTitle, "square.stack.3d.up", "appearance.packs") { ExperiencePackGalleryScreen() }
+                link("Day, Night and Power", appearance.schedule.enabled ? "Scheduled" : (appearance.lowPowerOLED ? "Low Power OLED" : "Off"),
+                     "circle.lefthalf.filled", "appearance.schedule") { ThemeScheduleScreen() }
             }
             Section {
                 Toggle("Layout colours", isOn: $appearance.layoutColors.animation(Motion.expand))
@@ -51,12 +65,30 @@ struct AppearanceHubScreen: View {
                 }
             }
             Section {
-                Button("Reset appearance", role: .destructive) {
+                Menu {
+                    Button("Themes and schedule") { withAnimation(Motion.expand) { appearance.resetThemes() } }
+                    Button("Backgrounds") { withAnimation(Motion.expand) { appearance.resetBackgrounds() } }
+                    Button("Home and Library layouts") {
+                        withAnimation(Motion.expand) {
+                            appearance.homeStyle = .default
+                            appearance.libraryAppearance = .standard
+                            appearance.layoutColors = false
+                        }
+                    }
+                    Button("Player layout") { withAnimation(Motion.expand) { appearance.resetPlayerLayouts() } }
+                    Button("Progress bar") { appearance.resetProgress() }
+                    Button("Controls and artwork") { appearance.resetControls() }
+                    Button("Mini player") { appearance.miniPlayerStyle = .default }
+                } label: {
+                    Label("Reset a category", systemImage: "arrow.uturn.backward")
+                }
+                .accessibilityIdentifier("appearance.resetCategory")
+                Button("Reset all appearance", role: .destructive) {
                     withAnimation(Motion.expand) { appearance.reset() }
                 }
                 .accessibilityIdentifier("appearance.reset")
             } footer: {
-                Text("Resets only these choices. Reduce Motion in iOS Settings always wins over Motion.")
+                Text("Resets only these choices; your saved themes and packs stay. Reduce Motion in iOS Settings always wins over Motion.")
             }
         }
         .navigationTitle("Appearance")
@@ -72,6 +104,11 @@ struct AppearanceHubScreen: View {
             case "backgrounds": BackgroundGalleryScreen()
             case "packs": ExperiencePackGalleryScreen()
             case "studio": VisualStudioScreen()
+            case "themeStudio": ThemeStudioScreen()
+            case "progress": ProgressStudioScreen()
+            case "controls": PlayerControlsScreen()
+            case "mini": MiniPlayerStyleScreen()
+            case "schedule": ThemeScheduleScreen()
             default: ThemeGalleryScreen()
             }
         }
@@ -85,6 +122,11 @@ struct AppearanceHubScreen: View {
     #if DEBUG
     @State private var debugGallery = false
     #endif
+
+    private var packTitle: String {
+        if let pack = appearance.customPacks.first(where: { $0.id == appearance.customPackID }), pack.matches(appearance) { return pack.name }
+        return ExperiencePack.allCases.first { $0.matches(appearance) }?.title ?? "None"
+    }
 
     private func link<Destination: View>(_ title: String, _ value: String, _ symbol: String, _ id: String,
                                          @ViewBuilder destination: @escaping () -> Destination) -> some View {
@@ -179,7 +221,7 @@ struct ThemeGalleryScreen: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: galleryColumns, spacing: 18) {
-                ForEach(ThemeID.allCases) { id in
+                ForEach(ThemeID.builtIn) { id in
                     let theme = AppearanceTheme.resolve(id, systemIsDark: scheme == .dark, customAccent: appearance.customAccent)
                     GalleryTile(title: id.title, summary: summary(id), selected: appearance.theme == id) {
                         withAnimation(Motion.palette) { appearance.theme = id }
@@ -190,6 +232,16 @@ struct ThemeGalleryScreen: View {
                 }
             }
             .padding(Space.inset)
+            NavigationLink { ThemeStudioScreen() } label: {
+                Label(appearance.customThemes.isEmpty ? "Make your own theme" : "My themes (\(appearance.customThemes.count))", systemImage: "swatchpalette")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .themedCard()
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, Space.inset)
+            .padding(.bottom, 16)
+            .accessibilityIdentifier("themes.studio")
             if appearance.theme == .custom {
                 ColorPicker("Custom accent", selection: Binding(
                     get: { appearance.customAccent.color },
@@ -304,9 +356,17 @@ struct PlayerLayoutGalleryScreen: View {
                     }
                 }
                 .padding(Space.inset)
+                if appearance.playerStyle == .vinyl {
+                    Toggle("Turn the record while playing", isOn: $appearance.vinylTurns)
+                        .padding(14)
+                        .themedCard()
+                        .padding(.horizontal, Space.inset)
+                        .padding(.bottom, 24)
+                        .accessibilityIdentifier("playerLayout.vinylTurns")
+                }
             }
         }
-        .navigationTitle("Now Playing layout")
+        .navigationTitle("Player Layouts")
         .themedCanvas()
         .accessibilityIdentifier("screen.playerGallery")
     }

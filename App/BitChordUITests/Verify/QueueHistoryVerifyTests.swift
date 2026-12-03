@@ -16,7 +16,7 @@ final class QueueHistoryVerifyTests: XCTestCase {
         // The setting persists, so restore it off whatever happens: even an assertion on the
         // condition this drive exists to check must not leave it on for a rerun.
         addTeardownBlock {
-            app.open(URL(string: "bitchord://settings")!)
+            self.openSettings(app)
             let row = app.switches.matching(NSPredicate(format: "label CONTAINS %@", "Show queue history")).firstMatch
             var swipes = 0
             while !row.exists && swipes < 14 {
@@ -58,8 +58,10 @@ final class QueueHistoryVerifyTests: XCTestCase {
         capture(app, "5-queue-history-off")
         XCTAssertFalse(app.staticTexts["Previously played"].exists, "history is listed while the setting is off")
 
-        // Settings: turn "Show queue history" on (it sits under Playback, so scroll to it).
-        app.open(URL(string: "bitchord://settings")!)
+        // Settings: turn "Show queue history" on (it sits under Playback, so scroll to it). Reached
+        // the way a user does, from the top bar: XCUIApplication.open(_:) relaunches the app, and a
+        // relaunch under -uitesting starts with an empty queue, so the mini player would be gone.
+        openSettings(app)
         let historyRow = app.switches.matching(NSPredicate(format: "label CONTAINS %@", "Show queue history")).firstMatch
         var swipes = 0
         while !historyRow.exists && swipes < 12 {
@@ -76,8 +78,10 @@ final class QueueHistoryVerifyTests: XCTestCase {
         XCTAssertTrue(mini.waitForExistence(timeout: 15), "the mini player is gone after Settings")
         mini.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "screen.nowPlaying").firstMatch.waitForExistence(timeout: 15), "Now Playing did not reopen")
-        app.buttons["nowPlaying.queue"].tap()
+        // The player reopens on the pane it was closed on (last_player_screen), here the queue:
+        // tapping the queue button then would close it.
         let panel = app.descendants(matching: .any).matching(identifier: "nowPlaying.queuePanel").firstMatch
+        if !panel.waitForExistence(timeout: 3) { app.buttons["nowPlaying.queue"].tap() }
         XCTAssertTrue(panel.waitForExistence(timeout: 10), "the queue panel did not reopen")
         let history = app.staticTexts["Previously played"]
         XCTAssertTrue(history.waitForExistence(timeout: 10), "no Previously played heading with the setting on (see 8-queue-history-on)")
@@ -91,5 +95,21 @@ final class QueueHistoryVerifyTests: XCTestCase {
         panel.swipeDown()
         XCTAssertTrue(history.isHittable, "the Previously played heading is not reachable by scrolling up (see 9-history-reached)")
         capture(app, "9-history-reached")
+    }
+
+    /// Closes Now Playing if it is up, then opens Settings from the top bar's avatar (signed out it
+    /// opens Settings; signed in it opens the switcher, whose Settings row does).
+    private func openSettings(_ app: XCUIApplication) {
+        let close = app.buttons["nowPlaying.close"].firstMatch
+        if close.exists {
+            close.tap()
+            _ = app.descendants(matching: .any).matching(identifier: "screen.nowPlaying").firstMatch.waitForNonExistence(timeout: 5)
+        }
+        let avatar = app.descendants(matching: .any).matching(identifier: "topBar.account").firstMatch
+        XCTAssertTrue(avatar.waitForExistence(timeout: 10), "no account button in the top bar")
+        avatar.tap()
+        let switcherSettings = app.descendants(matching: .any).matching(identifier: "profiles.settings").firstMatch
+        if switcherSettings.waitForExistence(timeout: 2) { switcherSettings.tap() }
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10), "Settings did not open")
     }
 }

@@ -14,9 +14,10 @@ final class SettingsReviewTests: XCTestCase {
         let settings = makeSettingsTestSettings()
         settings.audioCacheLimitBytes = SongCacheLimit.bytes(ofMegabytes: 1_024)
         let app = makeSettingsTestApp(settings: settings)
-        // Tall enough that the list draws the Storage rows without scrolling.
+        // Tall enough that the list draws the Storage rows without scrolling (VELORA's brand header
+        // and Appearance row sit above them now, so 3 000 pt no longer reached them).
         let host = settingsHostAndLayOut(NavigationStack { SettingsScreen() }.settingsTestEnvironment(app),
-                                         size: CGSize(width: 393, height: 3_000))
+                                         size: CGSize(width: 393, height: 6_000))
         let shown = await settledRenderedValues(host, until: "1 GB")
         XCTAssertTrue(shown.contains("1 GB"), "the slider reads the limit it opened with: \(shown)")
 

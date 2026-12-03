@@ -19,6 +19,12 @@ extension XCTestCase {
     static let defaultAppearance = [
         "-appearance.theme", "system", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "signature",
         "-appearance.playerStyle", "cinematic", "-appearance.libraryAppearance", "standard", "-appearance.glassIntensity", "standard",
+        // Phase 5's choices, at their defaults.
+        "-appearance.miniPlayerStyle", "liquidGlass", "-appearance.controlStyle", "classic", "-appearance.controlDensity", "automatic",
+        "-appearance.artworkPresentation", "automatic", "-appearance.progress", #"{"style":"thinLine"}"#,
+        // The player opens on the artwork: a lyrics or queue pane left open on the simulator would
+        // otherwise be restored, and the dock checks would measure the collapsed thumb instead.
+        "-last_player_screen", "MAIN",
     ]
 
     func launchForVerify(_ arguments: [String] = []) -> XCUIApplication {

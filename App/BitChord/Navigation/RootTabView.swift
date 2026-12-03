@@ -75,6 +75,7 @@ struct RootTabView: View {
             }
         }
         .dockProbe()
+        .overlay(alignment: .topTrailing) { NoticeProbe() }
         #endif
     }
 
@@ -336,3 +337,20 @@ private struct SheetCanvas: ViewModifier {
         if themed { content.themedCanvas() } else { content }
     }
 }
+
+#if DEBUG
+/// An invisible element a verify drive reads: `count=2 last=Added to 2 playlists`.
+private struct NoticeProbe: View {
+    @Environment(PlayerController.self) private var player
+
+    var body: some View {
+        Color.clear
+            .frame(width: 1, height: 1)
+            .accessibilityElement()
+            .accessibilityLabel("notices")
+            .accessibilityIdentifier("notice.probe")
+            .accessibilityValue("count=\(player.postedNotices.count) last=\(player.postedNotices.last ?? "")")
+            .allowsHitTesting(false)
+    }
+}
+#endif

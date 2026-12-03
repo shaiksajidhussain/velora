@@ -448,6 +448,10 @@ final class PlayerDock {
         if current.start == nil {
             current.start = now
             slide = current
+            #if DEBUG
+            trip = TripTrace()
+            flightLog = []
+            #endif
         }
         let result = PlayerDockMotion.spring(
             from: current.from, to: current.to, velocity: current.velocity,
@@ -455,6 +459,9 @@ final class PlayerDock {
             threshold: PlayerDockMotion.settledPoints / max(travel, 1)
         )
         setFraction(result.settled ? current.to : result.value)
+        #if DEBUG
+        trip.record(fraction)
+        #endif
         refreshFlags()
         guard result.settled else { return }
         slide = nil
@@ -579,6 +586,8 @@ final class PlayerDock {
     var probeArt: [ArtworkRole: CGRect] = [:]
     var probeOpen: [ArtworkRole: CGRect] = [:]
     var probeShown: [ArtworkRole: CGRect] = [:]
+    /// The dock's t when each artwork rect was placed: the flight log pairs a rect with its own t.
+    @ObservationIgnored var probeArtT: [ArtworkRole: CGFloat] = [:]
 
     /// What `hold` saw after the cover was already up.
     @ObservationIgnored fileprivate(set) var holds = HoldTrace()
@@ -590,6 +599,30 @@ final class PlayerDock {
             count += 1
             low = min(low, fraction)
             high = max(high, fraction)
+        }
+    }
+
+    /// The fractions the last slide passed through, frame by frame. A verify drive cannot read the
+    /// probe mid-slide (XCUITest waits for the app to go idle before it answers a query, and a
+    /// slide keeps it busy), so the slide keeps its own record for it to read afterwards.
+    @ObservationIgnored fileprivate(set) var trip = TripTrace()
+    /// The probe's readings while the last slide was between its ends, for the same reason.
+    @ObservationIgnored fileprivate var flightLog: [String] = []
+    struct TripTrace {
+        /// Frames strictly between the ends (0.02 < t < 0.98).
+        var between = 0
+        /// Every frame moved the same way as the one before it.
+        var monotonic = true
+        private var last: CGFloat?
+        private var heading: CGFloat = 0
+        mutating func record(_ fraction: CGFloat) {
+            if fraction > 0.02, fraction < 0.98 { between += 1 }
+            if let last, fraction != last {
+                let step: CGFloat = fraction > last ? 1 : -1
+                if heading != 0, step != heading { monotonic = false }
+                heading = step
+            }
+            last = fraction
         }
     }
     #else
@@ -715,6 +748,7 @@ private struct Docked: ViewModifier {
                 .position(x: rect.midX - origin.x, y: rect.midY - origin.y)
                 #if DEBUG
                 .onChange(of: rect, initial: true) { _, rect in
+                    dock.probeArtT[shape.role] = frame.t
                     dock.probeArt[shape.role] = rect
                     dock.probeOpen[shape.role] = window
                 }
@@ -782,18 +816,45 @@ private struct DockProbe: View {
     var body: some View {
         let frame = router.dockFrame
         let dock = router.nowPlaying
+        let reading = value
+        ZStack {
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityLabel("dock")
+                .accessibilityIdentifier("dock.probe")
+                .accessibilityValue(reading)
+            // The readings taken mid-slide, joined by "|": XCUITest cannot read the probe while
+            // the slide runs (it waits for the app to go idle), so a drive reads them afterwards.
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityLabel("dock flight")
+                .accessibilityIdentifier("dock.flight")
+                .accessibilityValue(dock.flightLog.joined(separator: "|"))
+        }
+        .allowsHitTesting(false)
+        .onChange(of: reading) { _, _ in
+            // Logged with the t the artwork's rect was placed at, not the router's latest t.
+            let t = dock.probeArtT[.sleeve] ?? dock.probeArtT[.banner] ?? frame.t
+            let entry = value(t: t)
+            guard t > 0.04, t < 0.96, dock.flightLog.last != entry, dock.flightLog.count < 400 else { return }
+            dock.flightLog.append(entry)
+        }
+    }
+
+    private var value: String { value(t: router.dockFrame.t) }
+
+    private func value(t: CGFloat) -> String {
+        let frame = router.dockFrame
+        let dock = router.nowPlaying
         let holds = dock.holds
-        Color.clear
-            .frame(width: 1, height: 1)
-            .accessibilityElement()
-            .accessibilityLabel("dock")
-            .accessibilityIdentifier("dock.probe")
-            .accessibilityValue(String(
-                format: "t=%.3f fraction=%.3f mini=%@ art=%@ shown=%@ open=%@ covered=%d presented=%d holds=%d low=%.3f high=%.3f",
-                Double(frame.t), Double(frame.fraction), Self.text(frame.mini?.rect), Self.text(dock.probeArt[.sleeve] ?? dock.probeArt[.banner]), Self.text(dock.probeShown[.sleeve] ?? dock.probeShown[.banner]), Self.text(dock.probeOpen[.sleeve] ?? dock.probeOpen[.banner]),
-                dock.coversMiniArt ? 1 : 0, dock.isPresented ? 1 : 0, holds.count, Double(holds.low), Double(holds.high)
-            ))
-            .allowsHitTesting(false)
+        return String(
+                format: "t=%.3f fraction=%.3f mini=%@ art=%@ shown=%@ open=%@ covered=%d presented=%d holds=%d low=%.3f high=%.3f trip=%d mono=%d",
+                Double(t), Double(frame.fraction), Self.text(frame.mini?.rect), Self.text(dock.probeArt[.sleeve] ?? dock.probeArt[.banner]), Self.text(dock.probeShown[.sleeve] ?? dock.probeShown[.banner]), Self.text(dock.probeOpen[.sleeve] ?? dock.probeOpen[.banner]),
+                dock.coversMiniArt ? 1 : 0, dock.isPresented ? 1 : 0, holds.count, Double(holds.low), Double(holds.high),
+                dock.trip.between, dock.trip.monotonic ? 1 : 0
+            )
     }
 }
 #endif
