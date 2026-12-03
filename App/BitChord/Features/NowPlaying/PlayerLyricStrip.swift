@@ -186,6 +186,7 @@ private struct SyncedLyricStripLine: View {
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(AppRouter.self) private var router: AppRouter?
     @State private var clock = LyricFrameClock()
     @State private var tracker = LyricStripTracker()
 
@@ -215,7 +216,9 @@ private struct SyncedLyricStripLine: View {
             clock.resume()
             tracker.update(positionMs: clock.positionMs)
         }
-        .onChange(of: scenePhase == .active, initial: true) { _, active in clock.isRunnable = active }
+        // Paused while the player is dragged or sliding: the sweep redraws text every frame on
+        // the main thread, which made the drag stutter while a song played. Resyncs as it lands.
+        .onChange(of: scenePhase == .active && !(router?.nowPlaying.isMoving ?? false), initial: true) { _, active in clock.isRunnable = active }
         .onDisappear { clock.stop() }
     }
 

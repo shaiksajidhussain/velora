@@ -24,6 +24,7 @@ struct LyricsPanel: View {
     @Environment(LyricsShareController.self) private var share: LyricsShareController?
     @Environment(\.lyricsPanelChrome) private var chrome
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(AppRouter.self) private var router: AppRouter?
 
     @State private var ownSession: LyricsSession?
     @State private var ownTranslation = LyricsTranslationController()
@@ -87,7 +88,9 @@ struct LyricsPanel: View {
     }
 
     private var runnable: Bool {
-        chrome.active && scenePhase == .active && (app?.isInForeground ?? true)
+        // Paused while the player is dragged or sliding: the per-frame lyric redraw shared the
+        // main thread with the drag and made it stutter. It catches up when the player lands.
+        chrome.active && scenePhase == .active && (app?.isInForeground ?? true) && !(router?.nowPlaying.isMoving ?? false)
     }
 
     /// Everything the translation is keyed on (Android: `remember(trackId, translationLanguage,

@@ -789,11 +789,14 @@ struct PlayerMarqueeText: View {
                 .offset(x: scrolls ? offset : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .mask {
-                    // Soft trailing edge always; a leading one only while the line is moving.
+                    // Soft trailing edge always; a leading one only while the line is moving. The
+                    // fade is held under half the box, so the stops stay in order on a narrow box
+                    // (and on the first layout pass, at width 0).
+                    let fade = min(Self.fade / max(boxWidth, 1), 0.5)
                     LinearGradient(stops: [
                         .init(color: offset < 0 ? .clear : .black, location: 0),
-                        .init(color: .black, location: Self.fade / max(boxWidth, 1)),
-                        .init(color: .black, location: 1 - Self.fade / max(boxWidth, 1)),
+                        .init(color: .black, location: fade),
+                        .init(color: .black, location: 1 - fade),
                         .init(color: .clear, location: 1),
                     ], startPoint: .leading, endPoint: .trailing)
                 }
