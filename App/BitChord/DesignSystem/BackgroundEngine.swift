@@ -123,7 +123,7 @@ struct BackgroundCanvas: View {
     private var power: PowerState { .shared }
 
     var body: some View {
-        let animate = background.moves && running && motion != .off && scenePhase == .active && !power.lowPower
+        let animate = Self.animates(background, running: running, motion: motion, active: scenePhase == .active, lowPower: power.lowPower)
         let quality = RenderQuality.effective(AppearanceStore.shared.renderQuality, lowPower: power.lowPower)
         ZStack {
             base
@@ -149,6 +149,12 @@ struct BackgroundCanvas: View {
         .brightness(background.moves ? (tuning.brightness - 1) * (dark ? 0.22 : 0.12) : 0)
         .clipped()
         .accessibilityHidden(true)
+    }
+
+    /// Whether a background moves now: only a moving one, on screen, in an active scene, with motion
+    /// allowed (Reduce Motion arrives as `.off`) and Low Power Mode off. Otherwise it holds a still frame.
+    nonisolated static func animates(_ background: AppBackground, running: Bool, motion: MotionIntensity, active: Bool, lowPower: Bool) -> Bool {
+        background.moves && running && motion != .off && active && !lowPower
     }
 
     private var base: Color { background == .pureBlack ? .black : canvas }
@@ -448,7 +454,12 @@ private struct ArtworkFusionLayer: View {
 // MARK: - Liquid surfaces
 
 /// A moving glass reflection: a soft band of light that sweeps across the surface, and a rim
-/// highlight that travels round its edge. Generated motion; still under Reduce Motion and Low Power.
+/// highlight that travels round its edge. Generated motion; still under Reduce Motion, Motion off
+/// and Low Power Mode.
+///
+/// Driven by repeating Core Animation animations rather than a per-frame clock: a shelf of cards
+/// each re-rendering at 30 fps cost most of a core (measured: Pure Liquid Home ≈ 88 % CPU in the
+/// simulator); the render server runs these without touching the view graph.
 struct LiquidSheen<S: Shape>: ViewModifier {
     let shape: S
     var strength: Double = 1
@@ -456,62 +467,89 @@ struct LiquidSheen<S: Shape>: ViewModifier {
     var phase: Double = 0
 
     @Environment(\.effectiveMotion) private var motion
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
+    @State private var swept = false
+    @State private var turned = false
+
+    private var animate: Bool { motion != .off && !PowerState.shared.lowPower }
 
     func body(content: Content) -> some View {
-        let animate = motion != .off && scenePhase == .active && !PowerState.shared.lowPower
         content.overlay {
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animate)) { context in
-                let t = animate ? context.date.timeIntervalSinceReferenceDate * max(motion.amount, 0.5) : 2
-                GeometryReader { proxy in
-                    let w = proxy.size.width, h = proxy.size.height
-                    // A sweep every seven seconds, resting off the card between passes.
-                    let cycle = ((t / 7) + phase).truncatingRemainder(dividingBy: 1)
-                    let x = -w * 0.9 + cycle * w * 2.6
-                    let light = colorScheme == .dark ? 0.32 : 0.55
-                    ZStack {
-                        LinearGradient(colors: [.clear, .white.opacity(light * strength), .clear], startPoint: .leading, endPoint: .trailing)
-                            .frame(width: w * 0.45, height: (w + h) * 1.2)
-                            .rotationEffect(.degrees(22))
-                            .offset(x: x - w * 0.225)
-                            .frame(width: w, height: h, alignment: .leading)
-                        shape.stroke(
-                            AngularGradient(colors: [.white.opacity(0.75 * strength), .clear, .white.opacity(0.25 * strength), .clear, .white.opacity(0.75 * strength)],
-                                            center: .center, angle: .degrees(t * 24 + phase * 360)),
-                            lineWidth: 1.2)
-                    }
+            GeometryReader { proxy in
+                let w = proxy.size.width, h = proxy.size.height
+                let diagonal = (w * w + h * h).squareRoot()
+                let light = colorScheme == .dark ? 0.32 : 0.55
+                ZStack {
+                    LinearGradient(colors: [.clear, .white.opacity(light * strength), .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: w * 0.45, height: diagonal * 1.2)
+                        .rotationEffect(.degrees(22))
+                        // At rest (no motion) the band sits a third of the way in, as a still highlight.
+                        .offset(x: animate ? (swept ? w * 1.15 : -w * 1.15) : -w * 0.2)
+                    AngularGradient(colors: [.white.opacity(0.75 * strength), .clear, .white.opacity(0.25 * strength), .clear, .white.opacity(0.75 * strength)],
+                                    center: .center)
+                        .frame(width: diagonal, height: diagonal)
+                        .rotationEffect(.degrees(phase * 360 + (turned ? 360 : 0)))
+                        .frame(width: w, height: h)
+                        .mask(shape.stroke(lineWidth: 1.2))
                 }
+                .frame(width: w, height: h)
             }
             .clipShape(shape)
             .blendMode(.plusLighter)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            .onAppear { run(animate) }
+            .onChange(of: animate) { _, now in run(now) }
         }
+    }
+
+    private func run(_ on: Bool) {
+        // Stopping: back to rest without an animation, which also cancels the repeating one.
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { swept = false; turned = false }
+        guard on else { return }
+        let speed = max(motion.amount, 0.5)
+        withAnimation(.linear(duration: 4.5 / speed).delay(2.5 / speed + phase * 3).repeatForever(autoreverses: false)) { swept = true }
+        withAnimation(.linear(duration: 15 / speed).repeatForever(autoreverses: false)) { turned = true }
     }
 }
 
-/// A polished chrome rim: a steel gradient stroke whose highlight turns slowly round the shape.
+/// A polished chrome rim: a steel gradient stroke whose highlight turns slowly round the shape
+/// (a repeating Core Animation rotation, held still without motion).
 struct ChromeRim<S: Shape>: ViewModifier {
     let shape: S
     var width: CGFloat = 2
 
     @Environment(\.effectiveMotion) private var motion
-    @Environment(\.scenePhase) private var scenePhase
+    @State private var turned = false
+
+    private var animate: Bool { motion != .off && !PowerState.shared.lowPower }
 
     func body(content: Content) -> some View {
-        let animate = motion != .off && scenePhase == .active && !PowerState.shared.lowPower
         content.overlay {
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animate)) { context in
-                let t = animate ? context.date.timeIntervalSinceReferenceDate : 0
-                shape.stroke(
-                    AngularGradient(colors: [Color(white: 0.95), Color(white: 0.35), Color(white: 0.8), Color(white: 0.2), Color(white: 1), Color(white: 0.4), Color(white: 0.95)],
-                                    center: .center, angle: .degrees(t * 18)),
-                    lineWidth: width)
+            GeometryReader { proxy in
+                let diagonal = (proxy.size.width * proxy.size.width + proxy.size.height * proxy.size.height).squareRoot()
+                AngularGradient(colors: [Color(white: 0.95), Color(white: 0.35), Color(white: 0.8), Color(white: 0.2), Color(white: 1), Color(white: 0.4), Color(white: 0.95)],
+                                center: .center)
+                    .frame(width: diagonal, height: diagonal)
+                    .rotationEffect(.degrees(turned ? 360 : 0))
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .mask(shape.stroke(lineWidth: width))
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            .onAppear { run(animate) }
+            .onChange(of: animate) { _, now in run(now) }
         }
+    }
+
+    private func run(_ on: Bool) {
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { turned = false }
+        guard on else { return }
+        withAnimation(.linear(duration: 20 / max(motion.amount, 0.5)).repeatForever(autoreverses: false)) { turned = true }
     }
 }
 

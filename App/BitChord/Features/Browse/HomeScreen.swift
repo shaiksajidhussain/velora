@@ -98,6 +98,18 @@ struct HomeScreen: View {
             }
             #endif
         }
+        #if DEBUG
+        // `-redesignOpen album | playlist`: once the feed is in, opens the first real album or playlist
+        // card it carries (for the theme audit's detail pages).
+        .task(id: feed.state.value?.count ?? 0) {
+            guard let target = RedesignDebugLaunch.target, target == "album" || target == "playlist",
+                  !RedesignDebugLaunch.openedDetail, let shelves = feed.state.value else { return }
+            let prefix = target == "album" ? "MPRE" : "VL"
+            guard let item = shelves.flatMap(\.items).first(where: { $0.browseId?.hasPrefix(prefix) == true }) else { return }
+            RedesignDebugLaunch.openedDetail = true
+            openItem(item, shelfTitle: "")
+        }
+        #endif
         .task(id: model.accounts.listenerKey) {
             // A different listener (sign-in, profile switch, sign-out) gets their own feed.
             guard !feed.isLoaded(for: model.accounts.listenerKey) else { return }

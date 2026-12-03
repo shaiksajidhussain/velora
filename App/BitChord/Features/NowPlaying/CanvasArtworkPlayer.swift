@@ -251,6 +251,11 @@ private struct PlayerCanvasClipView: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ view: PlayerCanvasUIView, coordinator: ()) {
+        // SwiftUI dismantles inside its own update: the "no longer rendered" report writes view
+        // state, and writing it synchronously here aborted on Swift's exclusivity check
+        // (StoredLocation.isUpdating). Sent on the next turn of the main queue instead.
+        let report = view.onRendered
+        view.onRendered = { value in DispatchQueue.main.async { report(value) } }
         view.tearDown()
     }
 }

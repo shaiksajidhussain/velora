@@ -64,7 +64,7 @@ struct RootTabView: View {
             switch RedesignDebugLaunch.target {
             case "settings", "appearance", "themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio":
                 router.open(.settings)
-            case "profile": router.select(.library); router.open(.profile)
+            case "profile": router.open(.profile, in: .library)
             case "explore": router.select(.explore)
             case "search": router.select(.search)
             case "artist":

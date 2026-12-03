@@ -193,4 +193,17 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertTrue(PlayerStyle.pureLiquid.hasGeneratedMotion)
         XCTAssertFalse(PlayerStyle.classic.hasGeneratedMotion)
     }
+
+    /// Moving backgrounds hold still under Reduce Motion / Motion off, Low Power Mode, an inactive
+    /// scene and a hidden tab; Static and Pure OLED Black never move.
+    func testBackgroundMotionGate() {
+        XCTAssertTrue(BackgroundCanvas.animates(.liquidLava, running: true, motion: .balanced, active: true, lowPower: false))
+        XCTAssertFalse(BackgroundCanvas.animates(.liquidLava, running: true, motion: .off, active: true, lowPower: false))
+        XCTAssertFalse(BackgroundCanvas.animates(.liquidLava, running: true, motion: .balanced, active: true, lowPower: true))
+        XCTAssertFalse(BackgroundCanvas.animates(.liquidLava, running: true, motion: .balanced, active: false, lowPower: false))
+        XCTAssertFalse(BackgroundCanvas.animates(.liquidLava, running: false, motion: .balanced, active: true, lowPower: false))
+        XCTAssertFalse(BackgroundCanvas.animates(.themeCanvas, running: true, motion: .vivid, active: true, lowPower: false))
+        XCTAssertFalse(BackgroundCanvas.animates(.pureBlack, running: true, motion: .vivid, active: true, lowPower: false))
+        XCTAssertEqual(RenderQuality.effective(.high, lowPower: true), .batterySaver)
+    }
 }

@@ -5,8 +5,10 @@ import Foundation
 ///
 /// - `-redesignOpenPlayer YES`: opens Now Playing over the restored queue (plays nothing).
 /// - `-redesignOpen <target>`: settings, appearance, themes, homeGallery, playerGallery,
-///   libraryGallery, presets, backgrounds, packs, studio, explore, search, artist.
+///   libraryGallery, presets, backgrounds, packs, studio, profile, album, playlist, explore, search, artist.
 enum RedesignDebugLaunch {
+    /// `album` / `playlist` open once per launch.
+    @MainActor static var openedDetail = false
     static var target: String? { UserDefaults.standard.string(forKey: "redesignOpen") }
 
     /// The gallery the appearance hub should push, if any.
