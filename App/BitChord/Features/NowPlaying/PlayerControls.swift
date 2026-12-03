@@ -210,6 +210,7 @@ struct PlayerShimmerText: View {
     var baseAlpha: Double = 0.55
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Text(text)
@@ -217,7 +218,8 @@ struct PlayerShimmerText: View {
             .foregroundStyle(.white.opacity(baseAlpha))
             .overlay {
                 if !reduceMotion {
-                    TimelineView(.animation) { context in
+                    // 30 fps, and no frames while the app is in the background or in Low Power Mode.
+                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active || PowerState.shared.lowPower)) { context in
                         GeometryReader { proxy in
                             let width = proxy.size.width
                             let band = width * 0.6

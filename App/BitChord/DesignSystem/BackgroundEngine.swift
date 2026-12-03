@@ -2,7 +2,7 @@ import BitChordCore
 import SwiftUI
 import Theming
 
-// The background engine (Phase 4.1): five still backgrounds behind every tab.
+// The background engine (Phase 4.1): still backgrounds behind every tab.
 //
 // Nothing here moves or redraws on a clock. Each background is drawn once for its size and colours
 // (flattened into one bitmap where it has blur), so an idle screen costs nothing to keep up. Artwork
@@ -10,7 +10,7 @@ import Theming
 
 /// The background behind every tab. Theme Default is the theme's own canvas, and the default.
 enum AppBackground: String, CaseIterable, Identifiable, Sendable {
-    case themeCanvas, pureBlack, silk, liquidMetal, artworkAdaptive
+    case themeCanvas, pureBlack, silk, liquidMetal, liquid, softBlush, softLavender, softMint, softSky, artworkAdaptive
 
     var id: String { rawValue }
 
@@ -31,6 +31,11 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         case .pureBlack: "Pure OLED Black"
         case .silk: "Silk"
         case .liquidMetal: "Liquid Metal"
+        case .liquid: "Liquid"
+        case .softBlush: "Soft Blush"
+        case .softLavender: "Soft Lavender"
+        case .softMint: "Soft Mint"
+        case .softSky: "Soft Sky"
         case .artworkAdaptive: "Artwork Adaptive"
         }
     }
@@ -41,6 +46,11 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         case .pureBlack: "True black everywhere. Lightest on OLED and battery."
         case .silk: "Soft satin folds in your accent, held still."
         case .liquidMetal: "A brushed, polished steel surface."
+        case .liquid: "Glossy pools of your accent, flowing into each other."
+        case .softBlush: "A soft gradient of peach and rose."
+        case .softLavender: "A soft gradient of lilac and periwinkle."
+        case .softMint: "A soft gradient of mint and pale aqua."
+        case .softSky: "A soft gradient of pale blue and dawn pink."
         case .artworkAdaptive: "A still wash of the playing cover's colours, changing with the song."
         }
     }
@@ -51,6 +61,8 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         case .pureBlack: "circle.fill"
         case .silk: "wind"
         case .liquidMetal: "circle.hexagongrid"
+        case .liquid: "drop.fill"
+        case .softBlush, .softLavender, .softMint, .softSky: "circle.lefthalf.filled"
         case .artworkAdaptive: "photo.artframe"
         }
     }
@@ -110,6 +122,12 @@ struct BackgroundCanvas: View {
             case .liquidMetal:
                 MetalStill(tint: accent, dark: dark)
                     .opacity(layerOpacity)
+            case .liquid:
+                LiquidStill(tint: accent, dark: dark)
+                    .opacity(layerOpacity)
+            case .softBlush, .softLavender, .softMint, .softSky:
+                SoftGradient(colors: softColors, dark: dark)
+                    .opacity(layerOpacity)
             case .artworkAdaptive:
                 ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
                     AdaptiveWash(colors: [RGB(palette.accent).color, RGB(palette.wash).color, RGB(palette.elevated).color],
@@ -125,9 +143,22 @@ struct BackgroundCanvas: View {
         .accessibilityHidden(true)
     }
 
+    /// The soft gradients' three colours (light pastels; dimmed over a dark canvas by SoftGradient).
+    private var softColors: [Color] {
+        let hex: [UInt32] = switch background {
+        case .softBlush: [0xFFD6C9, 0xFBC4D4, 0xFFE9D6]
+        case .softLavender: [0xDCD3FF, 0xC9D4FF, 0xF1DDFF]
+        case .softMint: [0xC8F2E0, 0xBFE9F0, 0xE6F9D8]
+        default: [0xC9E4FF, 0xFAD4E4, 0xE1E8FF]
+        }
+        // Over a dark canvas the same pastels, deepened, so light text stays legible.
+        return hex.map { dark ? RGB(hex: $0).scaled(0.3).color : RGB(hex: $0).color }
+    }
+
     /// Intensity over the canvas; light windows take the colour more gently so dark text stays legible.
     private var layerOpacity: Double {
-        let i = 0.25 + 0.75 * tuning.intensity
+        // Liquid runs the slider's whole range, from a faint tint to full strength.
+        let i = background == .liquid ? 0.06 + 0.94 * tuning.intensity : 0.25 + 0.75 * tuning.intensity
         return dark ? i : i * 0.55
     }
 }
@@ -189,6 +220,53 @@ private struct MetalStill: View {
         }
         .blur(radius: 14)
         .drawingGroup()
+    }
+}
+
+/// Liquid: overlapping glossy pools of the accent and two neighbouring hues, with a highlight
+/// on each, drawn once and flattened (the blur is baked in).
+private struct LiquidStill: View {
+    let tint: Color
+    let dark: Bool
+
+    var body: some View {
+        Canvas { ctx, size in
+            let w = size.width, h = size.height
+            let hues = [tint, tint.hueShifted(0.05), tint.hueShifted(-0.06)]
+            // Centre (fractions of the size), radius (fraction of the width), hue.
+            let pools: [(CGFloat, CGFloat, CGFloat, Int)] = [
+                (0.2, 0.18, 0.62, 0), (0.85, 0.32, 0.55, 1), (0.35, 0.62, 0.7, 2),
+                (0.9, 0.82, 0.6, 0), (0.1, 0.95, 0.5, 1),
+            ]
+            for (x, y, r, hue) in pools {
+                let c = CGPoint(x: w * x, y: h * y), radius = w * r
+                let rect = CGRect(x: c.x - radius, y: c.y - radius * 0.8, width: radius * 2, height: radius * 1.6)
+                ctx.fill(Path(ellipseIn: rect), with: .radialGradient(
+                    Gradient(colors: [hues[hue].opacity(dark ? 0.85 : 0.6), hues[hue].opacity(0)]),
+                    center: c, startRadius: 0, endRadius: radius))
+                // The gloss: a small bright spot up and to the left of each pool's centre.
+                let gloss = CGPoint(x: c.x - radius * 0.3, y: c.y - radius * 0.3)
+                ctx.fill(Path(ellipseIn: CGRect(x: gloss.x - radius * 0.22, y: gloss.y - radius * 0.14, width: radius * 0.44, height: radius * 0.28)),
+                         with: .radialGradient(Gradient(colors: [.white.opacity(dark ? 0.22 : 0.45), .clear]),
+                                               center: gloss, startRadius: 0, endRadius: radius * 0.22))
+            }
+        }
+        .blur(radius: 28)
+        .drawingGroup()
+    }
+}
+
+/// The soft gradients: a gentle diagonal of three pastels. Plain gradients.
+private struct SoftGradient: View {
+    let colors: [Color]
+    let dark: Bool
+
+    var body: some View {
+        let c = colors
+        ZStack {
+            LinearGradient(colors: c, startPoint: .topLeading, endPoint: .bottomTrailing)
+            RadialGradient(colors: [c[2].opacity(0.9), .clear], center: UnitPoint(x: 0.8, y: 0.2), startRadius: 0, endRadius: 360)
+        }
     }
 }
 
@@ -266,5 +344,15 @@ extension View {
     /// A polished chrome rim round `shape`.
     func chromeRim(in shape: some Shape, width: CGFloat = 2) -> some View {
         modifier(ChromeRim(shape: shape, width: width))
+    }
+}
+
+private extension Color {
+    /// The same colour with its hue turned by `amount` (a fraction of the colour wheel).
+    func hueShifted(_ amount: Double) -> Color {
+        var h: CGFloat = 0, sat: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard UIColor(self).getHue(&h, saturation: &sat, brightness: &b, alpha: &a) else { return self }
+        let turned = (Double(h) + amount + 1).truncatingRemainder(dividingBy: 1)
+        return Color(hue: turned, saturation: Double(sat), brightness: Double(b), opacity: Double(a))
     }
 }

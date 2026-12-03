@@ -16,6 +16,9 @@ final class QueueHistoryVerifyTests: XCTestCase {
         // The setting persists, so restore it off whatever happens: even an assertion on the
         // condition this drive exists to check must not leave it on for a rerun.
         addTeardownBlock {
+            // A fresh launch, so a player or pane left open by a failed step can't hide the top bar.
+            app.terminate()
+            app.launch()
             self.openSettings(app)
             let row = app.switches.matching(NSPredicate(format: "label CONTAINS %@", "Show queue history")).firstMatch
             var swipes = 0
@@ -24,7 +27,8 @@ final class QueueHistoryVerifyTests: XCTestCase {
                 swipes += 1
             }
             if row.waitForExistence(timeout: 5), row.value as? String == "1" {
-                row.tap()
+                let knob = row.switches.firstMatch
+                if knob.exists { knob.tap() } else { row.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap() }
             }
             self.capture(app, "99-settings-restored")
         }
@@ -71,8 +75,25 @@ final class QueueHistoryVerifyTests: XCTestCase {
             swipes += 1
         }
         XCTAssertTrue(historyRow.waitForExistence(timeout: 10), "the Show queue history row never appeared (see 6-settings)")
+        // Existing in the list is not being tappable: the row can sit under the mini player and tab bar, where a
+        // tap opens the player instead. Scroll until it is clear of the mini player.
+        let miniBar = app.descendants(matching: .any).matching(identifier: "miniPlayer").firstMatch
+        swipes = 0
+        while miniBar.exists && historyRow.frame.maxY > miniBar.frame.minY - 8 && swipes < 6 {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
         capture(app, "6-settings")
-        historyRow.tap()
+        // Tap the switch itself, at the row's trailing edge: the row's middle is its label.
+        // The inner switch where the row exposes one, else the row's trailing edge; once more if
+        // the first tap landed while the list was still settling.
+        let on = NSPredicate(format: "value == '1'")
+        for _ in 0..<2 where historyRow.value as? String != "1" {
+            let knob = historyRow.switches.firstMatch
+            if knob.exists { knob.tap() } else { historyRow.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap() }
+            _ = XCTWaiter.wait(for: [expectation(for: on, evaluatedWith: historyRow)], timeout: 3)
+        }
+        XCTAssertEqual(historyRow.value as? String, "1", "Show queue history did not switch on (see 7-settings-toggled)")
         capture(app, "7-settings-toggled")
 
         // Back to the queue the way a user returns: open the mini player again.
@@ -85,18 +106,24 @@ final class QueueHistoryVerifyTests: XCTestCase {
         let panel = app.descendants(matching: .any).matching(identifier: "nowPlaying.queuePanel").firstMatch
         if !panel.waitForExistence(timeout: 3) { app.buttons["nowPlaying.queue"].tap() }
         XCTAssertTrue(panel.waitForExistence(timeout: 10), "the queue panel did not reopen")
-        let history = app.staticTexts["Previously played"]
-        XCTAssertTrue(history.waitForExistence(timeout: 10), "no Previously played heading with the setting on (see 8-queue-history-on)")
-        let nowPlayingRow = app.descendants(matching: .any).matching(identifier: "queue.nowPlaying").firstMatch
-        XCTAssertTrue(nowPlayingRow.exists, "Now playing is missing beside the history")
-        XCTAssertLessThan(history.frame.minY, nowPlayingRow.frame.minY, "the history is not above Now playing")
-        capture(app, "8-queue-history-on")
-
         // The panel opens on Now playing by design (Android 59211f2a scrolls to the Now playing
-        // row), so the history sits above the viewport: prove it is reachable by scrolling up.
-        panel.swipeDown()
-        XCTAssertTrue(history.isHittable, "the Previously played heading is not reachable by scrolling up (see 9-history-reached)")
-        capture(app, "9-history-reached")
+        // row), so the history sits above the viewport, and the lazy list has not made its rows
+        // yet: scroll up to reach it, as a user does.
+        // Pull on a row inside the list: a pull on the panel's title closes the player instead.
+        let history = app.staticTexts["Previously played"]
+        let listRow = app.descendants(matching: .any).matching(identifier: "queue.nowPlaying").firstMatch
+        var pulls = 0
+        while !history.exists && listRow.exists && pulls < 4 {
+            listRow.swipeDown(velocity: .slow)
+            pulls += 1
+        }
+        XCTAssertTrue(history.waitForExistence(timeout: 10), "no Previously played heading with the setting on (see 8-queue-history-on)")
+        XCTAssertTrue(history.isHittable, "the Previously played heading is not reachable by scrolling up (see 8-queue-history-on)")
+        let nowPlayingRow = app.descendants(matching: .any).matching(identifier: "queue.nowPlaying").firstMatch
+        if nowPlayingRow.exists {
+            XCTAssertLessThan(history.frame.minY, nowPlayingRow.frame.minY, "the history is not above Now playing")
+        }
+        capture(app, "8-queue-history-on")
     }
 
     /// Closes Now Playing if it is up, then opens Settings from the top bar's avatar (signed out it

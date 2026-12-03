@@ -197,7 +197,7 @@ struct BackgroundGalleryScreen: View {
 
     var body: some View {
         ScrollView {
-            Text("The background behind every tab. All are still, so they cost nothing while you read. Artwork Adaptive changes colour with the song.")
+            Text("The background behind every tab. All are still, so they cost nothing while you read. Artwork Adaptive changes colour with the song. Set the strength with Intensity below.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, Space.inset)
@@ -215,9 +215,33 @@ struct BackgroundGalleryScreen: View {
                 }
             }
             .padding(Space.inset)
+            // The strength of whichever background is chosen (the same tuning as Visual Studio's).
+            VStack(alignment: .leading, spacing: 14) {
+                tuningSlider("Intensity", value: $appearance.backgroundTuning.intensity, range: BackgroundTuning.intensityRange, id: "backgrounds.intensity")
+                tuningSlider("Brightness", value: $appearance.backgroundTuning.brightness, range: BackgroundTuning.brightnessRange, id: "backgrounds.brightness")
+                Button("Reset") { withAnimation { appearance.backgroundTuning = BackgroundTuning() } }
+                    .disabled(appearance.backgroundTuning == BackgroundTuning())
+            }
+            .padding(16)
+            .themedCard()
+            .padding(.horizontal, Space.inset)
+            .padding(.bottom, 24)
+            .disabled(!appearance.background.isGlobal || appearance.background == .pureBlack)
         }
         .navigationTitle("Backgrounds")
         .themedCanvas()
         .accessibilityIdentifier("screen.backgroundGallery")
+    }
+
+    private func tuningSlider(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, id: String) -> some View {
+        let percent = "\(Int((value.wrappedValue * 100).rounded()))%"
+        return VStack(alignment: .leading, spacing: 4) {
+            LabeledContent(title, value: percent)
+            Slider(value: value, in: range)
+                .tint(theme.accentColor)
+                .accessibilityLabel(title)
+                .accessibilityValue(percent)
+                .accessibilityIdentifier(id)
+        }
     }
 }

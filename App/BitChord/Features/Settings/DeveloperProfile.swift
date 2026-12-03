@@ -9,7 +9,7 @@ enum Developer {
     static let credit = "Developed by \(name)"
     static let tagline = "Websites, apps, and growth"
     static let bio = "Learns new technologies to avoid boredom."
-    static let location = "Anantapur, India"
+    static let location = "India"
     static let skills = ["Swift", "SwiftUI", "iOS", "TypeScript", "JavaScript", "HTML & CSS", "Web apps"]
 
     struct Project: Identifiable {
@@ -22,10 +22,6 @@ enum Developer {
     static let projects: [Project] = [
         Project(name: "VELORA", summary: "This app: a premium native iOS music player.", url: nil),
         Project(name: "Inku", summary: "A TypeScript web app.", url: URL(string: "https://inku-beta.vercel.app")),
-        Project(name: "SanjuBoard", summary: "A TypeScript web app.", url: URL(string: "https://sanjuboard.vercel.app")),
-        Project(name: "SMusic", summary: "A simple, free music streaming web app.", url: URL(string: "https://shaiksajidhussain.github.io/Smusic/")),
-        Project(name: "Health Screen Services", summary: "A website for a health screening service.",
-                url: URL(string: "https://health-screen-services.vercel.app")),
     ]
 
     struct Link: Identifiable {
@@ -166,25 +162,25 @@ struct DeveloperProfileSheet: View {
         }
     }
 
-    private func projectRow(_ project: Developer.Project) -> some View {
-        Button {
-            if let url = project.url { openURL(url) }
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(project.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
-                    Text(project.summary).font(.footnote).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                if project.url != nil {
-                    Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(theme.accentColor)
-                }
+    @ViewBuilder private func projectRow(_ project: Developer.Project) -> some View {
+        let row = HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(project.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
+                Text(project.summary).font(.footnote).foregroundStyle(.secondary)
             }
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
+            Spacer(minLength: 0)
+            if project.url != nil {
+                Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(theme.accentColor)
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(project.url == nil)
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        // A project without a link is plain text, not a disabled (dimmed) button.
+        if let url = project.url {
+            Button { openURL(url) } label: { row }.buttonStyle(.plain)
+        } else {
+            row.accessibilityElement(children: .combine)
+        }
     }
 }
 

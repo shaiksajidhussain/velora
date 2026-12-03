@@ -156,7 +156,9 @@ final class AppearanceStore {
         playerBackdropIntensity = number(Key.playerBackdropIntensity, 0.85, Self.playerBackdropRange)
         // Phase 5: each read on its own, so one unreadable value never resets the others.
         func json<T: Decodable>(_ key: String, _ fallback: T) -> T {
-            guard let data = defaults.data(forKey: key) ?? defaults.string(forKey: key)?.data(using: .utf8) else { return fallback }
+            // A launch argument like '{"style":"wave"}' arrives parsed as a property-list dictionary.
+            let parsed = defaults.dictionary(forKey: key).flatMap { try? JSONSerialization.data(withJSONObject: $0) }
+            guard let data = defaults.data(forKey: key) ?? defaults.string(forKey: key)?.data(using: .utf8) ?? parsed else { return fallback }
             return (try? JSONDecoder().decode(T.self, from: data)) ?? fallback
         }
         progress = json(Key.progress, ProgressOptions()).sanitised()
