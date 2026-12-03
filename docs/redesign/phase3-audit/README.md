@@ -33,13 +33,10 @@ the Light/Dark fallback for the System theme.
 - **Now Playing and Queue:** dark by design in every theme.
 - **Library "listening experience" card:** comes from upstream Replay and reads real local history. "1 minute, 0 plays" means a minute was listened to but no play passed the counting threshold; nothing is fabricated.
 
-## Open
+| 7 | Home's bar strip stayed dark under a light window when hosted outside the app root (`NowPlayingScreenTests` close test, failing since cp6) | The `\.appearanceTheme` environment default was the fixed Dark theme, so a host without `appearanceRoot` painted a dark canvas | The default is now the System theme |
 
-- `NowPlayingScreenTests.testClosingCarriesThePlayerOffTheWindowBeforeTheCoverGoesWithoutASlideOfItsOwn`
-  fails at 3b61c51 (before Phase 3) and after it, in isolation and with any Home layout.
-  - Its frames show the strip behind Home's navigation bar staying dark under the System theme on a
-    light device, while the player closes and after it has gone.
-  - Introduced in cp6–cp8. Being fixed before the phase report.
-- Already failing at the upstream baseline cd02a57:
-  - `SettingsReviewTests.testTheCacheSliderFollowsTheStoredLimit`
-  - `SyncedLyricsPanelTests.testABreakOpensAndClosesWithThePageAndTheLineAfterItRestsAtTheFollowTop`
+## Unit suite after Phase 3.0
+
+830 tests, 1 skipped. The only failures are the two already failing at the upstream baseline cd02a57:
+- `SettingsReviewTests.testTheCacheSliderFollowsTheStoredLimit`
+- `SyncedLyricsPanelTests.testABreakOpensAndClosesWithThePageAndTheLineAfterItRestsAtTheFollowTop`

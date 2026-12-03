@@ -136,7 +136,9 @@ struct AppearanceTheme: Equatable, Sendable {
 }
 
 extension EnvironmentValues {
-    @Entry var appearanceTheme: AppearanceTheme = .dark
+    // Views outside `appearanceRoot` (previews, hosts in tests) follow the system rather than a fixed dark
+    // canvas, which drew a dark page under a light window.
+    @Entry var appearanceTheme: AppearanceTheme = .resolve(.system, systemIsDark: false)
     @Entry var glassIntensity: GlassIntensity = .standard
     @Entry var motionIntensity: MotionIntensity = .balanced
 }
