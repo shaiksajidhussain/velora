@@ -64,8 +64,10 @@ final class QueueHistoryVerifyTests: XCTestCase {
         openSettings(app)
         let historyRow = app.switches.matching(NSPredicate(format: "label CONTAINS %@", "Show queue history")).firstMatch
         var swipes = 0
-        while !historyRow.exists && swipes < 12 {
-            app.swipeUp()
+        // Slow swipes: the list is lazy, and a fast one can carry the row from below the screen
+        // to above it between two checks.
+        while !historyRow.exists && swipes < 24 {
+            app.swipeUp(velocity: .slow)
             swipes += 1
         }
         XCTAssertTrue(historyRow.waitForExistence(timeout: 10), "the Show queue history row never appeared (see 6-settings)")

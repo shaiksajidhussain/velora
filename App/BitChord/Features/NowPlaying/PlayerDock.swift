@@ -850,10 +850,10 @@ private struct DockProbe: View {
         let dock = router.nowPlaying
         let holds = dock.holds
         return String(
-                format: "t=%.3f fraction=%.3f mini=%@ art=%@ shown=%@ open=%@ covered=%d presented=%d holds=%d low=%.3f high=%.3f trip=%d mono=%d",
+                format: "t=%.3f fraction=%.3f mini=%@ art=%@ shown=%@ open=%@ covered=%d presented=%d holds=%d low=%.3f high=%.3f trip=%d mono=%d travel=%.1f",
                 Double(t), Double(frame.fraction), Self.text(frame.mini?.rect), Self.text(dock.probeArt[.sleeve] ?? dock.probeArt[.banner]), Self.text(dock.probeShown[.sleeve] ?? dock.probeShown[.banner]), Self.text(dock.probeOpen[.sleeve] ?? dock.probeOpen[.banner]),
                 dock.coversMiniArt ? 1 : 0, dock.isPresented ? 1 : 0, holds.count, Double(holds.low), Double(holds.high),
-                dock.trip.between, dock.trip.monotonic ? 1 : 0
+                dock.trip.between, dock.trip.monotonic ? 1 : 0, Double(frame.travel)
             )
     }
 }

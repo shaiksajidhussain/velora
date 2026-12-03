@@ -212,11 +212,23 @@ final class PlayerDockVerifyTests: XCTestCase {
             let art = try XCTUnwrap(sample.art, "no artwork rect mid-flight: \(sample.raw)")
             let landing = try XCTUnwrap(sample.open, "no open rect mid-flight: \(sample.raw)")
             // The place it was given moves while the cover's safe area arrives; the curve is to that place.
-            // y(t) = mini.y - t² (mini.y - landing.y); the probe's t and its rect are a frame apart.
+            // The dock's own curves (PlayerDockMotion.rect): the size and x leave their rest with no
+            // speed, grown = 1 - (1 - t)²; y rides the sheet (a cubic in the time left) when the
+            // cover sits low enough, else it eases straight from the cover to the riding place.
             let t = sample.t
-            let x = mini[0] + t * (landing[0] - mini[0])
-            let width = mini[2] + t * (landing[2] - mini[2])
-            let y = mini[1] - t * t * (mini[1] - landing[1])
+            let travel = sample.travel
+            let grown = 1 - (1 - t) * (1 - t)
+            let x = mini[0] + grown * (landing[0] - mini[0])
+            let width = mini[2] + grown * (landing[2] - mini[2])
+            let rideShare = travel > 0 ? (mini[1] - landing[1]) / travel : 0
+            let y: Double
+            if travel > 0, t > 0, rideShare >= 1.0 / 3 {
+                let left = 1 - t
+                y = landing[1] + travel * (left + (3 * rideShare - 2) * left * left + (1 - 2 * rideShare) * left * left * left)
+            } else {
+                let fromY = landing[1] + (1 - t) * travel * min(max(rideShare, 0), 1)
+                y = mini[1] + t * (fromY - mini[1])
+            }
             let shown = try XCTUnwrap(sample.shown, "no drawn frame: \(sample.raw)")
             XCTAssertEqual(shown[1] + shown[3] / 2, art[1] + art[3] / 2, accuracy: 6, "the artwork is drawn \(shown) where the dock placed it \(art): \(sample.raw)")
             XCTAssertEqual(art[2], width, accuracy: 12, "the artwork's size left the way from the cover \(mini) to its place \(landing): \(sample.raw)")
@@ -279,6 +291,7 @@ final class PlayerDockVerifyTests: XCTestCase {
         var art: [Double]? { rect("art") }
         var open: [Double]? { rect("open") }
         var shown: [Double]? { rect("shown") }
+        var travel: Double { token("travel").flatMap(Double.init) ?? 0 }
 
         private func token(_ key: String) -> String? {
             raw.split(separator: " ").first { $0.hasPrefix(key + "=") }.map { String($0.dropFirst(key.count + 1)) }
