@@ -7,7 +7,7 @@ final class AppearanceThemeTests: XCTestCase {
         // Phase 5: 20 designed themes plus the studio slot, 10 Home and 13 player layouts.
         XCTAssertEqual(ThemeID.builtIn.count, 20)
         XCTAssertEqual(ThemeID.allCases.count, 21)
-        XCTAssertEqual(HomeStyle.allCases.count, 10)
+        XCTAssertEqual(HomeStyle.allCases.count, 20)
         XCTAssertEqual(PlayerStyle.allCases.count, 13)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)

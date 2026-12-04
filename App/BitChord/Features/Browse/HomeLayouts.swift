@@ -4,7 +4,7 @@ import Theming
 
 // The Home layouts (HomeStyle). Each draws the same feed HomeScreen loads: the same shelves, in the
 // same order, with the same open and menu actions. This file draws the four kept from Phase 3
-// (Signature, Native Elegance, Cinematic, Mosaic Flow); HomeLayoutsStudio.swift the six of Phase 4.
+// (Signature, Native Elegance, Cinematic, Mosaic Flow); HomeLayoutsStudio.swift the six of Phase 4; HomeLayoutsObjects.swift the six object layouts.
 
 extension HomeStyle {
     /// Whether the layout draws in its own designed colours: only with Layout colours on, and only
@@ -102,6 +102,8 @@ struct StyledShelfHeader: View {
         switch style {
         case _ where style.isStudio:
             StudioShelfHeader(style: style, shelf: shelf, index: index)
+        case _ where style.isObject:
+            ObjectShelfHeader(style: style, shelf: shelf, index: index)
         default:
             BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle)
         }
@@ -227,6 +229,8 @@ struct StyledShelfRow: View {
     var body: some View {
         if style.isStudio {
             StudioShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isObject {
+            ObjectShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else {
             standardRow
         }
@@ -269,6 +273,8 @@ struct StyledHomeHero: View {
             signatureHero
         } else if style.isStudio {
             StudioHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isObject {
+            ObjectHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else {
             VStack(alignment: .leading, spacing: 14) {
                 hero

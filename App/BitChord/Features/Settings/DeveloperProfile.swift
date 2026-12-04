@@ -2,7 +2,7 @@ import SwiftUI
 
 // The Developer row in Settings and the profile sheet it opens. Every detail here is from the
 // developer's own portfolio and public GitHub profile; the photo is bundled, so the sheet needs
-// no network. The upstream BitChord credit stays in the colophon (Open Source Credits).
+// no network. The upstream BitChord credit and its source link are at the foot of this sheet.
 
 enum Developer {
     static let name = "Shaik Sajid Hussain"
@@ -111,11 +111,14 @@ struct DeveloperProfileSheet: View {
                             }
                         }
                     }
-                    Text("\(Brand.name) · \(Brand.upstreamCredit)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 4)
+                    // The upstream credit, linking to its source (GPL-3.0).
+                    Link(destination: Brand.upstreamURL) {
+                        Text("\(Brand.name) · \(Brand.upstreamCredit)").underline()
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 4)
                 }
                 .padding(.horizontal, Space.inset)
                 .padding(.bottom, 32)

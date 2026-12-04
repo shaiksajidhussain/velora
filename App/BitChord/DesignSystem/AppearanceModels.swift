@@ -57,7 +57,9 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 /// its own structure: artwork sizes, hierarchy, type, section arrangement and density.
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     case signature, nativeElegance, cinematic, mosaicFlow,
-         editorialStudio, coverStories, compactDaily, modularBento, artistFirst, coverflow
+         editorialStudio, coverStories, compactDaily, modularBento, artistFirst, coverflow,
+         galleryWall, recordCrate, cardDeck, polaroidWall, radioDial, timeline,
+         mixtape, filmStrip, bookshelf, ticketStubs
 
     /// VELORA Signature, drawn in the selected theme.
     static let `default` = HomeStyle.signature
@@ -87,6 +89,16 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .modularBento: "Modular Bento"
         case .artistFirst: "Artist First"
         case .coverflow: "Coverflow"
+        case .galleryWall: "Gallery Wall"
+        case .recordCrate: "Record Crate"
+        case .cardDeck: "Card Deck"
+        case .polaroidWall: "Polaroid Wall"
+        case .radioDial: "Radio Dial"
+        case .timeline: "Timeline"
+        case .mixtape: "Mixtape"
+        case .filmStrip: "Film Strip"
+        case .bookshelf: "Bookshelf"
+        case .ticketStubs: "Ticket Stubs"
         }
     }
 
@@ -102,6 +114,16 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .modularBento: "Tiles of different sizes, arranged like a bento box."
         case .artistFirst: "People before playlists: round portraits and artist-led cards."
         case .coverflow: "A swipeable cover stage with depth while you swipe, then compact shelves."
+        case .galleryWall: "Covers hung like framed art: matted frames of mixed sizes, each with a placard."
+        case .recordCrate: "Record sleeves with the disc half out, flipped through sideways like a crate."
+        case .cardDeck: "Each shelf a deck of cards: the top card large, the rest stacked behind as you swipe."
+        case .polaroidWall: "Instant photos pinned at a slight tilt, captioned by hand in the white strip."
+        case .radioDial: "A tuning scale with the cover under the needle large, then numbered presets."
+        case .timeline: "Your listening along a line: each shelf a stop on a thin rail, read top to bottom."
+        case .mixtape: "Every release a cassette: the cover on the label, reels in the window, Side A and B."
+        case .filmStrip: "Covers as frames on a strip of film, sprocket holes and frame numbers along the edge."
+        case .bookshelf: "Spines standing on a shelf, one cover facing out; pull any title from the row."
+        case .ticketStubs: "Each release on a ticket: the cover, Admit One and a numbered stub to tear."
         }
     }
 
@@ -117,6 +139,16 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .modularBento: "square.grid.2x2"
         case .artistFirst: "person.2.circle"
         case .coverflow: "rectangle.stack"
+        case .galleryWall: "photo.artframe"
+        case .recordCrate: "opticaldisc"
+        case .cardDeck: "rectangle.portrait.on.rectangle.portrait.angled"
+        case .polaroidWall: "photo.on.rectangle.angled"
+        case .radioDial: "dial.medium"
+        case .timeline: "point.topleft.down.to.point.bottomright.curvepath"
+        case .mixtape: "recordingtape"
+        case .filmStrip: "film.stack"
+        case .bookshelf: "books.vertical"
+        case .ticketStubs: "ticket"
         }
     }
 

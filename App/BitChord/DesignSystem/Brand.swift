@@ -6,6 +6,7 @@ enum Brand {
     static let name = "VELORA"
     static let tagline = "Feel every sound."
     static let upstreamCredit = "Based on BitChord by Kushagra Singh · GPL-3.0"
+    static let upstreamURL = URL(string: "https://github.com/kushagrasinghx/BitChord")!
 }
 
 /// The VELORA wordmark: tracked capitals, as in the original app.

@@ -169,7 +169,173 @@ struct HomeLayoutPreview: View {
             .frame(width: w, height: side)
             VStack(spacing: 3) { line(w * 0.4, 6, 0.9); line(w * 0.25, 4, 0.4) }.frame(maxWidth: .infinity)
             shelf(w, count: 4, shape: RoundedRectangle(cornerRadius: 4))
+        case .galleryWall:
+            title("Now showing", serif: true)
+            HStack(alignment: .top, spacing: 7) {
+                framed(w * 0.58, w * 0.72)
+                VStack(spacing: 7) { framed(w * 0.42 - 7, w * 0.36 - 3.5); framed(w * 0.42 - 7, w * 0.36 - 3.5) }
+            }
+            HStack(alignment: .top, spacing: 7) { framed(w * 0.3, w * 0.38); framed(w * 0.34, w * 0.34); framed(w * 0.36 - 14, w * 0.26) }
+        case .recordCrate:
+            title("Now spinning")
+            ZStack(alignment: .leading) {
+                disc(w * 0.62).offset(x: w * 0.24)
+                art(w * 0.66, w * 0.66, RoundedRectangle(cornerRadius: 2))
+            }
+            HStack(spacing: 6) {
+                ForEach(0..<2, id: \.self) { _ in
+                    ZStack(alignment: .leading) {
+                        disc(w * 0.3).offset(x: w * 0.12)
+                        art(w * 0.32, w * 0.32, RoundedRectangle(cornerRadius: 2))
+                    }
+                    .frame(width: w * 0.47, alignment: .leading)
+                }
+            }
+        case .cardDeck:
+            title("Listen Now")
+            ZStack(alignment: .top) {
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.1)).frame(width: w * 0.8, height: w * 0.9).offset(y: 14)
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.16)).frame(width: w * 0.9, height: w * 0.9).offset(y: 7)
+                art(w, w * 0.9, RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            .frame(width: w, height: w * 0.9 + 14, alignment: .top)
+            line(w * 0.5, 6, 0.9)
+        case .polaroidWall:
+            Text("Pinned up").font(.custom("Noteworthy-Bold", size: 15))
+            ZStack {
+                polaroid(w * 0.46).rotationEffect(.degrees(-8)).offset(x: -w * 0.24, y: 8)
+                polaroid(w * 0.46).rotationEffect(.degrees(7)).offset(x: w * 0.24, y: 12)
+                polaroid(w * 0.6).rotationEffect(.degrees(-2))
+            }
+            .frame(width: w, height: w * 0.82)
+            HStack(spacing: 8) {
+                polaroid((w - 16) / 3).rotationEffect(.degrees(3))
+                polaroid((w - 16) / 3).rotationEffect(.degrees(-2))
+                polaroid((w - 16) / 3).rotationEffect(.degrees(2))
+            }
+        case .radioDial:
+            title("On air")
+            HStack(spacing: 4) {
+                art(w * 0.22, w * 0.22, RoundedRectangle(cornerRadius: 5)).opacity(0.55)
+                art(w * 0.5, w * 0.5, RoundedRectangle(cornerRadius: 8))
+                art(w * 0.22, w * 0.22, RoundedRectangle(cornerRadius: 5)).opacity(0.55)
+            }
+            .frame(maxWidth: .infinity)
+            ZStack {
+                HStack(spacing: 3.5) { ForEach(0..<22, id: \.self) { i in Rectangle().fill(Color.primary.opacity(0.35)).frame(width: 1, height: i % 5 == 0 ? 9 : 5) } }
+                Rectangle().fill(accent).frame(width: 2, height: 14)
+            }
+            .frame(width: w, height: 14, alignment: .bottom)
+            HStack(spacing: 6) {
+                ForEach(1..<4) { n in
+                    art((w - 12) / 3, (w - 12) / 3, RoundedRectangle(cornerRadius: 6))
+                        .overlay(alignment: .topLeading) { Circle().fill(accent).frame(width: 9, height: 9).padding(3) }
+                }
+            }
+        case .timeline:
+            HStack(alignment: .top, spacing: 8) {
+                VStack(spacing: 0) {
+                    Circle().strokeBorder(accent, lineWidth: 2).frame(width: 9, height: 9)
+                    Rectangle().fill(accent.opacity(0.4)).frame(width: 1.5, height: w * 0.62)
+                    Circle().fill(accent).frame(width: 9, height: 9)
+                    Rectangle().fill(accent.opacity(0.4)).frame(width: 1.5, height: w * 0.5)
+                }
+                VStack(alignment: .leading, spacing: 7) {
+                    line(w * 0.4, 6, 0.9)
+                    art(w - 17, (w - 17) * 0.56, RoundedRectangle(cornerRadius: 7))
+                    line(w * 0.35, 6, 0.9)
+                    HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in art((w - 27) / 3, (w - 27) / 3, RoundedRectangle(cornerRadius: 5)) } }
+                }
+            }
+        case .mixtape:
+            title("Side A")
+            cassette(w)
+            HStack(spacing: 6) { cassette((w - 6) / 2); cassette((w - 6) / 2) }
+        case .filmStrip:
+            title("Feature")
+            filmFrame(w, w * 0.56)
+            HStack(spacing: 0) { ForEach(0..<3, id: \.self) { _ in filmFrame(w / 3, w / 3 * 0.9) } }
+        case .bookshelf:
+            title("Staff pick", serif: true)
+            VStack(spacing: 0) {
+                HStack(alignment: .bottom, spacing: 2) {
+                    art(w * 0.4, w * 0.52, RoundedRectangle(cornerRadius: 2)).padding(.trailing, 4)
+                    ForEach(0..<5, id: \.self) { i in
+                        art(w * 0.08 + CGFloat(i % 3) * 2, w * (0.48 - CGFloat(i % 4) * 0.04), RoundedRectangle(cornerRadius: 1.5))
+                            .overlay(Color.black.opacity(0.4))
+                    }
+                    Spacer(minLength: 0)
+                }
+                Rectangle().fill(Color(red: 0.4, green: 0.27, blue: 0.17)).frame(height: 5)
+            }
+            HStack(alignment: .bottom, spacing: 2) {
+                ForEach(0..<9, id: \.self) { i in art(w * 0.09, w * (0.36 - CGFloat(i % 3) * 0.04), RoundedRectangle(cornerRadius: 1.5)).overlay(Color.black.opacity(0.4)) }
+            }
+            Rectangle().fill(Color(red: 0.4, green: 0.27, blue: 0.17)).frame(width: w, height: 5)
+        case .ticketStubs:
+            title("Tonight")
+            ForEach(0..<3, id: \.self) { _ in ticket(w) }
         }
+    }
+
+    private func cassette(_ width: CGFloat) -> some View {
+        let h = width * 0.64
+        return ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: width * 0.05).fill(Color(white: 0.2))
+            art(width * 0.88, h * 0.56, RoundedRectangle(cornerRadius: 2))
+                .overlay(alignment: .top) { Rectangle().fill(Color(white: 0.95)).frame(height: h * 0.14) }
+                .offset(x: width * 0.06, y: h * 0.07)
+            Capsule().fill(Color.black.opacity(0.65)).frame(width: width * 0.46, height: h * 0.2)
+                .overlay { HStack(spacing: width * 0.12) { Circle().fill(.white).frame(width: width * 0.09); Circle().fill(.white).frame(width: width * 0.09) } }
+                .offset(x: width * 0.27, y: h * 0.68)
+        }
+        .frame(width: width, height: h)
+    }
+
+    private func filmFrame(_ width: CGFloat, _ height: CGFloat) -> some View {
+        let holes = HStack(spacing: 0) { ForEach(0..<max(1, Int(width / 9)), id: \.self) { _ in RoundedRectangle(cornerRadius: 1).fill(Color(white: 0.85)).frame(width: 3.5, height: 4).frame(maxWidth: .infinity) } }
+        return VStack(spacing: 2) { holes; art(width - 6, height); holes }
+            .padding(.vertical, 3)
+            .frame(width: width)
+            .background(Color(white: 0.06))
+    }
+
+    private func ticket(_ width: CGFloat) -> some View {
+        HStack(spacing: 6) {
+            art(width * 0.2, width * 0.2, RoundedRectangle(cornerRadius: 4))
+            VStack(alignment: .leading, spacing: 3) { line(width * 0.2, 3, 0.9).foregroundStyle(accent); line(width * 0.38, 5); line(width * 0.24, 3, 0.4) }
+            Spacer(minLength: 0)
+            Rectangle().fill(Color.primary.opacity(0.3)).frame(width: 1)
+            line(width * 0.12, 6, 0.9).padding(.horizontal, 6)
+        }
+        .padding(5)
+        .frame(width: width, height: width * 0.3)
+        .background(accent.opacity(0.15), in: RoundedRectangle(cornerRadius: 7))
+        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(accent.opacity(0.35), lineWidth: 0.7))
+    }
+
+    private func framed(_ width: CGFloat, _ height: CGFloat) -> some View {
+        art(width - 8, height - 8)
+            .padding(3)
+            .background(Color(white: 0.95))
+            .padding(1)
+            .background(Color(white: 0.15))
+    }
+
+    private func disc(_ side: CGFloat) -> some View {
+        ZStack {
+            Circle().fill(Color(white: 0.08))
+            Circle().fill(accent).frame(width: side * 0.34, height: side * 0.34)
+        }
+        .frame(width: side, height: side)
+    }
+
+    private func polaroid(_ width: CGFloat) -> some View {
+        art(width * 0.88, width * 0.88)
+            .padding([.horizontal, .top], width * 0.06)
+            .padding(.bottom, width * 0.2)
+            .background(Color(white: 0.97))
+            .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
     }
 
     private func shelf(_ w: CGFloat, count: Int, shape: some Shape, gap: CGFloat = 6) -> some View {

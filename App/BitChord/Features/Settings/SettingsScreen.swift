@@ -584,35 +584,14 @@ extension AutomixPerformanceMode {
 
 // MARK: - Colophon
 
-/// "VELORA 1.0 · Feel every sound.", the upstream BitChord credit and its links (GitHub,
-/// Developer, Discord, Website) and the backend credit, centred under the last group (not
-/// localized on Android either: names and links).
+/// "VELORA 1.0 · Feel every sound." and the developer credit, centred under the last group. The
+/// upstream BitChord credit and its links live on the Open Source Credits page.
 private struct SettingsColophon: View {
     var body: some View {
-        Text(Self.text)
+        Text("\(Brand.name) \(SettingsBackup.appVersion) · \(Brand.tagline)\n\(Developer.credit)")
             .font(.caption2)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .tint(Color.accentColor)
-    }
-
-    private static var text: AttributedString {
-        let links: [(String, String)] = [
-            ("GitHub", "https://github.com/kushagrasinghx/BitChord"),
-            ("Upstream developer", "https://github.com/kushagrasinghx"),
-            ("Discord", "https://discord.gg/pDdKfrdHY6"),
-            ("Website", "https://bitchord.kushagrasingh.in/"),
-        ]
-        var result = AttributedString("\(Brand.name) \(SettingsBackup.appVersion) · \(Brand.tagline)\n\(Developer.credit)\n\nOpen Source Credits\n\(Brand.upstreamCredit)\n")
-        for (label, url) in links {
-            result += AttributedString("  ")
-            var link = AttributedString(label)
-            link.link = URL(string: url)
-            link.underlineStyle = .single
-            result += link
-        }
-        result += AttributedString("\n~YouTube Music & Listen Together Backend")
-        return result
     }
 }

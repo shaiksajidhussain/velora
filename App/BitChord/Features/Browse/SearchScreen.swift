@@ -28,9 +28,23 @@ struct SearchScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                SearchField(text: queryBinding, focus: $fieldFocused) { search.submit() }
-                    .padding(.horizontal, BrowseMetrics.gutter)
-                    .padding(.bottom, 4)
+                HStack(spacing: 10) {
+                    SearchField(text: queryBinding, focus: $fieldFocused) { search.submit() }
+                    // The way back out of a search (iOS's search bar Cancel): clears the field,
+                    // drops the keyboard and returns to the start page (recent searches).
+                    if fieldFocused || !search.query.isEmpty {
+                        Button(L10n.cancel) {
+                            search.onQueryChange("")
+                            fieldFocused = false
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("search.cancel")
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                }
+                .animation(.easeOut(duration: 0.2), value: fieldFocused || !search.query.isEmpty)
+                .padding(.horizontal, BrowseMetrics.gutter)
+                .padding(.bottom, 4)
                 if search.showsFilters {
                     SearchFilterPills(filter: search.filter) { search.onFilterChange($0) }
                 }

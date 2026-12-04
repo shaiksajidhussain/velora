@@ -1440,7 +1440,7 @@ enum L10n {
     static var scrobblingPausedFooter: String { tr("scrobbling_paused_footer") }
     /// Search
     static var search: String { tr("search") }
-    /// Search millions of songs on YouTube Music.
+    /// Search millions of songs on VELORA Music.
     static var searchEmpty: String { tr("search_empty") }
     /// Artists, Songs, Lyrics and More
     static var searchHint: String { tr("search_hint") }
