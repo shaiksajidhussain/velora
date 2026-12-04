@@ -27,6 +27,9 @@ struct PlayerTopStrip: View {
     var captionVisible = true
     var onCaption: () -> Void
     var onClose: () -> Void
+    /// The palette disc at the trailing edge: Player Appearance without leaving the player. Shown
+    /// with the caption (on the main page), not over the lyrics or the queue.
+    var onAppearance: (() -> Void)?
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -48,12 +51,36 @@ struct PlayerTopStrip: View {
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
                         .lineLimit(1)
-                        .padding(.horizontal, NowPlayingLayout.gutter)
+                        // Clear of the palette disc on the right, and balanced on the left.
+                        .padding(.horizontal, onAppearance == nil ? NowPlayingLayout.gutter : 52)
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 15)
                 .transition(.opacity)
                 .accessibilityIdentifier("nowPlaying.playingFrom")
+            }
+            if let onAppearance, captionVisible {
+                HStack {
+                    Spacer()
+                    Button {
+                        Haptics.shared.play(.tap)
+                        onAppearance()
+                    } label: {
+                        Image(systemName: "paintpalette")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 30, height: 30)
+                            .background(Circle().fill(Color.white.opacity(0.18)))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Player Appearance")
+                    .accessibilityIdentifier("nowPlaying.appearance")
+                }
+                .padding(.trailing, NowPlayingLayout.gutter - 7)
+                .padding(.top, 2)
+                .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity)

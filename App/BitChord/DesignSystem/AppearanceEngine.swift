@@ -85,17 +85,35 @@ extension View {
     }
 }
 
-/// Whether Low Power Mode is on, kept current: moving backgrounds hold a still frame while it is.
+/// Whether Low Power Mode is on, and how warm the device is, kept current. A phone on charge warms
+/// up, and iOS slows the CPU and GPU as it does: at `.fair` the app's frame loops drop from 120 to
+/// 60 fps, and from `.serious` the decorative motion (the turning record, text sheens) holds still,
+/// as in Low Power Mode, so the frames that are left go to scrolling and the player.
 @Observable
 final class PowerState {
     static let shared = PowerState()
     private(set) var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-    @ObservationIgnored private var observer: NSObjectProtocol?
+    private(set) var thermal = ProcessInfo.processInfo.thermalState
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+
+    /// Hold decorative motion still: Low Power Mode, or the device is hot.
+    var reduced: Bool { lowPower || thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue }
+    /// Ask for no more than 60 fps: the device is warm (often just from charging) or worse.
+    var capFrameRate: Bool { lowPower || thermal.rawValue >= ProcessInfo.ThermalState.fair.rawValue }
+
+    /// The range for a frame loop that would like ProMotion's 120 Hz.
+    var fastFrameRange: CAFrameRateRange {
+        capFrameRate ? CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+                     : CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+    }
 
     private init() {
-        observer = NotificationCenter.default.addObserver(forName: Notification.Name.NSProcessInfoPowerStateDidChange,
-                                                          object: nil, queue: .main) { _ in
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: Notification.Name.NSProcessInfoPowerStateDidChange, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { PowerState.shared.lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
-        }
+        })
+        observers.append(center.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { PowerState.shared.thermal = ProcessInfo.processInfo.thermalState }
+        })
     }
 }

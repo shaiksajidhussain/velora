@@ -313,7 +313,8 @@ private struct PortraitPlayer: View {
                     caption: settings.hideSongStatus ? nil : player.playingFrom?.caption,
                     captionVisible: main,
                     onCaption: openPlaybackOrigin,
-                    onClose: { router.nowPlaying.close() }
+                    onClose: { router.nowPlaying.close() },
+                    onAppearance: { router.present(.playerAppearance) }
                 )
                 .gesture(dismissDrag)
                 Group {

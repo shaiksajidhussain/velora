@@ -96,7 +96,7 @@ private struct SliderSheen: View {
     let reduceMotion: Bool
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: reduceMotion || PowerState.shared.reduced)) { context in
             GeometryReader { proxy in
                 let band = proxy.size.width * 0.34
                 let cycle = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2)
@@ -219,7 +219,7 @@ struct PlayerShimmerText: View {
             .overlay {
                 if !reduceMotion {
                     // 30 fps, and no frames while the app is in the background or in Low Power Mode.
-                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active || PowerState.shared.lowPower)) { context in
+                    TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active || PowerState.shared.reduced)) { context in
                         GeometryReader { proxy in
                             let width = proxy.size.width
                             let band = width * 0.6

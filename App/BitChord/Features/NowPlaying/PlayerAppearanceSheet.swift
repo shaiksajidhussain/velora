@@ -2,8 +2,9 @@ import BitChordCore
 import SwiftUI
 import Theming
 
-/// Player Appearance, opened from the song menu while the player is up: the layout and the artwork
-/// backdrop's strength, with live previews. Phase 4 removed the visual presets and Living Cover: the
+/// Player Appearance, opened from the song menu (or the palette disc at the top of the player) while the player
+/// is up: the layout, the progress bar, the buttons and the artwork backdrop's strength, with live
+/// previews, so the player can be restyled without leaving it. Phase 4 removed the visual presets and Living Cover: the
 /// player's backdrops are still, and only Vinyl's record turns while the song plays.
 struct PlayerAppearanceSheet: View {
     @Bindable private var appearance = AppearanceStore.shared
@@ -25,6 +26,31 @@ struct PlayerAppearanceSheet: View {
                                     .padding(.horizontal, Space.inset)
                                 }
                                 .onAppear { reader.scrollTo(appearance.playerStyle, anchor: .center) }
+                            }
+                        }
+                        section("Progress bar") {
+                            ScrollViewReader { reader in
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    LazyHStack(spacing: 10) {
+                                        ForEach(ProgressStyle.allCases) { style in
+                                            progressTile(style).id(style)
+                                        }
+                                    }
+                                    .padding(.horizontal, Space.inset)
+                                }
+                                .onAppear { reader.scrollTo(appearance.progress.style, anchor: .center) }
+                            }
+                        }
+                        section("Buttons") {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(ControlStyle.allCases) { style in
+                                        chip(style.title, selected: appearance.controlStyle == style, id: "playerAppearance.controls.\(style.rawValue)") {
+                                            appearance.controlStyle = style
+                                        }
+                                    }
+                                }
+                                .padding(.horizontal, Space.inset)
                             }
                         }
                         VStack(alignment: .leading, spacing: 14) {
@@ -99,6 +125,48 @@ struct PlayerAppearanceSheet: View {
         .accessibilityLabel(style.title)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("playerAppearance.\(style.rawValue)")
+    }
+
+    /// A still sample of one progress style, drawn by the player's own bar.
+    private func progressTile(_ style: ProgressStyle) -> some View {
+        let selected = appearance.progress.style == style
+        var options = appearance.progress
+        options.style = style
+        return Button {
+            withAnimation(Motion.expand) { appearance.progress.style = style }
+        } label: {
+            VStack(spacing: 6) {
+                PlayerProgressBar(value: 0.42, onChange: { _ in })
+                    .environment(\.progressOptions, options)
+                    .allowsHitTesting(false)
+                    .padding(.horizontal, 12)
+                    .frame(width: 128, height: 52)
+                    .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(selected ? Color.white : .white.opacity(0.12), lineWidth: selected ? 2.5 : 0.5)
+                    }
+                Text(style.title).font(.caption.weight(selected ? .semibold : .regular)).lineLimit(1)
+                    .frame(width: 128)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(style.title)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("playerAppearance.progress.\(style.rawValue)")
+    }
+
+    private func chip(_ title: String, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(selected ? .semibold : .regular))
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .foregroundStyle(selected ? Color.black : .white)
+                .background(selected ? Color.white : .white.opacity(0.1), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier(id)
     }
 
     /// The honest line about motion, for the layout chosen.

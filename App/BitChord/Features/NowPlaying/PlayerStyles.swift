@@ -207,7 +207,7 @@ struct SleeveStyling: ViewModifier {
 
     /// The record turns only while playing, visible, allowed to move, and asked to.
     private var turns: Bool {
-        isPlaying && motion != .off && scenePhase == .active && !PowerState.shared.lowPower && AppearanceStore.shared.vinylTurns
+        isPlaying && motion != .off && scenePhase == .active && !PowerState.shared.reduced && AppearanceStore.shared.vinylTurns
     }
 
     func body(content: Content) -> some View {

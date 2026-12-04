@@ -567,7 +567,7 @@ final class PlayerDock {
         guard link == nil else { return }
         let clock = FrameClock { [weak self] timestamp in self?.step(to: timestamp) }
         let link = CADisplayLink(target: clock, selector: #selector(FrameClock.fire(_:)))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        link.preferredFrameRateRange = PowerState.shared.fastFrameRange
         link.add(to: .main, forMode: .common)
         self.link = link
     }
