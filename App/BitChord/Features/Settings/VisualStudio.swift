@@ -38,6 +38,7 @@ struct VisualStudioScreen: View {
             Section {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 12) {
+                        RandomPackCard().frame(width: 150)
                         ForEach(ExperiencePack.allCases) { pack in
                             ExperiencePackCard(pack: pack, selected: pack.matches(appearance)) {
                                 withAnimation(Motion.palette) { pack.apply(to: appearance) }
@@ -156,12 +157,55 @@ struct ExperiencePackCard: View {
     }
 }
 
+/// The Random card at the head of every pack list: a new mix on each press (``RandomLook``).
+struct RandomPackCard: View {
+    var body: some View {
+        Button {
+            Haptics.shared.play(.select)
+            withAnimation(Motion.palette) { RandomLook.apply(to: AppearanceStore.shared) }
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                ZStack(alignment: .bottomLeading) {
+                    LinearGradient(colors: [RGB(hex: 0x7C5CFF).color, RGB(hex: 0xFF5C8A).color, RGB(hex: 0xFFB547).color],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                    Image(systemName: "shuffle")
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(12)
+                }
+                .frame(height: 110)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    Text("Surprise me")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(.black.opacity(0.35), in: Capsule())
+                        .foregroundStyle(.white)
+                        .padding(8)
+                }
+                Text("Random").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Random")
+        .accessibilityHint("Applies a new random theme, background and layouts each time.")
+        .accessibilityIdentifier("pack.random")
+    }
+}
+
 struct ExperiencePackGalleryScreen: View {
     @Bindable private var appearance = AppearanceStore.shared
 
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: 10) {
+                    RandomPackCard()
+                    Text("A new mix on every tap: a random theme, background, Home, player and Library. Keep tapping until one feels right.")
+                        .font(.callout)
+                }
+                .padding(14)
+                .themedCard()
                 ForEach(ExperiencePack.allCases) { pack in
                     let selected = pack.matches(appearance)
                     VStack(alignment: .leading, spacing: 10) {

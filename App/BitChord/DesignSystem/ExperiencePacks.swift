@@ -183,3 +183,24 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         store.experience = self
     }
 }
+
+/// The Random card beside the packs: each press puts a new look together from the built-in parts
+/// (theme, background, Home, player, Library), every part different from the one showing, so a press
+/// always changes something visible. System, Adaptive and Custom are left out: they follow the
+/// phone, the artwork or the person's own colours rather than being a look of their own.
+enum RandomLook {
+    static let themes: [ThemeID] = ThemeID.builtIn.filter { ![.system, .adaptive, .custom].contains($0) }
+
+    @MainActor static func apply(to store: AppearanceStore) {
+        func pick<T: Equatable>(_ all: [T], other current: T) -> T {
+            all.filter { $0 != current }.randomElement() ?? current
+        }
+        store.theme = pick(themes, other: store.theme)
+        store.background = pick(AppBackground.allCases, other: store.background)
+        store.homeStyle = pick(HomeStyle.allCases, other: store.homeStyle)
+        store.playerStyle = pick(PlayerStyle.allCases, other: store.playerStyle)
+        store.libraryAppearance = pick(LibraryAppearance.allCases, other: store.libraryAppearance)
+        store.layoutColors = false
+        store.experience = nil
+    }
+}

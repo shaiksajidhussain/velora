@@ -37,6 +37,24 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertNil(RGB(hexString: "zz"))
     }
 
+    /// Random changes every part on every press, never to a theme that follows something else.
+    @MainActor
+    func testRandomLookChangesEveryPartEachTime() {
+        let store = AppearanceStore(defaults: scratchDefaults())
+        ExperiencePack.essential.apply(to: store)
+        for _ in 0..<40 {
+            let before = (store.theme, store.background, store.homeStyle, store.playerStyle, store.libraryAppearance)
+            RandomLook.apply(to: store)
+            XCTAssertNotEqual(store.theme, before.0)
+            XCTAssertNotEqual(store.background, before.1)
+            XCTAssertNotEqual(store.homeStyle, before.2)
+            XCTAssertNotEqual(store.playerStyle, before.3)
+            XCTAssertNotEqual(store.libraryAppearance, before.4)
+            XCTAssertFalse([ThemeID.system, .adaptive, .custom, .studio].contains(store.theme))
+            XCTAssertNil(store.experience)
+        }
+    }
+
     @MainActor
     func testStorePersistsAndResets() {
         let defaults = scratchDefaults()
