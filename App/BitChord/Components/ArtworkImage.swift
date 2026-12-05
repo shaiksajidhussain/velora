@@ -381,6 +381,14 @@ struct ArtworkImage: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if url?.absoluteString == LikedTile.artwork {
+            LikedTileArt().clipShape(shape)
+        } else {
+            artwork(shape)
+        }
+    }
+
+    private func artwork(_ shape: RoundedRectangle) -> some View {
         // The plate sets the size; everything else is an overlay proposed that same size.
         Rectangle()
             .fill(Color(.secondarySystemFill))
@@ -417,5 +425,23 @@ struct ArtworkImage: View {
     private var currentImage: UIImage? {
         if let image, loadedURL == url { return image }
         return url.flatMap { ArtworkImageCache.shared.memoryImage(for: $0, pixels: pixels) }
+    }
+}
+
+/// The Liked Songs box's artwork: a white thumbs-up on a violet-to-rose gradient, sized to its frame.
+struct LikedTileArt: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height)
+            LinearGradient(colors: [Color(red: 0.36, green: 0.22, blue: 0.95), Color(red: 0.93, green: 0.27, blue: 0.6)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                .overlay {
+                    Image(systemName: "hand.thumbsup.fill")
+                        .font(.system(size: max(side * 0.34, 12), weight: .semibold))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.2), radius: side * 0.04, y: side * 0.02)
+                }
+        }
+        .accessibilityHidden(true)
     }
 }

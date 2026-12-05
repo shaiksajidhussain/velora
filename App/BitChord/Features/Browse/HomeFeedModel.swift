@@ -1,4 +1,5 @@
 import BitChordCore
+import InnerTube
 import Foundation
 
 /// Home's feed (ports the home half of ui/MainViewModel.kt: `loadHome`, `refreshHome`,
@@ -14,6 +15,9 @@ final class HomeFeedModel {
     private(set) var state: LoadState<[HomeShelf]> = .loading
     /// Signed in and the history request is still out: Recents' skeleton leads the page.
     private(set) var recentlyPlayedLoading = false
+    /// The listener's liked songs, Home's first row in every layout. Signed in only; kept apart from
+    /// the feed so it leads the page whatever order the feed's own shelves land in.
+    private(set) var liked: HomeShelf?
     /// Pull to refresh in flight (the content stays up).
     private(set) var refreshing = false
     /// Whether the tail should show a loading shelf: a continuation page, or a first-page request
@@ -49,6 +53,8 @@ final class HomeFeedModel {
         } else if case .some(.some(let leaving)) = loadedFor, leaving != listener, let shelves = state.value {
             snapshots[leaving] = shelves
         }
+        // Another listener's likes never lead this one's page, even for a moment.
+        if loadedFor != .some(listener) { liked = nil }
         generation += 1
         let mine = generation
         loadedFor = .some(listener)
@@ -78,6 +84,11 @@ final class HomeFeedModel {
                 }
             }
             if signedIn {
+                group.addTask { @MainActor in
+                    let liked = try? await catalog.homeLikedSongs()
+                    guard self.generation == mine else { return }
+                    self.liked = liked
+                }
                 group.addTask { @MainActor in
                     let recent = try? await catalog.homeRecentlyPlayed()
                     guard self.generation == mine else { return }
@@ -118,11 +129,15 @@ final class HomeFeedModel {
         defer { refreshing = false }
         let mine = generation
         async let recentFetch: HomeShelf?? = signedIn ? (try? await catalog.homeRecentlyPlayed()) : nil
+        async let likedFetch: HomeShelf?? = signedIn ? (try? await catalog.homeLikedSongs()) : nil
         if let feed = try? await catalog.home(), generation == mine, loadedFor == .some(listener) {
             continuation = feed.continuation
             seenTitles.removeAll()
             let shelves = feed.shelves.filter { seenTitles.insert($0.title.lowercased()).inserted }
             if !shelves.isEmpty { state = .success(shelves) }
+        }
+        if let likedAnswer = await likedFetch, generation == mine, loadedFor == .some(listener) {
+            liked = likedAnswer
         }
         if let recentAnswer = await recentFetch, let recent = recentAnswer, generation == mine, loadedFor == .some(listener) {
             publish([recent], prepend: true)
@@ -172,5 +187,41 @@ final class HomeFeedModel {
             }
         }
         state = .success(page)
+    }
+}
+
+/// The head of Home in every layout: the layout's own opening (the feed's lead shelf) first, then
+/// Recents, then the listener's liked songs, then the rest of the feed.
+/// The Liked Songs box: a card with a thumbs-up on a gradient, which opens the Liked Music playlist.
+enum LikedTile {
+    /// Not a real address: ArtworkImage draws the box for it instead of loading anything.
+    static let artwork = "velora://liked"
+
+    static var item: ShelfItem {
+        ShelfItem(title: L10n.autoLiked, subtitle: "Auto playlist", thumbnailUrl: artwork, videoId: nil,
+                  browseId: YTMusicRepository.likedMusicBrowseId)
+    }
+
+    /// The box, or YouTube Music's own Liked Music card if the feed already carries one.
+    static func isLiked(_ item: ShelfItem) -> Bool {
+        item.thumbnailUrl == artwork || item.browseId == YTMusicRepository.likedMusicBrowseId || item.browseId == "LM"
+    }
+}
+
+enum HomeLeadOrder {
+    static func ordered(_ shelves: [HomeShelf], liked: HomeShelf?) -> [HomeShelf] {
+        var page = shelves
+        var after = 0
+        if let index = page.firstIndex(where: { $0.title.caseInsensitiveCompare(HomeScreen.recentsTitle) == .orderedSame }) {
+            var recents = page.remove(at: index)
+            // The Liked Songs box leads the mixed Recents row, as it does in YouTube Music.
+            if !recents.items.contains(where: LikedTile.isLiked) { recents.items.insert(LikedTile.item, at: 0) }
+            after = min(1, page.count)
+            page.insert(recents, at: after)
+        }
+        if let liked, !liked.items.isEmpty, !page.contains(where: { $0.feedKey == liked.feedKey }) {
+            page.insert(liked, at: min(after + 1, page.count))
+        }
+        return page
     }
 }

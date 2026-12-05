@@ -58,7 +58,7 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     // The gallery's order (stored values are the raw names, so reordering moves nothing anyone chose).
     case coverflow, radioDial, polaroidWall, nativeElegance, cinematic, compactDaily, ticketStubs,
-         topPicks, quickPicks, mosaicFlow, editorialStudio, coverStories,
+         topPicks, quickPicks, shortcutGrid, moodGradient, storyRings, neonNight, dailyMixTiles, magazineCover, vinylWall, minimalMono, mosaicFlow, editorialStudio, coverStories,
          modularBento, artistFirst, galleryWall, recordCrate, cardDeck,
          timeline, mixtape, filmStrip, bookshelf,
          spotlight, chapters, typeset, glassGallery,
@@ -108,6 +108,14 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .glassGallery: "Glass Gallery"
         case .topPicks: "Top Picks"
         case .quickPicks: "Quick Picks"
+        case .shortcutGrid: "Shortcut Grid"
+        case .moodGradient: "Mood Gradient"
+        case .storyRings: "Story Rings"
+        case .neonNight: "Neon Night"
+        case .dailyMixTiles: "Daily Mix Tiles"
+        case .magazineCover: "Magazine Cover"
+        case .vinylWall: "Vinyl Wall"
+        case .minimalMono: "Minimal Mono"
         }
     }
 
@@ -139,6 +147,14 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .glassGallery: "Each shelf on a slab of glass over its own blurred covers, in two rows you slide through."
         case .topPicks: "Tall picture cards for your top picks, then rows of square covers with the title under each."
         case .quickPicks: "Songs four to a column you swipe through, collections in a two-row grid, a label over every heading."
+        case .shortcutGrid: "Filter chips over eight shortcut tiles two to a row, then big square cards on every shelf."
+        case .moodGradient: "Every shelf on a band of colour from its first cover, with large rounded cards and bold titles."
+        case .storyRings: "Round covers in glowing rings along the top, then tall picture cards you swipe through."
+        case .neonNight: "Near-black, covers outlined in neon glow, monospace labels and a softly pulsing dot."
+        case .dailyMixTiles: "Big colour-blocked tiles, each with a large number and its cover inset at a tilt, two to a row."
+        case .magazineCover: "The opening as a magazine cover with a masthead and cover lines; every shelf an article spread."
+        case .vinylWall: "Record sleeves hung on a wall, the lead one large, each with its disc peeking out above."
+        case .minimalMono: "Black and white only: grey covers, hairlines and large, light lowercase type."
         }
     }
 
@@ -170,6 +186,14 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .glassGallery: "square.on.square.intersection.dashed"
         case .topPicks: "rectangle.portrait.on.rectangle.portrait"
         case .quickPicks: "list.bullet.rectangle"
+        case .shortcutGrid: "square.grid.2x2.fill"
+        case .moodGradient: "paintpalette"
+        case .storyRings: "circle.dashed.inset.filled"
+        case .neonNight: "moon.stars"
+        case .dailyMixTiles: "square.grid.2x2"
+        case .magazineCover: "magazine"
+        case .vinylWall: "record.circle"
+        case .minimalMono: "circle.lefthalf.filled"
         }
     }
 
@@ -177,7 +201,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     /// choice); otherwise every layout follows the theme. Cinematic and Mosaic Flow were designed dark.
     var designScheme: ColorScheme? {
         switch self {
-        case .cinematic, .mosaicFlow: .dark
+        case .cinematic, .mosaicFlow, .neonNight: .dark
         default: nil
         }
     }

@@ -15,6 +15,7 @@ import SwiftUI
 protocol BrowseCatalog: Sendable {
     func home() async throws -> HomeFeed
     func homeRecentlyPlayed() async throws -> HomeShelf?
+    func homeLikedSongs() async throws -> HomeShelf?
     func homeSupplement(browseId: String) async throws -> [HomeShelf]
     func moreHome(token: String) async throws -> HomeFeed
     func moodAndGenres() async throws -> [MoodGenreSection]
@@ -27,6 +28,11 @@ protocol BrowseCatalog: Sendable {
 }
 
 extension YTMusicRepository: BrowseCatalog {}
+
+extension BrowseCatalog {
+    /// A scripted catalogue with no account has nothing liked.
+    func homeLikedSongs() async throws -> HomeShelf? { nil }
+}
 
 enum BrowseCatalogDefaults {
     /// MainViewModel's `HOME_SUPPLEMENT_BROWSE_IDS`, read from the repository that fetches them.

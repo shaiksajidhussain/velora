@@ -319,6 +319,96 @@ final class DemoReelUITests: XCTestCase {
         }
     }
 
+    /// Stills for the collages: every app background behind Home, and every lyrics style with a
+    /// song singing. One relaunch per look, as in ``testDemoReelRelaunch``.
+    func testDemoStills() {
+        let base = ["-appearance.theme", "carbon", "-animated_canvas", "NO", "-last_player_screen", "MAIN"]
+        let song = ProcessInfo.processInfo.environment["VELORA_DEMO_SONG"] ?? "As It Was Harry Styles"
+
+        func relaunch(_ look: [String]) {
+            app.terminate()
+            app.launchArguments = ["-uitesting"] + base + look
+            app.launch()
+            hold(2.5)
+            play(song)
+            homeTab()
+            hold(1.5)
+        }
+
+        // Every background, as the gallery draws them: behind Home's content they barely show.
+        relaunch(["-appearance.homeStyle", "coverflow", "-appearance.playerStyle", "cinematic", "-appearance.background", "artworkSilk"])
+        if openSheet() {
+            openTile("background"); hold(2); snap("bg-gallery-1")
+            app.swipeUp(velocity: .slow); hold(1.5); snap("bg-gallery-2")
+            back(); closeSheet()
+        }
+        // Every lyrics style, chosen in the studio as anyone would, then seen with the song singing.
+        for layout in ["appleMusic", "cinematic", "minimal", "karaoke", "floatingGlass", "typography", "immersive"] {
+            relaunch(["-appearance.homeStyle", "coverflow", "-appearance.playerStyle", "cinematic", "-appearance.background", "artworkSilk"])
+            guard openSheet() else { continue }
+            openTile("lyrics"); hold(1.5)
+            let tile = element("lyricsStyle.layout.\(layout)")
+            let first = element("lyricsStyle.layout.appleMusic")
+            var drags = 0
+            while !(tile.exists && onScreen(tile)) && drags < 6 && first.exists {
+                let y = (tile.exists ? tile.frame : first.frame).midY
+                let origin = app.coordinate(withNormalizedOffset: .zero)
+                origin.withOffset(CGVector(dx: 330, dy: y)).press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 120, dy: y)))
+                hold(0.6); drags += 1
+            }
+            if tile.exists, onScreen(tile) { tapCentre(tile); hold(1) }
+            if layout == "karaoke" { snap("lyrics-studio") }
+            back(); closeSheet()
+            let mini = element("miniPlayer")
+            guard mini.waitForExistence(timeout: 5) else { continue }
+            mini.tap(); hold(1.5)
+            let lyrics = app.buttons["nowPlaying.lyrics"]
+            guard lyrics.waitForExistence(timeout: 5) else { continue }
+            lyrics.tap(); hold(6)
+            snap("lyrics-\(layout)")
+        }
+    }
+
+    /// Home Studio already on (from the last run): scroll the custom Home.
+    func testHomeStudioScroll() {
+        app.terminate()
+        app.launchArguments = ["-uitesting", "-appearance.theme", "carbon", "-animated_canvas", "NO"]
+        app.launch()
+        hold(4)
+        snap("scroll-0")
+        for i in 1...4 { app.swipeUp(velocity: .slow); hold(2); snap("scroll-\(i)") }
+    }
+
+    /// Home Studio: the editor, then the custom Home it builds.
+    func testHomeStudioStills() {
+        app.terminate()
+        app.launchArguments = ["-uitesting", "-appearance.theme", "carbon", "-appearance.background", "artworkSilk", "-animated_canvas", "NO"]
+        app.launch()
+        hold(3)
+        guard openSheet() else { return }
+        openTile("home"); hold(1.5)
+        let banner = element("homeLayout.studio")
+        if banner.waitForExistence(timeout: 8) { banner.tap() }
+        _ = element("screen.homeStudio").waitForExistence(timeout: 8)
+        hold(1.5)
+        snap("studio-editor")
+        let toggle = app.switches["homeStudio.enabled"]
+        if toggle.waitForExistence(timeout: 5) { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap(); hold(1) }
+        let discover = app.switches["homeStudio.discover.on"]
+        if discover.waitForExistence(timeout: 3) || scrollTo(discover) { discover.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); hold(1) }
+        snap("studio-editor-on")
+        back(); back(); closeSheet(); hold(4)
+        snap("studio-home-1")
+        app.swipeUp(velocity: .slow); hold(2); snap("studio-home-2")
+        app.swipeUp(velocity: .slow); hold(2); snap("studio-home-3")
+        app.swipeUp(velocity: .slow); hold(2); snap("studio-home-4")
+    }
+
+    private func scrollTo(_ e: XCUIElement) -> Bool {
+        for _ in 0..<4 where !(e.exists && onScreen(e)) { app.swipeUp(velocity: .slow); hold(0.6) }
+        return e.exists
+    }
+
     private func play(_ query: String) {
         let searchTab = app.tabBars.buttons.element(boundBy: 3)
         guard searchTab.waitForExistence(timeout: 15) else { return }

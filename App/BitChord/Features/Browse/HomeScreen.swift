@@ -41,14 +41,8 @@ struct HomeScreen: View {
                     switch state {
                     case .loading:
                         VStack(alignment: .leading, spacing: 0) {
-                            if feed.recentlyPlayedLoading {
-                                RecentsSkeleton(listLayout: settings.homeRecentsViewType == .list, width: proxy.size.width)
-                                // Recents owns the leading layout while it loads, so the feed
-                                // behind it starts with ordinary shelves rather than a hero.
-                                FeedSkeleton(firstIsHero: false, width: proxy.size.width)
-                            } else {
-                                FeedSkeleton(width: proxy.size.width)
-                            }
+                            // The layout's own opening leads; Recents arrives second.
+                            FeedSkeleton(width: proxy.size.width)
                         }
                         .transition(.opacity)
                     case .error(let message):
@@ -129,9 +123,11 @@ struct HomeScreen: View {
 
     @ViewBuilder
     private func shelfList(_ shelves: [HomeShelf], width: CGFloat) -> some View {
-        if appearance.homeStyle.drawsWholeFeed {
+        if appearance.homeStudio.enabled {
+            studioFeed(shelves, width: width)
+        } else if appearance.homeStyle.drawsWholeFeed {
             // Spotlight: the shelves as tabs, one on the stage at a time.
-            SpotlightHome(shelves: shelves, width: width,
+            SpotlightHome(shelves: HomeLeadOrder.ordered(shelves, liked: feed.liked), width: width,
                           onOpen: { item, shelf in openItem(item, shelfTitle: shelf.title) },
                           onMenu: openMenu,
                           onNearEnd: {
@@ -141,15 +137,36 @@ struct HomeScreen: View {
                           })
                 .padding(.top, 4)
         } else {
-            feedList(shelves, width: width)
+            feedList(HomeLeadOrder.ordered(shelves, liked: feed.liked), width: width)
+        }
+    }
+
+    /// Home Studio: the listener's sections in their order and styles, then the rest of the feed.
+    private func studioFeed(_ shelves: [HomeShelf], width: CGFloat) -> some View {
+        let arranged = HomeStudioArrangement.arrange(appearance.homeStudio, liked: feed.liked, shelves: shelves)
+        return LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(arranged.placed) { placed in
+                HomeStudioSection(entry: placed.entry, shelf: placed.shelf, width: width,
+                                  onOpen: { item in openItem(item, shelfTitle: placed.shelf.title) }, onMenu: openMenu)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("home.studio.\(placed.entry.section.rawValue)")
+            }
+            ForEach(arranged.rest, id: \.feedKey) { shelf in
+                HomeShelfRow(shelf: shelf, onOpen: { item in openItem(item, shelfTitle: shelf.title) }, onMenu: openMenu)
+                    .onAppear {
+                        onScreen.insert(shelf.feedKey)
+                        loadMoreIfNearEnd()
+                    }
+                    .onDisappear { onScreen.remove(shelf.feedKey) }
+            }
+            if feed.loadingMore {
+                ShelfCardsSkeleton()
+            }
         }
     }
 
     private func feedList(_ shelves: [HomeShelf], width: CGFloat) -> some View {
         LazyVStack(alignment: .leading, spacing: 0) {
-            if feed.recentlyPlayedLoading {
-                RecentsSkeleton(listLayout: settings.homeRecentsViewType == .list, width: width)
-            }
             // Keyed by position and title, like HomeScreen.kt's `shelf.title + index`.
             ForEach(Array(shelves.enumerated()), id: \.element.feedKey) { index, shelf in
                 shelfView(index: index, shelf: shelf, width: width)
@@ -179,7 +196,7 @@ struct HomeScreen: View {
     @ViewBuilder
     private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat) -> some View {
         let open: (ShelfItem) -> Void = { item in openItem(item, shelfTitle: shelf.title) }
-        if index == 0 && Self.isRecents(shelf) {
+        if Self.isRecents(shelf) {
             if settings.homeRecentsViewType == .list || appearance.homeStyle == .nativeElegance {
                 // Columns of tracks (or Native Elegance's own cards): the original Recents.
                 RecentShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
@@ -193,10 +210,8 @@ struct HomeScreen: View {
                             .padding(.top, 10)
                     }
             }
-        } else if index == heroIndex && !feed.recentlyPlayedLoading {
-            // The layout's hero: the first shelf, or the one after Recents when Recents leads
-            // (signed in), so every layout keeps its signature opening. The loading skeleton
-            // owns the slot until Recents lands.
+        } else if index == 0 {
+            // The layout's hero leads every layout; Recents follows it (HomeLeadOrder).
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
         } else if appearance.homeStyle == .nativeElegance {
             HomeShelfRow(shelf: shelf, onOpen: open, onMenu: openMenu)
@@ -205,20 +220,14 @@ struct HomeScreen: View {
         }
     }
 
-    /// The shelf the layout opens with: the first, or the next one when Recents leads.
-    private var heroIndex: Int {
-        guard let first = feed.state.value?.first, Self.isRecents(first) else { return 0 }
-        return 1
-    }
-
     private static func isRecents(_ shelf: HomeShelf) -> Bool {
         shelf.title.caseInsensitiveCompare(recentsTitle) == .orderedSame
     }
 
     /// The artwork that lights the artwork-lit layouts: the hero's first card.
     private var heroArt: String? {
-        guard let shelves = feed.state.value, shelves.indices.contains(heroIndex) else { return nil }
-        return shelves[heroIndex].items.first?.thumbnailUrl
+        guard let shelves = feed.state.value else { return nil }
+        return HomeLeadOrder.ordered(shelves, liked: nil).first?.items.first?.thumbnailUrl
     }
 
     /// The Recents shelf's title as the repository names it (HomeScreen.kt's `RECENTS_TITLE`).

@@ -4,10 +4,10 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // 20 designed themes plus the studio slot, 26 Home and 13 player layouts.
+        // 20 designed themes plus the studio slot, 34 Home and 13 player layouts.
         XCTAssertEqual(ThemeID.builtIn.count, 20)
         XCTAssertEqual(ThemeID.allCases.count, 21)
-        XCTAssertEqual(HomeStyle.allCases.count, 26)
+        XCTAssertEqual(HomeStyle.allCases.count, 34)
         XCTAssertEqual(PlayerStyle.allCases.count, 13)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)
@@ -89,7 +89,8 @@ final class AppearanceThemeTests: XCTestCase {
         store.layoutColors = true
         XCTAssertEqual(HomeStyle.cinematic.scheme, .dark)
         XCTAssertEqual(HomeStyle.mosaicFlow.scheme, .dark)
-        for style in HomeStyle.allCases where style != .cinematic && style != .mosaicFlow {
+        XCTAssertEqual(HomeStyle.neonNight.scheme, .dark)
+        for style in HomeStyle.allCases where style != .cinematic && style != .mosaicFlow && style != .neonNight {
             XCTAssertNil(style.scheme, "\(style)")
         }
         XCTAssertNil(HomeStyle.signature.scheme)

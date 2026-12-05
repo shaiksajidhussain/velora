@@ -44,6 +44,7 @@ final class AppearanceStore {
         // Font Studio and Lyrics Style Studio.
         static let fonts = "appearance.fonts"
         static let lyrics = "appearance.lyrics"
+        static let homeStudio = "appearance.homeStudio"
         // Lock Screen Studio.
         static let lockScreen = "appearance.lockScreen"
 
@@ -56,7 +57,15 @@ final class AppearanceStore {
 
     var theme: ThemeID { didSet { save(theme.rawValue, Key.theme) } }
     var customAccent: RGB { didSet { save(customAccent.hexString, Key.customAccent) } }
-    var homeStyle: HomeStyle { didSet { save(homeStyle.rawValue, Key.homeStyle) } }
+    var homeStyle: HomeStyle {
+        didSet {
+            save(homeStyle.rawValue, Key.homeStyle)
+            // Picking a layout puts it on Home: the custom Home steps aside.
+            if homeStudio.enabled { homeStudio.enabled = false }
+        }
+    }
+    /// Home Studio: the listener's own Home, section by section. On, it replaces the layout's feed.
+    var homeStudio: HomeStudioConfig { didSet { saveJSON(homeStudio, Key.homeStudio) } }
     var playerStyle: PlayerStyle { didSet { save(playerStyle.rawValue, Key.playerStyle) } }
     var libraryAppearance: LibraryAppearance { didSet { save(libraryAppearance.rawValue, Key.libraryAppearance) } }
     var motionIntensity: MotionIntensity { didSet { save(motionIntensity.rawValue, Key.motionIntensity) } }
@@ -186,6 +195,7 @@ final class AppearanceStore {
         lowPowerOLED = flag(Key.lowPowerOLED, false)
         fonts = json(Key.fonts, FontOptions()).sanitised()
         lyrics = json(Key.lyrics, LyricsOptions()).sanitised()
+        homeStudio = json(Key.homeStudio, HomeStudioConfig()).sanitised()
         lockScreen = json(Key.lockScreen, LockScreenOptions()).sanitised()
     }
 
@@ -213,6 +223,7 @@ final class AppearanceStore {
         theme = .system
         customAccent = AppearanceTheme.defaultAccent
         homeStyle = .default
+        homeStudio = HomeStudioConfig()
         playerStyle = .default
         libraryAppearance = .standard
         motionIntensity = .balanced

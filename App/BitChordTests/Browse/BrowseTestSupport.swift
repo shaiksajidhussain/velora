@@ -131,6 +131,7 @@ func makeStubbedRepository(routes: [InnerTubeStub.Route] = InnerTubeStub.standar
 final class ScriptedCatalog: BrowseCatalog, @unchecked Sendable {
     var homeAnswer: () async throws -> HomeFeed = { throw URLError(.badServerResponse) }
     var recentAnswer: () async throws -> HomeShelf? = { nil }
+    var likedAnswer: () async throws -> HomeShelf? = { nil }
     var supplementAnswers: [String: () async throws -> [HomeShelf]] = [:]
     var moreAnswer: (String) async throws -> HomeFeed = { _ in HomeFeed(shelves: [], continuation: nil) }
     var moodsAnswer: () async throws -> [MoodGenreSection] = { [] }
@@ -148,6 +149,7 @@ final class ScriptedCatalog: BrowseCatalog, @unchecked Sendable {
 
     func home() async throws -> HomeFeed { record("home"); return try await homeAnswer() }
     func homeRecentlyPlayed() async throws -> HomeShelf? { record("recent"); return try await recentAnswer() }
+    func homeLikedSongs() async throws -> HomeShelf? { record("liked"); return try await likedAnswer() }
     func homeSupplement(browseId: String) async throws -> [HomeShelf] {
         record("supplement:\(browseId)")
         return try await (supplementAnswers[browseId] ?? { [] })()

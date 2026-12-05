@@ -30,7 +30,7 @@ struct AppearanceSheet: View {
                                                  canvas: theme.id == .system ? Color(uiColor: .systemBackground) : theme.canvasColor,
                                                  dark: colorScheme == .dark, artwork: art)
                             } destination: { BackgroundGalleryScreen() }
-                            tile("Home", appearance.homeStyle.title, id: "home") {
+                            tile("Home", appearance.homeStudio.enabled ? "Home Studio" : appearance.homeStyle.title, id: "home") {
                                 HomeLayoutPreview(style: appearance.homeStyle, palette: palette, art: art)
                             } destination: { HomeLayoutGalleryScreen() }
                             tile("Now Playing", appearance.playerStyle.title, id: "player") {

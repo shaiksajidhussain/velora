@@ -130,6 +130,17 @@ final class TypeAndLyricsTests: XCTestCase {
         }
     }
 
+    func testTheEightExpressiveLayoutsAreTheirOwnFamilyAndStored() {
+        let four: [HomeStyle] = [.shortcutGrid, .moodGradient, .storyRings, .neonNight, .dailyMixTiles, .magazineCover, .vinylWall, .minimalMono]
+        XCTAssertEqual(four.map(\.rawValue), ["shortcutGrid", "moodGradient", "storyRings", "neonNight", "dailyMixTiles", "magazineCover", "vinylWall", "minimalMono"], "the stored names Android reads")
+        for style in four {
+            XCTAssertTrue(style.isAesthetic)
+            XCTAssertFalse(style.isStreaming || style.isPremium || style.isObject || style.isStudio)
+            XCTAssertEqual(HomeStyle(stored: style.rawValue), style)
+        }
+        XCTAssertEqual(HomeStyle.allCases.filter(\.isAesthetic), four)
+    }
+
     func testNewHomeLayoutsAreGroupedAndStored() {
         for style in [HomeStyle.spotlight, .chapters, .typeset, .glassGallery] {
             XCTAssertTrue(style.isPremium)

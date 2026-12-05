@@ -80,6 +80,49 @@ final class HomeFeedTests: XCTestCase {
         XCTAssertFalse(feed.isLoaded(for: nil), "signing out is a different listener and reloads")
     }
 
+    /// Liked songs are the first row of Home in every layout: fetched signed in, kept apart from
+    /// the feed, refreshed with it, and never shown to another listener.
+    func testLikedSongsLeadWhenSignedInAndBelongToTheirListener() async throws {
+        let catalog = ScriptedCatalog()
+        catalog.homeAnswer = { HomeFeed(shelves: [HomeShelf(title: "Quick picks", items: [])], continuation: nil) }
+        let song = ShelfItem(title: "Liked one", subtitle: "Artist", thumbnailUrl: nil, videoId: "v1", browseId: nil)
+        catalog.likedAnswer = { HomeShelf(title: YTMusicRepository.likedTitle, items: [song], moreBrowseId: YTMusicRepository.likedMusicBrowseId) }
+        let feed = HomeFeedModel(supplementIds: [])
+
+        await feed.load(catalog, listener: nil, signedIn: false)
+        XCTAssertNil(feed.liked)
+        XCTAssertFalse(catalog.calls.contains("liked"), "signed out: no likes to ask for")
+
+        await feed.load(catalog, listener: "alice", signedIn: true)
+        XCTAssertEqual(feed.liked?.items.map(\.videoId), ["v1"])
+        XCTAssertEqual(feed.liked?.moreBrowseId, "VLLM", "See all opens Liked Music")
+        XCTAssertEqual(feed.state.value?.map(\.title), ["Quick picks"], "the feed itself is untouched")
+
+        let second = ShelfItem(title: "Liked two", subtitle: "Artist", thumbnailUrl: nil, videoId: "v2", browseId: nil)
+        catalog.likedAnswer = { HomeShelf(title: YTMusicRepository.likedTitle, items: [second, song]) }
+        await feed.refresh(catalog, listener: "alice", signedIn: true)
+        XCTAssertEqual(feed.liked?.items.map(\.videoId), ["v2", "v1"], "a pull refreshes the likes too")
+
+        // Another listener starts without the last one's likes, and has none of their own here.
+        catalog.likedAnswer = { nil }
+        await feed.load(catalog, listener: "bob", signedIn: true)
+        XCTAssertNil(feed.liked)
+    }
+
+    /// Every layout opens with its own lead shelf; Recents comes second and Liked songs third.
+    func testTheLayoutsOpeningLeadsThenRecentsThenLikedSongs() {
+        let liked = shelf("Liked songs", ["l1"])
+        let feed = [shelf("Recents", ["r1"]), shelf("Quick picks", ["q1"]), shelf("New releases", ["n1"])]
+        XCTAssertEqual(HomeLeadOrder.ordered(feed, liked: liked).map(\.title), ["Quick picks", "Recents", "Liked songs", "New releases"])
+        // Signed out: no Recents, no likes; the feed is untouched.
+        XCTAssertEqual(HomeLeadOrder.ordered(Array(feed.dropFirst()), liked: nil).map(\.title), ["Quick picks", "New releases"])
+        // Likes without Recents follow the opening.
+        XCTAssertEqual(HomeLeadOrder.ordered(Array(feed.dropFirst()), liked: liked).map(\.title), ["Quick picks", "Liked songs", "New releases"])
+        // Recents alone stays put, and likes never appear twice.
+        XCTAssertEqual(HomeLeadOrder.ordered([shelf("Recents", ["r1"])], liked: nil).map(\.title), ["Recents"])
+        XCTAssertEqual(HomeLeadOrder.ordered([liked, shelf("Quick picks", ["q1"])], liked: liked).map(\.title), ["Liked songs", "Quick picks"])
+    }
+
     func testWhileRecentsLoadsItsSkeletonOwnsTheHeadOfThePage() async throws {
         let catalog = ScriptedCatalog()
         let gate = AsyncGate()
@@ -447,5 +490,19 @@ actor AsyncGate {
         isOpen = true
         waiters.forEach { $0.resume() }
         waiters.removeAll()
+    }
+
+    func testTheLikedSongsBoxLeadsTheRecentsRowOnce() {
+        let song = ShelfItem(title: "s", subtitle: "", thumbnailUrl: nil, videoId: "v", browseId: nil)
+        let feed = [HomeShelf(title: "Recents", items: [song]), HomeShelf(title: "Quick picks", items: [song])]
+        let recents = HomeLeadOrder.ordered(feed, liked: nil)[1]
+        XCTAssertEqual(recents.title, "Recents")
+        XCTAssertEqual(recents.items.first?.thumbnailUrl, LikedTile.artwork)
+        XCTAssertEqual(recents.items.first?.browseId, "VLLM", "the box opens Liked Music")
+        // Ordered again (or with YouTube Music's own Liked card already there), it isn't added twice.
+        let again = HomeLeadOrder.ordered(HomeLeadOrder.ordered(feed, liked: nil), liked: nil)
+        XCTAssertEqual(again[1].items.filter(LikedTile.isLiked).count, 1)
+        // Signed out there is no Recents row, so no box.
+        XCTAssertFalse(HomeLeadOrder.ordered([feed[1]], liked: nil).flatMap(\.items).contains(where: LikedTile.isLiked))
     }
 }

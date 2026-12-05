@@ -16,6 +16,7 @@ enum ShelfLocalization {
     static func title(_ title: String) -> String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if matches(trimmed, "Recents", "Recently played", "Gần đây", "最近") { return L10n.shelfRecents }
+        if matches(trimmed, "Liked songs") { return L10n.autoLiked }
         if matches(trimmed, "Playlists", "Danh sách phát", "再生リスト") { return L10n.playlists }
         if matches(trimmed, "Albums", "Album", "アルバム") { return L10n.albums }
         if matches(trimmed, "Artists", "Nghệ sĩ", "アーティスト") { return L10n.artists }

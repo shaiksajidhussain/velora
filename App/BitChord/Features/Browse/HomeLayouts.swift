@@ -27,6 +27,7 @@ extension HomeStyle {
         switch self {
         case .cinematic: RGB(hex: 0xFFD6A0).color
         case .mosaicFlow: RGB(hex: 0x4F7BFF).color
+        case .neonNight: RGB(hex: 0xFF2BD6).color
         default: .accentColor
         }
     }
@@ -42,6 +43,7 @@ extension HomeStyle {
         switch self {
         case .cinematic: RGB(hex: 0x07070A).color
         case .mosaicFlow: RGB(hex: 0x050505).color
+        case .neonNight: RGB(hex: 0x05030A).color
         default: .clear
         }
     }
@@ -71,6 +73,9 @@ struct HomeStyleBackdrop: View {
                 case .signature:
                     RadialGradient(colors: [style.accent(in: theme).opacity(colorScheme == .dark ? 0.42 : 0.5), .clear],
                                    center: UnitPoint(x: 0.5, y: 0.02), startRadius: 0, endRadius: 460)
+                case .neonNight:
+                    RadialGradient(colors: [style.accent(in: theme).opacity(colorScheme == .dark ? 0.28 : 0.2), .clear],
+                                   center: UnitPoint(x: 0.85, y: 0), startRadius: 0, endRadius: 420)
                 default:
                     // The other layouts draw on the theme's canvas (or the global background) alone.
                     EmptyView()
@@ -108,6 +113,8 @@ struct StyledShelfHeader: View {
             PremiumShelfHeader(style: style, shelf: shelf, index: index)
         case _ where style.isStreaming:
             StreamingShelfHeader(style: style, shelf: shelf, index: index)
+        case _ where style.isAesthetic:
+            AestheticShelfHeader(style: style, shelf: shelf, index: index)
         default:
             BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle)
         }
@@ -239,6 +246,8 @@ struct StyledShelfRow: View {
             PremiumShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isStreaming {
             StreamingShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isAesthetic {
+            AestheticShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else {
             standardRow
         }
@@ -287,6 +296,8 @@ struct StyledHomeHero: View {
             PremiumHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isStreaming {
             StreamingHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isAesthetic {
+            AestheticHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else {
             VStack(alignment: .leading, spacing: 14) {
                 hero

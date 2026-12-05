@@ -333,9 +333,14 @@ struct HomeLayoutGalleryScreen: View {
     var body: some View {
         NowPlayingPalette { palette, art in
             ScrollView {
+                NavigationLink { HomeStudioScreen() } label: { HomeStudioBanner(on: appearance.homeStudio.enabled) }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, Space.inset)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("homeLayout.studio")
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
                     ForEach(HomeStyle.allCases) { style in
-                        GalleryTile(title: style.title, summary: style.summary, selected: appearance.homeStyle == style) {
+                        GalleryTile(title: style.title, summary: style.summary, selected: !appearance.homeStudio.enabled && appearance.homeStyle == style) {
                             withAnimation(Motion.expand) { appearance.homeStyle = style }
                         } preview: {
                             HomeLayoutPreview(style: style, palette: palette, art: art)
@@ -475,5 +480,41 @@ struct LibraryLayoutPreview: View {
             .environment(\.colorScheme, layout.scheme ?? windowScheme)
             .foregroundStyle(.primary)
         }
+    }
+}
+
+/// The way into Home Studio, above the 34 layouts.
+private struct HomeStudioBanner: View {
+    let on: Bool
+    @Environment(\.appearanceTheme) private var theme
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "square.stack.3d.up.fill")
+                .font(.title2)
+                .foregroundStyle(.white)
+                .frame(width: 52, height: 52)
+                .background(theme.accentColor.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text("Home Studio").font(.headline)
+                    if on {
+                        Text("ON").font(.caption2.weight(.bold)).padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(theme.accentColor, in: Capsule()).foregroundStyle(.white)
+                    }
+                }
+                Text("Build your own Home: choose the sections, their order and the style of each.")
+                    .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+        }
+        .padding(14)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(on ? theme.accentColor : Color.primary.opacity(0.1), lineWidth: on ? 2 : 0.5)
+        }
+        .contentShape(Rectangle())
     }
 }

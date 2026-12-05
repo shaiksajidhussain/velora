@@ -101,6 +101,23 @@ public final class YTMusicRepository: Sendable {
         )
     }
 
+    /// Home's first row, signed in: the account's Liked Music, newest like first. Nil signed out or
+    /// with nothing liked. Its "See all" opens the whole Liked Music playlist.
+    public func homeLikedSongs() async throws -> HomeShelf? {
+        guard await client.isSignedIn else { return nil }
+        let songs = try await browseSongs(browseId: Self.likedMusicBrowseId).songs
+        let liked = Array(songs.distinct(by: \.videoId).prefix(Self.likedShelfLimit))
+        if liked.isEmpty { return nil }
+        return HomeShelf(
+            title: Self.likedTitle,
+            items: liked.map { ShelfItem(title: $0.title, subtitle: $0.artist, thumbnailUrl: $0.thumbnailUrl, videoId: $0.videoId, browseId: nil) },
+            moreBrowseId: Self.likedMusicBrowseId
+        )
+    }
+
+    public static let likedTitle = "Liked songs"
+    static let likedShelfLimit = 20
+
     /// The raw fetch behind the recents shelf and ``history()``: one row per track, newest first.
     /// A track played three times today is three rows in the feed; the dedupe costs the times, which
     /// is fine for "what you have been listening to".

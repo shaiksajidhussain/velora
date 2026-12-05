@@ -43,6 +43,15 @@ struct HomeLayoutPreview: View {
         Capsule().fill(Color.primary.opacity(opacity)).frame(width: width, height: height)
     }
 
+    /// A sleeve with its record peeking out above.
+    private func sleeve(_ side: CGFloat) -> some View {
+        ZStack(alignment: .top) {
+            Circle().fill(Color(white: 0.1)).frame(width: side * 0.9, height: side * 0.9)
+            art(side, side, RoundedRectangle(cornerRadius: 2)).padding(.top, side * 0.16)
+        }
+        .frame(width: side, height: side * 1.16)
+    }
+
     private func title(_ text: String, serif: Bool = false) -> some View {
         Text(text).font(.system(size: 15, weight: serif ? .semibold : .heavy, design: serif ? .serif : .default))
     }
@@ -366,6 +375,113 @@ struct HomeLayoutPreview: View {
             .clipped()
             line(w * 0.4, 6, 0.9)
             HStack(spacing: 5) { ForEach(0..<4, id: \.self) { _ in art((w - 15) / 4, (w - 15) / 4, RoundedRectangle(cornerRadius: 3)) } }
+        case .shortcutGrid:
+            HStack(spacing: 4) {
+                Capsule().fill(accent).frame(width: w * 0.16, height: 12)
+                ForEach(0..<2, id: \.self) { _ in Capsule().fill(Color.primary.opacity(0.12)).frame(width: w * 0.22, height: 12) }
+            }
+            // Eight shortcut tiles two to a row, then big squares.
+            ForEach(0..<4, id: \.self) { _ in
+                HStack(spacing: 4) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        HStack(spacing: 4) { art(w * 0.12, w * 0.12, Rectangle()); line(w * 0.2, 4, 0.8) }
+                            .frame(width: (w - 4) / 2, alignment: .leading)
+                            .background(Color.primary.opacity(0.08))
+                            .clipShape(RoundedRectangle(cornerRadius: 3))
+                    }
+                }
+            }
+            line(w * 0.4, 6, 0.9)
+            HStack(spacing: 6) { ForEach(0..<2, id: \.self) { _ in art(w * 0.44, w * 0.44, RoundedRectangle(cornerRadius: 5)) } }
+                .frame(width: w, alignment: .leading)
+        case .moodGradient:
+            ForEach(0..<2, id: \.self) { band in
+                VStack(alignment: .leading, spacing: 6) {
+                    line(w * 0.5, 8, 0.95)
+                    HStack(spacing: 6) {
+                        ForEach(0..<2, id: \.self) { _ in art(w * (band == 0 ? 0.56 : 0.4), w * (band == 0 ? 0.56 : 0.4), RoundedRectangle(cornerRadius: 9)) }
+                    }
+                }
+                .padding(8)
+                .frame(width: w + 8, alignment: .leading)
+                .background(LinearGradient(colors: [RGB(palette.accent).color.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.horizontal, -4)
+            }
+        case .storyRings:
+            HStack(spacing: 6) {
+                ForEach(0..<4, id: \.self) { _ in
+                    art(w * 0.18, w * 0.18, Circle()).padding(2)
+                        .overlay(Circle().strokeBorder(AngularGradient(colors: [accent, .pink, .orange, accent], center: .center), lineWidth: 2))
+                }
+            }
+            line(w * 0.4, 6, 0.9)
+            HStack(spacing: 6) {
+                ForEach(0..<2, id: \.self) { _ in
+                    art(w * 0.56, w * 0.84, RoundedRectangle(cornerRadius: 9))
+                        .overlay(alignment: .bottomLeading) { Capsule().fill(.white.opacity(0.9)).frame(width: w * 0.3, height: 5).padding(6) }
+                }
+            }
+            .frame(width: w, alignment: .leading)
+            .clipped()
+        case .dailyMixTiles:
+            line(w * 0.4, 7, 0.9)
+            ForEach(0..<2, id: \.self) { row in
+                HStack(spacing: 6) {
+                    ForEach(0..<2, id: \.self) { col in
+                        let n = row * 2 + col
+                        ZStack(alignment: .topLeading) {
+                            [Color.green, .orange, .indigo, .pink][n].opacity(0.85)
+                            Text("0\(n + 1)").font(.system(size: 12, weight: .black)).foregroundStyle(.white).padding(4)
+                            art(w * 0.26, w * 0.26, RoundedRectangle(cornerRadius: 3)).rotationEffect(.degrees(6))
+                                .offset(x: w * 0.19, y: w * 0.14)
+                        }
+                        .frame(width: (w - 6) / 2, height: w * 0.55)
+                        .clipShape(RoundedRectangle(cornerRadius: 7))
+                    }
+                }
+            }
+        case .magazineCover:
+            art(w, w * 1.2, RoundedRectangle(cornerRadius: 4))
+                .overlay(alignment: .topLeading) {
+                    Text("VELORA").font(.system(size: 20, weight: .black, design: .serif)).foregroundStyle(.white).padding(6)
+                }
+                .overlay(alignment: .bottomLeading) {
+                    VStack(alignment: .leading, spacing: 3) { Capsule().fill(.white).frame(width: w * 0.7, height: 8); Capsule().fill(.white.opacity(0.7)).frame(width: w * 0.4, height: 5) }
+                        .padding(8)
+                }
+            line(w * 0.5, 7, 0.9)
+        case .vinylWall:
+            let unit = (w - 12) / 3
+            HStack(alignment: .top, spacing: 6) {
+                sleeve(unit * 2 + 6)
+                VStack(spacing: 6) { sleeve(unit); sleeve(unit) }
+            }
+            HStack(spacing: 6) { ForEach(0..<3, id: \.self) { _ in sleeve(unit) } }
+        case .minimalMono:
+            line(w * 0.3, 4, 0.4)
+            art(w, w * 0.62).grayscale(1)
+            Text("midnight avenue").font(.system(size: 15, weight: .light))
+            ForEach(0..<3, id: \.self) { _ in
+                Rectangle().fill(Color.primary.opacity(0.2)).frame(height: 0.5)
+                HStack { line(w * 0.55, 6, 0.6); Spacer(minLength: 0); art(w * 0.12, w * 0.12).grayscale(1) }
+            }
+        case .neonNight:
+            HStack(spacing: 5) {
+                Circle().fill(accent).frame(width: 6, height: 6).shadow(color: accent, radius: 4)
+                Text("NOW · MIX").font(.system(size: 10, weight: .bold, design: .monospaced))
+            }
+            art(w, w * 0.62, RoundedRectangle(cornerRadius: 7))
+                .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(accent, lineWidth: 1.2))
+                .shadow(color: accent.opacity(0.6), radius: 6)
+            ForEach(0..<3, id: \.self) { row in
+                HStack(spacing: 5) {
+                    Text(String(format: "%02d", row + 2)).font(.system(size: 8, weight: .bold, design: .monospaced)).foregroundStyle(accent)
+                    art(w * 0.1, w * 0.1, RoundedRectangle(cornerRadius: 2))
+                        .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(accent.opacity(0.6), lineWidth: 0.6))
+                    line(w * 0.45, 4, 0.8)
+                }
+            }
         }
     }
 
