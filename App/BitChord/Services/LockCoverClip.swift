@@ -19,7 +19,7 @@ enum LockCoverClip {
     /// How far the zoom goes at its peak: small, so it reads as life rather than motion.
     static let zoom: CGFloat = 0.04
     /// Bumped whenever the picture changes, so the system drops what it holds under the old id.
-    static let version = "v3"
+    static let version = "v4"
     static let cacheLimit = 30
 
     static var directory: URL {
@@ -58,19 +58,17 @@ enum LockCoverClip {
         return 1 + zoom * (1 - cos(2 * .pi * phase)) / 2
     }
 
-    /// The share of the clip's width a Face ID iPhone's lock screen shows: iOS fills the screen
-    /// (about 9:19.5) with the 3:4 clip, so only the middle column is seen and the sides are cut.
-    static let visibleWidth: CGFloat = 0.46
-    /// Where the cover's centre sits, from the top: a little above the middle, between the clock
-    /// and the playback controls.
-    static let coverCentre: CGFloat = 0.45
+    /// How much wider than the clip the cover is drawn: a little, so the art fills the lock
+    /// screen's width edge to edge from the top, as Apple's own tall covers do, losing only a thin
+    /// margin (5% a side) that covers keep clear anyway.
+    static let overscan: CGFloat = 800.0 / 720.0
 
-    /// The cover's place in the clip (Core Graphics coordinates, origin at the bottom): inside the
-    /// column the lock screen shows, so it spans the screen's width and none of it is cut.
+    /// The cover's place in the clip (Core Graphics coordinates, origin at the bottom): across the
+    /// full width and against the top. iOS shows the clip's whole width, from under the status bar
+    /// down to the controls, with the clock over the art; the blur fills the rest below.
     static var coverRect: CGRect {
-        let side = (pixels.height * visibleWidth * 0.97).rounded()
-        let midY = pixels.height * (1 - coverCentre)
-        return CGRect(x: ((pixels.width - side) / 2).rounded(), y: (midY - side / 2).rounded(), width: side, height: side)
+        let side = (pixels.width * overscan).rounded()
+        return CGRect(x: ((pixels.width - side) / 2).rounded(), y: pixels.height - side, width: side, height: side)
     }
 
     // MARK: Rendering
@@ -125,6 +123,7 @@ enum LockCoverClip {
 
         let count = Int(fps) * seconds
         let coverRect = Self.coverRect
+        let fade = Self.fadeMask(height: Int(coverRect.height))
         for index in 0..<count {
             while !input.isReadyForMoreMediaData { Thread.sleep(forTimeInterval: 0.002) }
             guard let pool = adaptor.pixelBufferPool else { break }
@@ -145,7 +144,11 @@ enum LockCoverClip {
                 // Darkened, so the clock and controls read on it and the cover stands forward.
                 ctx.setFillColor(CGColor(gray: 0, alpha: 0.4))
                 ctx.fill(CGRect(origin: .zero, size: pixels))
+                // The cover's foot fades into the blur, as Apple's tall covers fade into the controls.
+                ctx.saveGState()
+                if let fade { ctx.clip(to: coverRect, mask: fade) }
                 ctx.draw(cover, in: coverRect)
+                ctx.restoreGState()
             }
             CVPixelBufferUnlockBaseAddress(buffer, [])
             if !adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(index), timescale: fps)) { break }
@@ -157,6 +160,22 @@ enum LockCoverClip {
         writer.finishWriting { done.signal() }
         done.wait()
         return writer.status == .completed
+    }
+
+    /// A one-pixel-wide mask down the cover: opaque, then easing to clear over its lowest 12%.
+    static func fadeMask(height: Int) -> CGImage? {
+        guard height > 0 else { return nil }
+        let start = Double(height) * 0.88
+        var rows = [UInt8](repeating: 255, count: height)
+        for y in 0..<height where Double(y) > start {
+            let t = (Double(y) - start) / (Double(height) - start)
+            rows[y] = UInt8((255 * (1 - t * t * (3 - 2 * t))).rounded())
+        }
+        guard let provider = CGDataProvider(data: Data(rows) as CFData) else { return nil }
+        // Row 0 is the top. A mask's white shows what is drawn through it.
+        return CGImage(width: 1, height: height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: 1,
+                       space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
+                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 
     /// Keeps the newest ``cacheLimit`` clips.

@@ -335,17 +335,17 @@ final class CurrentTrackCanvasTests: XCTestCase {
         XCTAssertEqual(LockCoverClip.scale(frame: 119, of: 120), LockCoverClip.scale(frame: 1, of: 120), accuracy: 1e-9)
     }
 
-    /// The cover sits inside the middle column the lock screen shows, whole and uncut.
-    func testTheCoverFitsTheColumnTheLockScreenShows() {
+    /// The cover fills the clip's width from the top, trimming at most 5% a side, as Apple's
+    /// own tall covers fill the lock screen; the blur takes only the space below it.
+    func testTheCoverFillsTheWidthFromTheTop() {
         let rect = LockCoverClip.coverRect
-        let column = LockCoverClip.pixels.height * LockCoverClip.visibleWidth
-        let left = (LockCoverClip.pixels.width - column) / 2
+        let size = LockCoverClip.pixels
         XCTAssertEqual(rect.width, rect.height)
-        XCTAssertGreaterThanOrEqual(rect.minX, left)
-        XCTAssertLessThanOrEqual(rect.maxX, left + column)
-        XCTAssertGreaterThan(rect.width, column * 0.9, "the cover spans nearly the screen's width")
-        XCTAssertGreaterThanOrEqual(rect.minY, 0)
-        XCTAssertLessThanOrEqual(rect.maxY, LockCoverClip.pixels.height)
+        XCTAssertEqual(rect.maxY, size.height, "against the top (Core Graphics y runs up)")
+        XCTAssertLessThanOrEqual(rect.minX, 0)
+        XCTAssertGreaterThanOrEqual(rect.maxX, size.width)
+        XCTAssertLessThanOrEqual(-rect.minX / rect.width, 0.05, "at most 5% of the cover trimmed a side")
+        XCTAssertGreaterThan(rect.minY, 0, "some blur left below for the controls")
     }
 
     /// A real render: a 3:4 video the system can take, from a letterboxed video thumbnail.
