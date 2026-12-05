@@ -291,6 +291,43 @@ final class CurrentTrackCanvasTests: XCTestCase {
         }
     }
 
+    /// A lookup that answers only after the cover clip is already out.
+    private final class SlowLookup: PlayerCanvasLookup, @unchecked Sendable {
+        let clip: CanvasArtwork?
+        let sink: Sink
+        var publishesBeforeAnswer: [[NowPlayingAnimatedArtwork]] = []
+        init(clip: CanvasArtwork?, sink: Sink) { self.clip = clip; self.sink = sink }
+        func cachedCanvas(for song: Song, spotifyFirst: Bool) async -> CanvasArtwork? { nil }
+        func lookUpCanvas(for song: Song, spotifyFirst: Bool) async -> CanvasArtwork? {
+            for _ in 0..<200 where await MainActor.run(body: { sink.clips.isEmpty }) {
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            publishesBeforeAnswer = await MainActor.run { sink.clips }
+            return clip
+        }
+    }
+
+    /// The cover's clip does not wait for the Canvas lookup: it is out while the lookup still
+    /// runs, and a square Canvas clip found afterwards joins it.
+    func testTheCoversTallClipDoesNotWaitForTheCanvasLookup() async throws {
+        try XCTSkipUnless(carriesAnAnimatedCover, "this runtime takes no animated artwork")
+        let clip = CanvasArtwork(url: "https://clips.test/square.mp4")
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("np-canvas-\(UUID().uuidString)", isDirectory: true)
+        let cache = CanvasClipCache(directory: directory)
+        let square = try XCTUnwrap(cache.store(Data([1]), for: try XCTUnwrap(URL(string: clip.url))))
+        let sink = Sink()
+        let lookup = SlowLookup(clip: clip, sink: sink)
+        let made = coverClip
+        let service = CurrentTrackCanvas(
+            lookup: lookup, cache: cache, session: RecordingURLProtocol.session(),
+            videoSize: { _ in CGSize(width: 1280, height: 1280) }, tallSkip: { nil },
+            coverClip: { _, _ in made }
+        ) { [sink] in sink.seen.append($0) }
+        await service.update(song: song, allowed: true, spotifyFirst: false, coverMotion: true)
+        XCTAssertEqual(lookup.publishesBeforeAnswer.map { $0.map(\.fileURL) }, [[made.fileURL]], "out before the lookup answered")
+        XCTAssertEqual(sink.clips.last?.map(\.fileURL), [square, made.fileURL])
+    }
+
     /// The zoom ends where it starts, so the loop has no seam.
     func testTheCoverClipLoopsWithoutASeam() {
         XCTAssertEqual(LockCoverClip.scale(frame: 0, of: 120), 1, accuracy: 1e-9)

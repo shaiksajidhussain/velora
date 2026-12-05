@@ -79,14 +79,13 @@ enum LockCoverClip {
     static func render(_ cover: CGImage, to file: URL) -> Bool {
         let square = LockScreenArtworkComposer.squared(cover) ?? cover
         guard let base = backdrop(for: square) else { return false }
-        let partial = file.appendingPathExtension("part")
-        try? FileManager.default.removeItem(at: partial)
-        let ok = encode(base: base, cover: square, to: partial)
-        guard ok, (try? FileManager.default.moveItem(at: partial, to: file)) != nil else {
-            try? FileManager.default.removeItem(at: partial)
-            return false
-        }
-        return true
+        // Its own partial file: the next track's prefetch and the track itself may render the same
+        // cover at once, and the first to finish wins.
+        let partial = file.deletingLastPathComponent().appendingPathComponent(UUID().uuidString + ".part")
+        defer { try? FileManager.default.removeItem(at: partial) }
+        guard encode(base: base, cover: square, to: partial) else { return false }
+        if (try? FileManager.default.moveItem(at: partial, to: file)) != nil { return true }
+        return FileManager.default.fileExists(atPath: file.path)
     }
 
     /// The frame behind the cover: the cover filling 3:4, blurred and darkened.
