@@ -145,6 +145,57 @@ enum LockScreenArtworkComposer {
         return ctx.makeImage()
     }
 
+    // MARK: Square
+
+    /// `cover` as a `side`-pixel square, or nil when it already is a large square (sent as it is).
+    /// Black bars (a video thumbnail's letterbox or pillarbox) are trimmed first, then the middle
+    /// square is taken, so the picture fills the frame instead of floating between bars.
+    static func squared(_ cover: CGImage, side: Int = side) -> CGImage? {
+        let content = contentRect(of: cover)
+        let full = CGRect(x: 0, y: 0, width: cover.width, height: cover.height)
+        let edge = min(content.width, content.height)
+        if content == full, cover.width == cover.height, cover.width >= 1000 { return nil }
+        guard edge >= 16 else { return nil }
+        let crop = CGRect(x: (content.midX - edge / 2).rounded(), y: (content.midY - edge / 2).rounded(), width: edge, height: edge)
+        guard let cropped = cover.cropping(to: crop),
+              let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue) else { return nil }
+        ctx.interpolationQuality = .high
+        ctx.draw(cropped, in: CGRect(x: 0, y: 0, width: side, height: side))
+        return ctx.makeImage()
+    }
+
+    /// The part of `image` inside any near-black bars along its edges, in the image's pixels (top
+    /// row first). Read from a small grey copy; the whole image when there are no bars, or when
+    /// the picture is dark all over (a dark cover isn't a letterbox).
+    static func contentRect(of image: CGImage) -> CGRect {
+        let full = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        let w = 64, h = max(8, min(64, Int((64 * Double(image.height) / Double(max(image.width, 1))).rounded())))
+        var grey = [UInt8](repeating: 0, count: w * h)
+        guard let ctx = CGContext(data: &grey, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
+                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return full }
+        ctx.interpolationQuality = .low
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        // In memory the first row is the image's top.
+        func rowDark(_ y: Int) -> Bool { (0..<w).allSatisfy { grey[y * w + $0] < 24 } }
+        func columnDark(_ x: Int) -> Bool { (0..<h).allSatisfy { grey[$0 * w + x] < 24 } }
+        var top = 0, bottom = h - 1, left = 0, right = w - 1
+        while top < bottom, rowDark(top) { top += 1 }
+        while bottom > top, rowDark(bottom) { bottom -= 1 }
+        while left < right, columnDark(left) { left += 1 }
+        while right > left, columnDark(right) { right -= 1 }
+        // Nothing but bars, or bars eating most of the frame: not a letterbox, keep the whole image.
+        guard bottom - top + 1 >= h / 3, right - left + 1 >= w / 3 else { return full }
+        if top == 0, bottom == h - 1, left == 0, right == w - 1 { return full }
+        let sx = Double(image.width) / Double(w), sy = Double(image.height) / Double(h)
+        // One sample in from each found edge: the scaled copy blurs the boundary row.
+        let inset = top > 0 || bottom < h - 1 ? 1 : 0, insetX = left > 0 || right < w - 1 ? 1 : 0
+        let x0 = Double(min(left + insetX, right)) * sx, x1 = Double(max(right + 1 - insetX, left + 1)) * sx
+        let y0 = Double(min(top + inset, bottom)) * sy, y1 = Double(max(bottom + 1 - inset, top + 1)) * sy
+        return CGRect(x: x0.rounded(), y: y0.rounded(), width: (x1 - x0).rounded(), height: (y1 - y0).rounded())
+    }
+
     // MARK: Colour
 
     struct Colours { var top: CGColor; var bottom: CGColor; var average: CGColor }

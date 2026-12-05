@@ -34,12 +34,17 @@ final class LockScreenArtwork {
                                                          lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
     }
 
-    /// The engine's look for these options; nil keeps the plain cover (Original, or Low Power Mode).
+    /// The engine's look for these options. Every look starts from a square, full-size cover: iOS
+    /// offers its full-screen lock-screen artwork only for a large square picture, and a video's
+    /// thumbnail is a 480x360 frame with black bars. Original (and every look in Low Power Mode)
+    /// gets just that squaring, and only when the cover needs it: a square cover goes as it is.
     nonisolated static func style(for options: LockScreenOptions, lowPower: Bool) -> NowPlayingArtworkStyle? {
-        guard options.composes(lowPower: lowPower) else { return nil }
+        guard options.composes(lowPower: lowPower) else {
+            return NowPlayingArtworkStyle(id: "lock.square.v1") { cover in LockScreenArtworkComposer.squared(cover) }
+        }
         let look = options.style
-        return NowPlayingArtworkStyle(id: "lock.\(look.rawValue).v1") { cover in
-            LockScreenArtworkComposer.compose(cover, style: look)
+        return NowPlayingArtworkStyle(id: "lock.\(look.rawValue).v2") { cover in
+            LockScreenArtworkComposer.compose(LockScreenArtworkComposer.squared(cover) ?? cover, style: look)
         }
     }
 

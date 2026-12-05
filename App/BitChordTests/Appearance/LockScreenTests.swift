@@ -30,8 +30,10 @@ final class LockScreenTests: XCTestCase {
         XCTAssertTrue(vinyl.composes(lowPower: false))
         XCTAssertFalse(vinyl.composes(lowPower: true), "Low Power Mode keeps the plain cover")
         XCTAssertFalse(LockScreenOptions().composes(lowPower: false), "Original renders nothing")
-        XCTAssertNil(LockScreenArtwork.style(for: vinyl, lowPower: true))
-        XCTAssertNotNil(LockScreenArtwork.style(for: vinyl, lowPower: false))
+        // Low Power Mode draws no look, only squares the cover when it needs it (iOS's full-screen artwork).
+        XCTAssertEqual(LockScreenArtwork.style(for: vinyl, lowPower: true)?.id, "lock.square.v1")
+        XCTAssertEqual(LockScreenArtwork.style(for: LockScreenOptions(), lowPower: false)?.id, "lock.square.v1")
+        XCTAssertEqual(LockScreenArtwork.style(for: vinyl, lowPower: false)?.id, "lock.vinyl.v2")
         XCTAssertTrue(vinyl.allowsAnimation(lowPower: false, reduceMotion: false))
         XCTAssertFalse(vinyl.allowsAnimation(lowPower: true, reduceMotion: false))
         XCTAssertFalse(vinyl.allowsAnimation(lowPower: false, reduceMotion: true))
@@ -40,8 +42,51 @@ final class LockScreenTests: XCTestCase {
 
     func testEachLookIdIsDistinct() {
         let ids = LockScreenStyle.allCases.compactMap { LockScreenArtwork.style(for: LockScreenOptions(style: $0), lowPower: false)?.id }
-        XCTAssertEqual(ids.count, 7)
-        XCTAssertEqual(Set(ids).count, 7)
+        XCTAssertEqual(ids.count, 8)
+        XCTAssertEqual(Set(ids).count, 8)
+    }
+
+    // MARK: Square covers for the system
+
+    /// A video thumbnail: 480x360 with black bars above and below a 16:9 frame.
+    private func letterboxed() throws -> CGImage {
+        let ctx = try XCTUnwrap(CGContext(data: nil, width: 480, height: 360, bitsPerComponent: 8, bytesPerRow: 0,
+                                          space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue))
+        ctx.setFillColor(CGColor(gray: 0, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: 480, height: 360))
+        ctx.setFillColor(CGColor(red: 0.9, green: 0.3, blue: 0.2, alpha: 1)); ctx.fill(CGRect(x: 0, y: 45, width: 480, height: 270))
+        return try XCTUnwrap(ctx.makeImage())
+    }
+
+    func testAVideoThumbnailBecomesALargeSquareWithoutItsBars() throws {
+        let thumb = try letterboxed()
+        let bars = LockScreenArtworkComposer.contentRect(of: thumb)
+        XCTAssertEqual(bars.minY, 45, accuracy: 12)
+        XCTAssertEqual(bars.height, 270, accuracy: 24)
+        let square = try XCTUnwrap(LockScreenArtworkComposer.squared(thumb))
+        XCTAssertEqual(square.width, LockScreenArtworkComposer.side)
+        XCTAssertEqual(square.height, LockScreenArtworkComposer.side)
+        let p = try pixels(square, side: 100)
+        for y in [1, 50, 98] {
+            let i = (y * 100 + 50) * 4
+            XCTAssertGreaterThan(Int(p[i]) + Int(p[i + 1]) + Int(p[i + 2]), 200, "row \(y) is picture, not bar")
+        }
+    }
+
+    func testALargeSquareCoverGoesAsItIs() throws {
+        let ctx = try XCTUnwrap(CGContext(data: nil, width: 1200, height: 1200, bitsPerComponent: 8, bytesPerRow: 0,
+                                          space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue))
+        ctx.setFillColor(CGColor(red: 0.2, green: 0.5, blue: 0.8, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: 1200, height: 1200))
+        XCTAssertNil(LockScreenArtworkComposer.squared(try XCTUnwrap(ctx.makeImage())))
+        // A small square cover is scaled up for the system.
+        XCTAssertEqual(LockScreenArtworkComposer.squared(LockScreenPreviewCover.sample)?.width, LockScreenArtworkComposer.side)
+    }
+
+    func testADarkCoverIsNotMistakenForBars() throws {
+        let ctx = try XCTUnwrap(CGContext(data: nil, width: 600, height: 600, bitsPerComponent: 8, bytesPerRow: 0,
+                                          space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue))
+        ctx.setFillColor(CGColor(gray: 0, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: 600, height: 600))
+        let dark = try XCTUnwrap(ctx.makeImage())
+        XCTAssertEqual(LockScreenArtworkComposer.contentRect(of: dark), CGRect(x: 0, y: 0, width: 600, height: 600))
     }
 
     func testTheComposerDrawsEveryLookSquareAndLeavesOriginalAlone() throws {

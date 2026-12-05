@@ -359,9 +359,11 @@ final class NowPlayingArtworkLoader {
             let composed = await Task.detached(priority: .utility) { render(image) }.value
             guard !Task.isCancelled, let self, self.styling == key else { return }
             self.styling = nil
-            guard let composed else { return }
+            // Nil keeps the plain cover: remembered under the key too, so the next publish finds
+            // it instead of rendering again.
+            guard let artwork = composed.map({ Self.artwork(from: $0) }) ?? self.artwork else { return }
             self.styled.removeAll { $0.key == key }
-            self.styled.append((key, Self.artwork(from: composed)))
+            self.styled.append((key, artwork))
             if self.styled.count > Self.styledCacheLimit { self.styled.removeFirst(self.styled.count - Self.styledCacheLimit) }
             completion()
         }

@@ -1,4 +1,3 @@
-import NaturalLanguage
 import SwiftUI
 import UIKit
 
@@ -217,8 +216,29 @@ final class LyricTextLayout {
         return layoutManager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
     }
 
-    private static func isRightToLeft(_ text: String) -> Bool {
-        guard let language = NLLanguageRecognizer.dominantLanguage(for: text) else { return false }
-        return Locale.Language(identifier: language.rawValue).characterDirection == .rightToLeft
+    /// Whether the line's own words run right to left: more letters from right-to-left scripts
+    /// (Hebrew, Arabic, Syriac, Thaana, N'Ko and their extensions) than from any other script.
+    /// A plain scan of the scalars, run for every layout: this used to ask NLLanguageRecognizer,
+    /// whose model cost a few milliseconds per line, and a line is laid out again whenever its width
+    /// changes — every frame of the player's collapse when the lyrics open, which made it stutter.
+    static func isRightToLeft(_ text: String) -> Bool {
+        var rtl = 0, ltr = 0
+        for scalar in text.unicodeScalars where scalar.properties.isAlphabetic {
+            if isRightToLeftScalar(scalar.value) { rtl += 1 } else { ltr += 1 }
+        }
+        return rtl > ltr
+    }
+
+    private static func isRightToLeftScalar(_ v: UInt32) -> Bool {
+        switch v {
+        case 0x0590...0x08FF, // Hebrew, Arabic, Syriac, Arabic Supplement, Thaana, N'Ko, Samaritan, Mandaic, Arabic Extended
+             0xFB1D...0xFDFF, // Hebrew and Arabic presentation forms A
+             0xFE70...0xFEFF, // Arabic presentation forms B
+             0x10800...0x10FFF, // historic right-to-left scripts
+             0x1E800...0x1EFFF: // Mende Kikakui, Adlam, Arabic mathematical
+            true
+        default:
+            false
+        }
     }
 }
