@@ -137,6 +137,139 @@ final class DemoReelUITests: XCTestCase {
         add(dump)
     }
 
+    /// The longer reel: every change is shown where it lands. Open Appearance, change one thing,
+    /// Done, then Home and Now Playing in the new look. Prints `REELMARK show|end <epoch>` around
+    /// each showing so the edit keeps those at full speed and hurries the navigation between.
+    func testDemoReelTour() {
+        let query = ProcessInfo.processInfo.environment["VELORA_DEMO_SONG"] ?? "Blinding Lights The Weeknd"
+        hold(3)
+        let searchTab = app.tabBars.buttons.element(boundBy: 3)
+        guard searchTab.waitForExistence(timeout: 15) else { return }
+        searchTab.tap()
+        let field = app.textFields["search.field"]
+        guard field.waitForExistence(timeout: 10) else { return }
+        field.tap()
+        field.typeText(query + "\n")
+        let song = element("songRow")
+        guard song.waitForExistence(timeout: 30) else { return }
+        song.tap()
+        guard app.staticTexts["miniPlayer.title"].waitForExistence(timeout: 20) else { return }
+        homeTab()
+        hold(2)
+
+        // The look it starts in.
+        showHome("00-start", scroll: true)
+        showPlayer("00-start")
+
+        // Experience Packs: the whole app, one tap each.
+        for pack in ["cinema", "aurora", "blush", "stage"] {
+            guard openSheet() else { continue }
+            applyPack(pack)
+            closeSheet()
+            showHome("pack-\(pack)", scroll: false)
+            showPlayer("pack-\(pack)")
+        }
+
+        // Backgrounds that take the song's colours.
+        for bg in ["artworkSilk", "artworkLiquid"] {
+            guard openSheet() else { continue }
+            openTile("background"); tapScrolling("background.\(bg)"); hold(1); back()
+            closeSheet()
+            showHome("bg-\(bg)", scroll: false)
+            showPlayer("bg-\(bg)")
+        }
+
+        // Home layouts.
+        for style in ["coverflow", "polaroidWall", "radioDial"] {
+            guard openSheet() else { continue }
+            openTile("home"); tapScrolling("homeLayout.\(style)"); hold(1); back()
+            closeSheet()
+            showHome("home-\(style)", scroll: true)
+        }
+
+        // Player layouts.
+        for style in ["vinyl", "glass", "fullBleed"] {
+            guard openSheet() else { continue }
+            openTile("player"); tapScrolling("playerLayout.\(style)"); hold(1); back()
+            closeSheet()
+            showPlayer("player-\(style)")
+        }
+
+        // Themes: a light one, then a dark one to finish.
+        for theme in ["porcelain", "midnightInk"] {
+            guard openSheet() else { continue }
+            openTile("themes"); tapScrolling("theme.\(theme)"); hold(1); back()
+            closeSheet()
+            showHome("theme-\(theme)", scroll: false)
+            showPlayer("theme-\(theme)")
+        }
+        hold(1)
+    }
+
+    // MARK: - Tour helpers
+
+    private func mark(_ what: String) { print("REELMARK \(what) \(Date().timeIntervalSince1970)") }
+
+    private func homeTab() {
+        let tab = app.tabBars.buttons.element(boundBy: 0)
+        if tab.exists { tab.tap() }
+    }
+
+    private func openSheet() -> Bool {
+        homeTab()
+        let palette = app.buttons["home.appearance"]
+        guard palette.waitForExistence(timeout: 10) else { return false }
+        palette.tap()
+        hold(1.5)
+        return true
+    }
+
+    private func closeSheet() {
+        app.navigationBars.buttons["Done"].firstMatch.tap()
+        hold(1.2)
+    }
+
+    private func applyPack(_ pack: String) {
+        let card = element("pack.\(pack)")
+        var drags = 0
+        while !onScreen(card) && drags < 12 {
+            let leftOfScreen = card.exists && card.frame.maxX < 0
+            let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: leftOfScreen ? 70 : 330, dy: 240))
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: leftOfScreen ? 150 : -150, dy: 0)))
+            hold(0.3)
+            drags += 1
+        }
+        guard onScreen(card) else { return }
+        tapCentre(card)
+        hold(1.2)
+    }
+
+    /// Home in the current look, held for the camera (and scrolled a little if asked).
+    private func showHome(_ name: String, scroll: Bool) {
+        homeTab()
+        hold(0.8)
+        mark("show")
+        hold(2.5)
+        if scroll {
+            app.swipeUp(velocity: .slow); hold(1.8)
+            app.swipeDown(velocity: .slow); hold(1.2)
+        }
+        mark("end")
+        snap("home-\(name)")
+    }
+
+    private func showPlayer(_ name: String) {
+        let mini = element("miniPlayer")
+        guard mini.waitForExistence(timeout: 5) else { return }
+        mini.tap()
+        hold(1)
+        mark("show")
+        hold(3.5)
+        mark("end")
+        snap("player-\(name)")
+        closePlayer()
+    }
+
     // MARK: - Helpers
 
     private func element(_ id: String) -> XCUIElement {

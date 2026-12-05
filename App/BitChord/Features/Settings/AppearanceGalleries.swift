@@ -201,6 +201,9 @@ struct GalleryTile<Preview: View>: View {
                 Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
                 Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(3, reservesSpace: true)
             }
+            // The whole tile chooses: the layout previews don't take touches themselves
+            // (allowsHitTesting(false)), so without this only the text under them did.
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
