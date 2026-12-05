@@ -115,8 +115,12 @@ final class SharedFetchTests: XCTestCase {
 }
 
 /// Streams in 16 KB pieces with a pause between them, so tests can act mid-fetch. Sped up, the
-/// pause is short rather than gone: like a network, it keeps producing at a finite rate, so what
-/// it delivered is what a consumer that stops could actually have been sent.
+/// pause is short rather than gone: like a network, it keeps producing at a finite rate.
+///
+/// Pieces are made on demand, one at a time, as the reader asks for the next (a network's flow
+/// control: nothing is sent past what the receiver has room for). So what it delivered is what
+/// the cache actually took in, and an overshoot past a fetch's stop measures the cache, not how
+/// late a loaded test runner let the cache cancel a producer that kept filling a buffer no one read.
 private final class SlowSource: AudioRangeDataSource, @unchecked Sendable {
     let data: Data
     private let lock = NSLock()
@@ -144,26 +148,29 @@ private final class SlowSource: AudioRangeDataSource, @unchecked Sendable {
 
     func stream(_ range: Range<Int64>) -> AsyncThrowingStream<Data, Error> {
         lock.withLock { _reads.append(range) }
-        return AsyncThrowingStream { continuation in
-            let task = Task {
-                var position = range.lowerBound
-                while position < min(range.upperBound, Int64(self.data.count)) {
-                    if Task.isCancelled { break }
-                    let delay = self.lock.withLock { self._delay }
-                    if delay > .zero { try? await Task.sleep(for: delay) }
-                    let end = min(position + 16_384, range.upperBound, Int64(self.data.count))
-                    let piece = self.data.subdata(in: Int(position)..<Int(end))
-                    self.lock.withLock {
-                        self._delivered += piece.count
-                        self._perRange[range, default: 0] += Int64(piece.count)
-                    }
-                    if case .terminated = continuation.yield(piece) { break }
-                    position = end
-                }
-                continuation.finish()
+        let end = min(range.upperBound, Int64(data.count))
+        let cursor = Cursor(range.lowerBound)
+        // Called once per piece the reader asks for, never concurrently with itself.
+        return AsyncThrowingStream { [self] in
+            guard cursor.position < end, !Task.isCancelled else { return nil }
+            let delay = lock.withLock { _delay }
+            if delay > .zero { try? await Task.sleep(for: delay) }
+            guard !Task.isCancelled else { return nil }
+            let pieceEnd = min(cursor.position + 16_384, end)
+            let piece = data.subdata(in: Int(cursor.position)..<Int(pieceEnd))
+            lock.withLock {
+                _delivered += piece.count
+                _perRange[range, default: 0] += Int64(piece.count)
             }
-            continuation.onTermination = { _ in task.cancel() }
+            cursor.position = pieceEnd
+            return piece
         }
+    }
+
+    /// One stream's read position; only its own unfolding closure touches it, one call at a time.
+    private final class Cursor: @unchecked Sendable {
+        var position: Int64
+        init(_ position: Int64) { self.position = position }
     }
 
     var maxRangeBytes: Int64 { .max }
