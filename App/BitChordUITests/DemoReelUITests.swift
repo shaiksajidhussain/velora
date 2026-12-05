@@ -206,6 +206,143 @@ final class DemoReelUITests: XCTestCase {
         hold(1)
     }
 
+    /// The layouts reel: Home layouts, then player layouts, then themes, then the music itself
+    /// (player, lyrics, queue). Animated artwork is off so every player layout shows its own shape.
+    /// Marks `pick`/`pickend` around each chosen tile and `show`/`end` around each showing.
+    func testDemoReelLayouts() {
+        app.terminate()
+        app.launchArguments += ["-animated_canvas", "NO"]
+        app.launch()
+        let query = ProcessInfo.processInfo.environment["VELORA_DEMO_SONG"] ?? "Blinding Lights The Weeknd"
+        hold(3)
+        let searchTab = app.tabBars.buttons.element(boundBy: 3)
+        guard searchTab.waitForExistence(timeout: 15) else { return }
+        searchTab.tap()
+        let field = app.textFields["search.field"]
+        guard field.waitForExistence(timeout: 10) else { return }
+        field.tap()
+        field.typeText(query + "\n")
+        let song = element("songRow")
+        guard song.waitForExistence(timeout: 30) else { return }
+        song.tap()
+        guard app.staticTexts["miniPlayer.title"].waitForExistence(timeout: 20) else { return }
+        homeTab()
+        hold(2)
+        showHome("start", scroll: false)
+
+        for style in ["coverflow", "polaroidWall", "radioDial", "nativeElegance", "cinematic"] {
+            choose(tile: "home", item: "homeLayout.\(style)")
+            showHome("home-\(style)", scroll: false)
+        }
+        for style in ["vinyl", "glass", "fullBleed", "classic", "typographyFirst", "cinematic"] {
+            choose(tile: "player", item: "playerLayout.\(style)")
+            showPlayer("player-\(style)")
+        }
+        for theme in ["porcelain", "amethyst", "ocean", "roseQuartz", "midnightInk"] {
+            choose(tile: "themes", item: "theme.\(theme)")
+            showHome("theme-\(theme)", scroll: false)
+            showPlayer("theme-\(theme)")
+        }
+
+        // The music: the player, its lyrics, its queue.
+        let mini = element("miniPlayer")
+        guard mini.waitForExistence(timeout: 5) else { return }
+        mini.tap()
+        hold(1)
+        mark("show"); hold(3); mark("end")
+        let lyrics = app.buttons["nowPlaying.lyrics"]
+        if lyrics.waitForExistence(timeout: 5) {
+            lyrics.tap(); hold(1)
+            mark("show"); hold(6); mark("end")
+            snap("music-lyrics")
+            lyrics.tap(); hold(1)
+        }
+        let queue = app.buttons["nowPlaying.queue"]
+        if queue.waitForExistence(timeout: 5) {
+            queue.tap(); hold(1)
+            mark("show"); hold(4); mark("end")
+            snap("music-queue")
+            queue.tap(); hold(1)
+        }
+        mark("show"); hold(3); mark("end")
+        closePlayer()
+    }
+
+    /// Every layout for certain: the app is relaunched with each one set (launch arguments), so no
+    /// tap can miss. Galleries first, then each Home layout on Home, each player layout in the
+    /// player, then themes, then lyrics. Marks `show`/`end` around everything worth keeping.
+    func testDemoReelRelaunch() {
+        let base = ["-appearance.theme", "carbon", "-appearance.background", "artworkSilk", "-animated_canvas", "NO", "-last_player_screen", "MAIN"]
+        let song = ProcessInfo.processInfo.environment["VELORA_DEMO_SONG"] ?? "As It Was Harry Styles"
+
+        func relaunch(_ look: [String]) {
+            app.terminate()
+            app.launchArguments = ["-uitesting"] + base + look
+            app.launch()
+            hold(2.5)
+            play(song)
+            homeTab()
+            hold(1.5)
+        }
+
+        // The galleries: every layout's live preview at once.
+        relaunch(["-appearance.homeStyle", "cinematic", "-appearance.playerStyle", "cinematic"])
+        if openSheet() {
+            openTile("home"); mark("show"); hold(3.5); mark("end"); snap("gallery-home"); back()
+            openTile("player"); mark("show"); hold(3.5); mark("end"); snap("gallery-player"); back()
+            closeSheet()
+        }
+
+        for style in ["coverflow", "polaroidWall", "radioDial", "nativeElegance", "ticketStubs", "cinematic"] {
+            relaunch(["-appearance.homeStyle", style, "-appearance.playerStyle", "cinematic"])
+            mark("show"); hold(3); mark("end"); snap("home-\(style)")
+        }
+        for style in ["vinyl", "glass", "fullBleed", "classic", "typographyFirst", "hiFiStudio", "cinematic"] {
+            relaunch(["-appearance.homeStyle", "cinematic", "-appearance.playerStyle", style])
+            showPlayer("player-\(style)")
+        }
+        for theme in ["porcelain", "amethyst", "ocean", "roseQuartz", "midnightInk"] {
+            relaunch(["-appearance.homeStyle", "coverflow", "-appearance.playerStyle", "cinematic", "-appearance.theme", theme, "-appearance.background", "themeCanvas"])
+            mark("show"); hold(2.5); mark("end"); snap("home-theme-\(theme)")
+            showPlayer("theme-\(theme)")
+        }
+
+        // The music: lyrics.
+        let mini = element("miniPlayer")
+        guard mini.waitForExistence(timeout: 5) else { return }
+        mini.tap(); hold(1.5)
+        let lyrics = app.buttons["nowPlaying.lyrics"]
+        if lyrics.waitForExistence(timeout: 5) {
+            lyrics.tap(); hold(1.5)
+            mark("show"); hold(7); mark("end")
+            snap("music-lyrics")
+        }
+    }
+
+    private func play(_ query: String) {
+        let searchTab = app.tabBars.buttons.element(boundBy: 3)
+        guard searchTab.waitForExistence(timeout: 15) else { return }
+        searchTab.tap()
+        let field = app.textFields["search.field"]
+        guard field.waitForExistence(timeout: 10) else { return }
+        field.tap()
+        field.typeText(query + "\n")
+        let row = element("songRow")
+        guard row.waitForExistence(timeout: 30) else { return }
+        row.tap()
+        _ = app.staticTexts["miniPlayer.title"].waitForExistence(timeout: 20)
+    }
+
+    /// Opens Appearance, then a gallery, and picks one choice in it (marked for the edit).
+    private func choose(tile: String, item: String) {
+        guard openSheet() else { return }
+        openTile(tile)
+        tapScrolling(item)
+        mark("pick"); hold(1.4); mark("pickend")
+        back()
+        closeSheet()
+    }
+
     // MARK: - Tour helpers
 
     private func mark(_ what: String) { print("REELMARK \(what) \(Date().timeIntervalSince1970)") }
