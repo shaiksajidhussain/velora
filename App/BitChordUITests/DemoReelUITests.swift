@@ -1,0 +1,202 @@
+import XCTest
+
+/// A scripted walk through VELORA's looks, paced for a screen recording: a song plays, the player
+/// opens, then Experience Packs, backgrounds and the Home and player layouts change one after
+/// another. Not a check: it runs only with VELORA_DEMO_REEL=1 in the test runner's environment
+/// (TEST_RUNNER_VELORA_DEMO_REEL=1 for xcodebuild), and keeps a screenshot at each beat.
+final class DemoReelUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["VELORA_DEMO_REEL"] == "1", "demo reel only on request")
+        continueAfterFailure = true
+        app = XCUIApplication()
+        app.launchArguments = ["-uitesting",
+            "-appearance.theme", "carbon", "-appearance.background", "artworkSilk", "-appearance.homeStyle", "cinematic",
+            "-appearance.playerStyle", "cinematic", "-last_player_screen", "MAIN"]
+        app.launch()
+    }
+
+    func testDemoReel() {
+        let query = ProcessInfo.processInfo.environment["VELORA_DEMO_SONG"] ?? "Blinding Lights The Weeknd"
+        hold(4)
+        snap("01-home")
+
+        // A song, so the artwork backgrounds have colours to take.
+        let searchTab = app.tabBars.buttons.element(boundBy: 3)
+        guard searchTab.waitForExistence(timeout: 15) else { return }
+        searchTab.tap()
+        let field = app.textFields["search.field"]
+        guard field.waitForExistence(timeout: 10) else { return }
+        field.tap()
+        field.typeText(query + "\n")
+        let song = element("songRow")
+        guard song.waitForExistence(timeout: 30) else { return }
+        hold(1.5)
+        snap("02-search")
+        song.tap()
+        guard app.staticTexts["miniPlayer.title"].waitForExistence(timeout: 20) else { return }
+        hold(2)
+
+        // The player, in the look it launched with.
+        element("miniPlayer").tap()
+        hold(4)
+        snap("03-player")
+        closePlayer()
+
+        // Home, then the Appearance sheet.
+        app.tabBars.buttons.element(boundBy: 0).tap()
+        hold(2.5)
+        snap("04-home-playing")
+        let palette = app.buttons["home.appearance"]
+        guard palette.waitForExistence(timeout: 10) else { return }
+        palette.tap()
+        hold(2)
+        snap("05-appearance")
+
+        // Experience Packs: each one restyles the whole app at once.
+        for (i, pack) in ["oled", "cinema", "liquid", "aurora", "blush", "nordic", "stage"].enumerated() {
+            let card = element("pack.\(pack)")
+            var drags = 0
+            while !onScreen(card) && drags < 12 {
+                // Drag the strip about one card at a time towards the card (off to the right unless
+                // it has already been passed).
+                let leftOfScreen = card.exists && card.frame.maxX < 0
+                let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: leftOfScreen ? 70 : 330, dy: 240))
+                from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: leftOfScreen ? 150 : -150, dy: 0)))
+                hold(0.4)
+                drags += 1
+            }
+            guard onScreen(card) else { continue }
+            tapCentre(card)
+            hold(1.8)
+            if i % 2 == 0 { snap("06-pack-\(pack)") }
+        }
+
+        // Backgrounds that follow the song.
+        openTile("background")
+        for bg in ["artworkSilk", "artworkLiquid", "artworkAdaptive", "silk", "liquidMetal", "artworkSilk"] {
+            tapScrolling("background.\(bg)")
+            hold(1.6)
+        }
+        snap("07-backgrounds")
+        back()
+
+        // Home layouts.
+        openTile("home")
+        for style in ["coverflow", "polaroidWall", "radioDial", "cinematic"] {
+            tapScrolling("homeLayout.\(style)")
+            hold(1.6)
+        }
+        snap("08-home-layouts")
+        back()
+
+        // Player layouts.
+        openTile("player")
+        for style in ["vinyl", "glass", "fullBleed", "typographyFirst", "cinematic"] {
+            tapScrolling("playerLayout.\(style)")
+            hold(1.6)
+        }
+        snap("09-player-layouts")
+        back()
+
+        // Themes.
+        openTile("themes")
+        for theme in ["midnightInk", "amethyst", "roseQuartz", "ocean", "carbon"] {
+            tapScrolling("theme.\(theme)")
+            hold(1.4)
+        }
+        snap("10-themes")
+        back()
+        hold(1)
+
+        // Out of the sheet: the result, on Home and in the player.
+        app.navigationBars.buttons["Done"].firstMatch.tap()
+        hold(3)
+        snap("11-home-final")
+        element("miniPlayer").tap()
+        hold(4)
+        snap("12-player-final")
+        closePlayer()
+        hold(2)
+    }
+
+    /// Opens the sheet and keeps what XCTest sees of it, to find the tiles' identifiers.
+    func testDumpAppearanceSheet() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["VELORA_DEMO_DUMP"] == "1")
+        let palette = app.buttons["home.appearance"]
+        XCTAssertTrue(palette.waitForExistence(timeout: 15))
+        palette.tap()
+        hold(2)
+        tapCentre(element("pack.oled"))
+        hold(1.5)
+        openTile("background")
+        let dump = XCTAttachment(string: app.debugDescription)
+        dump.name = "sheet-hierarchy"
+        dump.lifetime = .keepAlways
+        add(dump)
+    }
+
+    // MARK: - Helpers
+
+    private func element(_ id: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    private func hold(_ seconds: TimeInterval) { Thread.sleep(forTimeInterval: seconds) }
+
+    private func snap(_ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private func openTile(_ id: String) {
+        let tile = element("appearanceSheet.\(id)")
+        var swipes = 0
+        while !onScreen(tile) && swipes < 6 {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        guard onScreen(tile) else { return }
+        tile.tap()
+        hold(1.8)
+    }
+
+    /// Taps a gallery choice, scrolling down to it first (and back up after, for the next one).
+    private func tapScrolling(_ id: String) {
+        let item = element(id)
+        guard item.waitForExistence(timeout: 5) else { return }
+        var swipes = 0
+        while !onScreen(item) && swipes < 8 {
+            // Up or down, whichever side of the screen the choice is on.
+            if item.frame.midY < app.windows.firstMatch.frame.midY { app.swipeDown(velocity: .slow) } else { app.swipeUp(velocity: .slow) }
+            swipes += 1
+        }
+        if onScreen(item) { item.tap() }
+    }
+
+    /// Wholly inside the screen, clear of the status bar and the home indicator.
+    private func onScreen(_ e: XCUIElement) -> Bool {
+        guard e.exists else { return false }
+        let f = e.frame, screen = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 60)
+        return !f.isEmpty && screen.contains(f)
+    }
+
+    private func tapCentre(_ e: XCUIElement) {
+        let f = e.frame
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
+    }
+
+    private func back() {
+        let button = app.navigationBars.buttons.element(boundBy: 0)
+        if button.exists { button.tap() }
+        hold(1.5)
+    }
+
+    private func closePlayer() {
+        app.swipeDown(velocity: .fast)
+        hold(1.5)
+    }
+}

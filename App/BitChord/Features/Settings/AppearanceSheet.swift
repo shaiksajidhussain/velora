@@ -111,6 +111,9 @@ struct AppearanceSheet: View {
                 Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
                 Text(value).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
+            // The whole tile opens its gallery: the preview doesn't take touches itself
+            // (allowsHitTesting(false)), so without this only the text under it did.
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
