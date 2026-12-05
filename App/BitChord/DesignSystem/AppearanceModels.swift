@@ -56,13 +56,16 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 /// The ten Home layouts (Phase 4). Each renders the same Home feed with the same actions; each has
 /// its own structure: artwork sizes, hierarchy, type, section arrangement and density.
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
-    case signature, nativeElegance, cinematic, mosaicFlow,
-         editorialStudio, coverStories, compactDaily, modularBento, artistFirst, coverflow,
-         galleryWall, recordCrate, cardDeck, polaroidWall, radioDial, timeline,
-         mixtape, filmStrip, bookshelf, ticketStubs
+    // The gallery's order (stored values are the raw names, so reordering moves nothing anyone chose).
+    case coverflow, radioDial, polaroidWall, nativeElegance, cinematic, compactDaily, ticketStubs,
+         topPicks, quickPicks, mosaicFlow, editorialStudio, coverStories,
+         modularBento, artistFirst, galleryWall, recordCrate, cardDeck,
+         timeline, mixtape, filmStrip, bookshelf,
+         spotlight, chapters, typeset, glassGallery,
+         signature
 
-    /// VELORA Signature, drawn in the selected theme.
-    static let `default` = HomeStyle.signature
+    /// Coverflow: the first Home a new install sees, and the first in the gallery.
+    static let `default` = HomeStyle.coverflow
 
     var id: String { rawValue }
 
@@ -99,6 +102,12 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .filmStrip: "Film Strip"
         case .bookshelf: "Bookshelf"
         case .ticketStubs: "Ticket Stubs"
+        case .spotlight: "Spotlight"
+        case .chapters: "Chapters"
+        case .typeset: "Typeset"
+        case .glassGallery: "Glass Gallery"
+        case .topPicks: "Top Picks"
+        case .quickPicks: "Quick Picks"
         }
     }
 
@@ -124,6 +133,12 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .filmStrip: "Covers as frames on a strip of film, sprocket holes and frame numbers along the edge."
         case .bookshelf: "Spines standing on a shelf, one cover facing out; pull any title from the row."
         case .ticketStubs: "Each release on a ticket: the cover, Admit One and a numbered stub to tear."
+        case .spotlight: "One shelf at a time on a stage: switch shelves from the tabs, swipe the covers under the light."
+        case .chapters: "Home as a book: every shelf a numbered chapter, and the page settles on each as you scroll."
+        case .typeset: "Words first: titles set large like a type specimen, the cover a small plate beside them."
+        case .glassGallery: "Each shelf on a slab of glass over its own blurred covers, in two rows you slide through."
+        case .topPicks: "Tall picture cards for your top picks, then rows of square covers with the title under each."
+        case .quickPicks: "Songs four to a column you swipe through, collections in a two-row grid, a label over every heading."
         }
     }
 
@@ -149,6 +164,12 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .filmStrip: "film.stack"
         case .bookshelf: "books.vertical"
         case .ticketStubs: "ticket"
+        case .spotlight: "light.overhead.right"
+        case .chapters: "book.pages"
+        case .typeset: "textformat.alt"
+        case .glassGallery: "square.on.square.intersection.dashed"
+        case .topPicks: "rectangle.portrait.on.rectangle.portrait"
+        case .quickPicks: "list.bullet.rectangle"
         }
     }
 

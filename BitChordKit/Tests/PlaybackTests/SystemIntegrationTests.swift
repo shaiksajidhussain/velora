@@ -171,6 +171,34 @@ final class NowPlayingInfoTests: EngineTestCase {
         XCTAssertEqual(artwork.bounds.size, CGSize(width: 8, height: 6))
     }
 
+    /// A lock-screen look replaces the plain cover once composed, is rendered once per cover and
+    /// look (the cache answers a repeat), and clearing the look brings the plain cover back.
+    func testALookComposesTheCoverOnceAndClearingItRestoresThePlainOne() async throws {
+        let stub = URLProtocolStub()
+        stub.register(host: "art.example", path: "/look.png", response: .data(try Self.png(width: 8, height: 6)))
+        let url = try ToneFile.tone(3, in: directory, name: "np-look")
+        let item = PlayableItem(id: "np-look", title: "T", artist: "A", artworkURL: URL(string: "https://art.example/look.png"), source: .file(url))
+        let h = harness(queue: [item], artworkSession: stub.makeSession())
+        let renders = Counter()
+        let look = NowPlayingArtworkStyle(id: "square") { cover in
+            renders.increment()
+            let ctx = CGContext(data: nil, width: 20, height: 20, bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue)!
+            ctx.draw(cover, in: CGRect(x: 0, y: 0, width: 20, height: 20))
+            return ctx.makeImage()
+        }
+        h.engine.nowPlayingArtworkStyle = look
+        h.engine.load(item, playWhenReady: false)
+        func side() -> CGFloat? { (h.nowPlaying.info?[MPMediaItemPropertyArtwork] as? MPMediaItemArtwork)?.bounds.width }
+        await waitUntil("composed cover published") { side() == 20 }
+        XCTAssertNotNil(h.engine.nowPlayingStillImage)
+        h.engine.nowPlayingArtworkStyle = nil
+        XCTAssertEqual(side(), 8)
+        h.engine.nowPlayingArtworkStyle = look
+        XCTAssertEqual(side(), 20, "the cached composition comes back at once")
+        XCTAssertEqual(renders.value, 1)
+    }
+
     func testStoppingClearsTheLockScreen() async throws {
         let item = try tone(3, name: "np-stop")
         let h = harness(queue: [item])
@@ -444,4 +472,12 @@ final class AudioSessionEventTests: EngineTestCase {
         XCTAssertEqual(reasons, [.systemFault])
         XCTAssertEqual(h.engine.recovery.attemptCount(for: item.id), 1)
     }
+}
+
+/// A thread-safe tally for closures the engine runs off the main thread.
+private final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    var value: Int { lock.withLock { count } }
+    func increment() { lock.withLock { count += 1 } }
 }

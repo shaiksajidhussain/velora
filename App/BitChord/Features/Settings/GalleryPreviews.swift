@@ -87,7 +87,7 @@ struct HomeLayoutPreview: View {
             art(w, w * 0.56, Rectangle())
             ForEach(1..<4, id: \.self) { n in
                 HStack(spacing: 8) {
-                    Text("\(n)").font(.system(size: 13, weight: .regular, design: .serif)).foregroundStyle(accent)
+                    Text("\(n)").font(.system(size: 13, weight: .regular, design: .serif)).fontDesign(.serif).foregroundStyle(accent)
                     VStack(alignment: .leading, spacing: 3) { line(w * 0.5); line(w * 0.3, 4, 0.35) }
                 }
                 Rectangle().fill(Color.primary.opacity(0.12)).frame(height: 0.5)
@@ -275,6 +275,97 @@ struct HomeLayoutPreview: View {
         case .ticketStubs:
             title("Tonight")
             ForEach(0..<3, id: \.self) { _ in ticket(w) }
+        case .spotlight:
+            HStack(spacing: 4) {
+                Capsule().fill(accent).frame(width: w * 0.3, height: 12)
+                ForEach(0..<2, id: \.self) { _ in Capsule().fill(Color.primary.opacity(0.12)).frame(width: w * 0.26, height: 12) }
+            }
+            ZStack {
+                RadialGradient(colors: [accent.opacity(0.45), .clear], center: .top, startRadius: 2, endRadius: w * 0.6)
+                HStack(spacing: 6) {
+                    art(w * 0.2, w * 0.2, RoundedRectangle(cornerRadius: 5)).opacity(0.5)
+                    art(w * 0.56, w * 0.56, RoundedRectangle(cornerRadius: 9)).shadow(color: .black.opacity(0.3), radius: 5, y: 4)
+                    art(w * 0.2, w * 0.2, RoundedRectangle(cornerRadius: 5)).opacity(0.5)
+                }
+            }
+            .frame(width: w, height: w * 0.66)
+            line(w * 0.4, 6, 0.9).frame(maxWidth: .infinity)
+            HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in art((w - 10) / 3, (w - 10) / 3, RoundedRectangle(cornerRadius: 5)) } }
+        case .chapters:
+            HStack(alignment: .lastTextBaseline, spacing: 6) {
+                Text("01").font(.system(size: 30, weight: .thin, design: .serif)).fontDesign(.serif).foregroundStyle(accent)
+                VStack(alignment: .leading, spacing: 3) { line(w * 0.2, 3, 0.4); line(w * 0.45, 6, 0.9) }
+            }
+            art(w, w * 0.62, RoundedRectangle(cornerRadius: 9, style: .continuous))
+            line(w * 0.5, 5, 0.8)
+            Rectangle().fill(Color.primary.opacity(0.2)).frame(height: 0.75)
+            Text("02").font(.system(size: 22, weight: .thin, design: .serif)).fontDesign(.serif).foregroundStyle(accent)
+        case .typeset:
+            Text("Midnight\nAvenue").font(.system(size: 22, weight: .black, design: .serif)).fontDesign(.serif).lineSpacing(-4)
+            ForEach(0..<4, id: \.self) { row in
+                HStack(spacing: 6) {
+                    line(w * (row == 0 ? 0.62 : 0.5), row == 0 ? 8 : 6, 0.85)
+                    Spacer(minLength: 0)
+                    art(w * 0.14, w * 0.14, RoundedRectangle(cornerRadius: 3))
+                }
+                Rectangle().fill(Color.primary.opacity(0.15)).frame(height: 0.5)
+            }
+        case .glassGallery:
+            ForEach(0..<2, id: \.self) { slab in
+                VStack(alignment: .leading, spacing: 5) {
+                    line(w * 0.36, 6, 0.9).padding(.leading, 6)
+                    ForEach(0..<2, id: \.self) { _ in
+                        HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in art((w - 22) / 3.4, (w - 22) / 3.4, RoundedRectangle(cornerRadius: 5)) } }
+                            .padding(.leading, 6)
+                    }
+                }
+                .padding(.vertical, 7)
+                .frame(width: w, alignment: .leading)
+                .background(GalleryArt(art: art, palette: palette).opacity(0.55).blur(radius: 6))
+                .background(.ultraThinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .opacity(slab == 0 ? 1 : 0.85)
+            }
+        case .topPicks:
+            title("Home")
+            line(w * 0.4, 5, 0.85)
+            // Tall picture cards with a tinted foot, then a row of squares.
+            HStack(spacing: 6) {
+                ForEach(0..<2, id: \.self) { n in
+                    VStack(spacing: 0) {
+                        art(w * 0.6, w * 0.6, Rectangle())
+                        VStack(alignment: .leading, spacing: 3) { line(w * 0.3, 4, 0.9); line(w * 0.4, 4, 0.5) }
+                            .frame(width: w * 0.6, height: w * 0.22, alignment: .leading).padding(.leading, 8)
+                            .background(GalleryArt(art: art, palette: palette).blur(radius: 6).overlay(Color.black.opacity(0.25)))
+                    }
+                    .frame(width: w * 0.6)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+            }
+            .frame(width: w, alignment: .leading)
+            line(w * 0.36, 5, 0.85)
+            HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in art((w - 10) / 3, (w - 10) / 3, RoundedRectangle(cornerRadius: 4)) } }
+        case .quickPicks:
+            line(w * 0.2, 4, 0.4)
+            line(w * 0.46, 7, 0.9)
+            // Song rows four to a column, the next column peeking in.
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(0..<2, id: \.self) { _ in
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(0..<4, id: \.self) { _ in
+                            HStack(spacing: 5) {
+                                art(w * 0.13, w * 0.13, RoundedRectangle(cornerRadius: 2))
+                                VStack(alignment: .leading, spacing: 3) { line(w * 0.36, 4, 0.85); line(w * 0.24, 3, 0.4) }
+                            }
+                        }
+                    }
+                    .frame(width: w * 0.78, alignment: .leading)
+                }
+            }
+            .frame(width: w, alignment: .leading)
+            .clipped()
+            line(w * 0.4, 6, 0.9)
+            HStack(spacing: 5) { ForEach(0..<4, id: \.self) { _ in art((w - 15) / 4, (w - 15) / 4, RoundedRectangle(cornerRadius: 3)) } }
         }
     }
 
@@ -474,7 +565,7 @@ struct PlayerLayoutPreview: View {
                         .zIndex(-1)
                 case .hiFiStudio:
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("1:24").font(.system(size: 22, weight: .light, design: .monospaced)).foregroundStyle(.white)
+                        Text("1:24").font(.system(size: 22, weight: .light, design: .monospaced)).fontDesign(.monospaced).foregroundStyle(.white)
                         Rectangle().fill(.white.opacity(0.15)).frame(height: 0.5)
                         HStack {
                             ForEach(0..<4, id: \.self) { _ in

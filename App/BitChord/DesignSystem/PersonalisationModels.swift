@@ -242,12 +242,19 @@ struct CustomPack: Codable, Hashable, Sendable, Identifiable {
     var miniPlayer: String
     var artwork: String
     var glass: String
+    /// Font Studio and Lyrics Style Studio (nil in packs made before them: those leave them alone).
+    var fonts: FontOptions?
+    var lyrics: LyricsOptions?
+    /// Lock Screen Studio (nil in packs made before it: those leave the lock screen alone).
+    var lockScreen: LockScreenOptions?
 
     func sanitised() -> CustomPack {
         var p = self
         p.name = String(p.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
         if p.name.isEmpty { p.name = "My Pack" }
         p.progress = p.progress.sanitised()
+        p.fonts = p.fonts?.sanitised()
+        p.lyrics = p.lyrics?.sanitised()
         return p
     }
 

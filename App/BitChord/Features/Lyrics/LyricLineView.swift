@@ -47,6 +47,8 @@ struct LyricVoiceStyle: Equatable {
     /// word-synced line, the whole line at its start time otherwise. Nothing here is derived
     /// from the audio.
     var livingGlow: UIColor?
+    /// Lyrics Style Studio's accent highlight: the sung words are drawn in this colour (nil: white).
+    var litColor: UIColor?
 }
 
 /// The UIKit side: the three layers and the arithmetic that fills them.
@@ -277,7 +279,20 @@ final class LyricLineUIView: UIView, LyricClockListener {
     /// The dim copy: every word, lifted where the singing has lifted it.
     private func drawDim(in context: CGContext) {
         guard let layout = currentLayout else { return }
-        drawText(layout, in: context, position: positionMs, revealed: nil)
+        // A line with no word timings lights whole on this copy: the accent goes on it while sung.
+        let tint = !style.sweeps && style.feather ? style.litColor : nil
+        tinted(context, tint) { drawText(layout, in: context, position: positionMs, revealed: nil) }
+    }
+
+    /// Draws, then recolours what was drawn (keeping its alpha) when a colour is given.
+    private func tinted(_ context: CGContext, _ color: UIColor?, _ draw: () -> Void) {
+        guard let color else { draw(); return }
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        draw()
+        context.setBlendMode(.sourceIn)
+        context.setFillColor(color.cgColor)
+        context.fill(context.boundingBoxOfClipPath)
+        context.endTransparencyLayer()
     }
 
     /// The lit copy, clipped to what has been sung.
@@ -297,6 +312,10 @@ final class LyricLineUIView: UIView, LyricClockListener {
             revealed = line.revealedChars(position)
         }
         if revealed <= 0 { return }
+        tinted(context, style.feather ? style.litColor : nil) { drawLitText(layout, in: context, position: position, revealed: revealed) }
+    }
+
+    private func drawLitText(_ layout: LyricTextLayout, in context: CGContext, position: Int, revealed: Float) {
         if style.feather, revealed < Float(layout.length) {
             context.beginTransparencyLayer(auxiliaryInfo: nil)
             drawText(layout, in: context, position: position, revealed: revealed)

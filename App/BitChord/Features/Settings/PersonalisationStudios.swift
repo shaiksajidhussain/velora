@@ -745,7 +745,8 @@ extension CustomPack {
                    background: store.background.rawValue, home: store.homeStyle.rawValue, library: store.libraryAppearance.rawValue,
                    player: store.playerStyle.rawValue, progress: store.progress, controls: store.controlStyle.rawValue,
                    density: store.controlDensity.rawValue, miniPlayer: store.miniPlayerStyle.rawValue,
-                   artwork: store.artworkPresentation.rawValue, glass: store.glassIntensity.rawValue)
+                   artwork: store.artworkPresentation.rawValue, glass: store.glassIntensity.rawValue,
+                   fonts: store.fonts, lyrics: store.lyrics, lockScreen: store.lockScreen)
     }
 
     /// Sets every part. Presentation only: playback carries on untouched.
@@ -769,6 +770,9 @@ extension CustomPack {
         store.miniPlayerStyle = MiniPlayerStyle(rawValue: miniPlayer) ?? .default
         store.artworkPresentation = ArtworkPresentation(rawValue: artwork) ?? .automatic
         store.glassIntensity = GlassIntensity(rawValue: glass) ?? .standard
+        if let fonts { store.fonts = fonts.sanitised() }
+        if let lyrics { store.lyrics = lyrics.sanitised() }
+        if let lockScreen { store.lockScreen = lockScreen.sanitised() }
         store.layoutColors = false
         store.experience = nil
         store.customPackID = id
@@ -779,12 +783,17 @@ extension CustomPack {
         var current = CustomPack.capture(store, name: name)
         current.id = id
         current.customTheme = customTheme == nil ? nil : current.customTheme
+        // A pack from before the studios leaves fonts and lyrics as they are, so they don't count.
+        if fonts == nil { current.fonts = nil }
+        if lyrics == nil { current.lyrics = nil }
+        if lockScreen == nil { current.lockScreen = nil }
         return current == self
     }
 
     var summary: String {
         [ThemeID(stored: theme).title, AppBackground(stored: background).title, "Home \(HomeStyle(stored: home).title)",
-         "Player \(PlayerStyle(stored: player).title)", progress.style.title].joined(separator: " · ")
+         "Player \(PlayerStyle(stored: player).title)", progress.style.title, lyrics.map { "Lyrics \($0.layout.title)" }]
+            .compactMap { $0 }.joined(separator: " · ")
     }
 }
 

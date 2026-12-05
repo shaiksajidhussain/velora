@@ -105,11 +105,14 @@ struct ExplicitSongTitle: View {
     let song: Song
     var font: Font = AppTheme.Typeface.title
     var color: Color = .primary
+    @Environment(\.fontOptions) private var fonts
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 4) {
             Text(song.title)
-                .font(font)
+                .font(fonts.titleFont(size: 16, typeSize: typeSize, fallback: font))
+                .keepsTitleFace(fonts)
                 .foregroundStyle(color)
                 .lineLimit(1)
             if song.isExplicit == true {

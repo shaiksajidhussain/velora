@@ -41,6 +41,11 @@ final class AppearanceStore {
         static let customPack = "appearance.customPack"
         static let schedule = "appearance.themeSchedule"
         static let lowPowerOLED = "appearance.lowPowerOLED"
+        // Font Studio and Lyrics Style Studio.
+        static let fonts = "appearance.fonts"
+        static let lyrics = "appearance.lyrics"
+        // Lock Screen Studio.
+        static let lockScreen = "appearance.lockScreen"
 
         /// Settings retired in Phase 4 with the moving visuals (the visual presets, their render
         /// quality, Living Cover's drift and the background speed). Removed from storage on launch.
@@ -99,6 +104,12 @@ final class AppearanceStore {
     var schedule: ThemeSchedule { didSet { saveJSON(schedule, Key.schedule) } }
     /// Pure OLED Black while Low Power Mode is on.
     var lowPowerOLED: Bool { didSet { save(lowPowerOLED, Key.lowPowerOLED) } }
+    /// Font Studio: the interface's face and size, and the song titles'.
+    var fonts: FontOptions { didSet { saveJSON(fonts, Key.fonts) } }
+    /// Lyrics Style Studio: the lyrics layout and everything it set.
+    var lyrics: LyricsOptions { didSet { saveJSON(lyrics, Key.lyrics) } }
+    /// Lock Screen Studio: the look of the system's Now Playing cover, apart from the player's.
+    var lockScreen: LockScreenOptions { didSet { saveJSON(lockScreen, Key.lockScreen) } }
     /// Immersive player: the controls hidden until the next tap. Not saved: it ends with the player.
     var immersivePlayer = false
     /// Moves when the schedule's period changes, so the theme re-resolves (see ThemeScheduleClock).
@@ -173,6 +184,9 @@ final class AppearanceStore {
         customPackID = defaults.string(forKey: Key.customPack).flatMap(UUID.init(uuidString:))
         schedule = json(Key.schedule, ThemeSchedule())
         lowPowerOLED = flag(Key.lowPowerOLED, false)
+        fonts = json(Key.fonts, FontOptions()).sanitised()
+        lyrics = json(Key.lyrics, LyricsOptions()).sanitised()
+        lockScreen = json(Key.lockScreen, LockScreenOptions()).sanitised()
     }
 
     private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
@@ -216,6 +230,9 @@ final class AppearanceStore {
         miniPlayerStyle = .default
         schedule = ThemeSchedule()
         lowPowerOLED = false
+        resetFonts()
+        resetLyrics()
+        resetLockScreen()
         // Saved custom themes and packs are the person's work: a reset never deletes them.
         customPackID = nil
     }
@@ -242,6 +259,12 @@ final class AppearanceStore {
 
     func resetProgress() { progress = ProgressOptions() }
 
+    func resetFonts() { fonts = FontOptions() }
+
+    func resetLyrics() { lyrics = LyricsOptions() }
+
+    func resetLockScreen() { lockScreen = LockScreenOptions() }
+
     func resetControls() {
         controlStyle = .default
         controlDensity = .automatic
@@ -266,12 +289,28 @@ extension View {
             .environment(\.progressOptions, appearance.progress)
             .environment(\.playerControlStyle, appearance.controlStyle)
             .environment(\.glassIntensity, appearance.glassIntensity)
+            .environment(\.fontOptions, appearance.fonts)
+            .environment(\.lyricsOptions, appearance.lyrics)
+            .modifier(InterfaceFont(fonts: appearance.fonts))
             .environment(\.motionIntensity, appearance.motionIntensity)
             .environment(\.globalBackgroundActive, window && appearance.background.isGlobal)
             .tint(theme.accentColor)
             .environment(appearance)
             // Pure OLED Black is a dark-only background: it pins the window dark like a dark theme.
             .preferredColorScheme(pinned ? (window && appearance.background.forcesDark ? .dark : theme.colorScheme(fallback: fallback)) : nil)
+    }
+}
+
+/// Font Studio's interface face and size: a design and a width for every system font that doesn't
+/// name its own, and the text size moved against the system's Dynamic Type.
+private struct InterfaceFont: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var system
+    let fonts: FontOptions
+    func body(content: Content) -> some View {
+        content
+            .fontDesign(fonts.ui.interfaceDesign)
+            .fontWidth(fonts.ui.interfaceWidth)
+            .dynamicTypeSize(fonts.typeSize(from: system))
     }
 }
 

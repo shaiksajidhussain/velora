@@ -4,10 +4,10 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // Phase 5: 20 designed themes plus the studio slot, 10 Home and 13 player layouts.
+        // 20 designed themes plus the studio slot, 26 Home and 13 player layouts.
         XCTAssertEqual(ThemeID.builtIn.count, 20)
         XCTAssertEqual(ThemeID.allCases.count, 21)
-        XCTAssertEqual(HomeStyle.allCases.count, 20)
+        XCTAssertEqual(HomeStyle.allCases.count, 26)
         XCTAssertEqual(PlayerStyle.allCases.count, 13)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)
@@ -149,10 +149,11 @@ final class AppearanceThemeTests: XCTestCase {
 
     /// The originals stay where they were, with their defaults.
     func testOriginalsArePreserved() {
-        XCTAssertEqual(HomeStyle.default, .signature)
+        XCTAssertEqual(HomeStyle.default, .coverflow, "Coverflow opens a new install and leads the gallery")
         XCTAssertEqual(PlayerStyle.default, .cinematic)
         XCTAssertEqual(Array(ThemeID.allCases.prefix(10)), [.system, .light, .dark, .oled, .adaptive, .custom, .amethyst, .crimson, .ocean, .emerald])
-        XCTAssertEqual(Array(HomeStyle.allCases.prefix(4)), [.signature, .nativeElegance, .cinematic, .mosaicFlow])
+        XCTAssertEqual(Array(HomeStyle.allCases.prefix(4)), [.coverflow, .radioDial, .polaroidWall, .nativeElegance])
+        XCTAssertEqual(HomeStyle.allCases.last, .signature)
         XCTAssertEqual(Array(PlayerStyle.allCases.prefix(3)), [.cinematic, .classic, .vinyl])
         XCTAssertEqual(Array(LibraryAppearance.allCases.prefix(3)), [.standard, .auroraGlass, .mosaicFlow])
     }
@@ -273,7 +274,7 @@ final class AppearanceThemeTests: XCTestCase {
         ]
         let homes: [(String, HomeStyle)] = [
             ("modernLuxury", .editorialStudio), ("editorialBento", .editorialStudio), ("livingCinema", .coverStories),
-            ("spatialGlass", .coverflow), ("futureGlass", .signature), ("cinematic", .cinematic), ("nonsense", .signature),
+            ("spatialGlass", .coverflow), ("futureGlass", .coverflow), ("cinematic", .cinematic), ("nonsense", .coverflow),
         ]
         let players: [(String, PlayerStyle)] = [
             ("minimal", .essentialOLED), ("immersive", .fullBleed), ("livingCinema", .fullBleed), ("editorial", .typographyFirst),

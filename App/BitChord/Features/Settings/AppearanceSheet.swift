@@ -39,6 +39,15 @@ struct AppearanceSheet: View {
                             tile("Library", appearance.libraryAppearance.title, id: "library") {
                                 LibraryLayoutPreview(layout: appearance.libraryAppearance, palette: palette, art: art)
                             } destination: { LibraryLayoutGalleryScreen() }
+                            tile("Fonts", fontsSummary, id: "fonts") {
+                                FontTilePreview(fonts: appearance.fonts, accent: theme.accentColor, canvas: theme.canvasColor)
+                            } destination: { FontStudioScreen() }
+                            tile("Lyrics Style", appearance.lyrics.layout.title, id: "lyrics") {
+                                LyricsStylePreview(options: appearance.lyrics, compact: true)
+                            } destination: { LyricsStudioScreen() }
+                            tile("Lock Screen", appearance.lockScreen.style.title, id: "lockScreen") {
+                                LockScreenStylePreview(style: appearance.lockScreen.style, cover: LockScreenPreviewCover.current(player), compact: true)
+                            } destination: { LockScreenStudioScreen() }
                             tile("Visual Studio", "Tune everything", id: "studio") {
                                 ZStack {
                                     LinearGradient(colors: [theme.accentColor.opacity(0.55), theme.canvasColor], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -60,6 +69,12 @@ struct AppearanceSheet: View {
             }
         }
         .accessibilityIdentifier("sheet.appearance")
+    }
+
+    /// "Rounded · Editorial titles", or just the one face when both are the same.
+    private var fontsSummary: String {
+        let f = appearance.fonts
+        return f.ui == f.titles ? f.ui.title : "\(f.ui.title) · \(f.titles.title) titles"
     }
 
     private var packStrip: some View {
@@ -100,6 +115,32 @@ struct AppearanceSheet: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("appearanceSheet.\(id)")
+    }
+}
+
+/// The Fonts tile: the interface face as a large "Aa" and a song title set in the title face.
+private struct FontTilePreview: View {
+    let fonts: FontOptions
+    let accent: Color
+    let canvas: Color
+
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            LinearGradient(colors: [accent.opacity(0.35), canvas], startPoint: .topLeading, endPoint: .bottomTrailing)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Aa")
+                    .font(fonts.ui.font(size: 54, weight: .bold))
+                    .foregroundStyle(.white)
+                Text("Midnight City")
+                    .font(fonts.titles.font(size: 17 * fonts.titleScale, weight: fonts.titleWeight))
+                    .keepsTitleFace(fonts)
+                    .foregroundStyle(.white)
+                Text(fonts.ui.faceName)
+                    .font(.caption2).foregroundStyle(.white.opacity(0.6))
+            }
+            .lineLimit(1)
+            .padding(14)
+        }
     }
 }
 

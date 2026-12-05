@@ -16,7 +16,11 @@ extension AudioPlayerEngine {
             return
         }
         artwork.load(item.artworkURL) { [weak self] _ in self?.publishNowPlaying() }
-        let art = artwork.loadedURL == item.artworkURL ? artwork.artwork : nil
+        var art = artwork.loadedURL == item.artworkURL ? artwork.artwork : nil
+        if art != nil, let style = nowPlayingArtworkStyle,
+           let composed = artwork.styledArtwork(style, completion: { [weak self] in self?.publishNowPlaying() }) {
+            art = composed
+        }
         let info = NowPlayingInfoBuilder.info(.init(
             item: item,
             position: position,

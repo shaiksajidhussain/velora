@@ -120,14 +120,17 @@ struct PlayerCredits: View {
     @Environment(PlayerController.self) private var player
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
+    @Environment(\.fontOptions) private var fonts
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var titleOverflowing = false
 
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: compact ? 0 : 1) {
                 HStack(spacing: 6) {
-                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .title3.weight(.bold), enabled: !compact,
+                    PlayerMarqueeText(text: song.title, font: fonts.titleFont(size: compact ? 17 : 20, typeSize: typeSize, fallback: compact ? .headline : .title3.weight(.bold)), enabled: !compact,
                                 onOverflowChange: { titleOverflowing = $0 })
+                        .keepsTitleFace(fonts)
                         .accessibilityIdentifier("nowPlaying.title")
                     if song.isExplicit == true {
                         Image(systemName: AppSymbol.explicit)

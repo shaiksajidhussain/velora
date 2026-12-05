@@ -304,7 +304,8 @@ public enum ArtworkSize {
     public static let card = 480
     /// A page header, drawn near enough full width.
     public static let header = 720
-    /// Handed to the lock screen / Now Playing info / CarPlay (Android's notification size).
+    /// Android's notification size. (iOS's Now Playing item takes ``player``, for the full-screen
+    /// lock-screen artwork.)
     /// Generous because those surfaces draw it large and never fetch a better copy later.
     public static let lockScreen = 544
     /// The full player, and the largest rung. The widget picks its size off this ladder too, so a

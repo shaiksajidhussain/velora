@@ -271,6 +271,8 @@ final class CurrentTrackCanvas {
 
     private static func allowed(for app: AppModel?) -> Bool {
         guard let app else { return false }
+        // Lock Screen Studio: animated covers off, or held back for Low Power Mode or Reduce Motion.
+        guard LockScreenArtwork.allowsAnimation else { return false }
         return CanvasPolicy.isAllowed(
             animatedCanvas: app.settings.animatedCanvas,
             canvasOverCellular: app.settings.canvasOverCellular,

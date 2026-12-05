@@ -198,7 +198,7 @@ struct LibraryGridShelf<Leading: View>: View {
                     ForEach(Array(row.items.enumerated()), id: \.offset) { rank, item in
                         HStack(spacing: 14) {
                             Text(String(format: "%02d", rank + 1))
-                                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                                .font(.system(size: 13, weight: .semibold, design: .monospaced)).fontDesign(.monospaced)
                                 .foregroundStyle(.secondary)
                                 .frame(width: 24, alignment: .leading)
                                 .accessibilityHidden(true)

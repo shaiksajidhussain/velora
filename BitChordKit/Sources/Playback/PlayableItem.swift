@@ -91,7 +91,9 @@ public struct PlayableItem: Identifiable, Sendable {
             title: song.title,
             artist: song.artist,
             album: song.albumName,
-            artworkURL: song.artworkURL(at: ArtworkSize.lockScreen),
+            // The player's size, not the notification's: iOS offers its full-screen lock-screen
+            // artwork only for a large cover, and the open player already fetches this one.
+            artworkURL: song.artworkURL(at: ArtworkSize.player),
             duration: millis > 0 ? TimeInterval(millis) / 1_000 : nil,
             source: source,
             loudnessDb: loudnessDb,

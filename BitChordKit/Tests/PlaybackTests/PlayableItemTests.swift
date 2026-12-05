@@ -23,7 +23,7 @@ final class PlayableItemTests: XCTestCase {
         XCTAssertEqual(item.loudnessDb, -4)
         XCTAssertTrue(item.isVideoOrigin)
         XCTAssertEqual(item.song, song)
-        XCTAssertEqual(item.artworkURL, song.artworkURL(at: ArtworkSize.lockScreen), "sized for the lock screen")
+        XCTAssertEqual(item.artworkURL, song.artworkURL(at: ArtworkSize.player), "large enough for the full-screen lock screen")
         XCTAssertEqual(item.fileURL?.lastPathComponent, "x.m4a")
     }
 

@@ -56,7 +56,10 @@ private struct ScaledFont: ViewModifier {
     let weight: Font.Weight
     let design: Font.Design
     func body(content: Content) -> some View {
-        content.font(.system(size: TypeScale.scaled(size, for: typeSize), weight: weight, design: design))
+        let font = Font.system(size: TypeScale.scaled(size, for: typeSize), weight: weight, design: design == .default ? nil : design)
+        // The default design is left to Font Studio's interface face; a chosen one (the editorial
+        // serif) is set again on the text, because the interface face would otherwise replace it.
+        if design == .default { content.font(font) } else { content.font(font).fontDesign(design) }
     }
 }
 
@@ -64,7 +67,7 @@ private struct EyebrowFont: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
     var size: CGFloat
     func body(content: Content) -> some View {
-        content.font(.system(size: TypeScale.scaled(size, for: typeSize), weight: .semibold).width(.expanded))
+        content.font(.system(size: TypeScale.scaled(size, for: typeSize), weight: .semibold).width(.expanded)).fontWidth(.expanded)
     }
 }
 

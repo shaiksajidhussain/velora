@@ -35,6 +35,7 @@ enum NowPlayingSheet: Identifiable, Hashable {
         case "lyricsProvider": self = .lyricsProvider
         case "lyricsShare": self = .lyricsShare
         case "playerAppearance": self = .app(.playerAppearance)
+        case "lyricsStyle": self = .app(.lyricsStyle)
         default: return nil
         }
     }

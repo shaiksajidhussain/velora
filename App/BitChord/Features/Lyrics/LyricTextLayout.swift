@@ -15,6 +15,10 @@ struct LyricTypeface: Hashable {
     var size: CGFloat
     var lineHeight: CGFloat
     var weight: UIFont.Weight
+    /// Lyrics Style Studio's face (the system font by default).
+    var family: FontFamily = .modern
+    /// Centred rows (Lyrics Style Studio's alignment); duet voices keep their own sides.
+    var centred = false
 
     /// The lead line of a synced page (Android: 34 sp ExtraBold on 41 sp).
     static let synced = LyricTypeface(size: 34, lineHeight: 41, weight: .heavy)
@@ -35,10 +39,10 @@ struct LyricTypeface: Hashable {
         let capped: UIContentSizeCategory = category > .accessibilityMedium ? .accessibilityMedium : category
         let traits = UITraitCollection(preferredContentSizeCategory: capped)
         let factor = UIFontMetrics(forTextStyle: .title1).scaledValue(for: 1, compatibleWith: traits)
-        return LyricTypeface(size: (size * factor).rounded(), lineHeight: (lineHeight * factor).rounded(), weight: weight)
+        return LyricTypeface(size: (size * factor).rounded(), lineHeight: (lineHeight * factor).rounded(), weight: weight, family: family, centred: centred)
     }
 
-    var font: UIFont { UIFont.systemFont(ofSize: size, weight: weight) }
+    var font: UIFont { family.uiFont(size: size, weight: weight) }
 }
 
 /// A lyric line laid out at one width.
@@ -92,7 +96,7 @@ final class LyricTextLayout {
         paragraph.lineBreakMode = maxLines > 0 ? .byTruncatingTail : .byWordWrapping
         // Android's TextAlign.Start / End follow the *layout* direction, not the words'.
         let startIsLeft = !rightToLeftLayout
-        paragraph.alignment = (alignEnd != startIsLeft) ? .left : .right
+        paragraph.alignment = typeface.centred && !alignEnd ? .center : ((alignEnd != startIsLeft) ? .left : .right)
         paragraph.baseWritingDirection = rightToLeftText ? .rightToLeft : .leftToRight
         let font = typeface.font
         // Centre the glyphs in the fixed line height, the way Compose does.

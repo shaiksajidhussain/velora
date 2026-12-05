@@ -65,6 +65,8 @@ struct HomeScreen: View {
                 }
                 .padding(.bottom, 16)
             }
+            // Chapters settles on each shelf's opening; every other layout scrolls freely.
+            .scrollTargetBehavior(HomeScrollBehavior(snaps: appearance.homeStyle.snapsToShelves))
             .refreshable {
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
             }
@@ -125,7 +127,25 @@ struct HomeScreen: View {
         .accessibilityIdentifier("screen.home")
     }
 
+    @ViewBuilder
     private func shelfList(_ shelves: [HomeShelf], width: CGFloat) -> some View {
+        if appearance.homeStyle.drawsWholeFeed {
+            // Spotlight: the shelves as tabs, one on the stage at a time.
+            SpotlightHome(shelves: shelves, width: width,
+                          onOpen: { item, shelf in openItem(item, shelfTitle: shelf.title) },
+                          onMenu: openMenu,
+                          onNearEnd: {
+                              guard !feed.loadingMore, feed.continuation != nil else { return }
+                              let catalog = model.repository
+                              Task { await feed.loadMore(catalog) }
+                          })
+                .padding(.top, 4)
+        } else {
+            feedList(shelves, width: width)
+        }
+    }
+
+    private func feedList(_ shelves: [HomeShelf], width: CGFloat) -> some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             if feed.recentlyPlayedLoading {
                 RecentsSkeleton(listLayout: settings.homeRecentsViewType == .list, width: width)
@@ -147,6 +167,7 @@ struct HomeScreen: View {
                 ShelfCardsSkeleton()
             }
         }
+        .scrollTargetLayout(isEnabled: appearance.homeStyle.snapsToShelves)
         .onChange(of: feed.loadingMore) { _, busy in
             // A page that settled with the tail still on screen asks for the next one straight
             // away (HomeScreen.kt restarts its check on `loadingMore`). Only with the tail in view:

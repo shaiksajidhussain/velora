@@ -246,12 +246,12 @@ private struct TypographyFill: View {
             .padding(.top, 4)
             VStack(alignment: .leading, spacing: 8) {
                 Text(song.title)
-                    .font(.system(size: 44, weight: .bold, design: .serif))
+                    .font(.system(size: 44, weight: .bold, design: .serif)).fontDesign(.serif)
                     .foregroundStyle(.white)
                     .lineLimit(3)
                     .minimumScaleFactor(0.5)
                 Text(song.artist)
-                    .font(.system(size: 20, weight: .regular, design: .serif).italic())
+                    .font(.system(size: 20, weight: .regular, design: .serif).italic()).fontDesign(.serif)
                     .foregroundStyle(.white.opacity(0.6))
                     .lineLimit(1)
             }
@@ -297,10 +297,10 @@ private struct StudioPanel: View {
         let total = PlayerTime.format(player.duration)
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(elapsed)
-                .font(.system(size: 40, weight: .light, design: .monospaced))
+                .font(.system(size: 40, weight: .light, design: .monospaced)).fontDesign(.monospaced)
                 .foregroundStyle(.white)
             Text("/ \(total)")
-                .font(.system(size: 15, weight: .regular, design: .monospaced))
+                .font(.system(size: 15, weight: .regular, design: .monospaced)).fontDesign(.monospaced)
                 .foregroundStyle(.white.opacity(0.5))
         }
         .lineLimit(1)
@@ -324,12 +324,12 @@ private struct StudioPanel: View {
     private func cell(_ label: String, _ value: String?) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label)
-                .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                .font(.system(size: 9, weight: .semibold, design: .monospaced)).fontDesign(.monospaced)
                 .tracking(1.2)
                 .foregroundStyle(.white.opacity(0.45))
             // "—" until the decoder has reported on this item: never a guess.
             Text(value ?? "—")
-                .font(.system(size: 13, weight: .medium, design: .monospaced))
+                .font(.system(size: 13, weight: .medium, design: .monospaced)).fontDesign(.monospaced)
                 .foregroundStyle(.white.opacity(0.9))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

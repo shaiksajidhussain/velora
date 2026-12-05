@@ -62,7 +62,7 @@ struct RootTabView: View {
         .task {
             // `-redesignOpen …` (RedesignDebugLaunch): screens for the redesign's screenshots.
             switch RedesignDebugLaunch.target {
-            case "settings", "appearance", "themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio":
+            case "settings", "appearance", "themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio", "fonts", "lyrics", "lockScreen":
                 router.open(.settings)
             case "profile": router.open(.profile, in: .library)
             case "appearanceSheet": router.present(.appearance)
@@ -311,6 +311,8 @@ struct SheetDestination: View {
                 .presentationDetents([.medium])
         case .playerAppearance:
             PlayerAppearanceSheet()
+        case .lyricsStyle:
+            LyricsAppearanceSheet()
         case .appearance:
             AppearanceSheet()
                 .presentationDetents([.large])

@@ -148,6 +148,8 @@ enum AppSheet: Identifiable, Hashable {
     case lyricsOffset
     /// Player Appearance: the player's layout, preset and backdrop, from the song menu.
     case playerAppearance
+    /// Lyrics Style Studio, from the button on the lyrics.
+    case lyricsStyle
     /// The appearance galleries in one sheet (Home's palette button).
     case appearance
     case translationLanguage
@@ -166,6 +168,7 @@ enum AppSheet: Identifiable, Hashable {
         case .lyricsProvider: return "lyricsProvider"
         case .lyricsOffset: return "lyricsOffset"
         case .playerAppearance: return "playerAppearance"
+        case .lyricsStyle: return "lyricsStyle"
         case .appearance: return "appearance"
         case .translationLanguage: return "translationLanguage"
         case .profileSwitcher: return "profileSwitcher"

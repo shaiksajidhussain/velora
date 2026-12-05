@@ -61,6 +61,39 @@ private struct Hairline: View {
     }
 }
 
+/// A shelf cut into pages laid side by side: each page the section exactly as it was drawn before,
+/// the next page waiting past the right edge, settling one page at a time. Nothing moves until the
+/// finger does.
+struct SidewaysPages<Page: View>: View {
+    let items: [ShelfItem]
+    let perPage: Int
+    let pageWidth: CGFloat
+    var spacing: CGFloat = 14
+    @ViewBuilder let page: (_ start: Int, _ items: [ShelfItem]) -> Page
+
+    var body: some View {
+        let starts = Array(stride(from: 0, to: items.count, by: max(perPage, 1)))
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: spacing) {
+                ForEach(starts, id: \.self) { start in
+                    page(start, Array(items[start..<min(start + perPage, items.count)]))
+                        .frame(width: pageWidth, alignment: .topLeading)
+                        .prefetchingCovers(after: start, in: items, ahead: perPage * 2, pixels: ArtworkSize.row) { [$0.thumbnailUrl] }
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .contentMargins(.horizontal, BrowseMetrics.gutter, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned)
+        .scrollClipDisabled()
+    }
+}
+
+extension BrowseMetrics {
+    /// A sideways page's width: the same gutter-to-gutter width the section always had.
+    static func pageWidth(_ width: CGFloat) -> CGFloat { width - gutter * 2 }
+}
+
 // MARK: - Headings
 
 struct StudioShelfHeader: View {
@@ -145,14 +178,21 @@ struct StudioShelfRow: View {
     private var content: some View {
         switch style {
         case .editorialStudio:
-            if index.isMultiple(of: 2) { EditorialList(items: Array(shelf.items.prefix(5)), start: 1, onOpen: onOpen, onMenu: onMenu) } else { portraits }
+            if index.isMultiple(of: 2) {
+                SidewaysPages(items: shelf.items, perPage: 5, pageWidth: BrowseMetrics.pageWidth(width), spacing: BrowseMetrics.gutter * 2) { start, page in
+                    EditorialList(items: page, start: start + 1, inset: 0, onOpen: onOpen, onMenu: onMenu)
+                }
+            } else { portraits }
         case .coverStories:
             StoryCarousel(items: shelf.items, shelfTitle: ShelfLocalization.title(shelf.title), width: width, onOpen: onOpen, onMenu: onMenu)
         case .compactDaily:
-            CompactRows(items: Array(shelf.items.prefix(4)), onOpen: onOpen, onMenu: onMenu)
+            SidewaysPages(items: shelf.items, perPage: 4, pageWidth: BrowseMetrics.pageWidth(width), spacing: BrowseMetrics.gutter * 2) { _, page in
+                CompactRows(items: page, inset: 0, onOpen: onOpen, onMenu: onMenu)
+            }
         case .modularBento:
-            BentoBlock(items: Array(shelf.items.prefix(4)), mirrored: !index.isMultiple(of: 2), width: inner, onOpen: onOpen, onMenu: onMenu)
-                .padding(.horizontal, BrowseMetrics.gutter)
+            SidewaysPages(items: shelf.items, perPage: 4, pageWidth: BrowseMetrics.pageWidth(width), spacing: BrowseMetrics.gutter * 2) { start, page in
+                BentoBlock(items: page, mirrored: !index.isMultiple(of: 2), width: BrowseMetrics.pageWidth(width), onOpen: onOpen, onMenu: onMenu)
+            }
         case .artistFirst:
             sideways(spacing: 16) { position, item in
                 VStack(spacing: 8) {
@@ -207,6 +247,8 @@ struct StudioShelfRow: View {
 private struct EditorialList: View {
     let items: [ShelfItem]
     let start: Int
+    /// The row's side padding: the gutter on the page, nothing inside a sideways page.
+    var inset: CGFloat = BrowseMetrics.gutter
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
     @Environment(\.appearanceTheme) private var theme
@@ -228,8 +270,8 @@ private struct EditorialList: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.vertical, 10)
-                .padding(.horizontal, BrowseMetrics.gutter)
-                .overlay(alignment: .bottom) { if rank < items.count - 1 { Hairline() } }
+                .padding(.horizontal, inset)
+                .overlay(alignment: .bottom) { if rank < items.count - 1 { Hairline().padding(.horizontal, inset - BrowseMetrics.gutter) } }
                 .contentShape(Rectangle())
                 .studioCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
             }
@@ -240,6 +282,7 @@ private struct EditorialList: View {
 /// Compact Daily's list rows: 48 pt art and two lines of text, separated by hairlines.
 private struct CompactRows: View {
     let items: [ShelfItem]
+    var inset: CGFloat = BrowseMetrics.gutter
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
 
@@ -260,9 +303,9 @@ private struct CompactRows: View {
                         .accessibilityHidden(true)
                 }
                 .padding(.vertical, 6)
-                .padding(.horizontal, BrowseMetrics.gutter)
+                .padding(.horizontal, inset)
                 .overlay(alignment: .bottom) {
-                    if position < items.count - 1 { Hairline().padding(.leading, 60) }
+                    if position < items.count - 1 { Hairline().padding(.horizontal, inset - BrowseMetrics.gutter).padding(.leading, 60) }
                 }
                 .contentShape(Rectangle())
                 .studioCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
@@ -291,8 +334,8 @@ private struct StoryCarousel: View {
                 }
             }
             .scrollTargetLayout()
-            .padding(.horizontal, BrowseMetrics.gutter)
         }
+        .contentMargins(.horizontal, BrowseMetrics.gutter, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollClipDisabled()
     }
@@ -461,7 +504,9 @@ struct StudioHomeHero: View {
             .studioCard(first, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
             if items.count > 1 {
                 Hairline()
-                EditorialList(items: Array(items.dropFirst().prefix(4)), start: 1, onOpen: onOpen, onMenu: onMenu)
+                SidewaysPages(items: Array(items.dropFirst()), perPage: 4, pageWidth: BrowseMetrics.pageWidth(width), spacing: BrowseMetrics.gutter * 2) { start, page in
+                    EditorialList(items: page, start: start + 1, inset: 0, onOpen: onOpen, onMenu: onMenu)
+                }
             }
         }
     }
@@ -483,12 +528,15 @@ struct StudioHomeHero: View {
     // A 2 × 3 grid of shortcut rows (art at the edge, title beside it), then nothing else: dense.
     private var shortcuts: some View {
         let gap: CGFloat = 8
-        let column = (inner - gap) / 2
+        let pageWidth = BrowseMetrics.pageWidth(width)
+        let column = (pageWidth - gap) / 2
         return VStack(alignment: .leading, spacing: 8) {
             Text(ShelfLocalization.title(shelf.title)).font(.headline).accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, BrowseMetrics.gutter)
+            // Six shortcuts a page, the next page peeking in at the right.
+            SidewaysPages(items: items, perPage: 6, pageWidth: pageWidth, spacing: BrowseMetrics.gutter * 2) { _, page in
             LazyVGrid(columns: [GridItem(.fixed(column), spacing: gap), GridItem(.fixed(column), spacing: gap)], spacing: gap) {
-                ForEach(Array(items.prefix(6).enumerated()), id: \.offset) { _, item in
+                ForEach(Array(page.enumerated()), id: \.offset) { _, item in
                     HStack(spacing: 10) {
                         Cover(url: item.thumbnailUrl, pixels: ArtworkSize.row).frame(width: 56, height: 56)
                         Text(item.title).font(.caption.weight(.semibold)).lineLimit(2)
@@ -501,7 +549,7 @@ struct StudioHomeHero: View {
                     .studioCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
                 }
             }
-            .padding(.horizontal, BrowseMetrics.gutter)
+            }
         }
     }
 
@@ -522,11 +570,14 @@ struct StudioHomeHero: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: tokens.corner + 6, style: .continuous))
                 .studioCard(first, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
+                .padding(.horizontal, BrowseMetrics.gutter)
             if items.count > 1 {
-                BentoBlock(items: Array(items.dropFirst().prefix(4)), mirrored: false, width: inner, onOpen: onOpen, onMenu: onMenu)
+                let pageWidth = BrowseMetrics.pageWidth(width)
+                SidewaysPages(items: Array(items.dropFirst()), perPage: 4, pageWidth: pageWidth, spacing: BrowseMetrics.gutter * 2) { start, page in
+                    BentoBlock(items: page, mirrored: false, width: pageWidth, onOpen: onOpen, onMenu: onMenu)
+                }
             }
         }
-        .padding(.horizontal, BrowseMetrics.gutter)
     }
 
     // Round portraits with the credited artist under each, the first ringed in the accent.

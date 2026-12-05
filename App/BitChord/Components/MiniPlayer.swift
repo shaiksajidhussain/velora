@@ -40,6 +40,8 @@ struct MiniPlayer: View {
     /// appearance environment (tests) still works; Observation tracks the read either way.
     private var appearance: AppearanceStore { .shared }
     @Environment(\.appearanceTheme) private var appearanceTheme
+    @Environment(\.fontOptions) private var fonts
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var dragOffset: CGFloat = 0
     /// How far a pull has raised the bar (a rubber band on the finger's travel).
@@ -72,7 +74,8 @@ struct MiniPlayer: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Text(song.title)
-                        .font(AppTheme.Typeface.title)
+                        .font(fonts.titleFont(size: 16, typeSize: typeSize, fallback: AppTheme.Typeface.title))
+                        .keepsTitleFace(fonts)
                         .lineLimit(1)
                         .accessibilityIdentifier("miniPlayer.title")
                     if song.isExplicit == true {

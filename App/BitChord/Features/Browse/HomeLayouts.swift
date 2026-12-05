@@ -104,6 +104,10 @@ struct StyledShelfHeader: View {
             StudioShelfHeader(style: style, shelf: shelf, index: index)
         case _ where style.isObject:
             ObjectShelfHeader(style: style, shelf: shelf, index: index)
+        case _ where style.isPremium:
+            PremiumShelfHeader(style: style, shelf: shelf, index: index)
+        case _ where style.isStreaming:
+            StreamingShelfHeader(style: style, shelf: shelf, index: index)
         default:
             BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle)
         }
@@ -231,6 +235,10 @@ struct StyledShelfRow: View {
             StudioShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isObject {
             ObjectShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isPremium {
+            PremiumShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isStreaming {
+            StreamingShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else {
             standardRow
         }
@@ -275,6 +283,10 @@ struct StyledHomeHero: View {
             StudioHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isObject {
             ObjectHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isPremium {
+            PremiumHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isStreaming {
+            StreamingHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else {
             VStack(alignment: .leading, spacing: 14) {
                 hero

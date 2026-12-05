@@ -37,6 +37,13 @@ struct AppearanceHubScreen: View {
                 link("Player Controls", appearance.controlStyle.title, "playpause", "appearance.controls") { PlayerControlsScreen() }
                 link("Mini Player", appearance.miniPlayerStyle.title, "rectangle.bottomhalf.filled", "appearance.mini") { MiniPlayerStyleScreen() }
             }
+            Section("Type and lyrics") {
+                link("Font Studio", appearance.fonts.ui.title, "textformat", "appearance.fonts") { FontStudioScreen() }
+                link("Lyrics Style Studio", appearance.lyrics.layout.title, appearance.lyrics.layout.symbol, "appearance.lyrics") { LyricsStudioScreen() }
+            }
+            Section("Lock screen") {
+                link("Lock Screen Studio", appearance.lockScreen.style.title, appearance.lockScreen.style.symbol, "appearance.lockScreen") { LockScreenStudioScreen() }
+            }
             Section {
                 link("Experience Packs", packTitle, "square.stack.3d.up", "appearance.packs") { ExperiencePackGalleryScreen() }
                 link("Day, Night and Power", appearance.schedule.enabled ? "Scheduled" : (appearance.lowPowerOLED ? "Low Power OLED" : "Off"),
@@ -79,6 +86,8 @@ struct AppearanceHubScreen: View {
                     Button("Progress bar") { appearance.resetProgress() }
                     Button("Controls and artwork") { appearance.resetControls() }
                     Button("Mini player") { appearance.miniPlayerStyle = .default }
+                    Button("Fonts") { appearance.resetFonts() }
+                    Button("Lyrics style") { appearance.resetLyrics() }
                 } label: {
                     Label("Reset a category", systemImage: "arrow.uturn.backward")
                 }
@@ -109,6 +118,9 @@ struct AppearanceHubScreen: View {
             case "controls": PlayerControlsScreen()
             case "mini": MiniPlayerStyleScreen()
             case "schedule": ThemeScheduleScreen()
+            case "fonts": FontStudioScreen()
+            case "lyrics": LyricsStudioScreen()
+            case "lockScreen": LockScreenStudioScreen()
             default: ThemeGalleryScreen()
             }
         }
@@ -421,7 +433,7 @@ struct LibraryLayoutPreview: View {
                     if layout == .index {
                         ForEach(0..<6, id: \.self) { i in
                             HStack(spacing: 6) {
-                                Text("0\(i + 1)").font(.system(size: 8, design: .monospaced)).foregroundStyle(.secondary)
+                                Text("0\(i + 1)").font(.system(size: 8, design: .monospaced)).fontDesign(.monospaced).foregroundStyle(.secondary)
                                 GalleryArt(art: art, palette: palette).frame(width: 18, height: 18).clipShape(RoundedRectangle(cornerRadius: 3))
                                 Capsule().fill(Color.primary.opacity(0.6)).frame(width: 50, height: 5)
                             }

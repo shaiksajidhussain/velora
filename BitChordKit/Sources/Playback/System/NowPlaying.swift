@@ -259,6 +259,20 @@ enum NowPlayingInfoBuilder {
     #endif
 }
 
+/// A look for the lock-screen still: the app's Lock Screen Studio turns the decoded cover into a
+/// composed one (a cinematic crop, a record, a gradient…). `id` names the look and everything it
+/// depends on (the accent, say), so the loader renders each cover once per look and reuses it.
+/// `render` runs off the main thread and returns nil to keep the plain cover.
+public struct NowPlayingArtworkStyle: Sendable {
+    public var id: String
+    public var render: @Sendable (CGImage) -> CGImage?
+
+    public init(id: String, render: @escaping @Sendable (CGImage) -> CGImage?) {
+        self.id = id
+        self.render = render
+    }
+}
+
 /// Fetches lock-screen artwork. One request at a time: a newer item cancels the older fetch, so a
 /// skipped-through queue can't land its covers out of order.
 @MainActor
@@ -270,6 +284,14 @@ final class NowPlayingArtworkLoader {
     /// A cover that could not be fetched or decoded: settled, so it is not retried on every
     /// publish, and nothing waits on it any longer.
     private(set) var failedURL: URL?
+    /// The decoded cover, kept so a look can be composed from it without fetching again.
+    private(set) var image: CGImage?
+    /// Composed covers by "url|look", newest last: a few, so flipping looks or tracks back and
+    /// forth doesn't render again. Rendering happens only on a miss: a new track or a new look.
+    private var styled: [(key: String, artwork: MPMediaItemArtwork)] = []
+    private var styling: String?
+    private var styleTask: Task<Void, Never>?
+    static let styledCacheLimit = 6
 
     init(session: URLSession) {
         self.session = session
@@ -284,19 +306,21 @@ final class NowPlayingArtworkLoader {
         task?.cancel()
         loadedURL = url
         artwork = nil
+        image = nil
         failedURL = nil
         guard let url else { return }
         let session = self.session
         task = Task { [weak self] in
             let data = try? await session.data(from: url).0
             guard !Task.isCancelled, let self, self.loadedURL == url else { return }
-            guard let data, let artwork = Self.artwork(from: data) else {
+            guard let data, let image = Self.image(from: data) else {
                 self.failedURL = url
                 completion(nil)
                 return
             }
-            self.artwork = artwork
-            completion(artwork)
+            self.image = image
+            self.artwork = Self.artwork(from: image)
+            completion(self.artwork)
         }
     }
 
@@ -313,12 +337,56 @@ final class NowPlayingArtworkLoader {
         task = nil
         loadedURL = nil
         artwork = nil
+        image = nil
         failedURL = nil
+        styleTask?.cancel()
+        styleTask = nil
+        styling = nil
+    }
+
+    /// The loaded cover in `style`: from the cache, or nil while it renders (the plain cover stands
+    /// in meanwhile, and `completion` fires once the composed one is ready). Nil, too, when the
+    /// look keeps the plain cover.
+    func styledArtwork(_ style: NowPlayingArtworkStyle, completion: @escaping @MainActor () -> Void) -> MPMediaItemArtwork? {
+        guard let url = loadedURL, let image else { return nil }
+        let key = "\(url.absoluteString)|\(style.id)"
+        if let hit = styled.first(where: { $0.key == key }) { return hit.artwork }
+        guard styling != key else { return nil }
+        styleTask?.cancel()
+        styling = key
+        let render = style.render
+        styleTask = Task { [weak self] in
+            let composed = await Task.detached(priority: .utility) { render(image) }.value
+            guard !Task.isCancelled, let self, self.styling == key else { return }
+            self.styling = nil
+            guard let composed else { return }
+            self.styled.removeAll { $0.key == key }
+            self.styled.append((key, Self.artwork(from: composed)))
+            if self.styled.count > Self.styledCacheLimit { self.styled.removeFirst(self.styled.count - Self.styledCacheLimit) }
+            completion()
+        }
+        return nil
+    }
+
+    /// Drops every composed cover (the app changed what a look means, say a new accent with the same id).
+    func forgetStyled() {
+        styleTask?.cancel()
+        styling = nil
+        styled.removeAll()
+    }
+
+    var styledCount: Int { styled.count }
+
+    nonisolated static func image(from data: Data) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
 
     nonisolated static func artwork(from data: Data) -> MPMediaItemArtwork? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        image(from: data).map { artwork(from: $0) }
+    }
+
+    nonisolated static func artwork(from image: CGImage) -> MPMediaItemArtwork {
         let size = CGSize(width: image.width, height: image.height)
         #if canImport(UIKit)
         let platformImage = UIImage(cgImage: image)

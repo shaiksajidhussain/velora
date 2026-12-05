@@ -173,6 +173,18 @@ public final class AudioPlayerEngine {
         }
     }
 
+    /// The Lock Screen Studio's look for the still cover (``NowPlayingArtworkStyle``); nil keeps
+    /// the plain cover. Composed once per cover and look, off the main thread, and cached.
+    @ObservationIgnored public var nowPlayingArtworkStyle: NowPlayingArtworkStyle? {
+        didSet {
+            guard oldValue?.id != nowPlayingArtworkStyle?.id else { return }
+            publishNowPlaying()
+        }
+    }
+
+    /// The current item's decoded still cover, once loaded: what the Lock Screen Studio previews.
+    public var nowPlayingStillImage: CGImage? { artwork.image }
+
     @ObservationIgnored public weak var delegate: AudioPlayerEngineDelegate?
     @ObservationIgnored public weak var transitionPlanner: TransitionPlanning?
     /// Called when an item fails, to get a fresh source for it (see ``RecoveryReason``).

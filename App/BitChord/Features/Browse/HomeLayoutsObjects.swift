@@ -8,7 +8,7 @@ import SwiftUI
 //
 // - Gallery Wall: covers in matted frames of mixed sizes, each with a museum placard.
 // - Record Crate: sleeves with the disc half out, flipped through sideways.
-// - Card Deck: each shelf a deck, the top card large, the next ones stacked behind.
+// - Card Deck: each shelf a vertical deck: every card's band layered top to bottom, the front card whole.
 // - Polaroid Wall: instant photos at a slight tilt, captioned by hand.
 // - Radio Dial: a tuning scale with the cover under the needle large, then numbered presets.
 // - Timeline: every shelf a stop on a thin rail running down the page.
@@ -186,13 +186,16 @@ private struct DeckCard: View {
                 .background(LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom))
             }
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .shadow(color: .black.opacity(0.25), radius: 10, y: 6)
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 0.6))
+            .shadow(color: .black.opacity(0.3), radius: 12, x: -4, y: 6)
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
-/// Card Deck: the deck pages one card at a time; the cards beside the top one sink and turn a
-/// little with the scroll, and two card edges show under the top as the rest of the deck.
+/// Card Deck: the cards side by side, paging one at a time, dealt like a deck as they go. The card
+/// leaving to the left stays nearly where it was, sinking and dimming, and the next slides over it
+/// onto the pile; the card coming in from the right lifts off the deck with a slight turn. Every bit
+/// of it follows the finger's scroll and rests with it: nothing moves on its own.
 private struct DeckStage: View {
     let items: [ShelfItem]
     let cardWidth: CGFloat
@@ -202,8 +205,13 @@ private struct DeckStage: View {
     let id: String
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
+
+    private static let spacing: CGFloat = 14
+
     var body: some View {
+        let step = cardWidth + Self.spacing
         ZStack(alignment: .top) {
+            // The deck still to come: two card edges under the top card.
             if items.count > 1 {
                 ForEach(0..<2, id: \.self) { depth in
                     let d = CGFloat(2 - depth)
@@ -216,14 +224,19 @@ private struct DeckStage: View {
                 .accessibilityHidden(true)
             }
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 14) {
+                LazyHStack(alignment: .top, spacing: Self.spacing) {
                     ForEach(Array(items.enumerated()), id: \.offset) { position, item in
                         DeckCard(item: item, width: cardWidth, height: cardHeight, titleSize: titleSize)
                             .scrollTransition(.interactive, axis: .horizontal) { content, phase in
-                                content
-                                    .scaleEffect(1 - min(abs(phase.value), 1) * 0.08)
-                                    .offset(y: min(abs(phase.value), 1) * 16)
-                                    .rotationEffect(.degrees(phase.value * 3))
+                                let p = phase.value
+                                let leaving = min(max(-p, 0), 1)   // 0…1 as it goes off to the left
+                                let coming = min(max(p, 0), 1)     // 0…1 still to come, on the right
+                                return content
+                                    // Leaving: held back on the pile while the next card covers it.
+                                    .offset(x: leaving * step * 0.86, y: leaving * 10 + coming * 14)
+                                    .scaleEffect(1 - leaving * 0.1 - coming * 0.06, anchor: .bottom)
+                                    .rotationEffect(.degrees(coming * 4 - leaving * 2), anchor: .bottom)
+                                    .brightness(-leaving * 0.28)
                             }
                             .objectCard(item, id: id, onOpen: onOpen, onMenu: onMenu)
                             .prefetchingCovers(after: position, in: items, ahead: 2, pixels: ArtworkSize.header) { [$0.thumbnailUrl] }

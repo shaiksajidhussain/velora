@@ -207,6 +207,7 @@ struct LyricsPanelContent: View {
     @Environment(LyricsShareController.self) private var share: LyricsShareController?
     @Environment(PlayerController.self) private var player: PlayerController?
     @State private var model = LyricsPanelModel()
+    @Environment(\.lyricsOptions) private var options
 
     var body: some View {
         let picking = share?.picking ?? false
@@ -253,6 +254,7 @@ struct LyricsPanelContent: View {
             clock.onTick = { [weak panel] position in panel?.update(positionMs: position) }
             model.update(positionMs: clock.positionMs)
         }
+        .background { LyricsBackdropLayer(backdrop: options.backdrop).padding(.horizontal, -chrome.bleed) }
         // A container: without this the identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lyrics.panel")
@@ -320,6 +322,7 @@ private struct LyricsList: View {
     let onSeek: (Int) -> Void
 
     @Environment(\.lyricsPanelChrome) private var chrome
+    @Environment(\.lyricsOptions) private var options
     @State private var viewportHeight: CGFloat = 0
     /// Keyed to the track, not the lines: toggling a translation replaces every line while the
     /// reader's place in the song is unchanged, and must not snap the page back to the top.
@@ -353,7 +356,8 @@ private struct LyricsList: View {
                         row(index: index, line: line)
                             .modifier(LyricFanOut(
                                 elapsedMs: fan.elapsedMs,
-                                delta: fan.delta,
+                                // Fade and Still hand over in place: the rows travel with the page.
+                                delta: options.transition.fans ? fan.delta : 0,
                                 durationMs: fan.durationMs,
                                 delayMs: LyricHandover.delayMs(
                                     behind: LyricHandover.behind(index: index, focus: model.focusLine, delta: fan.delta),
@@ -566,8 +570,9 @@ private struct LyricsList: View {
         } else {
             let offset = model.offset(of: index)
             let active = model.isActive(index)
-            let alpha = LyricRowStyle.alpha(synced: synced, active: active, browsing: model.browsing, distance: offset)
-            let blur = LyricRowStyle.blur(synced: synced, active: active, browsing: model.browsing, distance: offset, blurEnabled: blurEnabled)
+            let alpha = options.dimmed(LyricRowStyle.alpha(synced: synced, active: active, browsing: model.browsing, distance: offset), active: active || model.browsing)
+            let blur = LyricRowStyle.blur(synced: synced, active: active, browsing: model.browsing, distance: offset,
+                                          blurEnabled: blurEnabled && options.transition.blurs)
             if line.isGap {
                 LyricGapRow(
                     line: line,
@@ -590,7 +595,8 @@ private struct LyricsList: View {
                     active: active,
                     sung: offset < 0,
                     synced: synced,
-                    alignEnd: model.isDuet && line.alignment == .end,
+                    // A duet keeps its voices on their sides; otherwise the studio's alignment.
+                    alignEnd: model.isDuet ? line.alignment == .end : options.align == .trailing,
                     duet: model.isDuet,
                     browsing: model.browsing,
                     alpha: alpha,
@@ -731,12 +737,13 @@ private struct LyricFanOut: GeometryEffect {
 /// Dips under a finger the way a button does, and scales about the edge the line is written from.
 private struct LyricRowButtonStyle: ButtonStyle {
     let active: Bool
-    let alignEnd: Bool
+    let anchor: UnitPoint
+    var transition: LyricsTransition = .smooth
     let systemReduceMotion: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(LyricRowStyle.scale(pressed: configuration.isPressed, active: active), anchor: alignEnd ? .trailing : .leading)
+            .scaleEffect(transition.scale(LyricRowStyle.scale(pressed: configuration.isPressed, active: active), pressed: configuration.isPressed, active: active), anchor: anchor)
             .animation(LyricMotion.easing(milliseconds: configuration.isPressed ? 120 : 400, reduceMotion: systemReduceMotion), value: configuration.isPressed)
             .animation(LyricMotion.easing(milliseconds: 400, reduceMotion: systemReduceMotion), value: active)
     }
@@ -787,6 +794,8 @@ private struct LyricRow: View {
     let onPick: () -> Void
     let onToggle: () -> Void
 
+    @Environment(\.lyricsOptions) private var options
+
     var body: some View {
         let room = LyricsPanelMetrics.glowRoom
         let lead = synced ? LyricTypeface.synced : LyricTypeface.plain
@@ -794,7 +803,7 @@ private struct LyricRow: View {
             if picking { onToggle() } else { onTap() }
         } label: {
             VStack(alignment: alignEnd ? .trailing : .leading, spacing: 0) {
-                voice(line, typeface: lead, room: room, glow: active && glowing && !browsing ? LyricRowStyle.glowAlpha : 0)
+                voice(line, typeface: lead, room: room, glow: active && glowing && !browsing && options.highlight == .glow ? LyricRowStyle.glowAlpha : 0)
                 if let sub, sub.text.lyricDiffers(from: line.text) {
                     voice(sub, typeface: .sub, room: 0, glow: 0, particles: particleTrigger)
                         .padding(.horizontal, room)
@@ -821,7 +830,18 @@ private struct LyricRow: View {
             .frame(maxWidth: .infinity, alignment: alignEnd ? .trailing : .leading)
             .contentShape(RoundedRectangle(cornerRadius: 10))
         }
-        .buttonStyle(LyricRowButtonStyle(active: active, alignEnd: alignEnd, systemReduceMotion: systemReduceMotion))
+        .buttonStyle(LyricRowButtonStyle(active: active, anchor: options.align == .centre && !duet ? .center : (alignEnd ? .trailing : .leading),
+                                          transition: options.transition, systemReduceMotion: systemReduceMotion))
+        // Floating Glass: the sung line rides on a pane.
+        .background {
+            if options.layout == .floatingGlass && synced {
+                Color.clear.glassSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .padding(.vertical, -4)
+                    .opacity(active ? 1 : 0)
+                    .animation(LyricMotion.easing(milliseconds: 400, reduceMotion: systemReduceMotion), value: active)
+            }
+        }
+        .padding(.bottom, options.spacing.gap)
         // The chosen lines are marked on the row itself rather than with a mark beside it: a lane
         // down the side would have to be reserved for every line whether or not anybody was picking,
         // and this panel is words from edge to edge. Everything else dims a little instead, so what
@@ -900,14 +920,17 @@ private struct ScaledLyricVoice: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.effectiveMotion) private var motion
     @Environment(\.appearanceTheme) private var theme
+    @Environment(\.lyricsOptions) private var options
 
     var body: some View {
         var scaled = style
-        scaled.typeface = style.typeface.scaled(for: UIContentSizeCategory(dynamicTypeSize))
+        let lead = style.typeface == .synced || style.typeface == .plain
+        scaled.typeface = options.applied(to: style.typeface.scaled(for: UIContentSizeCategory(dynamicTypeSize)), lead: lead)
         // Living Lyrics glows only on the line being sung, and not under Reduce Motion / Motion Off.
-        if style.feather, AppearanceStore.shared.livingLyrics, motion != .off {
+        if style.feather, options.highlight == .glow, AppearanceStore.shared.livingLyrics, motion != .off {
             scaled.livingGlow = UIColor(theme.accentColor).withAlphaComponent(0.9)
         }
+        if options.highlight == .accent { scaled.litColor = UIColor(theme.accentColor) }
         return LyricVoice(line: line, style: scaled, dimAlpha: dimAlpha, glowAlpha: glowAlpha, clock: clock,
                           particleTrigger: particleTrigger)
     }
@@ -1062,6 +1085,7 @@ private struct LyricsTranslationDiscs: View {
     let translation: LyricsTranslationController
     let hasLyrics: Bool
     let shown: Bool
+    @Environment(AppRouter.self) private var router: AppRouter?
 
     var body: some View {
         HStack {
@@ -1072,6 +1096,14 @@ private struct LyricsTranslationDiscs: View {
                 enabled: shown && hasLyrics
             ) { toggle(translation.romanizationState) { translation.toggleRomanization() } }
             Spacer()
+            // Lyrics Style Studio, over the lines it restyles.
+            if let router {
+                LyricsTranslationDisc(kind: .style, state: .idle, showing: false, enabled: shown) {
+                    Haptics.shared.play(.tap)
+                    router.present(.lyricsStyle)
+                }
+                Spacer()
+            }
             LyricsTranslationDisc(
                 kind: .translate,
                 state: translation.translationState,
@@ -1107,8 +1139,15 @@ struct LyricsTranslationDisc: View {
     enum Kind {
         case translate
         case romanize
+        case style
 
-        var symbol: String { self == .translate ? "translate" : "globe" }
+        var symbol: String {
+            switch self {
+            case .translate: "translate"
+            case .romanize: "globe"
+            case .style: "textformat"
+            }
+        }
     }
 
     let kind: Kind
@@ -1142,10 +1181,11 @@ struct LyricsTranslationDisc: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .accessibilityLabel(label)
-        .accessibilityIdentifier(kind == .translate ? "lyrics.translate" : "lyrics.romanize")
+        .accessibilityIdentifier(kind == .translate ? "lyrics.translate" : (kind == .romanize ? "lyrics.romanize" : "lyrics.style"))
     }
 
     private var label: String {
+        if kind == .style { return "Lyrics style" }
         if showing { return L10n.showOriginalLyrics }
         return kind == .translate ? L10n.translateLyrics : L10n.romanizeLyrics
     }

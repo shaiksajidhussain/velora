@@ -180,7 +180,7 @@ struct ReplayEmbossed: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: size, weight: .semibold, design: .monospaced))
+            .font(.system(size: size, weight: .semibold, design: .monospaced)).fontDesign(.monospaced)
             .tracking(1.6)
             .foregroundStyle(ReplayInk.polished)
             .shadow(color: .black.opacity(0.6), radius: 2, y: 1.2)
