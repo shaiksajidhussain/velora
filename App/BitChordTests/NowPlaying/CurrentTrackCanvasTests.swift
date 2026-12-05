@@ -298,6 +298,19 @@ final class CurrentTrackCanvasTests: XCTestCase {
         XCTAssertEqual(LockCoverClip.scale(frame: 119, of: 120), LockCoverClip.scale(frame: 1, of: 120), accuracy: 1e-9)
     }
 
+    /// The cover sits inside the middle column the lock screen shows, whole and uncut.
+    func testTheCoverFitsTheColumnTheLockScreenShows() {
+        let rect = LockCoverClip.coverRect
+        let column = LockCoverClip.pixels.height * LockCoverClip.visibleWidth
+        let left = (LockCoverClip.pixels.width - column) / 2
+        XCTAssertEqual(rect.width, rect.height)
+        XCTAssertGreaterThanOrEqual(rect.minX, left)
+        XCTAssertLessThanOrEqual(rect.maxX, left + column)
+        XCTAssertGreaterThan(rect.width, column * 0.9, "the cover spans nearly the screen's width")
+        XCTAssertGreaterThanOrEqual(rect.minY, 0)
+        XCTAssertLessThanOrEqual(rect.maxY, LockCoverClip.pixels.height)
+    }
+
     /// A real render: a 3:4 video the system can take, from a letterboxed video thumbnail.
     func testTheCoverClipRendersATallVideo() async throws {
         let ctx = try XCTUnwrap(CGContext(data: nil, width: 480, height: 360, bitsPerComponent: 8, bytesPerRow: 0,

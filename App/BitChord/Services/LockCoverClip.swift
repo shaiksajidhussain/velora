@@ -19,7 +19,7 @@ enum LockCoverClip {
     /// How far the zoom goes at its peak: small, so it reads as life rather than motion.
     static let zoom: CGFloat = 0.04
     /// Bumped whenever the picture changes, so the system drops what it holds under the old id.
-    static let version = "v2"
+    static let version = "v3"
     static let cacheLimit = 30
 
     static var directory: URL {
@@ -56,6 +56,21 @@ enum LockCoverClip {
     static func scale(frame index: Int, of count: Int) -> CGFloat {
         let phase = CGFloat(index) / CGFloat(max(count, 1))
         return 1 + zoom * (1 - cos(2 * .pi * phase)) / 2
+    }
+
+    /// The share of the clip's width a Face ID iPhone's lock screen shows: iOS fills the screen
+    /// (about 9:19.5) with the 3:4 clip, so only the middle column is seen and the sides are cut.
+    static let visibleWidth: CGFloat = 0.46
+    /// Where the cover's centre sits, from the top: a little above the middle, between the clock
+    /// and the playback controls.
+    static let coverCentre: CGFloat = 0.45
+
+    /// The cover's place in the clip (Core Graphics coordinates, origin at the bottom): inside the
+    /// column the lock screen shows, so it spans the screen's width and none of it is cut.
+    static var coverRect: CGRect {
+        let side = (pixels.height * visibleWidth * 0.97).rounded()
+        let midY = pixels.height * (1 - coverCentre)
+        return CGRect(x: ((pixels.width - side) / 2).rounded(), y: (midY - side / 2).rounded(), width: side, height: side)
     }
 
     // MARK: Rendering
@@ -110,9 +125,7 @@ enum LockCoverClip {
         writer.startSession(atSourceTime: .zero)
 
         let count = Int(fps) * seconds
-        // The cover spans the frame's width, centred: the clock sits above it and the controls below.
-        let side = pixels.width
-        let coverRect = CGRect(x: 0, y: (pixels.height - side) / 2, width: side, height: side)
+        let coverRect = Self.coverRect
         for index in 0..<count {
             while !input.isReadyForMoreMediaData { Thread.sleep(forTimeInterval: 0.002) }
             guard let pool = adaptor.pixelBufferPool else { break }
