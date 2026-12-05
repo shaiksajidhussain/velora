@@ -241,7 +241,7 @@ struct BackgroundGalleryScreen: View {
 
     var body: some View {
         ScrollView {
-            Text("The background behind every tab. All are still, so they cost nothing while you read. Artwork Adaptive changes colour with the song. Set the strength with Intensity below.")
+            Text("The background behind every tab. All are still, so they cost nothing while you read. Artwork Adaptive, Artwork Silk and Artwork Liquid change colour with the song. Set the strength with Intensity below.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, Space.inset)

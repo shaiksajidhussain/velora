@@ -14,7 +14,7 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(MiniPlayerStyle.allCases.count, 4)
         XCTAssertEqual(CustomTheme.templates.count, 8)
         XCTAssertEqual(LibraryAppearance.allCases.count, 6)
-        XCTAssertEqual(AppBackground.allCases.count, 10)
+        XCTAssertEqual(AppBackground.allCases.count, 12)
         XCTAssertEqual(ExperiencePack.allCases.count, 14)
         for id in ThemeID.allCases {
             XCTAssertEqual(AppearanceTheme.resolve(id, systemIsDark: true).id, id)
@@ -161,8 +161,9 @@ final class AppearanceThemeTests: XCTestCase {
     /// Five still backgrounds; Pure OLED Black pins the window dark and only Theme Default leaves
     /// the pages their own canvas.
     func testTheFiveStillBackgrounds() {
-        XCTAssertEqual(AppBackground.allCases, [.themeCanvas, .pureBlack, .silk, .liquidMetal, .liquid, .softBlush, .softLavender, .softMint, .softSky, .artworkAdaptive])
+        XCTAssertEqual(AppBackground.allCases, [.themeCanvas, .pureBlack, .silk, .liquidMetal, .liquid, .softBlush, .softLavender, .softMint, .softSky, .artworkAdaptive, .artworkSilk, .artworkLiquid])
         XCTAssertTrue(AppBackground.pureBlack.forcesDark)
+        XCTAssertEqual(AppBackground.allCases.filter(\.followsArtwork), [.artworkAdaptive, .artworkSilk, .artworkLiquid])
         for background in AppBackground.allCases where background != .pureBlack {
             XCTAssertFalse(background.forcesDark, "\(background)")
         }

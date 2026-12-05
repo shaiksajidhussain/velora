@@ -10,7 +10,7 @@ import Theming
 
 /// The background behind every tab. Theme Default is the theme's own canvas, and the default.
 enum AppBackground: String, CaseIterable, Identifiable, Sendable {
-    case themeCanvas, pureBlack, silk, liquidMetal, liquid, softBlush, softLavender, softMint, softSky, artworkAdaptive
+    case themeCanvas, pureBlack, silk, liquidMetal, liquid, softBlush, softLavender, softMint, softSky, artworkAdaptive, artworkSilk, artworkLiquid
 
     var id: String { rawValue }
 
@@ -37,6 +37,8 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         case .softMint: "Soft Mint"
         case .softSky: "Soft Sky"
         case .artworkAdaptive: "Artwork Adaptive"
+        case .artworkSilk: "Artwork Silk"
+        case .artworkLiquid: "Artwork Liquid"
         }
     }
 
@@ -52,6 +54,8 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         case .softMint: "A soft gradient of mint and pale aqua."
         case .softSky: "A soft gradient of pale blue and dawn pink."
         case .artworkAdaptive: "A still wash of the playing cover's colours, changing with the song."
+        case .artworkSilk: "Satin folds in the playing cover's colours, changing with the song."
+        case .artworkLiquid: "Glossy pools of the playing cover's colours, changing with the song."
         }
     }
 
@@ -64,8 +68,13 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         case .liquid: "drop.fill"
         case .softBlush, .softLavender, .softMint, .softSky: "circle.lefthalf.filled"
         case .artworkAdaptive: "photo.artframe"
+        case .artworkSilk: "wind"
+        case .artworkLiquid: "drop.fill"
         }
     }
+
+    /// Whether it takes its colours from the playing cover.
+    var followsArtwork: Bool { self == .artworkAdaptive || self == .artworkSilk || self == .artworkLiquid }
 
     /// Whether the background replaces the pages' own canvas (the pages turn clear over it).
     var isGlobal: Bool { self != .themeCanvas }
@@ -136,6 +145,20 @@ struct BackgroundCanvas: View {
                         .animation(.easeInOut(duration: 0.6), value: palette)
                 }
                 .opacity(layerOpacity)
+            case .artworkSilk, .artworkLiquid:
+                ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
+                    ZStack {
+                        if dark { RGB(palette.background).scaled(0.45).color }
+                        if background == .artworkSilk {
+                            SilkStill(colors: [RGB(palette.accent).color, RGB(palette.wash).color, RGB(palette.elevated).color], dark: dark)
+                        } else {
+                            LiquidStill(tint: RGB(palette.accent).color, dark: dark)
+                        }
+                    }
+                    // A brief cross-fade when the song (and so the palette) changes.
+                    .animation(.easeInOut(duration: 0.6), value: palette)
+                }
+                .opacity(layerOpacity)
             }
         }
         .brightness(background == .themeCanvas || background == .pureBlack ? 0 : (tuning.brightness - 1) * (dark ? 0.22 : 0.12))
@@ -158,7 +181,7 @@ struct BackgroundCanvas: View {
     /// Intensity over the canvas; light windows take the colour more gently so dark text stays legible.
     private var layerOpacity: Double {
         // Liquid runs the slider's whole range, from a faint tint to full strength.
-        let i = background == .liquid ? 0.06 + 0.94 * tuning.intensity : 0.25 + 0.75 * tuning.intensity
+        let i = background == .liquid || background == .artworkLiquid ? 0.06 + 0.94 * tuning.intensity : 0.25 + 0.75 * tuning.intensity
         return dark ? i : i * 0.55
     }
 }
