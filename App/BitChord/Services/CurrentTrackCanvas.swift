@@ -45,6 +45,9 @@ final class CurrentTrackCanvas {
     /// Why the 3:4 tall clip is not wanted here, nil when it is (an iPhone whose system lists
     /// the 3x4 key): it is only fetched when it has somewhere to go. Injectable for tests.
     private let tallSkip: @MainActor () -> String?
+    /// The tall clip made from the still cover (``LockCoverClip``) for a track with no Canvas tall
+    /// clip. Injectable so tests need not render video.
+    private let coverClip: @Sendable (URL, String?) async -> NowPlayingAnimatedArtwork?
 
     /// What the resolution belongs to: the track and the policy inputs. A change drops the clip
     /// at once, before the new lookup even starts.
@@ -60,12 +63,15 @@ final class CurrentTrackCanvas {
         var hasAlbum: Bool
         var allowed: Bool
         var spotifyFirst: Bool
+        /// Whether the still cover may become a tall moving clip (Lock Screen Studio's animated
+        /// covers, not held back by Low Power Mode or Reduce Motion). Independent of Canvas.
+        var coverMotion = false
     }
 
     /// The key for what one turn of policy and track state asks about, as the tracker reads it.
-    static func key(itemID: String? = nil, song: Song?, allowed: Bool, spotifyFirst: Bool) -> Key {
+    static func key(itemID: String? = nil, song: Song?, allowed: Bool, spotifyFirst: Bool, coverMotion: Bool = false) -> Key {
         Key(itemID: itemID, videoId: song?.videoId, hasAlbum: song?.albumName?.isEmpty == false,
-            allowed: allowed, spotifyFirst: spotifyFirst)
+            allowed: allowed, spotifyFirst: spotifyFirst, coverMotion: coverMotion)
     }
 
     private var tracker: ChangeTracker?
@@ -80,6 +86,9 @@ final class CurrentTrackCanvas {
         session: URLSession = BitChordHTTP.session,
         videoSize: @escaping @Sendable (URL) async -> CGSize? = CurrentTrackCanvas.assetSize,
         tallSkip: @escaping @MainActor () -> String? = CurrentTrackCanvas.systemTallSkip,
+        coverClip: @escaping @Sendable (URL, String?) async -> NowPlayingAnimatedArtwork? = { url, item in
+            await LockCoverClip.clip(for: url, session: BitChordHTTP.session, itemID: item)
+        },
         publish: @escaping @MainActor ([NowPlayingAnimatedArtwork]) -> Void
     ) {
         self.lookup = lookup
@@ -87,6 +96,7 @@ final class CurrentTrackCanvas {
         self.session = session
         self.videoSize = videoSize
         self.tallSkip = tallSkip
+        self.coverClip = coverClip
         self.publish = publish
     }
 
@@ -107,7 +117,8 @@ final class CurrentTrackCanvas {
             Self.key(itemID: app?.player.engine.currentItem?.id,
                      song: app?.player.currentSong,
                      allowed: Self.allowed(for: app),
-                     spotifyFirst: app?.settings.prioritizeSpotifyCanvas ?? false)
+                     spotifyFirst: app?.settings.prioritizeSpotifyCanvas ?? false,
+                     coverMotion: app != nil && LockScreenArtwork.allowsAnimation)
         }) { [weak self, weak app] key in
             guard let self, let app else { return }
             // Re-keyed here, in the same turn as the change, not in the task below: a resolve
@@ -144,7 +155,8 @@ final class CurrentTrackCanvas {
         let song = app.player.currentSong
         let allowed = Self.allowed(for: app)
         await update(itemID: app.player.engine.currentItem?.id, song: song, allowed: allowed,
-                     spotifyFirst: app.settings.prioritizeSpotifyCanvas)
+                     spotifyFirst: app.settings.prioritizeSpotifyCanvas,
+                     coverMotion: LockScreenArtwork.allowsAnimation)
     }
 
     /// Makes `key` the wanted one; on a change, drops the in-flight resolve and the last clip.
@@ -159,32 +171,44 @@ final class CurrentTrackCanvas {
     }
 
     /// What one turn of policy and track state resolves to. Test entry point.
-    func update(itemID: String? = nil, song: Song?, allowed: Bool, spotifyFirst: Bool) async {
-        let key = Self.key(itemID: itemID, song: song, allowed: allowed, spotifyFirst: spotifyFirst)
+    func update(itemID: String? = nil, song: Song?, allowed: Bool, spotifyFirst: Bool, coverMotion: Bool = false) async {
+        let key = Self.key(itemID: itemID, song: song, allowed: allowed, spotifyFirst: spotifyFirst, coverMotion: coverMotion)
         rekey(key)
-        // Nothing without canvas: the switch off, Wi-Fi-only on a metered network, or a local
-        // file (the same rule the player screen's canvas follows). Nothing at all is reached,
-        // let alone downloaded.
         guard let song else { diagnostic.decision = "no song"; return }
-        guard allowed else { diagnostic.decision = "skipped: canvas off or Wi-Fi-only on a metered network"; return }
-        guard song.localUri == nil else { diagnostic.decision = "skipped: a local file"; return }
         // Nor below iOS 26, where the system takes no animated artwork at all: resolving here
         // would only spend downloads the dictionary has nowhere to put.
         guard #available(iOS 26.0, *) else { diagnostic.decision = "skipped: iOS below 26"; return }
-        diagnostic.decision = "looking up a clip"
+        // No Canvas lookup without canvas: the switch off, Wi-Fi-only on a metered network, or a
+        // local file (the same rule the player screen's canvas follows). Nothing at all is
+        // reached, let alone downloaded. The cover's own tall clip may still follow.
+        let canvas: String? = !allowed ? "skipped: canvas off or Wi-Fi-only on a metered network"
+            : song.localUri != nil ? "skipped: a local file" : nil
+        guard canvas == nil || coverMotion else { diagnostic.decision = canvas ?? ""; return }
+        diagnostic.decision = canvas == nil ? "looking up a clip" : "making a cover clip"
         let tag = key
         let loader = Task { [weak self] in
             guard let self else { return }
-            await self.resolve(song, spotifyFirst: spotifyFirst, for: tag)
+            await self.resolve(song, spotifyFirst: spotifyFirst, canvasSkip: canvas, for: tag)
         }
         self.loader = loader
         await loader.value
     }
 
-    private func resolve(_ song: Song, spotifyFirst: Bool, for tag: Key) async {
+    private func resolve(_ song: Song, spotifyFirst: Bool, canvasSkip: String?, for tag: Key) async {
+        guard canvasSkip == nil else {
+            let (_, note) = await coverTall(song, alongside: nil, for: tag)
+            guard stillWanted(tag) else { return }
+            diagnostic.decision = "\(canvasSkip ?? "") · 3x4: \(note)"
+            return
+        }
         let canvas = await lookup.lookUpCanvas(for: song, spotifyFirst: spotifyFirst)
         guard stillWanted(tag) else { return }
-        guard let canvas else { diagnostic.decision = "no clip for this track"; return }
+        guard let canvas else {
+            let (_, note) = await coverTall(song, alongside: nil, for: tag)
+            guard stillWanted(tag) else { return }
+            diagnostic.decision = "no clip for this track · 3x4: \(note)"
+            return
+        }
         let (main, mainNote) = await localClip(canvas, song: song, for: tag)
         guard stillWanted(tag) else { return }
         // The builder puts each clip under the key its own shape selects; a shape it can't
@@ -198,6 +222,7 @@ final class CurrentTrackCanvas {
         // The 3:4 rendition beside it, for the iPhone's full-screen lock screen, under the same
         // switch and Wi-Fi rule the gate above already applied.
         var tallNote = "no tall clip"
+        var tallLanded = false
         if let skip = tallSkip() {
             tallNote = skip
         } else if let tallUrl = canvas.tallUrl {
@@ -207,10 +232,32 @@ final class CurrentTrackCanvas {
             if let tall {
                 publish([main, tall].compactMap { $0 })
                 published = true
+                tallLanded = true
             }
+        }
+        // No Canvas tall clip landed (none offered, or it failed): the cover's own takes its place.
+        if !tallLanded, tallSkip() == nil, tag.coverMotion {
+            let (cover, note) = await coverTall(song, alongside: main, for: tag)
+            guard stillWanted(tag) else { return }
+            tallNote = "\(tallNote), \(note)"
+            if cover != nil { published = true }
         }
         diagnostic.decision = "clip \(mainNote) · 3x4: \(tallNote)"
             + (published ? " · handed to the engine" : ": skipped")
+    }
+
+    /// The tall clip made from the still cover, published beside `main` (the Canvas square clip,
+    /// if any). Only on a phone that offers the 3x4 key and while cover motion is allowed.
+    private func coverTall(
+        _ song: Song, alongside main: NowPlayingAnimatedArtwork?, for tag: Key
+    ) async -> (NowPlayingAnimatedArtwork?, String) {
+        guard tag.coverMotion else { return (nil, "cover motion off") }
+        if let skip = tallSkip() { return (nil, skip) }
+        guard let cover = song.artworkURL(at: ArtworkSize.player) else { return (nil, "no cover") }
+        guard let clip = await coverClip(cover, tag.itemID) else { return (nil, "cover clip failed") }
+        guard stillWanted(tag) else { return (nil, "stale") }
+        publish([main, clip].compactMap { $0 })
+        return (clip, "cover clip handed to the engine")
     }
 
     /// One clip as a local file with its real pixel size, or nil and the step that failed.
