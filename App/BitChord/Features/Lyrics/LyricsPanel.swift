@@ -90,7 +90,7 @@ struct LyricsPanel: View {
     private var runnable: Bool {
         // Paused while the player is dragged or sliding: the per-frame lyric redraw shared the
         // main thread with the drag and made it stutter. It catches up when the player lands.
-        chrome.active && scenePhase == .active && (app?.isInForeground ?? true) && !(router?.nowPlaying.isMoving ?? false)
+        chrome.active && !chrome.settling && scenePhase == .active && (app?.isInForeground ?? true) && !(router?.nowPlaying.isMoving ?? false)
     }
 
     /// Everything the translation is keyed on (Android: `remember(trackId, translationLanguage,

@@ -13,6 +13,8 @@ import SwiftUI
 /// the controls don't move.
 struct PlayerLyricStrip: View {
     let session: LyricsSession
+    /// The lyrics pane is closing over it: the sweep waits for the move to land.
+    var paused = false
     var onOpen: () -> Void
 
     @Environment(PlayerController.self) private var player
@@ -42,7 +44,7 @@ struct PlayerLyricStrip: View {
         let lines = session.lines ?? []
         if !lines.isEmpty {
             if PlayerLyricLine.isSynced(lines) {
-                SyncedLyricStripLine(lines: lines, player: player, offsetMs: settings.lyricsOffsetMs, onOpen: onOpen)
+                SyncedLyricStripLine(lines: lines, player: player, offsetMs: settings.lyricsOffsetMs, paused: paused, onOpen: onOpen)
             } else {
                 // Plain lyrics have no current line to show: the strip becomes the way in.
                 LyricStripRow(instrumental: true, onOpen: onOpen) {
@@ -180,6 +182,7 @@ private struct SyncedLyricStripLine: View {
     let lines: [LyricLine]
     let player: PlayerController
     let offsetMs: Int
+    let paused: Bool
     let onOpen: () -> Void
 
     @Environment(AppSettings.self) private var settings
@@ -218,7 +221,7 @@ private struct SyncedLyricStripLine: View {
         }
         // Paused while the player is dragged or sliding: the sweep redraws text every frame on
         // the main thread, which made the drag stutter while a song played. Resyncs as it lands.
-        .onChange(of: scenePhase == .active && !(router?.nowPlaying.isMoving ?? false), initial: true) { _, active in clock.isRunnable = active }
+        .onChange(of: scenePhase == .active && !paused && !(router?.nowPlaying.isMoving ?? false), initial: true) { _, active in clock.isRunnable = active }
         .onDisappear { clock.stop() }
     }
 

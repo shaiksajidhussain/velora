@@ -48,7 +48,25 @@ enum NowPlayingSheet: Identifiable, Hashable {
 final class NowPlayingModel {
     var panes: PlayerPaneState {
         didSet {
-            if panes.pane != oldValue.pane { persistPane?(panes.pane.lastPlayerScreen) }
+            if panes.pane != oldValue.pane {
+                persistPane?(panes.pane.lastPlayerScreen)
+                settlePane()
+            }
+        }
+    }
+    /// The pane is changing (lyrics or queue in or out): true for the length of the collapse.
+    /// The per-frame lyric sweeps and the canvas video wait it out, because their main-thread
+    /// redraws stuttered the move while a song played. They catch up as it lands.
+    private(set) var paneMoving = false
+    @ObservationIgnored private var paneSettle: Task<Void, Never>?
+
+    private func settlePane() {
+        if !paneMoving { paneMoving = true }
+        paneSettle?.cancel()
+        paneSettle = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(NowPlayingMotion.collapseDuration))
+            guard !Task.isCancelled else { return }
+            self?.paneMoving = false
         }
     }
     let scrub = PlayerScrub()
@@ -111,6 +129,7 @@ final class NowPlayingModel {
     /// take the freed height as the deck goes.
     var lyricsPanelChrome: LyricsPanelChrome {
         LyricsPanelChrome(
+            settling: paneMoving,
             controlsOpen: panes.lyricsControlsOpen,
             onRevealControls: { [weak self] in self?.setLyricsControls(open: true) },
             onHideControls: { [weak self] in self?.setLyricsControls(open: false) }

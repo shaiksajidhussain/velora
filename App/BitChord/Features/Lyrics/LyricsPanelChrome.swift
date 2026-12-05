@@ -11,6 +11,9 @@ import SwiftUI
 struct LyricsPanelChrome {
     /// False while the panel is kept laid out off screen; it stops following and stops the clock.
     var active = true
+    /// The pane is still moving in or out: the list is placed and followed as usual, but the
+    /// per-frame sweep waits until the move lands, so it doesn't stutter it.
+    var settling = false
     /// Whether the player's controls are showing under the panel. The translate and romanize
     /// discs ride on them, and a tap on the lower half brings them back when they're away.
     var controlsOpen = true

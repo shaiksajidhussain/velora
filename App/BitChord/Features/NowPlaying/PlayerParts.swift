@@ -284,7 +284,7 @@ struct PlayerDeck: View {
             if model.panes.lyricsOpen {
                 PlayerLyricsStatus(session: model.lyrics) { model.sheet = .lyricsProvider }
             } else {
-                PlayerLyricStrip(session: model.lyrics) {
+                PlayerLyricStrip(session: model.lyrics, paused: model.paneMoving) {
                     withAnimation(NowPlayingMotion.collapse) { model.panes.openLyrics() }
                 }
             }

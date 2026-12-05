@@ -11,6 +11,28 @@ import XCTest
 final class NowPlayingScreenTests: XCTestCase {
     // MARK: Panels
 
+    /// While the lyrics come in or go out, the per-frame lyric sweeps wait (they stuttered the move
+    /// while a song played) and pick up again once it has landed.
+    func testAPaneChangeHoldsTheLyricSweepsForTheLengthOfTheMove() async throws {
+        let model = NowPlayingModel()
+        XCTAssertFalse(model.paneMoving)
+        XCTAssertFalse(model.lyricsPanelChrome.settling)
+
+        model.panes.openLyrics()
+        XCTAssertTrue(model.paneMoving)
+        XCTAssertTrue(model.lyricsPanelChrome.settling)
+        // Not a pane change: the deck going away leaves the sweeps alone.
+        try await Task.sleep(for: .seconds(NowPlayingMotion.collapseDuration + 0.3))
+        XCTAssertFalse(model.paneMoving)
+        model.panes.lyricsControlsOpen = false
+        XCTAssertFalse(model.paneMoving)
+
+        model.panes.closeLyrics()
+        XCTAssertTrue(model.paneMoving)
+        try await Task.sleep(for: .seconds(NowPlayingMotion.collapseDuration + 0.3))
+        XCTAssertFalse(model.paneMoving)
+    }
+
     func testLyricsAndTheQueueShareOnePlaceAndTheSleeveIsTheWayBack() {
         var panes = PlayerPaneState()
         XCTAssertEqual(panes.pane, .main)

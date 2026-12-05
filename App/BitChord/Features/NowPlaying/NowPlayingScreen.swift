@@ -594,7 +594,7 @@ private struct PortraitPlayer: View {
                             image: image,
                             canvas: main ? model.canvas.canvas : nil,
                             isPlaying: player.isPlaying,
-                            pausedForTransition: router.nowPlaying.isMoving,
+                            pausedForTransition: router.nowPlaying.isMoving || model.paneMoving,
                             onCanvasRendered: { model.canvas.rendered = $0 },
                             onCanvasFrame: canvasFrameHandler(main: true)
                         )
@@ -680,7 +680,12 @@ private struct PortraitPlayer: View {
             // bleedHorizontally), and a clip at the column cut the lit line's glow — and any
             // letter reaching past the edge — off on the left.
             .mask { Rectangle().padding(.horizontal, -NowPlayingLayout.gutter) }
-            .transition(.opacity.animation(.easeOut(duration: 0.2).delay(0.25)))
+            .transition(.asymmetric(
+                // In just behind the sleeve's collapse; out at once, so the closed lyrics don't
+                // linger over the artwork coming back (a 0.25 s wait both ways read as lag).
+                insertion: .opacity.animation(.easeOut(duration: 0.18).delay(0.1)),
+                removal: .opacity.animation(.easeOut(duration: 0.12))
+            ))
         }
     }
 
