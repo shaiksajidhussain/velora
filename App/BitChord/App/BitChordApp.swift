@@ -13,6 +13,10 @@ struct BitChordApp: App {
                 // VELORA's launch mark, over the app as it loads (never delaying it).
                 .overlay { LaunchSplash() }
         }
+        // A background check for a new VELORA build, when iOS grants one (UpdateChecker).
+        .backgroundTask(.appRefresh(UpdateChecker.refreshTaskID)) {
+            await UpdateChecker.shared.backgroundRefresh()
+        }
     }
 }
 

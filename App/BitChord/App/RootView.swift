@@ -55,5 +55,28 @@ struct AppShell: View {
                 model.scenePhaseChanged(phase)
             }
             .task { model.start() }
+            // VELORA updates: on launch (at most hourly) and every few hours while open. The sheet
+            // only appears for a build that wasn't skipped or postponed, and never stops playback.
+            .task {
+                let network = model.network
+                let wifi = WiFiState()
+                Task { for await status in network.statusUpdates() { wifi.onWiFi = status.isOnline ? status.isMetered == false : nil } }
+                await UpdateChecker.shared.runPeriodicChecks { wifi.onWiFi }
+            }
+            .sheet(item: Binding(
+                get: { UpdateChecker.shared.prompt.map(IdentifiedOffer.init) },
+                set: { if $0 == nil { UpdateChecker.shared.prompt = nil } }
+            )) { item in
+                UpdateSheet(offer: item.offer)
+                    .appearanceRoot(AppearanceStore.shared, fallback: model.settings.themeMode.colorScheme)
+            }
     }
+}
+
+/// The latest connection type, for Wi-Fi-only update checks.
+@MainActor private final class WiFiState { var onWiFi: Bool? }
+
+private struct IdentifiedOffer: Identifiable {
+    let offer: UpdateOffer
+    var id: Int { offer.build }
 }

@@ -10,7 +10,10 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.music.bitchord.analysis</string>
+		<string>com.velora.music.update-check</string>
 	</array>
+	<key>VELORA_UPDATE_API</key>
+	<string>$(VELORA_UPDATE_API)</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleURLTypes</key>

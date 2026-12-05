@@ -69,6 +69,20 @@ struct SettingsScreen: View {
                             }
                         }
                         .accessibilityIdentifier("settings.appearance")
+                        NavigationLink {
+                            SoftwareUpdateView()
+                        } label: {
+                            HStack(spacing: SettingsMetrics.iconGap) {
+                                SettingsIcon(symbol: "arrow.down.app")
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(L10n.softwareUpdate)
+                                    Text(UpdateChecker.shared.latest.map { "VELORA \($0.version) is available" } ?? "VELORA \(UpdateChecker.installedVersion)")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("settings.softwareUpdate")
                         DeveloperRow()
                     }
                 }
