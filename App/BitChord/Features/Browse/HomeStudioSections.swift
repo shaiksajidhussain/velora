@@ -2,7 +2,7 @@ import BitChordCore
 import SwiftUI
 
 /// One Home Studio section, drawn in the style the listener chose. Each style is one of the Home
-/// layouts' own forms, so a custom Home looks like it belongs with the 26.
+/// layouts' own forms, so a custom Home looks like it belongs with the layouts.
 struct HomeStudioSection: View {
     let entry: HomeStudioEntry
     let shelf: HomeShelf
@@ -11,19 +11,28 @@ struct HomeStudioSection: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
-        switch entry.style {
-        case .cinematicHero:
+        switch entry.style.raw {
+        case "cinematicHero":
             StyledHomeHero(style: .cinematic, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
-        case .mosaic:
+        case "mosaic":
             StyledHomeHero(style: .mosaicFlow, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
-        case .bento:
+        case "bento":
             StyledHomeHero(style: .modularBento, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
-        case .portraits:
+        case "portraits":
             StyledShelfRow(style: .artistFirst, shelf: shelf, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)
-        case .compactGrid:
+        case "compactGrid":
             StyledShelfRow(style: .quickPicks, shelf: shelf, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)
-        case .carousel:
-            HomeShelfRow(shelf: shelf, onOpen: onOpen, onMenu: onMenu)
+        default:
+            if let layout = entry.style.layout {
+                // Any Home layout: its opening for the lead section, its shelf row for the others.
+                if entry.section == .featured {
+                    StyledHomeHero(style: layout, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+                } else {
+                    StyledShelfRow(style: layout, shelf: shelf, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)
+                }
+            } else {
+                HomeShelfRow(shelf: shelf, onOpen: onOpen, onMenu: onMenu)
+            }
         }
     }
 }

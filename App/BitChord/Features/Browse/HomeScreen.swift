@@ -127,7 +127,7 @@ struct HomeScreen: View {
             studioFeed(shelves, width: width)
         } else if appearance.homeStyle.drawsWholeFeed {
             // Spotlight: the shelves as tabs, one on the stage at a time.
-            SpotlightHome(shelves: HomeLeadOrder.ordered(shelves, liked: feed.liked), width: width,
+            SpotlightHome(shelves: HomeLeadOrder.ordered(shelves), width: width,
                           onOpen: { item, shelf in openItem(item, shelfTitle: shelf.title) },
                           onMenu: openMenu,
                           onNearEnd: {
@@ -137,7 +137,7 @@ struct HomeScreen: View {
                           })
                 .padding(.top, 4)
         } else {
-            feedList(HomeLeadOrder.ordered(shelves, liked: feed.liked), width: width)
+            feedList(HomeLeadOrder.ordered(shelves), width: width)
         }
     }
 
@@ -145,24 +145,35 @@ struct HomeScreen: View {
     private func studioFeed(_ shelves: [HomeShelf], width: CGFloat) -> some View {
         let arranged = HomeStudioArrangement.arrange(appearance.homeStudio, liked: feed.liked, shelves: shelves)
         return LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(arranged.placed) { placed in
-                HomeStudioSection(entry: placed.entry, shelf: placed.shelf, width: width,
-                                  onOpen: { item in openItem(item, shelfTitle: placed.shelf.title) }, onMenu: openMenu)
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("home.studio.\(placed.entry.section.rawValue)")
+            ForEach(Array(arranged.placed.prefix(arranged.moreAt))) { placed in
+                placedSection(placed, width: width)
             }
-            ForEach(arranged.rest, id: \.feedKey) { shelf in
-                HomeShelfRow(shelf: shelf, onOpen: { item in openItem(item, shelfTitle: shelf.title) }, onMenu: openMenu)
-                    .onAppear {
-                        onScreen.insert(shelf.feedKey)
-                        loadMoreIfNearEnd()
-                    }
-                    .onDisappear { onScreen.remove(shelf.feedKey) }
+            if let more = arranged.more {
+                // The rest of the feed, each shelf in More Music's style, where it sits in the studio.
+                ForEach(arranged.rest, id: \.feedKey) { shelf in
+                    HomeStudioSection(entry: more, shelf: shelf, width: width,
+                                      onOpen: { item in openItem(item, shelfTitle: shelf.title) }, onMenu: openMenu)
+                        .onAppear {
+                            onScreen.insert(shelf.feedKey)
+                            loadMoreIfNearEnd()
+                        }
+                        .onDisappear { onScreen.remove(shelf.feedKey) }
+                }
+            }
+            ForEach(Array(arranged.placed.dropFirst(arranged.moreAt))) { placed in
+                placedSection(placed, width: width)
             }
             if feed.loadingMore {
                 ShelfCardsSkeleton()
             }
         }
+    }
+
+    private func placedSection(_ placed: HomeStudioArrangement.Placed, width: CGFloat) -> some View {
+        HomeStudioSection(entry: placed.entry, shelf: placed.shelf, width: width,
+                          onOpen: { item in openItem(item, shelfTitle: placed.shelf.title) }, onMenu: openMenu)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("home.studio.\(placed.entry.section.rawValue)")
     }
 
     private func feedList(_ shelves: [HomeShelf], width: CGFloat) -> some View {
@@ -227,7 +238,7 @@ struct HomeScreen: View {
     /// The artwork that lights the artwork-lit layouts: the hero's first card.
     private var heroArt: String? {
         guard let shelves = feed.state.value else { return nil }
-        return HomeLeadOrder.ordered(shelves, liked: nil).first?.items.first?.thumbnailUrl
+        return HomeLeadOrder.ordered(shelves).first?.items.first?.thumbnailUrl
     }
 
     /// The Recents shelf's title as the repository names it (HomeScreen.kt's `RECENTS_TITLE`).

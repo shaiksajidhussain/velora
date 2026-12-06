@@ -209,18 +209,13 @@ enum LikedTile {
 }
 
 enum HomeLeadOrder {
-    static func ordered(_ shelves: [HomeShelf], liked: HomeShelf?) -> [HomeShelf] {
+    static func ordered(_ shelves: [HomeShelf]) -> [HomeShelf] {
         var page = shelves
-        var after = 0
         if let index = page.firstIndex(where: { $0.title.caseInsensitiveCompare(HomeScreen.recentsTitle) == .orderedSame }) {
             var recents = page.remove(at: index)
             // The Liked Songs box leads the mixed Recents row, as it does in YouTube Music.
             if !recents.items.contains(where: LikedTile.isLiked) { recents.items.insert(LikedTile.item, at: 0) }
-            after = min(1, page.count)
-            page.insert(recents, at: after)
-        }
-        if let liked, !liked.items.isEmpty, !page.contains(where: { $0.feedKey == liked.feedKey }) {
-            page.insert(liked, at: min(after + 1, page.count))
+            page.insert(recents, at: min(1, page.count))
         }
         return page
     }

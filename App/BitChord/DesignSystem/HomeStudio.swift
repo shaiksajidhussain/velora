@@ -8,7 +8,7 @@ import Foundation
 
 /// A section Home Studio can place.
 enum HomeSection: String, Codable, CaseIterable, Identifiable, Sendable {
-    case liked, featured, recents, madeForYou, artists, discover
+    case liked, featured, recents, madeForYou, artists, discover, more
 
     var id: String { rawValue }
 
@@ -20,6 +20,7 @@ enum HomeSection: String, Codable, CaseIterable, Identifiable, Sendable {
         case .madeForYou: "Made For You"
         case .artists: "Artists For You"
         case .discover: "Discover"
+        case .more: "More Music"
         }
     }
 
@@ -31,6 +32,7 @@ enum HomeSection: String, Codable, CaseIterable, Identifiable, Sendable {
         case .madeForYou: "person.crop.circle.badge.checkmark"
         case .artists: "music.mic"
         case .discover: "safari"
+        case .more: "square.stack"
         }
     }
 
@@ -43,35 +45,65 @@ enum HomeSection: String, Codable, CaseIterable, Identifiable, Sendable {
         case .madeForYou: "Your mixes and quick picks"
         case .artists: "Artists from across your feed"
         case .discover: "New releases and charts"
+        case .more: "Every other shelf in your feed, each in this style"
         }
     }
 }
 
-/// How a section is drawn.
-enum HomeSectionStyle: String, Codable, CaseIterable, Identifiable, Sendable {
-    case compactGrid, cinematicHero, carousel, bento, portraits, mosaic
+/// How a section is drawn: one of the six studio styles, or any of the Home layouts (stored by the
+/// layout's own name, so the same value reads on Android).
+struct HomeSectionStyle: Codable, Hashable, Identifiable, Sendable {
+    let raw: String
 
-    var id: String { rawValue }
+    var id: String { raw }
+
+    init(_ raw: String) { self.raw = raw }
+
+    init(from decoder: Decoder) throws { raw = try decoder.singleValueContainer().decode(String.self) }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(raw)
+    }
+
+    static let compactGrid = HomeSectionStyle("compactGrid")
+    static let cinematicHero = HomeSectionStyle("cinematicHero")
+    static let carousel = HomeSectionStyle("carousel")
+    static let bento = HomeSectionStyle("bento")
+    static let portraits = HomeSectionStyle("portraits")
+    static let mosaic = HomeSectionStyle("mosaic")
+
+    /// The six studio styles, then every Home layout in the gallery's order.
+    static let studioStyles: [HomeSectionStyle] = [.compactGrid, .cinematicHero, .carousel, .bento, .portraits, .mosaic]
+    static let layoutStyles: [HomeSectionStyle] = HomeStyle.allCases.map { HomeSectionStyle($0.rawValue) }
+    static let allCases: [HomeSectionStyle] = studioStyles + layoutStyles
+
+    static func layout(_ style: HomeStyle) -> HomeSectionStyle { HomeSectionStyle(style.rawValue) }
+
+    /// The Home layout this style draws with, when it is one of them.
+    var layout: HomeStyle? { HomeStyle(rawValue: raw) }
 
     var title: String {
-        switch self {
-        case .compactGrid: "Compact grid"
-        case .cinematicHero: "Cinematic hero"
-        case .carousel: "Horizontal carousel"
-        case .bento: "Bento grid"
-        case .portraits: "Circular portraits"
-        case .mosaic: "Mosaic"
+        switch raw {
+        case "compactGrid": "Compact grid"
+        case "cinematicHero": "Cinematic hero"
+        case "carousel": "Horizontal carousel"
+        case "bento": "Bento grid"
+        case "portraits": "Circular portraits"
+        case "mosaic": "Mosaic"
+        default: layout?.title ?? raw
         }
     }
 
     var symbol: String {
-        switch self {
-        case .compactGrid: "square.grid.3x3"
-        case .cinematicHero: "film"
-        case .carousel: "rectangle.split.3x1"
-        case .bento: "square.grid.2x2"
-        case .portraits: "person.2.circle"
-        case .mosaic: "rectangle.3.group"
+        switch raw {
+        case "compactGrid": "square.grid.3x3"
+        case "cinematicHero": "film"
+        case "carousel": "rectangle.split.3x1"
+        case "bento": "square.grid.2x2"
+        case "portraits": "person.2.circle"
+        case "mosaic": "rectangle.3.group"
+        default: layout?.symbol ?? "square"
         }
     }
 }
@@ -97,6 +129,7 @@ struct HomeStudioConfig: Codable, Hashable, Sendable {
         .init(section: .madeForYou, style: .bento, on: true),
         .init(section: .artists, style: .portraits, on: true),
         .init(section: .discover, style: .mosaic, on: false),
+        .init(section: .more, style: .carousel, on: true),
     ]
 
     init() {}
@@ -121,7 +154,9 @@ struct HomeStudioConfig: Codable, Hashable, Sendable {
         var seen = Set<HomeSection>()
         copy.sections = sections.filter { seen.insert($0.section).inserted }
         for entry in Self.defaultSections where !seen.contains(entry.section) {
-            copy.sections.append(HomeStudioEntry(section: entry.section, style: entry.style, on: false))
+            // A section a later version added arrives switched off, except More Music: the rest of the
+            // feed always followed the sections, so a stored studio keeps showing it.
+            copy.sections.append(HomeStudioEntry(section: entry.section, style: entry.style, on: entry.section == .more))
         }
         return copy
     }
@@ -141,7 +176,7 @@ enum HomeStudioArrangement {
 
     /// The sections that are on and have music, in the studio's order, and the feed's shelves no
     /// section took (drawn after them). A section with nothing to show is left out, never drawn empty.
-    static func arrange(_ config: HomeStudioConfig, liked: HomeShelf?, shelves: [HomeShelf]) -> (placed: [Placed], rest: [HomeShelf]) {
+    static func arrange(_ config: HomeStudioConfig, liked: HomeShelf?, shelves: [HomeShelf]) -> (placed: [Placed], rest: [HomeShelf], more: HomeStudioEntry?, moreAt: Int) {
         var pool = shelves.filter { !$0.items.isEmpty }
         func take(_ matches: (HomeShelf) -> Bool) -> HomeShelf? {
             guard let index = pool.firstIndex(where: matches) else { return nil }
@@ -150,7 +185,8 @@ enum HomeStudioArrangement {
         let isRecents: (HomeShelf) -> Bool = { $0.title.caseInsensitiveCompare("Recents") == .orderedSame }
         // The named sections claim their shelves first, so "Featured" (the first shelf left) can't
         // take a shelf another section is built from, whatever order the studio lists them in.
-        let enabled = config.sections.filter(\.on)
+        // More Music isn't a shelf of its own: it is the rest of the feed, placed where it sits.
+        let enabled = config.sections.filter { $0.on && $0.section != .more }
         var claimed: [HomeSection: HomeShelf] = [:]
         if enabled.contains(where: { $0.section == .recents }) { claimed[.recents] = take(isRecents) }
         if enabled.contains(where: { $0.section == .madeForYou }) {
@@ -172,7 +208,14 @@ enum HomeStudioArrangement {
         let placed = enabled.compactMap { entry in claimed[entry.section].map { Placed(entry: entry, shelf: $0) } }
         // Recents switched off stays off: it isn't handed back to the feed underneath.
         let rest = pool.filter { !isRecents($0) }
-        return (placed, rest)
+        // How many placed sections come before More Music, so the rest of the feed lands in its slot.
+        let more = config.sections.first { $0.section == .more && $0.on }
+        var moreAt = placed.count
+        if let more, let at = config.sections.firstIndex(where: { $0.section == more.section }) {
+            let before = Set(config.sections[..<at].map(\.section))
+            moreAt = placed.filter { before.contains($0.entry.section) }.count
+        }
+        return (placed, rest, more, moreAt)
     }
 
     static let madeForYouWords = ["for you", "mix", "quick picks", "listen again", "made for"]

@@ -59,8 +59,15 @@ struct HomeStudioScreen: View {
                     .accessibilityIdentifier("homeStudio.\(section.rawValue).on")
             }
             Picker("Style", selection: entry.style) {
-                ForEach(HomeSectionStyle.allCases) { style in
-                    Label(style.title, systemImage: style.symbol).tag(style)
+                Section("Studio styles") {
+                    ForEach(HomeSectionStyle.studioStyles) { style in
+                        Label(style.title, systemImage: style.symbol).tag(style)
+                    }
+                }
+                Section("Home layouts") {
+                    ForEach(HomeSectionStyle.layoutStyles) { style in
+                        Label(style.title, systemImage: style.symbol).tag(style)
+                    }
                 }
             }
             .pickerStyle(.menu)

@@ -110,17 +110,13 @@ final class HomeFeedTests: XCTestCase {
     }
 
     /// Every layout opens with its own lead shelf; Recents comes second and Liked songs third.
-    func testTheLayoutsOpeningLeadsThenRecentsThenLikedSongs() {
-        let liked = shelf("Liked songs", ["l1"])
+    func testTheLayoutsOpeningLeadsThenRecentsAndNoLikedRowFollows() {
         let feed = [shelf("Recents", ["r1"]), shelf("Quick picks", ["q1"]), shelf("New releases", ["n1"])]
-        XCTAssertEqual(HomeLeadOrder.ordered(feed, liked: liked).map(\.title), ["Quick picks", "Recents", "Liked songs", "New releases"])
-        // Signed out: no Recents, no likes; the feed is untouched.
-        XCTAssertEqual(HomeLeadOrder.ordered(Array(feed.dropFirst()), liked: nil).map(\.title), ["Quick picks", "New releases"])
-        // Likes without Recents follow the opening.
-        XCTAssertEqual(HomeLeadOrder.ordered(Array(feed.dropFirst()), liked: liked).map(\.title), ["Quick picks", "Liked songs", "New releases"])
-        // Recents alone stays put, and likes never appear twice.
-        XCTAssertEqual(HomeLeadOrder.ordered([shelf("Recents", ["r1"])], liked: nil).map(\.title), ["Recents"])
-        XCTAssertEqual(HomeLeadOrder.ordered([liked, shelf("Quick picks", ["q1"])], liked: liked).map(\.title), ["Liked songs", "Quick picks"])
+        XCTAssertEqual(HomeLeadOrder.ordered(feed).map(\.title), ["Quick picks", "Recents", "New releases"])
+        // Signed out: no Recents; the feed is untouched.
+        XCTAssertEqual(HomeLeadOrder.ordered(Array(feed.dropFirst())).map(\.title), ["Quick picks", "New releases"])
+        // Recents alone stays put.
+        XCTAssertEqual(HomeLeadOrder.ordered([shelf("Recents", ["r1"])]).map(\.title), ["Recents"])
     }
 
     func testWhileRecentsLoadsItsSkeletonOwnsTheHeadOfThePage() async throws {
@@ -495,14 +491,14 @@ actor AsyncGate {
     func testTheLikedSongsBoxLeadsTheRecentsRowOnce() {
         let song = ShelfItem(title: "s", subtitle: "", thumbnailUrl: nil, videoId: "v", browseId: nil)
         let feed = [HomeShelf(title: "Recents", items: [song]), HomeShelf(title: "Quick picks", items: [song])]
-        let recents = HomeLeadOrder.ordered(feed, liked: nil)[1]
+        let recents = HomeLeadOrder.ordered(feed)[1]
         XCTAssertEqual(recents.title, "Recents")
         XCTAssertEqual(recents.items.first?.thumbnailUrl, LikedTile.artwork)
         XCTAssertEqual(recents.items.first?.browseId, "VLLM", "the box opens Liked Music")
         // Ordered again (or with YouTube Music's own Liked card already there), it isn't added twice.
-        let again = HomeLeadOrder.ordered(HomeLeadOrder.ordered(feed, liked: nil), liked: nil)
+        let again = HomeLeadOrder.ordered(HomeLeadOrder.ordered(feed))
         XCTAssertEqual(again[1].items.filter(LikedTile.isLiked).count, 1)
         // Signed out there is no Recents row, so no box.
-        XCTAssertFalse(HomeLeadOrder.ordered([feed[1]], liked: nil).flatMap(\.items).contains(where: LikedTile.isLiked))
+        XCTAssertFalse(HomeLeadOrder.ordered([feed[1]]).flatMap(\.items).contains(where: LikedTile.isLiked))
     }
 }

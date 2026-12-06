@@ -72,9 +72,10 @@ final class HomeStudioTests: XCTestCase {
         """
         let config = try JSONDecoder().decode(HomeStudioConfig.self, from: Data(json.utf8)).sanitised()
         XCTAssertTrue(config.enabled)
-        XCTAssertEqual(config.sections.map(\.section), [.discover, .liked, .featured, .recents, .madeForYou, .artists])
+        XCTAssertEqual(config.sections.map(\.section), [.discover, .liked, .featured, .recents, .madeForYou, .artists, .more])
         XCTAssertEqual(config.sections[0].style, .mosaic, "the first copy of a section wins")
         XCTAssertFalse(config.sections[2].on, "a section the stored studio lacked arrives switched off")
+        XCTAssertTrue(config.sections[6].on, "More Music, the rest of the feed, keeps showing for a stored studio")
     }
 
     func testChoosingALayoutPutsTheCustomHomeAway() {
@@ -82,5 +83,32 @@ final class HomeStudioTests: XCTestCase {
         store.homeStudio.enabled = true
         store.homeStyle = .cinematic
         XCTAssertFalse(store.homeStudio.enabled)
+    }
+
+    func testEveryHomeLayoutIsAStyleAndStoredByItsName() throws {
+        XCTAssertEqual(HomeSectionStyle.layoutStyles.count, HomeStyle.allCases.count)
+        XCTAssertEqual(HomeSectionStyle.layout(.neonNight).layout, .neonNight)
+        XCTAssertEqual(HomeSectionStyle.layout(.vinylWall).raw, "vinylWall", "the name Android reads")
+        XCTAssertNil(HomeSectionStyle.bento.layout, "the six studio styles aren't layouts")
+        var config = HomeStudioConfig()
+        config.sections[0].style = .layout(.magazineCover)
+        let data = try JSONEncoder().encode(config)
+        let back = try JSONDecoder().decode(HomeStudioConfig.self, from: data)
+        XCTAssertEqual(back.sections[0].style, .layout(.magazineCover))
+        XCTAssertTrue(String(decoding: data, as: UTF8.self).contains("\"magazineCover\""))
+    }
+
+    func testMoreMusicIsTheRestOfTheFeedWhereItSits() {
+        var config = HomeStudioConfig()
+        config.enabled = true
+        let arranged = HomeStudioArrangement.arrange(config, liked: nil, shelves: feed)
+        XCTAssertEqual(arranged.more?.section, .more)
+        // Default order: Liked (signed out, so left out), Featured, Recents, Made For You, Artists.
+        XCTAssertEqual(arranged.moreAt, arranged.placed.count, "More Music is last by default")
+        config.move(from: IndexSet(integer: config.sections.count - 1), to: 1) // after Liked
+        let early = HomeStudioArrangement.arrange(config, liked: nil, shelves: feed)
+        XCTAssertEqual(early.moreAt, 0, "Liked is empty here, so nothing placed comes before it")
+        config.sections[config.sections.firstIndex { $0.section == .more }!].on = false
+        XCTAssertNil(HomeStudioArrangement.arrange(config, liked: nil, shelves: feed).more)
     }
 }

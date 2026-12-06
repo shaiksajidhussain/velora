@@ -126,6 +126,8 @@ struct AestheticShelfRow: View {
     let width: CGFloat
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
+    /// False for the rest of an opening's shelf, which carries on under that opening's own heading.
+    var headed = true
 
     var body: some View {
         switch style {
@@ -133,7 +135,7 @@ struct AestheticShelfRow: View {
             MoodBand(shelf: shelf, index: index, width: width, lead: false, onOpen: onOpen, onMenu: onMenu)
         default:
             VStack(alignment: .leading, spacing: 0) {
-                AestheticShelfHeader(style: style, shelf: shelf, index: index)
+                if headed { AestheticShelfHeader(style: style, shelf: shelf, index: index) }
                 cards
             }
             .padding(.bottom, BrowseMetrics.shelfBottom)
@@ -282,8 +284,8 @@ private struct ShortcutGridHero: View {
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             if !rest.isEmpty {
-                AestheticShelfRow(style: .shortcutGrid, shelf: HomeShelf(title: "", items: rest), index: 0, width: width, onOpen: onOpen, onMenu: onMenu)
-                    .padding(.top, -20) // no heading of its own: the cards sit under the grid
+                AestheticShelfRow(style: .shortcutGrid, shelf: HomeShelf(title: "", items: rest), index: 0, width: width,
+                                  onOpen: onOpen, onMenu: onMenu, headed: false)
             }
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
@@ -498,10 +500,11 @@ struct AestheticHomeHero: View {
         .padding(.bottom, BrowseMetrics.shelfBottom)
     }
 
-    /// One large neon-framed cover, then the rest of the shelf as a numbered monospace list.
+    /// The whole shelf as big neon-framed covers you swipe through one at a time, a pulsing dot and
+    /// the shelf's name above them.
     private var neonNight: some View {
         let glow = style.accent(in: theme)
-        let first = shelf.items[0]
+        let side = inner * 0.84
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 NeonPulse(color: glow)
@@ -511,148 +514,126 @@ struct AestheticHomeHero: View {
                     .accessibilityAddTraits(.isHeader)
             }
             .padding(.horizontal, BrowseMetrics.gutter)
-            NeonCard(item: first, side: inner, pixels: ArtworkSize.header)
-                .aestheticCard(first, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-                .padding(.horizontal, BrowseMetrics.gutter)
-            VStack(spacing: 0) {
-                ForEach(Array(shelf.items.dropFirst().prefix(5).enumerated()), id: \.offset) { position, item in
-                    HStack(spacing: 12) {
-                        Text(String(format: "%02d", position + 2))
-                            .font(.system(size: 13, weight: .bold, design: .monospaced))
-                            .foregroundStyle(glow)
-                        FillCover(url: item.thumbnailUrl, pixels: ArtworkSize.row).frame(width: 44, height: 44)
-                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(glow.opacity(0.6), lineWidth: 1))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title).font(.system(size: 14, weight: .semibold, design: .monospaced)).lineLimit(1)
-                            Text(cardSubtitle(item)).font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding(.vertical, 8)
-                    .contentShape(Rectangle())
-                    .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-                    Rectangle().fill(glow.opacity(0.25)).frame(height: 0.5)
+            AestheticRun(items: shelf.items, spacing: 16, paged: true) { position, item in
+                VStack(alignment: .leading, spacing: 6) {
+                    NeonCard(item: item, side: side, pixels: ArtworkSize.header)
+                    Text(String(format: "%02d / %02d", position + 1, shelf.items.count))
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(glow)
                 }
+                .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
             }
-            .padding(.horizontal, BrowseMetrics.gutter)
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
     }
 
-    /// Six mix tiles, two to a row.
+    /// Every mix as a tile, two rows that slide sideways together.
     private var dailyMix: some View {
-        let tileWidth = (inner - 12) / 2
+        let tileHeight: CGFloat = 196
         return VStack(alignment: .leading, spacing: 0) {
             AestheticShelfHeader(style: style, shelf: shelf, index: 0)
-            LazyVGrid(columns: [GridItem(.fixed(tileWidth), spacing: 12), GridItem(.fixed(tileWidth), spacing: 12)], spacing: 12) {
-                ForEach(Array(shelf.items.prefix(6).enumerated()), id: \.offset) { position, item in
-                    MixTile(item: item, number: position + 1, width: tileWidth, height: tileWidth * 1.2)
-                        .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-                }
-            }
-            .padding(.horizontal, BrowseMetrics.gutter)
-        }
-        .padding(.bottom, BrowseMetrics.shelfBottom)
-    }
-
-    /// A magazine cover: masthead, the lead's title as the headline, cover lines down the side.
-    private var magazine: some View {
-        let first = shelf.items[0]
-        let height = inner * 1.28
-        return ZStack(alignment: .topLeading) {
-            FillCover(url: first.thumbnailUrl, pixels: ArtworkSize.header).frame(width: inner, height: height)
-            LinearGradient(colors: [.black.opacity(0.55), .clear, .clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("VELORA").font(.system(size: 46, weight: .black, design: .serif)).tracking(1)
-                    Spacer()
-                    Text(Date.now.formatted(.dateTime.month(.abbreviated).year()).uppercased())
-                        .font(.system(size: 10, weight: .bold)).tracking(1.5)
-                }
-                Text(ShelfLocalization.title(shelf.title).uppercased()).font(.system(size: 11, weight: .bold)).tracking(2).opacity(0.85)
-                Spacer(minLength: 12)
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(shelf.items.dropFirst().prefix(3).enumerated()), id: \.offset) { _, item in
-                        Text(item.title).font(.system(size: 13, weight: .semibold, design: .serif)).lineLimit(1)
-                            .padding(.leading, 8)
-                            .overlay(alignment: .leading) { Rectangle().fill(.white).frame(width: 2) }
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHGrid(rows: [GridItem(.fixed(tileHeight), spacing: 12), GridItem(.fixed(tileHeight), spacing: 12)], spacing: 12) {
+                    ForEach(Array(shelf.items.enumerated()), id: \.offset) { position, item in
+                        MixTile(item: item, number: position + 1, width: 156, height: tileHeight)
+                            .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
+                            .prefetchingCovers(after: position, in: shelf.items, ahead: 8, pixels: ArtworkSize.card) { [$0.thumbnailUrl] }
                     }
                 }
-                .frame(maxWidth: inner * 0.6, alignment: .leading)
-                Spacer(minLength: 12)
-                Text(first.title).font(.system(size: 34, weight: .bold, design: .serif)).lineLimit(3).minimumScaleFactor(0.7)
-                let sub = cardSubtitle(first)
-                if !sub.isEmpty { Text(sub).font(.system(size: 14, design: .serif)).italic().lineLimit(1).opacity(0.9) }
+                .padding(.horizontal, BrowseMetrics.gutter)
             }
-            .foregroundStyle(.white)
-            .padding(18)
+            .frame(height: tileHeight * 2 + 12)
+            .scrollClipDisabled()
         }
-        .frame(width: inner, height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .shadow(color: .black.opacity(0.25), radius: 16, y: 8)
-        .aestheticCard(first, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-        .padding(.horizontal, BrowseMetrics.gutter)
         .padding(.bottom, BrowseMetrics.shelfBottom)
     }
 
-    /// Sleeves hung three to a row on a wall, the lead one twice the size.
-    private var vinylWall: some View {
-        let unit = (inner - 24) / 3
-        let items = Array(shelf.items.prefix(7))
-        return VStack(alignment: .leading, spacing: 0) {
-            AestheticShelfHeader(style: style, shelf: shelf, index: 0)
-            VStack(spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    VinylSleeve(item: items[0], side: unit * 2 + 12, pixels: ArtworkSize.header)
-                        .aestheticCard(items[0], id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-                    VStack(spacing: 12) {
-                        ForEach(Array(items.dropFirst().prefix(2).enumerated()), id: \.offset) { _, item in
-                            VinylSleeve(item: item, side: unit).aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
+    /// A magazine cover per release, swiped through one at a time: masthead, the release's title as
+    /// the headline, and the next releases as cover lines.
+    private var magazine: some View {
+        let width = inner * 0.9
+        let height = width * 1.28
+        return AestheticRun(items: shelf.items, spacing: 14, paged: true) { position, item in
+            let lines = Array(shelf.items.dropFirst(position + 1).prefix(3))
+            ZStack(alignment: .topLeading) {
+                FillCover(url: item.thumbnailUrl, pixels: ArtworkSize.header).frame(width: width, height: height)
+                LinearGradient(colors: [.black.opacity(0.55), .clear, .clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("VELORA").font(.system(size: 42, weight: .black, design: .serif)).tracking(1)
+                        Spacer()
+                        Text(String(format: "NO. %02d", position + 1)).font(.system(size: 10, weight: .bold)).tracking(1.5)
+                    }
+                    Text(ShelfLocalization.title(shelf.title).uppercased()).font(.system(size: 11, weight: .bold)).tracking(2).opacity(0.85)
+                    Spacer(minLength: 12)
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                            Text(line.title).font(.system(size: 13, weight: .semibold, design: .serif)).lineLimit(1)
+                                .padding(.leading, 8)
+                                .overlay(alignment: .leading) { Rectangle().fill(.white).frame(width: 2) }
                         }
                     }
+                    .frame(maxWidth: width * 0.62, alignment: .leading)
+                    Spacer(minLength: 12)
+                    Text(item.title).font(.system(size: 32, weight: .bold, design: .serif)).lineLimit(3).minimumScaleFactor(0.7)
+                    let sub = cardSubtitle(item)
+                    if !sub.isEmpty { Text(sub).font(.system(size: 14, design: .serif)).italic().lineLimit(1).opacity(0.9) }
                 }
-                HStack(spacing: 12) {
-                    ForEach(Array(items.dropFirst(3).prefix(3).enumerated()), id: \.offset) { _, item in
-                        VinylSleeve(item: item, side: unit).aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-                    }
-                }
+                .foregroundStyle(.white)
+                .padding(18)
             }
-            .padding(.horizontal, BrowseMetrics.gutter)
-            .padding(.top, 14)
+            .frame(width: width, height: height)
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
+            .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
     }
 
-    /// One grey cover, then the shelf as a list of large light titles under hairlines.
+    /// Every sleeve hung on the wall in two rows that slide sideways together.
+    private var vinylWall: some View {
+        let side: CGFloat = 150
+        let rowHeight = side * 1.16 + 28
+        return VStack(alignment: .leading, spacing: 0) {
+            AestheticShelfHeader(style: style, shelf: shelf, index: 0)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHGrid(rows: [GridItem(.fixed(rowHeight), spacing: 14), GridItem(.fixed(rowHeight), spacing: 14)], spacing: 14) {
+                    ForEach(Array(shelf.items.enumerated()), id: \.offset) { position, item in
+                        VStack(alignment: .leading, spacing: 4) {
+                            VinylSleeve(item: item, side: side, pixels: ArtworkSize.card)
+                            Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
+                        }
+                        .frame(width: side, alignment: .leading)
+                        .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
+                        .prefetchingCovers(after: position, in: shelf.items, ahead: 8, pixels: ArtworkSize.card) { [$0.thumbnailUrl] }
+                    }
+                }
+                .padding(.horizontal, BrowseMetrics.gutter)
+            }
+            .frame(height: rowHeight * 2 + 14)
+            .scrollClipDisabled()
+        }
+        .padding(.bottom, BrowseMetrics.shelfBottom)
+    }
+
+    /// Large grey covers with light lowercase titles, swiped through one at a time.
     private var minimalMono: some View {
-        let first = shelf.items[0]
+        let width = inner * 0.86
         return VStack(alignment: .leading, spacing: 0) {
             Text(ShelfLocalization.title(shelf.title).lowercased()).font(.system(size: 13, weight: .regular)).tracking(1)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, BrowseMetrics.gutter)
                 .padding(.bottom, 10)
-            VStack(alignment: .leading, spacing: 10) {
-                FillCover(url: first.thumbnailUrl, pixels: ArtworkSize.header).frame(width: inner, height: inner * 0.75).grayscale(1)
-                Text(first.title.lowercased()).font(.system(size: 30, weight: .light)).lineLimit(2)
-            }
-            .aestheticCard(first, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-            .padding(.horizontal, BrowseMetrics.gutter)
-            VStack(spacing: 0) {
-                ForEach(Array(shelf.items.dropFirst().prefix(4).enumerated()), id: \.offset) { _, item in
-                    Rectangle().fill(Color.primary.opacity(0.2)).frame(height: 0.5)
-                    HStack(spacing: 12) {
-                        Text(item.title.lowercased()).font(.system(size: 20, weight: .light)).lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        FillCover(url: item.thumbnailUrl, pixels: ArtworkSize.row).frame(width: 40, height: 40).grayscale(1)
-                    }
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
-                    .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
+            AestheticRun(items: shelf.items, spacing: 16, paged: true) { _, item in
+                VStack(alignment: .leading, spacing: 10) {
+                    FillCover(url: item.thumbnailUrl, pixels: ArtworkSize.header).frame(width: width, height: width * 0.75).grayscale(1)
+                    Rectangle().fill(Color.primary.opacity(0.25)).frame(width: width, height: 0.5)
+                    Text(item.title.lowercased()).font(.system(size: 28, weight: .light)).lineLimit(2).frame(width: width, alignment: .leading)
+                    let sub = cardSubtitle(item)
+                    if !sub.isEmpty { Text(sub.lowercased()).font(.system(size: 13, weight: .light)).foregroundStyle(.secondary).lineLimit(1) }
                 }
+                .frame(width: width, alignment: .leading)
+                .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
             }
-            .padding(.horizontal, BrowseMetrics.gutter)
-            .padding(.top, 12)
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
     }
