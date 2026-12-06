@@ -9,6 +9,17 @@ struct HomeStudioScreen: View {
     var body: some View {
         List {
             Section {
+                Button {
+                    var generator = SystemRandomNumberGenerator()
+                    withAnimation { appearance.homeStudio.shuffleStyles(using: &generator) }
+                } label: {
+                    Label("Shuffle styles", systemImage: "dice")
+                }
+                .accessibilityIdentifier("homeStudio.shuffle")
+            } footer: {
+                Text("Picks a new random style for every section that is on. Tap again for another mix.")
+            }
+            Section {
                 Toggle("Use my custom Home", isOn: $appearance.homeStudio.enabled)
                     .accessibilityIdentifier("homeStudio.enabled")
             } footer: {

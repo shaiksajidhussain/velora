@@ -161,6 +161,16 @@ struct HomeStudioConfig: Codable, Hashable, Sendable {
         return copy
     }
 
+    /// A new random style for every section that is on, never the one it already has. The order and
+    /// which sections show are left alone.
+    mutating func shuffleStyles<G: RandomNumberGenerator>(using generator: inout G) {
+        for index in sections.indices where sections[index].on {
+            let current = sections[index].style
+            let choices = HomeSectionStyle.allCases.filter { $0 != current }
+            if let pick = choices.randomElement(using: &generator) { sections[index].style = pick }
+        }
+    }
+
     mutating func move(from source: IndexSet, to destination: Int) {
         sections.move(fromOffsets: source, toOffset: destination)
     }

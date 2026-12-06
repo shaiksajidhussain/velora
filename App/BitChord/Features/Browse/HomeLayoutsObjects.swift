@@ -211,18 +211,6 @@ private struct DeckStage: View {
     var body: some View {
         let step = cardWidth + Self.spacing
         ZStack(alignment: .top) {
-            // The deck still to come: two card edges under the top card.
-            if items.count > 1 {
-                ForEach(0..<2, id: \.self) { depth in
-                    let d = CGFloat(2 - depth)
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(Color.primary.opacity(depth == 0 ? 0.09 : 0.16))
-                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
-                        .frame(width: cardWidth * (1 - 0.07 * d), height: cardHeight)
-                        .offset(y: 11 * d)
-                }
-                .accessibilityHidden(true)
-            }
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: Self.spacing) {
                     ForEach(Array(items.enumerated()), id: \.offset) { position, item in

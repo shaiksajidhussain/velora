@@ -111,4 +111,17 @@ final class HomeStudioTests: XCTestCase {
         config.sections[config.sections.firstIndex { $0.section == .more }!].on = false
         XCTAssertNil(HomeStudioArrangement.arrange(config, liked: nil, shelves: feed).more)
     }
+
+    func testShufflingGivesEveryOnSectionANewStyleAndLeavesTheRestAlone() {
+        var config = HomeStudioConfig()
+        config.sections[1].on = false
+        let before = config
+        var generator = SystemRandomNumberGenerator()
+        config.shuffleStyles(using: &generator)
+        for (old, new) in zip(before.sections, config.sections) {
+            XCTAssertEqual(old.section, new.section, "the order is kept")
+            XCTAssertEqual(old.on, new.on, "what shows is kept")
+            if old.on { XCTAssertNotEqual(old.style, new.style, "\(old.section) got a new style") } else { XCTAssertEqual(old.style, new.style) }
+        }
+    }
 }
