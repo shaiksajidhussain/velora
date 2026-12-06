@@ -86,9 +86,10 @@ extension View {
 }
 
 /// Whether Low Power Mode is on, and how warm the device is, kept current. A phone on charge warms
-/// up, and iOS slows the CPU and GPU as it does: at `.fair` the app's frame loops drop from 120 to
-/// 60 fps, and from `.serious` the decorative motion (the turning record, text sheens) holds still,
-/// as in Low Power Mode, so the frames that are left go to scrolling and the player.
+/// up, and iOS slows the CPU and GPU as it does. Cool mode: from `.fair` the app's frame loops drop
+/// from 120 to 60 fps and the decorative motion (the turning record, text sheens, loading shimmers,
+/// pulsing dots, lyric glow) holds still, as in Low Power Mode, so the frames that are left go to
+/// scrolling and the player. It all returns when the phone cools.
 @Observable
 final class PowerState {
     static let shared = PowerState()
@@ -97,7 +98,7 @@ final class PowerState {
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
     /// Hold decorative motion still: Low Power Mode, or the device is hot.
-    var reduced: Bool { lowPower || thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue }
+    var reduced: Bool { lowPower || thermal.rawValue >= ProcessInfo.ThermalState.fair.rawValue }
     /// Ask for no more than 60 fps: the device is warm (often just from charging) or worse.
     var capFrameRate: Bool { lowPower || thermal.rawValue >= ProcessInfo.ThermalState.fair.rawValue }
 

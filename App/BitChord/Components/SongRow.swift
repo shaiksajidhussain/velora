@@ -75,7 +75,7 @@ struct SongRow: View {
             ZStack {
                 if isCurrent {
                     Image(systemName: "waveform")
-                        .symbolEffect(.variableColor.iterative, isActive: player.isPlaying)
+                        .symbolEffect(.variableColor.iterative, isActive: player.isPlaying && !PowerState.shared.reduced)
                         .foregroundStyle(Color.accentColor)
                 } else {
                     Text("\(number)")

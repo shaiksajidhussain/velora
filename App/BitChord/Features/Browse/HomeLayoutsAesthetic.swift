@@ -444,7 +444,7 @@ private struct NeonPulse: View {
 
     var body: some View {
         Circle().fill(color).frame(width: 9, height: 9)
-            .phaseAnimator(reduceMotion ? [false] : [false, true]) { dot, bright in
+            .phaseAnimator(reduceMotion || PowerState.shared.reduced ? [false] : [false, true]) { dot, bright in
                 dot.shadow(color: color, radius: bright ? 8 : 2).opacity(bright ? 1 : 0.55)
             } animation: { _ in .easeInOut(duration: 1.1) }
             .accessibilityHidden(true)

@@ -26,7 +26,7 @@ struct ShimmerBlock<S: Shape>: View {
         if reduceMotion {
             shape.fill(Color(.secondarySystemFill))
         } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !onScreen || scenePhase != .active)) { context in
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !onScreen || scenePhase != .active || PowerState.shared.reduced)) { context in
                 let phase = context.date.timeIntervalSinceReferenceDate
                     .truncatingRemainder(dividingBy: Self.period) / Self.period
                 shape
