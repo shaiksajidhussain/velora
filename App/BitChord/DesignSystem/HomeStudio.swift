@@ -77,6 +77,8 @@ struct HomeSectionStyle: Codable, Hashable, Identifiable, Sendable {
     static let studioStyles: [HomeSectionStyle] = [.compactGrid, .cinematicHero, .carousel, .bento, .portraits, .mosaic]
     static let layoutStyles: [HomeSectionStyle] = HomeStyle.allCases.map { HomeSectionStyle($0.rawValue) }
     static let allCases: [HomeSectionStyle] = studioStyles + layoutStyles
+    /// What the style menu offers: plain Carousel, then every Home layout.
+    static let offered: [HomeSectionStyle] = [.carousel] + layoutStyles
 
     static func layout(_ style: HomeStyle) -> HomeSectionStyle { HomeSectionStyle(style.rawValue) }
 
@@ -113,6 +115,11 @@ struct HomeStudioEntry: Codable, Hashable, Identifiable, Sendable {
     var section: HomeSection
     var style: HomeSectionStyle
     var on: Bool
+    /// For a Home layout: draw its big opening (the "On air" look) or its plain shelf rows. Nil keeps
+    /// the old behaviour, where only Featured drew the opening.
+    var opening: Bool?
+
+    var showsOpening: Bool { opening ?? (section == .featured) }
 
     var id: HomeSection { section }
 }
@@ -166,7 +173,7 @@ struct HomeStudioConfig: Codable, Hashable, Sendable {
     mutating func shuffleStyles<G: RandomNumberGenerator>(using generator: inout G) {
         for index in sections.indices where sections[index].on {
             let current = sections[index].style
-            let choices = HomeSectionStyle.allCases.filter { $0 != current }
+            let choices = HomeSectionStyle.offered.filter { $0 != current }
             if let pick = choices.randomElement(using: &generator) { sections[index].style = pick }
         }
     }

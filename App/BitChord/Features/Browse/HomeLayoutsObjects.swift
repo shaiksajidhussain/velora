@@ -495,11 +495,7 @@ struct ObjectShelfHeader: View {
                     if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
                 }
             case .radioDial:
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(String(format: "CH %02d", index + 1)).font(.caption.monospaced().weight(.bold)).foregroundStyle(theme.accentColor)
-                        .accessibilityHidden(true)
-                    Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-                }
+                Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
             case .mixtape:
                 VStack(alignment: .leading, spacing: 2) {
                     Eyebrow(index.isMultiple(of: 2) ? "Side A" : "Side B", color: theme.accentColor)

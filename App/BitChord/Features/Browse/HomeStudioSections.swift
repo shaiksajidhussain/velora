@@ -24,8 +24,8 @@ struct HomeStudioSection: View {
             StyledShelfRow(style: .quickPicks, shelf: shelf, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)
         default:
             if let layout = entry.style.layout {
-                // Any Home layout: its opening for the lead section, its shelf row for the others.
-                if entry.section == .featured {
+                // Any Home layout: its big opening or its plain shelf rows, as the listener chose.
+                if entry.showsOpening {
                     StyledHomeHero(style: layout, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
                 } else {
                     StyledShelfRow(style: layout, shelf: shelf, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)

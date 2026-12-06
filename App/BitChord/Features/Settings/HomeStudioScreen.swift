@@ -70,21 +70,31 @@ struct HomeStudioScreen: View {
                     .accessibilityIdentifier("homeStudio.\(section.rawValue).on")
             }
             Picker("Style", selection: entry.style) {
-                Section("Studio styles") {
-                    ForEach(HomeSectionStyle.studioStyles) { style in
-                        Label(style.title, systemImage: style.symbol).tag(style)
-                    }
+                // A saved older style stays listed while it is the current one, so the menu can show it.
+                if !HomeSectionStyle.offered.contains(entry.wrappedValue.style) {
+                    Label(entry.wrappedValue.style.title, systemImage: entry.wrappedValue.style.symbol).tag(entry.wrappedValue.style)
                 }
-                Section("Home layouts") {
-                    ForEach(HomeSectionStyle.layoutStyles) { style in
-                        Label(style.title, systemImage: style.symbol).tag(style)
-                    }
+                ForEach(HomeSectionStyle.offered) { style in
+                    Label(style.title, systemImage: style.symbol).tag(style)
                 }
             }
             .pickerStyle(.menu)
             .disabled(!entry.wrappedValue.on)
             .padding(.leading, 40)
             .accessibilityIdentifier("homeStudio.\(section.rawValue).style")
+            if entry.wrappedValue.style.layout != nil {
+                Picker("Form", selection: Binding(
+                    get: { entry.wrappedValue.showsOpening },
+                    set: { entry.wrappedValue.opening = $0 }
+                )) {
+                    Text("Opening").tag(true)
+                    Text("Normal").tag(false)
+                }
+                .pickerStyle(.segmented)
+                .disabled(!entry.wrappedValue.on)
+                .padding(.leading, 40)
+                .accessibilityIdentifier("homeStudio.\(section.rawValue).form")
+            }
         }
         .padding(.vertical, 4)
         .opacity(entry.wrappedValue.on ? 1 : 0.55)

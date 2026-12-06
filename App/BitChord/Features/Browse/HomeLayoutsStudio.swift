@@ -197,8 +197,7 @@ struct StudioShelfRow: View {
             sideways(spacing: 16) { position, item in
                 VStack(spacing: 8) {
                     Cover(url: item.thumbnailUrl).frame(width: 120, height: 120).clipShape(Circle())
-                    Text(item.creditedArtist).font(.subheadline.weight(.bold)).lineLimit(1)
-                    Text(item.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(item.title).font(.caption.weight(.medium)).foregroundStyle(.primary).lineLimit(1)
                 }
                 .frame(width: 128)
             }
@@ -592,8 +591,7 @@ struct StudioHomeHero: View {
                             Cover(url: item.thumbnailUrl).frame(width: 96, height: 96).clipShape(Circle())
                                 .padding(3)
                                 .overlay(Circle().strokeBorder(position == 0 ? theme.accentColor : .clear, lineWidth: 2))
-                            Text(item.creditedArtist).font(.subheadline.weight(.semibold)).lineLimit(1)
-                            Text(item.title).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                            Text(item.title).font(.caption.weight(.medium)).foregroundStyle(.primary).lineLimit(1)
                         }
                         .frame(width: 104)
                         .studioCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
