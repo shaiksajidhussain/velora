@@ -1,0 +1,93 @@
+name: Playback issue
+description: Music does not play, skips, stutters, or lyrics and covers do not load
+title: "[Playback]: "
+labels: ["playback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        VELORA plays music through YouTube Music, so some problems come from there. Details help us tell the difference.
+        **Please do not send your listening history, account name, tokens, cookies or verification codes.**
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iPhone
+        - iPad
+        - Android phone
+        - Android tablet
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: VELORA version
+      placeholder: "1.0.12"
+    validations:
+      required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: iOS or Android version
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device model
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What is the problem?
+      options:
+        - A song does not start
+        - Playback stops or skips
+        - Stuttering or glitches
+        - No sound, or sound only on one side
+        - Problems with Bluetooth or CarPlay
+        - Lyrics do not load or are out of time
+        - Covers or animated covers do not load
+        - Downloads or offline playback
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - Wi-Fi
+        - Mobile data
+        - Both behave the same
+        - Offline
+  - type: dropdown
+    id: signedin
+    attributes:
+      label: Signed in to YouTube Music?
+      options:
+        - "Yes"
+        - "No"
+        - Not sure
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened, and how often?
+      description: Does it happen with every song or only some? You may name one example song if it helps. Do not paste your history.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic information
+      description: If the app has a diagnostic log (Settings), turn it on, reproduce the problem and paste the relevant part. Remove anything personal first.
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: I did not include passwords, tokens, cookies, verification codes or private listening history.
+          required: true

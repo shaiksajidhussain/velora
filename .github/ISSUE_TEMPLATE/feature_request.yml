@@ -1,0 +1,58 @@
+name: Feature request
+description: Suggest an idea for VELORA
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Ideas are welcome. Tell us the problem you want solved, not only the solution you have in mind.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Which platform is this for?
+      options:
+        - iPhone and iPad
+        - Android
+        - Both
+        - The website or Playground
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Home layouts or Home Studio
+        - Now Playing
+        - Lyrics
+        - Themes, fonts or backgrounds
+        - Music discovery or recommendations
+        - Library
+        - Settings or personalisation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Describe what you would like to see. Sketches and screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the existing issues and Discussions for this idea.
+          required: true

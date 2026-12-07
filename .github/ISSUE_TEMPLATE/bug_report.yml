@@ -1,0 +1,87 @@
+name: Bug report
+description: Something in VELORA does not work as it should
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping make VELORA better. The more detail you give, the faster we can fix it.
+        **Never share passwords, sign-in tokens, cookies, verification codes or your listening history.**
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iPhone
+        - iPad
+        - Android phone
+        - Android tablet
+        - Website or Playground
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: VELORA version
+      description: Shown at the bottom of Settings, for example 1.0.12.
+      placeholder: "1.0.12"
+    validations:
+      required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: iOS or Android version
+      placeholder: "iOS 18.1 or Android 15"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device model
+      placeholder: "iPhone 15, Pixel 8, Galaxy S24"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Home Studio
+        2. Choose ...
+        3. See the problem
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected to happen
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or a screen recording
+      description: Drag files in here. Hide anything personal, such as your account name.
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic information
+      description: If the app has a diagnostic log (Settings), turn it on, reproduce the bug and paste the relevant part. Read it first and remove anything personal.
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: I did not include passwords, tokens, cookies, verification codes or private listening history.
+          required: true
+        - label: I searched the existing issues for this problem.
+          required: true

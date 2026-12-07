@@ -4,25 +4,29 @@
 
 <img src=".github/assets/velora-icon.png" alt="VELORA app icon" width="160" />
 
-# VELORA for iOS
+# VELORA
 
-### Feel every sound. A music player you can make your own.
+### Your Music. Your Style. Your Rules.
 
-34 Home layouts · 13 Now Playing styles · 20 themes · a Home Studio of your own
+A free, ad-free music player you can make your own.
 
 <br/>
 
 [![Release](https://img.shields.io/github/v/release/shaiksajidhussain/velora?style=for-the-badge&labelColor=0d1117&color=7c4dff)](https://github.com/shaiksajidhussain/velora/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/shaiksajidhussain/velora/total?style=for-the-badge&labelColor=0d1117&color=7c4dff)](https://github.com/shaiksajidhussain/velora/releases)
+[![Stars](https://img.shields.io/github/stars/shaiksajidhussain/velora?style=for-the-badge&labelColor=0d1117&color=7c4dff)](https://github.com/shaiksajidhussain/velora/stargazers)
+[![Forks](https://img.shields.io/github/forks/shaiksajidhussain/velora?style=for-the-badge&labelColor=0d1117&color=7c4dff)](https://github.com/shaiksajidhussain/velora/forks)
 [![License](https://img.shields.io/github/license/shaiksajidhussain/velora?style=for-the-badge&labelColor=0d1117)](LICENSE)
-[![Platform](https://img.shields.io/badge/iOS-17%2B-0d1117?style=for-the-badge)](#requirements)
+[![Platforms](https://img.shields.io/badge/iOS_17%2B_%7C_Android_8%2B-0d1117?style=for-the-badge)](#requirements)
+[![Tests](https://img.shields.io/github/actions/workflow/status/shaiksajidhussain/velora/tests.yml?branch=main&style=for-the-badge&labelColor=0d1117)](https://github.com/shaiksajidhussain/velora/actions/workflows/tests.yml)
 
 <br/>
 
-[Website](https://veloramusic.vercel.app) · [Install](#install) · [Features](#features) · [Building from source](#building-from-source) · [Contributing](#contributing) · [Credits](#credits) · [Disclaimer](#disclaimer-and-legal-notice)
+[Website](https://veloramusic.vercel.app) · [Playground](https://veloramusic.vercel.app/#/playground) · [Download](https://veloramusic.vercel.app/#/download) · [Product Hunt](https://www.producthunt.com/products/velora-8) · [Watch demo](https://youtube.com/shorts/hWYy5DSV__c) · [Join the beta](BETA_TESTING.md) · [Discussions](https://github.com/shaiksajidhussain/velora/discussions)
 
 <br/>
 
-<img src=".github/assets/velora-hero.webp" alt="VELORA on three phones, each with a different Home layout" width="860" />
+<img src="assets/marketing/hero.webp" alt="VELORA on three phones, each with a different Home layout" width="860" />
 
 </div>
 
@@ -31,15 +35,68 @@
 
 ---
 
-## What this is
+## Make the player yours
 
-VELORA is a music player for iPhone and iPad that you can make your own: 34 Home layouts, 13 Now Playing styles, 20 themes, lyrics styles and a Home Studio where every section gets its own layout. You can try every look on a live phone at [veloramusic.vercel.app](https://veloramusic.vercel.app).
+VELORA is a music player for iPhone, iPad and Android with 34 Home layouts, 13 Now Playing styles, 20 themes, seven lyrics styles and a Home Studio where every section gets its own layout. Explore every look in the [interactive Playground](https://veloramusic.vercel.app/#/playground) before installing anything.
 
 VELORA is free software under GPL-3.0 and builds on earlier open-source projects, which are credited at the [bottom of this page](#credits).
 
 <div align="center">
 <img src=".github/assets/velora-layouts.webp" alt="All 34 VELORA Home layouts" width="860" />
 </div>
+
+### A different Home for every mood
+
+<div align="center">
+<img src="assets/marketing/home-layouts.webp" alt="A selection of real VELORA Home layouts" width="860" />
+</div>
+
+Build your own Home section by section, or shuffle the styles for a fresh mix.
+
+### Now Playing, reimagined
+
+<div align="center">
+<img src="assets/marketing/player-trio.webp" alt="Three real VELORA Now Playing styles" width="860" />
+</div>
+
+Choose from cinematic artwork, a vinyl turntable, orbiting covers, focused typography and more.
+
+### Discovery, appearance and library
+
+<div align="center">
+  <img src="assets/screenshots/discovery-explore.webp" alt="VELORA Explore screen" width="19%" />
+  <img src="assets/screenshots/discovery-mood.webp" alt="VELORA mood discovery screen" width="19%" />
+  <img src="assets/screenshots/discovery-search.webp" alt="VELORA search screen" width="19%" />
+  <img src="assets/screenshots/appearance-sheet.webp" alt="VELORA appearance controls" width="19%" />
+  <img src="assets/screenshots/library.webp" alt="VELORA music library" width="19%" />
+</div>
+
+Browse new music, search the catalogue, shape the interface and keep your library close.
+
+## Try it in your browser
+
+The [VELORA Playground](https://veloramusic.vercel.app/#/playground) is an interactive product preview with made-up songs. Explore Home layouts, Now Playing designs and supported appearance options on a virtual phone. It is a preview, not a streaming web app.
+
+<div align="center">
+
+[Open the Playground](https://veloramusic.vercel.app/#/playground) · [Explore layouts](https://veloramusic.vercel.app/#/playground) · [Join beta testing](BETA_TESTING.md)
+
+</div>
+
+## See VELORA in motion
+
+<div align="center">
+<a href="https://youtube.com/shorts/hWYy5DSV__c"><img src="assets/marketing/now-playing.webp" alt="Watch the official VELORA demonstration on YouTube" width="760" /></a>
+
+[Watch the official demo on YouTube](https://youtube.com/shorts/hWYy5DSV__c)
+</div>
+
+## Product Hunt
+
+VELORA is scheduled to launch on Product Hunt on **8 December 2026**. [Visit the verified product page](https://www.producthunt.com/products/velora-8) and share genuine feedback. The official launch badge will be added only when Product Hunt provides the real post ID.
+
+<!-- PRODUCT_HUNT_BADGE: Add Product Hunt's official badge here after the launch post ID is available. -->
+<!-- ALTERNATIVETO: The listing is awaiting approval. See docs/marketing/ALTERNATIVETO.md. -->
 
 
 ## Features
@@ -113,6 +170,8 @@ VELORA is distributed as an IPA. Download it from the [website](https://veloramu
 
 To update, install the new version over the old one. Downloads, library and settings carry over.
 
+New to sideloading? Read the full [iPhone and iPad guide](docs/installation/ios.md). Android users can follow the [Android guide](docs/installation/android.md). Common problems are covered in [installation troubleshooting](docs/installation/troubleshooting.md).
+
 ## Building from source
 
 ### What you need
@@ -124,7 +183,7 @@ To update, install the new version over the old one. Downloads, library and sett
 
 ```sh
 git clone https://github.com/shaiksajidhussain/velora.git velora-ios
-cd bitchord-ios
+cd velora-ios
 open BitChord.xcworkspace
 ```
 
@@ -219,6 +278,15 @@ The top of `BitChordKit/Package.swift` lists the Android source each module port
 ## Contributing
 
 Contributions are welcome. Read the [contributing guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md) before you open a pull request. Pull requests target `main`. For anything larger than a bug fix, open an issue first.
+
+## Community and project status
+
+- [Beta testing](BETA_TESTING.md): try early builds and tell us what feels right or wrong.
+- [Support](SUPPORT.md): installation help, questions and bug-reporting routes.
+- [Roadmap](ROADMAP.md): what is available, in development and being considered.
+- [Changelog](CHANGELOG.md): the listener-facing history of releases.
+- [Security](SECURITY.md): report a vulnerability privately.
+- [Press and marketing kit](docs/marketing/PRESS_KIT.md): verified facts, links and launch artwork.
 
 ## Credits
 
