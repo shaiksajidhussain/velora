@@ -1,8 +1,8 @@
-# Contributing to BitChord for iOS
+# Contributing to VELORA
 
-Thank you for helping with BitChord for iOS. This guide covers how to propose a change, build and test the project, and what a pull request needs before review.
+Thank you for helping with VELORA. This guide covers how to propose a change, build and test the project, and what a pull request needs before review.
 
-BitChord for iOS is a port of [BitChord for Android](https://github.com/kushagrasinghx/BitChord). Bugs that also happen on Android, and new features, usually belong upstream first. This repository takes iOS bugs, iOS-specific work, and ports of features that have already landed on Android.
+VELORA is maintained by [Shaik Sajid Hussain](https://github.com/shaiksajidhussain). **Every change needs the maintainer's approval before it is merged.** Nobody else can push to `main`: send a pull request from a fork and wait for review. Open an issue first for anything larger than a bug fix.
 
 ## Proposing a change
 

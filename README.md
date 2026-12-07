@@ -2,36 +2,45 @@
 
 <br/>
 
-<img src=".github/assets/icon.png" alt="BitChord app icon" width="160" />
+<img src=".github/assets/velora-icon.png" alt="VELORA app icon" width="160" />
 
-# BitChord for iOS
+# VELORA for iOS
 
-### A YouTube Music client for iPhone and iPad, ported from BitChord for Android
+### Feel every sound. A music player you can make your own.
+
+34 Home layouts · 13 Now Playing styles · 20 themes · a Home Studio of your own
 
 <br/>
 
-[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbitchord.hero154.com%2Fsource.json&query=%24.apps%5B0%5D.versions%5B0%5D.version&label=version&style=for-the-badge&labelColor=0d1117&color=e5404f)](#install)
-[![License](https://img.shields.io/github/license/maanya145/BitChord-iOS?style=for-the-badge&labelColor=0d1117)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/shaiksajidhussain/velora?style=for-the-badge&labelColor=0d1117&color=7c4dff)](https://github.com/shaiksajidhussain/velora/releases/latest)
+[![License](https://img.shields.io/github/license/shaiksajidhussain/velora?style=for-the-badge&labelColor=0d1117)](LICENSE)
 [![Platform](https://img.shields.io/badge/iOS-17%2B-0d1117?style=for-the-badge)](#requirements)
 
 <br/>
 
-[Install](#install) · [Features](#features) · [Building from source](#building-from-source) · [Contributing](#contributing) · [Credits](#credits) · [Disclaimer](#disclaimer-and-legal-notice)
+[Website](https://veloramusic.vercel.app) · [Install](#install) · [Features](#features) · [Building from source](#building-from-source) · [Contributing](#contributing) · [Credits](#credits) · [Disclaimer](#disclaimer-and-legal-notice)
+
+<br/>
+
+<img src=".github/assets/velora-hero.webp" alt="VELORA on three phones, each with a different Home layout" width="860" />
 
 </div>
 
 > [!IMPORTANT]
-> BitChord is not affiliated with, endorsed by, or connected to YouTube, Google or Apple in any way. Use it at your own discretion.
+> VELORA is not affiliated with, endorsed by, or connected to YouTube, Google or Apple in any way. Use it at your own discretion.
 
 ---
 
 ## What this is
 
-This repository holds the iOS port of [BitChord](https://github.com/kushagrasinghx/BitChord), the open-source YouTube Music client for Android by [Kushagra Singh](https://github.com/kushagrasinghx). It is a native SwiftUI app for iPhone and iPad that follows the Android app screen for screen, currently tracking BitChord for Android 1.8.
+VELORA is a music player for iPhone and iPad that you can make your own: 34 Home layouts, 13 Now Playing styles, 20 themes, lyrics styles and a Home Studio where every section gets its own layout. You can try every look on a live phone at [veloramusic.vercel.app](https://veloramusic.vercel.app).
 
-Where iOS cannot do what Android does, the port uses the closest iOS equivalent or leaves the feature out. The [porting notes](docs/PORTING.md) list each feature, the Android source it comes from, and the tests that cover it. The Android app remains the upstream project. Bugs in the iOS app belong here; bugs in the Android app belong [upstream](https://github.com/kushagrasinghx/BitChord/issues).
+VELORA is free software under GPL-3.0 and builds on earlier open-source projects, which are credited at the [bottom of this page](#credits).
 
-<!-- Screenshots: no iOS screenshots exist yet. Add them here once taken. -->
+<div align="center">
+<img src=".github/assets/velora-layouts.webp" alt="All 34 VELORA Home layouts" width="860" />
+</div>
+
 
 ## Features
 
@@ -80,27 +89,27 @@ Where iOS cannot do what Android does, the port uses the closest iOS equivalent 
 
 - Lock screen and Control Center controls.
 - Three Home Screen widgets, in small and medium sizes.
-- A Share extension that opens YouTube and YouTube Music links in BitChord.
+- A Share extension that opens YouTube and YouTube Music links in VELORA.
 - App Intents for playback.
 - A CarPlay interface. It needs Apple's CarPlay audio entitlement, which the project does not carry.
 
 ## Requirements
 
 - iPhone or iPad running iOS 17 or later.
-- A sideloading tool such as AltStore or SideStore. BitChord is not on the App Store.
+- A sideloading tool such as AltStore or SideStore. VELORA is not on the App Store.
 
 ## Install
 
-BitChord is distributed as an IPA through a sideloading source.
+VELORA is distributed as an IPA. Download it from the [website](https://veloramusic.vercel.app/#/download) or the [releases page](https://github.com/shaiksajidhussain/velora/releases), or add it as a source in AltStore or SideStore.
 
 1. Install AltStore, SideStore or another app that reads AltStore sources.
 2. Add this source:
 
    ```
-   https://bitchord.hero154.com/source.json
+   https://veloramusic.vercel.app/source.json
    ```
 
-3. Install BitChord from the source.
+3. Install VELORA from the source.
 
 To update, install the new version over the old one. Downloads, library and settings carry over.
 
@@ -114,7 +123,7 @@ To update, install the new version over the old one. Downloads, library and sett
 ### Open the project
 
 ```sh
-git clone https://github.com/maanya145/BitChord-iOS.git bitchord-ios
+git clone https://github.com/shaiksajidhussain/velora.git velora-ios
 cd bitchord-ios
 open BitChord.xcworkspace
 ```
@@ -213,7 +222,7 @@ Contributions are welcome. Read the [contributing guide](CONTRIBUTING.md) and th
 
 ## Credits
 
-### BitChord for Android
+### Upstream projects
 
 This app is a port of [BitChord](https://github.com/kushagrasinghx/BitChord) by [Kushagra Singh](https://github.com/kushagrasinghx), licensed under GPL-3.0. The design, the features and most of the behaviour come from that project, and the Android source is the reference for every module here. If you like the app, support the [upstream project](https://github.com/kushagrasinghx/BitChord).
 
@@ -239,13 +248,13 @@ Lyrics come from LRCLIB, Musixmatch, Genius, KuGou, PaxSenix, BetterLyrics, Bini
 
 ## Disclaimer and legal notice
 
-BitChord for iOS is an independent, community-driven third-party audio player and client. It is not associated with Google LLC, YouTube, YouTube Music, Apple Inc. or any of their parent companies.
+VELORA is an independent, community-driven third-party audio player and client. It is not associated with Google LLC, YouTube, YouTube Music, Apple Inc. or any of their parent companies.
 
-- **No media hosting.** BitChord does not host, upload or store copyrighted music. It plays files you import, files on your own network shares, and streams from public or user-authenticated APIs.
+- **No media hosting.** VELORA does not host, upload or store copyrighted music. It plays files you import, files on your own network shares, and streams from public or user-authenticated APIs.
 - **Fair use and API usage.** This software is made for personal research, education and fair use. You are responsible for making sure your use complies with your local copyright laws and the YouTube Terms of Service.
-- **No guarantee of service.** BitChord does not guarantee that any third-party platform will keep working with it.
-- **Copyleft.** BitChord is free software under GPL-3.0. Anyone may sell or redistribute copies, but every distribution must come with the corresponding source under the same license.
+- **No guarantee of service.** VELORA does not guarantee that any third-party platform will keep working with it.
+- **Copyleft.** VELORA is free software under GPL-3.0. Anyone may sell or redistribute copies, but every distribution must come with the corresponding source under the same license.
 
 ## License
 
-BitChord for iOS is licensed under the [GNU General Public License v3.0](LICENSE). It is a port of BitChord for Android, which is GPL-3.0, so the port carries the same license. The files ported from Orchard remain under the [GNU Affero General Public License v3.0](LICENSES/AGPL-3.0.txt), as their headers state. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the full list.
+VELORA is licensed under the [GNU General Public License v3.0](LICENSE). It builds on GPL-3.0 projects, so it carries the same license. The files ported from Orchard remain under the [GNU Affero General Public License v3.0](LICENSES/AGPL-3.0.txt), as their headers state. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the full list.
