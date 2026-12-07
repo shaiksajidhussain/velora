@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question or chat
+    url: https://github.com/shaiksajidhussain/velora/discussions
+    about: Questions, ideas and showing off your setup belong in GitHub Discussions.
+  - name: Report a security problem privately
+    url: https://github.com/shaiksajidhussain/velora/security/advisories/new
+    about: Please do not open a public issue for a security problem.
+  - name: Quick answers (FAQ)
+    url: https://veloramusic.vercel.app/#/faq
+    about: Short answers about installing and using VELORA.

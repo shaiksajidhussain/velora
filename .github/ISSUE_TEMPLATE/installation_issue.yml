@@ -1,0 +1,86 @@
+name: Installation issue
+description: You cannot install, open or update VELORA
+title: "[Install]: "
+labels: ["installation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        First check the [installation guides and troubleshooting](https://github.com/shaiksajidhussain/velora/tree/main/docs/installation).
+        **Never post your Apple ID password, tokens or verification codes.**
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iPhone
+        - iPad
+        - Android phone
+        - Android tablet
+    validations:
+      required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: iOS or Android version
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device model
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: VELORA version you are trying to install
+      placeholder: "1.0.12"
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: How are you installing it?
+      options:
+        - AltStore
+        - SideStore
+        - Sideloadly
+        - Another sideloading tool
+        - Android APK opened from the browser
+        - Android APK opened from Files
+        - Updating inside the app
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where does it go wrong?
+      options:
+        - Downloading the file
+        - Installing
+        - Opening the app the first time
+        - Refreshing or re-signing (iPhone)
+        - Updating
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: The exact error message
+      description: Copy the text, or add a screenshot. Hide your Apple ID email address.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you already tried
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you send
+      options:
+        - label: I did not include passwords, tokens or verification codes.
+          required: true
