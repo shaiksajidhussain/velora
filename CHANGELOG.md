@@ -2,6 +2,10 @@
 
 All notable changes to VELORA, newest first. Dates are release dates (UTC). Every release has its full notes on the [iPhone and iPad releases page](https://github.com/shaiksajidhussain/velora/releases); the Android app has its own numbered releases on the [Android releases page](https://github.com/shaiksajidhussain/velora-android/releases), published alongside these.
 
+## 1.0.13 (build 21), 7 December 2026
+
+- **Better social sharing.** Sharing a song now sends a story-sized VELORA card with the real cover, a blurred artwork background, song details and the playable YouTube Music link. Apps such as Snapchat can show the artwork instead of only a plain link preview.
+
 ## 1.0.12 (build 20), 6 December 2026
 
 - **Cool mode.** When your phone warms up or Battery Saver is on, VELORA stops its decorative motion (loading shimmers, pulsing dots, lyric glow, the turning record) so scrolling and playback stay smooth. It all comes back when the phone cools.
