@@ -5,6 +5,7 @@ import Playback
 import PlaybackPolicy
 import SwiftUI
 import Theming
+import UIKit
 
 /// The song menu (ports ui/components/SongActionsSheet.kt, with the callbacks MainActivity.kt wires
 /// into it).
@@ -25,6 +26,8 @@ struct SongActionsSheet: View {
     @State private var pickingSleepTimer = false
     @State private var links: Song?
     @State private var resolvingLinks = false
+    @State private var sharePayload: SongSharePayload?
+    @State private var preparingShare = false
 
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }
 
@@ -64,6 +67,9 @@ struct SongActionsSheet: View {
             await store.loadSongMenu(song.videoId)
         }
         .task(id: song.videoId) { await resolveLinksIfNeeded() }
+        .sheet(item: $sharePayload) { payload in
+            SongShareActivity(payload: payload)
+        }
         .onDisappear {
             // A failure is worth stating once, not again next week.
             if case .failed = store.service.downloadState(song.videoId) { store.service.dismissDownloadFailure(song.videoId) }
@@ -161,11 +167,18 @@ struct SongActionsSheet: View {
             }
         }
         if !isOffline, !song.videoId.isEmpty, let url = DetailText.shareURL(videoId: song.videoId) {
-            ShareLink(item: url, subject: Text(song.title)) {
-                SheetActionRowLabel(symbol: AppSymbol.share, label: L10n.share, accent: palette.accentColor)
+            SheetActionRow(symbol: AppSymbol.share,
+                           label: preparingShare ? "Preparing…" : L10n.share,
+                           accent: palette.accentColor,
+                           enabled: !preparingShare,
+                           identifier: "songActions.share") {
+                preparingShare = true
+                Task {
+                    let image = await SongShareCard.render(song: song)
+                    sharePayload = SongSharePayload(image: image, url: url, title: song.title)
+                    preparingShare = false
+                }
             }
-            .buttonStyle(SheetRowButtonStyle())
-            .accessibilityIdentifier("songActions.share")
         }
         if fromPlayer {
             // Last, and only from the player: it is about the track playing now.
@@ -261,6 +274,124 @@ struct SongActionsSheet: View {
     private func nonEmpty(_ value: String?) -> String? {
         guard let value, !value.isEmpty else { return nil }
         return value
+    }
+}
+
+/// The share sheet gets both items, with the picture first. Apps such as Snapchat can use the
+/// story-sized artwork while still attaching the playable link; chat apps that prefer links can
+/// keep using the URL. A plain `ShareLink` supplied only the URL, which is why Snapchat showed a
+/// generic YouTube preview instead of a VELORA visual.
+struct SongSharePayload: Identifiable {
+    let id = UUID()
+    let image: UIImage
+    let url: URL
+    let title: String
+}
+
+private struct SongShareActivity: UIViewControllerRepresentable {
+    let payload: SongSharePayload
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [payload.image, payload.url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// Draws a real image rather than asking the receiving app to invent a link preview. The 9:16
+/// canvas fits Snapchat and Stories: the cover fills a soft blurred backdrop, while a crisp card
+/// keeps the song readable in a chat preview too.
+enum SongShareCard {
+    static let size = CGSize(width: 1080, height: 1920)
+
+    static func render(song: Song, loader: @escaping @Sendable (URL) async -> UIImage? = loadArtwork) async -> UIImage {
+        let artwork: UIImage?
+        if let raw = song.thumbnailUrl, let url = URL(string: raw) {
+            artwork = await loader(url)
+        } else {
+            artwork = nil
+        }
+        return await Task.detached(priority: .userInitiated) {
+            draw(song: song, artwork: artwork)
+        }.value
+    }
+
+    @Sendable private static func loadArtwork(_ url: URL) async -> UIImage? {
+        await ArtworkImageCache.shared.image(for: url, pixels: 1000)
+    }
+
+    static func draw(song: Song, artwork: UIImage?) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            let canvas = CGRect(origin: .zero, size: size)
+            UIColor(red: 0.035, green: 0.025, blue: 0.055, alpha: 1).setFill()
+            context.fill(canvas)
+
+            if let artwork {
+                let backdrop = blurred(artwork) ?? artwork
+                backdrop.draw(in: aspectFillRect(image: backdrop, bounds: canvas))
+                UIColor.black.withAlphaComponent(0.34).setFill()
+                context.fill(canvas)
+            }
+
+            let card = CGRect(x: 120, y: 430, width: 840, height: 1000)
+            let cardPath = UIBezierPath(roundedRect: card, cornerRadius: 52)
+            UIColor.white.withAlphaComponent(0.94).setFill()
+            cardPath.fill()
+
+            let artRect = CGRect(x: card.minX + 60, y: card.minY + 60, width: 720, height: 720)
+            context.cgContext.saveGState()
+            UIBezierPath(roundedRect: artRect, cornerRadius: 30).addClip()
+            if let artwork {
+                artwork.draw(in: aspectFillRect(image: artwork, bounds: artRect))
+            } else {
+                UIColor(red: 0.16, green: 0.08, blue: 0.24, alpha: 1).setFill()
+                context.fill(artRect)
+            }
+            context.cgContext.restoreGState()
+
+            drawText(song.title, in: CGRect(x: card.minX + 60, y: card.minY + 824, width: 720, height: 72),
+                     font: .systemFont(ofSize: 52, weight: .bold), color: .black)
+            drawText(song.artist, in: CGRect(x: card.minX + 60, y: card.minY + 900, width: 720, height: 48),
+                     font: .systemFont(ofSize: 34, weight: .medium), color: .darkGray)
+
+            drawText("VELORA", in: CGRect(x: 120, y: 1490, width: 840, height: 70),
+                     font: .systemFont(ofSize: 42, weight: .bold), color: .white, alignment: .center)
+            drawText("Your Music. Your Style. Your Rules.", in: CGRect(x: 120, y: 1558, width: 840, height: 52),
+                     font: .systemFont(ofSize: 29, weight: .medium), color: UIColor.white.withAlphaComponent(0.82), alignment: .center)
+
+            let link = CGRect(x: 275, y: 1670, width: 530, height: 88)
+            UIColor.black.withAlphaComponent(0.55).setFill()
+            UIBezierPath(roundedRect: link, cornerRadius: 44).fill()
+            drawText("▶  music.youtube.com", in: link.insetBy(dx: 24, dy: 21),
+                     font: .systemFont(ofSize: 28, weight: .semibold), color: .white, alignment: .center)
+        }
+    }
+
+    private static func blurred(_ image: UIImage) -> UIImage? {
+        guard let input = CIImage(image: image) else { return nil }
+        let output = input.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: ["inputRadius": 48])
+        let context = CIContext(options: [.useSoftwareRenderer: false])
+        guard let cg = context.createCGImage(output, from: input.extent) else { return nil }
+        return UIImage(cgImage: cg)
+    }
+
+    private static func aspectFillRect(image: UIImage, bounds: CGRect) -> CGRect {
+        guard image.size.width > 0, image.size.height > 0 else { return bounds }
+        let scale = max(bounds.width / image.size.width, bounds.height / image.size.height)
+        let fitted = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        return CGRect(x: bounds.midX - fitted.width / 2, y: bounds.midY - fitted.height / 2,
+                      width: fitted.width, height: fitted.height)
+    }
+
+    private static func drawText(_ text: String, in rect: CGRect, font: UIFont, color: UIColor,
+                                 alignment: NSTextAlignment = .left) {
+        let style = NSMutableParagraphStyle()
+        style.alignment = alignment
+        style.lineBreakMode = .byTruncatingTail
+        (text as NSString).draw(in: rect, withAttributes: [.font: font, .foregroundColor: color, .paragraphStyle: style])
     }
 }
 

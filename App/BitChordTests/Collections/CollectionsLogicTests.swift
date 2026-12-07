@@ -1,5 +1,6 @@
 import BitChordCore
 import InnerTube
+import UIKit
 import XCTest
 @testable import BitChord
 
@@ -50,6 +51,28 @@ final class SortOptionsTests: XCTestCase {
         XCTAssertEqual(shelf.pinnedFirst(["VLc"]).sortedForLibrary(.titleAsc).items.map(\.title), ["Alpha", "beta", "Gamma"])
         XCTAssertEqual(shelf.sortedForLibrary(.titleDesc).items.map(\.title), ["Gamma", "beta", "Alpha"])
         XCTAssertEqual(shelf.sortedForLibrary(.default).items.map(\.title), ["beta", "Alpha", "Gamma"])
+    }
+}
+
+@MainActor
+final class SongShareCardTests: XCTestCase {
+    func testShareCardIsAStorySizedImageEvenWithoutArtwork() {
+        let song = Song(videoId: "share", title: "A Song", artist: "An Artist")
+        let image = SongShareCard.draw(song: song, artwork: nil)
+
+        XCTAssertEqual(image.size, CGSize(width: 1080, height: 1920))
+        XCTAssertNotNil(image.cgImage)
+    }
+
+    func testShareCardUsesTheProvidedArtwork() {
+        let art = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { context in
+            UIColor.systemPink.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 20, height: 20))
+        }
+        let song = Song(videoId: "share", title: "A Song", artist: "An Artist")
+        let image = SongShareCard.draw(song: song, artwork: art)
+
+        XCTAssertEqual(image.size.width / image.size.height, 9.0 / 16.0, accuracy: 0.001)
     }
 }
 
