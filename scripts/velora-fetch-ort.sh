@@ -2,9 +2,14 @@
 # Copies the two ONNX Runtime pod archives into the resolved package checkout after verifying them
 # against the checksums Microsoft published in the pinned Package.swift. Usage:
 #   scripts/velora-fetch-ort.sh <DerivedData path>
+#   ORT_CHECKOUT=<package checkout> scripts/velora-fetch-ort.sh   (when -clonedSourcePackagesDirPath is used, as in CI)
 set -euo pipefail
-DD=${1:?DerivedData path}
-CHECKOUT="$DD/SourcePackages/checkouts/onnxruntime-swift-package-manager"
+if [[ -n "${ORT_CHECKOUT:-}" ]]; then
+  CHECKOUT="$ORT_CHECKOUT"
+else
+  DD=${1:?DerivedData path}
+  CHECKOUT="$DD/SourcePackages/checkouts/onnxruntime-swift-package-manager"
+fi
 BASE=https://github.com/NOxygen59/onnxruntime-swift-package-manager/releases/download/binaires-1.24.2
 typeset -A SUMS=(
   pod-archive-onnxruntime-c-1.24.2.zip f7100a992d2a8135168c8afd831e6a58b465349101982aa58b3e11d36e600b54

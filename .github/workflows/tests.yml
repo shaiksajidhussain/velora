@@ -23,6 +23,14 @@ env:
   # The Xcode the tests are known to pass with. The xcode-27 image also has 27.1 and 27.2.
   DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
   SIM_NAME: iPhone 16
+  # Microsoft removed microsoft/onnxruntime-swift-package-manager, so git fetches the pinned commit
+  # (b7fb7f7d, 1.24.2) from a mirror that holds the identical commit, and the package reads its two
+  # official pod archives from local files (see scripts/velora-env.sh and scripts/velora-fetch-ort.sh).
+  GIT_CONFIG_COUNT: "1"
+  GIT_CONFIG_KEY_0: url.https://github.com/Take-Agency/onnxruntime-swift-package-manager.insteadOf
+  GIT_CONFIG_VALUE_0: https://github.com/microsoft/onnxruntime-swift-package-manager
+  ORT_POD_LOCAL_PATH: pod-archive-onnxruntime-c-1.24.2.zip
+  ORT_EXTENSIONS_POD_LOCAL_PATH: pod-archive-onnxruntime-extensions-c-0.13.0.zip
   XCB_FLAGS: >-
     -workspace BitChord.xcworkspace -scheme BitChord
     -skipPackagePluginValidation -skipMacroValidation
@@ -48,6 +56,16 @@ jobs:
           path: .spm
           key: spm-${{ runner.os }}-${{ hashFiles('BitChordKit/Package.resolved', 'BitChord.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
+
+      # The first resolve clones the packages and stops at the ONNX Runtime archives, which are not
+      # there yet. Then the archives are downloaded and checked against Microsoft's published
+      # SHA-256 checksums, and the second resolve succeeds.
+      - name: Resolve Swift packages
+        run: |
+          RESOLVE="xcodebuild -resolvePackageDependencies -workspace BitChord.xcworkspace -scheme BitChord -clonedSourcePackagesDirPath .spm"
+          $RESOLVE || true
+          ORT_CHECKOUT=.spm/checkouts/onnxruntime-swift-package-manager zsh scripts/velora-fetch-ort.sh
+          $RESOLVE
 
       - name: Build for testing
         run: |
