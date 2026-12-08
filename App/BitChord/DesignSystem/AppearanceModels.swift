@@ -57,7 +57,7 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 /// its own structure: artwork sizes, hierarchy, type, section arrangement and density.
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     // The gallery's order (stored values are the raw names, so reordering moves nothing anyone chose).
-    case coverflow, radioDial, polaroidWall, nativeElegance, cinematic, compactDaily, ticketStubs,
+    case coverflow, radioDial, polaroidWall, nativeElegance, dailyFeed, cinematic, compactDaily, ticketStubs,
          topPicks, quickPicks, shortcutGrid, moodGradient, storyRings, neonNight, dailyMixTiles, magazineCover, vinylWall, minimalMono, mosaicFlow, editorialStudio, coverStories,
          modularBento, artistFirst, galleryWall, recordCrate, cardDeck,
          timeline, mixtape, filmStrip, bookshelf,
@@ -83,6 +83,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .signature: "VELORA Signature"
+        case .dailyFeed: "Daily Feed"
         case .nativeElegance: "Native Elegance"
         case .cinematic: "Cinematic"
         case .mosaicFlow: "Mosaic Flow"
@@ -123,6 +124,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .signature: "VELORA's own: arched artwork and a warm glow, in your theme's colours."
         case .nativeElegance: "System-native: calm cards and clear hierarchy."
+        case .dailyFeed: "Nine tiles to a page up top, songs four to a column with Play all, wide videos and large mixes."
         case .cinematic: "A full-bleed hero and wide landscape cards, like opening titles."
         case .mosaicFlow: "Artwork first: an asymmetric mosaic from edge to edge."
         case .editorialStudio: "A dated front page: one lead story, then numbered lists under hairlines."
@@ -162,6 +164,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .signature: "sun.horizon"
         case .nativeElegance: "leaf"
+        case .dailyFeed: "square.grid.3x3.fill"
         case .cinematic: "film"
         case .mosaicFlow: "square.grid.3x3.square"
         case .editorialStudio: "newspaper"

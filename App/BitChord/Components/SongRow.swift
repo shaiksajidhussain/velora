@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import UIKit
 
 // Ports the song row of ui/components/Common.kt (SongRow, ExplicitSongTitle) and the swipe-to-
 // queue plumbing MainActivity.kt gave every list.
@@ -150,29 +151,88 @@ struct SwipeToQueue: ViewModifier {
                             .scaleEffect(armed ? 1.15 : 1)
                     }
                 }
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 18)
-                        .onChanged { value in
-                            let dx = value.translation.width
-                            guard dx > 0, abs(dx) > abs(value.translation.height) * 1.5 else { return }
-                            offset = min(dx, Self.threshold * 1.4)
-                            let nowArmed = dx >= Self.threshold
-                            if nowArmed != armed {
-                                armed = nowArmed
-                                if nowArmed { Haptics.shared.play(.tick) }
-                            }
-                        }
-                        .onEnded { _ in
-                            if armed {
-                                Haptics.shared.play(.select)
-                                action()
-                            }
-                            armed = false
-                            withAnimation(.spring(duration: 0.3)) { offset = 0 }
-                        }
-                )
+                .modifier(SidewaysDrag(changed: dragged, ended: released))
         } else {
             content
+        }
+    }
+
+    private func dragged(_ dx: CGFloat) {
+        offset = min(max(dx, 0), Self.threshold * 1.4)
+        let nowArmed = dx >= Self.threshold
+        if nowArmed != armed {
+            armed = nowArmed
+            if nowArmed { Haptics.shared.play(.tick) }
+        }
+    }
+
+    /// `completed` is false when the system took the touch away: nothing is queued then.
+    private func released(_ completed: Bool) {
+        if armed && completed {
+            Haptics.shared.play(.select)
+            action()
+        }
+        armed = false
+        withAnimation(.spring(duration: 0.3)) { offset = 0 }
+    }
+}
+
+/// A rightward drag that never competes with the list's own scrolling. A SwiftUI `DragGesture` on
+/// every row could swallow a vertical swipe, so the page stopped and had to be swiped again. From
+/// iOS 18 the recogniser only begins when the finger is clearly moving sideways.
+private struct SidewaysDrag: ViewModifier {
+    let changed: (CGFloat) -> Void
+    let ended: (Bool) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.gesture(SidewaysPan(changed: changed, ended: ended))
+        } else {
+            content.simultaneousGesture(
+                DragGesture(minimumDistance: 18)
+                    .onChanged { value in
+                        let dx = value.translation.width
+                        guard dx > 0, abs(dx) > abs(value.translation.height) * 1.5 else { return }
+                        changed(dx)
+                    }
+                    .onEnded { _ in ended(true) }
+            )
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct SidewaysPan: UIGestureRecognizerRepresentable {
+    let changed: (CGFloat) -> Void
+    let ended: (Bool) -> Void
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
+            let velocity = pan.velocity(in: pan.view)
+            let rightToLeft = pan.view?.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            let forward = rightToLeft ? -velocity.x : velocity.x
+            return forward > 0 && forward > abs(velocity.y) * 1.5
+        }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        let x = recognizer.translation(in: nil).x
+        let rightToLeft = recognizer.view?.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        switch recognizer.state {
+        case .began, .changed: changed(rightToLeft ? -x : x)
+        case .ended: ended(true)
+        case .cancelled, .failed: ended(false)
+        default: break
         }
     }
 }

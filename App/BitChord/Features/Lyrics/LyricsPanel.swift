@@ -221,8 +221,10 @@ struct LyricsPanelContent: View {
                     trackKey: trackKey,
                     clock: clock,
                     playing: isPlaying && chrome.active,
-                    blurEnabled: settings.lyricsBlur && !settings.reduceDynamicBlur,
-                    glowing: !reduceMotion && !PowerState.shared.reduced && !settings.reduceDynamicBlur && settings.lyricsBlur,
+                    // Both wait for the panel to land: blurring every row while it was still
+                    // opening made the opening stutter.
+                    blurEnabled: settings.lyricsBlur && !settings.reduceDynamicBlur && !chrome.settling,
+                    glowing: !reduceMotion && !PowerState.shared.reduced && !settings.reduceDynamicBlur && settings.lyricsBlur && !chrome.settling,
                     rises: !systemReduceMotion,
                     reduceMotion: reduceMotion,
                     systemReduceMotion: systemReduceMotion,

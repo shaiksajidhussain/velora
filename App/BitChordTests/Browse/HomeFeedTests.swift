@@ -119,6 +119,26 @@ final class HomeFeedTests: XCTestCase {
         XCTAssertEqual(HomeLeadOrder.ordered([shelf("Recents", ["r1"])]).map(\.title), ["Recents"])
     }
 
+    func testDailyMixesAreReadAheadAndFollowRecentsWithLikedSongsOnce() async throws {
+        let liked = ShelfItem(title: "Liked Music", subtitle: "", thumbnailUrl: nil, videoId: nil, browseId: "VLLM")
+        let catalog = ScriptedCatalog()
+        catalog.homeAnswer = {
+            var again = shelf("Listen again", ["a"])
+            again.items.insert(liked, at: 0)
+            return HomeFeed(shelves: [again, shelf("Trending", ["t"])], continuation: "next")
+        }
+        catalog.recentAnswer = { shelf("Recents", ["r"]) }
+        catalog.moreAnswer = { _ in HomeFeed(shelves: [shelf("Mixed for you", ["m"])], continuation: "more") }
+        let feed = HomeFeedModel(supplementIds: [])
+
+        await feed.load(catalog, listener: "k", signedIn: true)
+
+        let page = HomeLeadOrder.ordered(try XCTUnwrap(feed.state.value))
+        XCTAssertEqual(page.map(\.title), ["Listen again", "Recents", "Mixed for you", "Trending"])
+        XCTAssertEqual(page.flatMap(\.items).filter(LikedTile.isLiked).count, 1)
+        XCTAssertTrue(page[1].items.contains(where: LikedTile.isLiked), "it stays in Recents")
+    }
+
     func testWhileRecentsLoadsItsSkeletonOwnsTheHeadOfThePage() async throws {
         let catalog = ScriptedCatalog()
         let gate = AsyncGate()

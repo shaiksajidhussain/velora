@@ -2,6 +2,14 @@
 
 All notable changes to VELORA, newest first. Dates are release dates (UTC). Every release has its full notes on the [iPhone and iPad releases page](https://github.com/shaiksajidhussain/velora/releases); the Android app has its own numbered releases on the [Android releases page](https://github.com/shaiksajidhussain/velora-android/releases), published alongside these.
 
+## 1.0.14 (build 22), 8 December 2026
+
+- **Mood chips.** Romance, Feel good, Workout, Party and more sit at the top of Home. Tap one for its music; tap it again to go back.
+- **Daily Feed.** A new Home layout (35 in all): nine tiles to a page, songs four to a column with Play all, wide videos and large mixes.
+- **Cleaner Home.** The "Listen Now" heading is gone.
+- **Liked Songs shows once**, at the start of Recents, and your daily mixes follow Recents when you're signed in.
+- **Smoother.** Changes to the lyrics screen, album and playlist scrolling, swipe to queue and artwork loading to cut stutter and blank covers.
+
 ## 1.0.13 (build 21), 7 December 2026
 
 - **Better social sharing.** Sharing a song now sends a story-sized VELORA card with the real cover, a blurred artwork background, song details and the playable YouTube Music link. Apps such as Snapchat can show the artwork instead of only a plain link preview.

@@ -42,6 +42,9 @@ final class HomeFeedModel {
         self.supplementIds = supplementIds
     }
 
+    /// The most continuation pages read ahead while looking for the daily mixes.
+    static let mixPages = 4
+
     /// Whether the feed was loaded for `listener` (nil = signed out).
     func isLoaded(for listener: String?) -> Bool { loadedFor == .some(listener) }
 
@@ -111,6 +114,14 @@ final class HomeFeedModel {
         // the listener's own shelves stay up instead.
         if snapshot != nil, generation == mine, !seenTitles.isEmpty, let shelves = state.value {
             state = .success(shelves.filter { seenTitles.contains($0.feedKey) })
+        }
+        // The daily mixes usually sit a few pages down: signed in, read ahead until they are here
+        // so they can be shown near the top.
+        var ahead = 0
+        while signedIn, ahead < Self.mixPages, generation == mine, continuation != nil,
+              let shelves = state.value, !shelves.contains(where: HomeLeadOrder.isDailyMixes) {
+            await loadMore(catalog)
+            ahead += 1
         }
     }
 
@@ -191,7 +202,7 @@ final class HomeFeedModel {
 }
 
 /// The head of Home in every layout: the layout's own opening (the feed's lead shelf) first, then
-/// Recents, then the listener's liked songs, then the rest of the feed.
+/// Recents with the one Liked Songs box, then the listener's daily mixes, then the rest of the feed.
 /// The Liked Songs box: a card with a thumbs-up on a gradient, which opens the Liked Music playlist.
 enum LikedTile {
     /// Not a real address: ArtworkImage draws the box for it instead of loading anything.
@@ -213,10 +224,27 @@ enum HomeLeadOrder {
         var page = shelves
         if let index = page.firstIndex(where: { $0.title.caseInsensitiveCompare(HomeScreen.recentsTitle) == .orderedSame }) {
             var recents = page.remove(at: index)
-            // The Liked Songs box leads the mixed Recents row, as it does in YouTube Music.
+            // Liked Songs shows once, leading the Recents row: YouTube Music's own card for it in
+            // another shelf ("Listen again") is taken out.
             if !recents.items.contains(where: LikedTile.isLiked) { recents.items.insert(LikedTile.item, at: 0) }
+            page = page.compactMap { shelf in
+                var shelf = shelf
+                let before = shelf.items.count
+                shelf.items.removeAll(where: LikedTile.isLiked)
+                return shelf.items.isEmpty && before > 0 ? nil : shelf
+            }
             page.insert(recents, at: min(1, page.count))
+            // The daily mixes follow Recents rather than waiting far down the feed.
+            if let mixes = page.firstIndex(where: isDailyMixes), mixes > 2 {
+                page.insert(page.remove(at: mixes), at: 2)
+            }
         }
         return page
+    }
+
+    /// The shelf holding Discover Mix and My Mix, by the names YouTube Music gives it in English.
+    static func isDailyMixes(_ shelf: HomeShelf) -> Bool {
+        let title = shelf.title.lowercased()
+        return ["mixed for you", "daily discover", "daily mix"].contains { title.contains($0) }
     }
 }

@@ -65,6 +65,21 @@ struct HomeLayoutPreview: View {
                 .shadow(color: accent.opacity(0.5), radius: 10)
                 .frame(maxWidth: .infinity)
             shelf(w, count: 3, shape: UnevenRoundedRectangle(topLeadingRadius: 14, bottomLeadingRadius: 3, bottomTrailingRadius: 3, topTrailingRadius: 14))
+        case .dailyFeed:
+            // Nine tiles, their dots, then song rows.
+            ForEach(0..<3, id: \.self) { _ in
+                HStack(spacing: 4) { ForEach(0..<3, id: \.self) { _ in art((w - 8) / 3, (w - 8) / 3, RoundedRectangle(cornerRadius: 4)) } }
+            }
+            HStack(spacing: 4) { ForEach(0..<3, id: \.self) { dot in Circle().fill(dot == 0 ? accent : Color.primary.opacity(0.2)).frame(width: 4, height: 4) } }
+                .frame(width: w)
+            line(w * 0.4, 6, 0.9)
+            ForEach(0..<3, id: \.self) { _ in
+                HStack(spacing: 5) {
+                    art(w * 0.14, w * 0.14, RoundedRectangle(cornerRadius: 3))
+                    VStack(alignment: .leading, spacing: 3) { line(w * 0.5, 4, 0.85); line(w * 0.32, 3, 0.4) }
+                }
+                .frame(width: w, alignment: .leading)
+            }
         case .nativeElegance:
             title("Listen Now")
             art(w, w * 0.6, RoundedRectangle(cornerRadius: 10, style: .continuous))

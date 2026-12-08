@@ -238,7 +238,9 @@ struct StyledShelfRow: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
-        if style.isStudio {
+        if style.isDailyFeed {
+            DailyFeedShelfRow(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isStudio {
             StudioShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isObject {
             ObjectShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
@@ -288,6 +290,8 @@ struct StyledHomeHero: View {
             HeroShelf(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style == .signature {
             signatureHero
+        } else if style.isDailyFeed {
+            DailyFeedHero(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isStudio {
             StudioHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isObject {

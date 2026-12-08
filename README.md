@@ -37,12 +37,12 @@ A free, ad-free music player you can make your own.
 
 ## Make the player yours
 
-VELORA is a music player for iPhone, iPad and Android with 34 Home layouts, 13 Now Playing styles, 20 themes, seven lyrics styles and a Home Studio where every section gets its own layout. Explore every look in the [interactive Playground](https://veloramusic.vercel.app/#/playground) before installing anything.
+VELORA is a music player for iPhone, iPad and Android with 35 Home layouts, 13 Now Playing styles, 20 themes, seven lyrics styles and a Home Studio where every section gets its own layout. Explore every look in the [interactive Playground](https://veloramusic.vercel.app/#/playground) before installing anything.
 
 VELORA is free software under GPL-3.0 and builds on earlier open-source projects, which are credited at the [bottom of this page](#credits).
 
 <div align="center">
-<img src=".github/assets/velora-layouts.webp" alt="All 34 VELORA Home layouts" width="860" />
+<img src=".github/assets/velora-layouts.webp" alt="All 35 VELORA Home layouts" width="860" />
 </div>
 
 ### A different Home for every mood

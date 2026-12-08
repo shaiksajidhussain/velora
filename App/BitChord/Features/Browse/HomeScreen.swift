@@ -5,9 +5,8 @@ import SwiftUI
 
 /// Home (ports ui/screens/HomeScreen.kt and how MainActivity.kt places it on the Home tab).
 ///
-/// Top to bottom, as on Android: the page title ("Listen Now", here the navigation bar's large
-/// title — the iOS form of a big in-list heading that hands over to the bar as it scrolls away),
-/// the sign-in banner when signed out, then YouTube Music's shelves. "Recents" leads when signed
+/// Top to bottom: the mood chips (no page heading: the bar carries VELORA's mark alone), the
+/// sign-in banner when signed out, then YouTube Music's shelves. "Recents" leads when signed
 /// in, as a sideways row of four-track columns or big cards (toggled in its heading); otherwise the first
 /// shelf is the big-card hero; every other shelf is a row of square cards. More shelves load as
 /// the end nears, and pulling down refreshes in place.
@@ -20,6 +19,7 @@ struct HomeScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(AppSettings.self) private var settings
     @State private var feed = HomeFeedModel()
+    @State private var mood = HomeMoodModel()
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
     /// The Home layout (presentation only; the feed and its actions are the same in all ten).
@@ -30,6 +30,11 @@ struct HomeScreen: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if !mood.moods.isEmpty {
+                        HomeMoodChips(moods: mood.moods, selected: mood.selected) {
+                            mood.toggle($0, catalog: model.repository)
+                        }
+                    }
                     if !model.accounts.isSignedIn {
                         SignInBanner { model.router.present(.googleSignIn) }
                             .padding(.bottom, 8)
@@ -38,23 +43,28 @@ struct HomeScreen: View {
                     // inside one LazyVStack, skeletons as `ForEach(0..<4, id: \.self)` and shelves as
                     // `ForEach(…, id: \.offset)`: the same ids, so the lazy stack kept the skeleton
                     // rows it already had and Home stayed on its skeleton over a loaded feed.
-                    switch state {
-                    case .loading:
-                        VStack(alignment: .leading, spacing: 0) {
-                            // The layout's own opening leads; Recents arrives second.
-                            FeedSkeleton(width: proxy.size.width)
+                    if let picked = mood.selected {
+                        moodFeed(width: proxy.size.width)
+                            .id(picked.id)
+                    } else {
+                        switch state {
+                        case .loading:
+                            VStack(alignment: .leading, spacing: 0) {
+                                // The layout's own opening leads; Recents arrives second.
+                                FeedSkeleton(width: proxy.size.width)
+                            }
+                            .transition(.opacity)
+                        case .error(let message):
+                            BrowseMessage(message: message, actionTitle: L10n.retry) { reload() }
+                            // The feed needs a connection; what's already on the device doesn't.
+                            Button(DownloadsText.offlineBackup) { model.router.open(.offlineBackup) }
+                                .buttonStyle(.borderedProminent)
+                                .buttonBorderShape(.capsule)
+                                .frame(maxWidth: .infinity)
+                                .accessibilityIdentifier("home.offlineBackup")
+                        case .success(let shelves):
+                            shelfList(shelves, width: proxy.size.width)
                         }
-                        .transition(.opacity)
-                    case .error(let message):
-                        BrowseMessage(message: message, actionTitle: L10n.retry) { reload() }
-                        // The feed needs a connection; what's already on the device doesn't.
-                        Button(DownloadsText.offlineBackup) { model.router.open(.offlineBackup) }
-                            .buttonStyle(.borderedProminent)
-                            .buttonBorderShape(.capsule)
-                            .frame(maxWidth: .infinity)
-                            .accessibilityIdentifier("home.offlineBackup")
-                    case .success(let shelves):
-                        shelfList(shelves, width: proxy.size.width)
                     }
                 }
                 .padding(.bottom, 16)
@@ -62,13 +72,18 @@ struct HomeScreen: View {
             // Chapters settles on each shelf's opening; every other layout scrolls freely.
             .scrollTargetBehavior(HomeScrollBehavior(snaps: appearance.homeStyle.snapsToShelves))
             .refreshable {
+                if mood.selected != nil {
+                    await mood.loadShelves(model.repository)
+                    return
+                }
+                await mood.loadMoods(model.repository)
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
             }
             .background { HomeStyleBackdrop(style: appearance.homeStyle, heroArt: heroArt) }
         }
         // Layouts follow the theme; only with Layout colours on do Cinematic and Mosaic Flow pin their own.
         .tint(appearance.homeStyle.followsTheme ? nil : appearance.homeStyle.accent)
-        .modifier(VeloraTagline())
+        .modifier(HiddenBarTitle())
         .animation(Motion.expand, value: appearance.homeStyle)
         // VELORA's mark in the bar's leading slot; the palette (all appearance galleries) sits
         // with the account photo on the trailing side. Search is its own tab, so no second button.
@@ -81,7 +96,7 @@ struct HomeScreen: View {
             }
         }
         .navigationTitle(L10n.listenNow)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             #if DEBUG
             if BrowseDebugLaunch.take("explore") != nil || BrowseDebugLaunch.target == "moodGenre" {
@@ -111,6 +126,7 @@ struct HomeScreen: View {
             openItem(item, shelfTitle: "")
         }
         #endif
+        .task { await mood.loadMoods(model.repository) }
         .task(id: model.accounts.listenerKey) {
             // A different listener (sign-in, profile switch, sign-out) gets their own feed.
             guard !feed.isLoaded(for: model.accounts.listenerKey) else { return }
@@ -138,6 +154,33 @@ struct HomeScreen: View {
                 .padding(.top, 4)
         } else {
             feedList(HomeLeadOrder.ordered(shelves), width: width)
+        }
+    }
+
+    /// The picked mood's shelves, drawn in the current layout. They come in one page.
+    @ViewBuilder
+    private func moodFeed(width: CGFloat) -> some View {
+        switch mood.state {
+        case .loading:
+            FeedSkeleton(width: width)
+        case .error(let message):
+            BrowseMessage(message: message, actionTitle: L10n.retry) {
+                Task { await mood.loadShelves(model.repository) }
+            }
+        case .success(let shelves):
+            if appearance.homeStyle.drawsWholeFeed {
+                SpotlightHome(shelves: shelves, width: width,
+                              onOpen: { item, shelf in openItem(item, shelfTitle: shelf.title) },
+                              onMenu: openMenu, onNearEnd: {})
+                    .padding(.top, 4)
+            } else {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(shelves.enumerated()), id: \.element.feedKey) { index, shelf in
+                        shelfView(index: index, shelf: shelf, width: width)
+                            .prefetchingShelfCovers(after: index, in: shelves)
+                    }
+                }
+            }
         }
     }
 
@@ -346,7 +389,6 @@ struct BrowseMessage: View {
     }
 }
 
-/// VELORA's tagline under Home's large title (iOS 26 navigation subtitle).
 /// The original VELORA header mark: the logo and the letter-spaced wordmark.
 private struct HomeBrandMark: View {
     var body: some View {
@@ -362,12 +404,13 @@ private struct HomeBrandMark: View {
     }
 }
 
-private struct VeloraTagline: ViewModifier {
+/// Home keeps its title for the back button on pushed pages, but does not draw it.
+private struct HiddenBarTitle: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.navigationSubtitle(Brand.tagline)
+        if #available(iOS 18.0, *) {
+            content.toolbar(removing: .title)
         } else {
-            content
+            content.toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) } }
         }
     }
 }

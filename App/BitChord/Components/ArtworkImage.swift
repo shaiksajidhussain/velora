@@ -34,6 +34,13 @@ final class ArtworkImageCache: @unchecked Sendable {
 
     /// Decoded covers, one per URL and drawn size (see ``memoryKey(_:_:)``).
     private let memory = NSCache<NSString, UIImage>()
+    /// The last size decoded of each cover, whatever the size: what a view shows while the size it
+    /// asked for is on its way. Holds the same bitmaps as `memory`, so it is bounded by count.
+    private let anySize: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 200
+        return cache
+    }()
     private let directory: URL
     private let session: URLSession
     private let lock = NSLock()
@@ -80,6 +87,16 @@ final class ArtworkImageCache: @unchecked Sendable {
         memory.object(forKey: Self.memoryKey(url, pixels))
     }
 
+    /// A cover's identity across sizes: its URL with the size hint normalised.
+    private static func coverKey(_ url: String) -> NSString {
+        (Artwork.resized(url, to: 0) ?? url) as NSString
+    }
+
+    /// This cover at whatever size is in memory, if any.
+    func standIn(for url: URL) -> UIImage? {
+        anySize.object(forKey: Self.coverKey(url.absoluteString))
+    }
+
     /// The cover's disk copy decoded here and now, for the one frame that can't wait for a task:
     /// a thumbnail-sized read, so a few milliseconds, and nil for anything not already on disk.
     /// Tried once per cover: a hit is kept in memory and a miss is remembered, so a body pass that
@@ -98,6 +115,8 @@ final class ArtworkImageCache: @unchecked Sendable {
     private func remember(_ image: UIImage, forKey key: NSString) {
         let cost = Int(image.size.width * image.size.height * image.scale * image.scale * 4)
         memory.setObject(image, forKey: key, cost: cost)
+        let url = (key as String).split(separator: "|", maxSplits: 1).last.map(String.init) ?? (key as String)
+        anySize.setObject(image, forKey: Self.coverKey(url))
         _ = lock.withLock { diskMisses.remove(key) }
     }
 
@@ -412,7 +431,12 @@ struct ArtworkImage: View {
                     return
                 }
                 if loadedURL == url, image != nil { return }
-                let fetched = await ArtworkImageCache.shared.image(for: url, pixels: pixels)
+                var fetched = await ArtworkImageCache.shared.image(for: url, pixels: pixels)
+                // A dropped request used to leave the placeholder up until the view was rebuilt.
+                for wait in [2, 6] where fetched == nil && !url.isFileURL {
+                    do { try await Task.sleep(for: .seconds(wait)) } catch { return }
+                    fetched = await ArtworkImageCache.shared.image(for: url, pixels: pixels)
+                }
                 guard !Task.isCancelled else { return }
                 withAnimation(.easeOut(duration: 0.2)) {
                     image = fetched
@@ -424,7 +448,9 @@ struct ArtworkImage: View {
     /// The loaded image, or one already in memory so a reused row never flashes its placeholder.
     private var currentImage: UIImage? {
         if let image, loadedURL == url { return image }
-        return url.flatMap { ArtworkImageCache.shared.memoryImage(for: $0, pixels: pixels) }
+        return url.flatMap {
+            ArtworkImageCache.shared.memoryImage(for: $0, pixels: pixels) ?? ArtworkImageCache.shared.standIn(for: $0)
+        }
     }
 }
 

@@ -87,6 +87,8 @@ struct ArtworkWash: View {
                     .opacity(0.22)
                     .blendMode(.softLight)
             }
+            // One flat layer: the blend is not composited again on every scrolled frame.
+            .drawingGroup()
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
@@ -138,6 +140,8 @@ struct DetailArtworkHeaderBackground: View {
                         .init(color: .black, location: 0.5),
                         .init(color: .clear, location: 1),
                     ], startPoint: .top, endPoint: .bottom))
+                    // Blurred once into a bitmap, not on every scrolled frame.
+                    .drawingGroup()
                     .offset(y: artHeight - 110)
                     .allowsHitTesting(false)
             }
