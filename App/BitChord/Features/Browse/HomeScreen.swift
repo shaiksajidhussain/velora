@@ -17,8 +17,10 @@ import SwiftUI
 /// top bar is the only chrome.
 struct HomeScreen: View {
     @Environment(PlayerController.self) private var player: PlayerController?
-    @State private var startingStation = false
-    @State private var stationFailed = false
+    @State private var topPicks = TopPicksModel()
+    /// The Top Picks card whose queue is being fetched.
+    @State private var startingPick: String?
+    @State private var pickFailed = false
     @Environment(AppModel.self) private var model
     @Environment(AppSettings.self) private var settings
     @State private var feed = HomeFeedModel()
@@ -66,6 +68,10 @@ struct HomeScreen: View {
                                 .frame(maxWidth: .infinity)
                                 .accessibilityIdentifier("home.offlineBackup")
                         case .success(let shelves):
+                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty {
+                                TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
+                                            width: proxy.size.width, busy: startingPick, onTap: openPick)
+                            }
                             shelfList(shelves, width: proxy.size.width)
                         }
                     }
@@ -81,6 +87,7 @@ struct HomeScreen: View {
                 }
                 await mood.loadMoods(model.repository)
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
+                await loadTopPicks(force: true)
             }
             .background { HomeStyleBackdrop(style: appearance.homeStyle, heroArt: heroArt) }
         }
@@ -130,6 +137,8 @@ struct HomeScreen: View {
         }
         #endif
         .task { await mood.loadMoods(model.repository) }
+        // After the feed, which carries the account's mixes.
+        .task(id: "\(model.accounts.listenerKey ?? "")|\(feed.state.value != nil)") { await loadTopPicks() }
         .task(id: model.accounts.listenerKey) {
             // A different listener (sign-in, profile switch, sign-out) gets their own feed.
             guard !feed.isLoaded(for: model.accounts.listenerKey) else { return }
@@ -138,17 +147,14 @@ struct HomeScreen: View {
         // A container: without this the screen identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.home")
-        .alert("Couldn't start your station", isPresented: $stationFailed) {
+        .alert("Couldn't start that pick", isPresented: $pickFailed) {
         } message: {
-            Text("Play or like a few songs, then try again.")
+            Text("Check your connection and try again.")
         }
     }
 
     @ViewBuilder
     private func shelfList(_ shelves: [HomeShelf], width: CGFloat) -> some View {
-        // Signed in, the listener's station is one more card in the feed.
-        let shelves = model.accounts.isSignedIn
-            ? StationTile.adding(to: shelves, name: model.accounts.activeProfile?.name) : shelves
         if appearance.homeStudio.enabled {
             studioFeed(shelves, width: width)
         } else if appearance.homeStyle.drawsWholeFeed {
@@ -319,24 +325,31 @@ struct HomeScreen: View {
     /// MainActivity's Home `onItemClick`: a song card starts a one-off from itself; any other card
     /// opens its page.
     private func openItem(_ item: ShelfItem, shelfTitle: String) {
-        if StationTile.isStation(item) {
-            startStation(item.title)
-            return
-        }
         BrowseNavigator(app: model).openCard(item, source: QueueSource(title: shelfTitle, type: .home))
     }
 
-    private func startStation(_ title: String) {
-        guard !startingStation, let player else { return }
-        startingStation = true
+    private func loadTopPicks(force: Bool = false) async {
+        guard model.accounts.isSignedIn, let shelves = feed.state.value else { return }
+        let (picks, repository, listener) = (topPicks, model.repository, model.accounts.listenerKey)
+        // Unstructured, like `reload`: leaving the tab mid-load must not cancel the requests.
+        await Task { await picks.load(repository, listener: listener, shelves: shelves, force: force) }.value
+    }
+
+    /// A release opens its page; every other card plays.
+    private func openPick(_ pick: TopPick, title: String) {
+        if case .latestRelease(let browseId) = pick.kind {
+            openItem(ShelfItem(title: title, subtitle: "", thumbnailUrl: pick.image, videoId: nil, browseId: browseId),
+                     shelfTitle: "Top Picks for You")
+            return
+        }
+        guard startingPick == nil, let player else { return }
+        startingPick = pick.id
         let repository = model.repository
         Task {
-            async let history = try? repository.history()
-            async let liked = try? repository.browseSongs(browseId: YTMusicRepository.likedMusicBrowseId).songs
-            let songs = StationTile.songs(history: await history ?? [], liked: await liked ?? [])
-            startingStation = false
+            let songs = await TopPicks.queue(pick, from: repository)
+            startingPick = nil
             if songs.isEmpty {
-                stationFailed = true
+                pickFailed = true
             } else {
                 player.play(songs, startAt: 0, source: QueueSource(title: title, type: .home))
             }
@@ -345,7 +358,6 @@ struct HomeScreen: View {
 
     /// MainActivity's `onShelfLongPress`.
     private func openMenu(_ item: ShelfItem) {
-        if StationTile.isStation(item) { return }
         BrowseNavigator(app: model).openCardMenu(item)
     }
 }

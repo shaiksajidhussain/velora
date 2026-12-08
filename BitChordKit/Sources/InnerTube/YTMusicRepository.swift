@@ -734,6 +734,13 @@ public final class YTMusicRepository: Sendable {
         }
     }
 
+    /// Only the artist's landing page: its top songs, newest releases and picture, in one request.
+    public func artistLanding(browseId: String) async throws -> ArtistPage {
+        try await call("artist-landing:\(browseId)") {
+            InnerTubeParser.parseArtistPage(try await self.client.browse(browseId))
+        }
+    }
+
     private func fullSongList(_ playlistBrowseId: String?) async -> [Song]? {
         guard let playlistBrowseId else { return nil }
         return try? await songsPaged(playlistBrowseId)

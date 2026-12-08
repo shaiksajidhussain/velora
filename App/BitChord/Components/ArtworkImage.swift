@@ -420,8 +420,6 @@ struct ArtworkImage: View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         if url?.absoluteString == LikedTile.artwork {
             LikedTileArt().clipShape(shape)
-        } else if url?.absoluteString == StationTile.artwork {
-            StationTileArt().clipShape(shape)
         } else {
             artwork(shape)
         }

@@ -9,18 +9,25 @@ import XCTest
 /// the end nears, pull to refresh; a song card starts a one-off, a collection opens its page.
 @MainActor
 final class HomeFeedTests: XCTestCase {
-    func testTheStationIsACardInTheMadeForYouRowAndKeepsOldSongsOnce() {
-        let mix = ShelfItem(title: "My Supermix", subtitle: "", thumbnailUrl: nil, videoId: nil, browseId: "VLRDTMAK1")
-        let shelves = [HomeShelf(title: "Trending", items: [mix]), HomeShelf(title: "Mixed for you", items: [mix])]
-        let page = StationTile.adding(to: shelves, name: "Asha")
-        XCTAssertEqual(page.map(\.title), ["Trending", "Mixed for you"])
-        XCTAssertEqual(page[1].items.map(\.title), ["Asha's Station", "My Supermix"])
-        XCTAssertEqual(page[0].items.count, 1)
-
+    func testTopPicksOpenWithTheStationAndAMoodAndKeepOldSongsOnce() {
+        XCTAssertEqual(TopPicks.openers(mood: .focus).map(\.eyebrow), ["Made for You", "Mood for You"])
         let played = Song(videoId: "a", title: "A", artist: "x", thumbnailUrl: nil)
         let liked = Song(videoId: "b", title: "B", artist: "y", thumbnailUrl: nil)
-        XCTAssertEqual(StationTile.songs(history: [played], liked: [played, liked]).map(\.videoId).sorted(), ["a", "b"])
-        XCTAssertEqual(StationTile.title(nil), "Your Station")
+        XCTAssertEqual(TopPicks.stationSongs(history: [played], liked: [played, liked]).map(\.videoId).sorted(), ["a", "b"])
+        XCTAssertEqual(TopPicks.stationTitle(nil), "Your Station")
+        XCTAssertEqual(TopPicks.stationTitle("Asha"), "Asha's Station")
+    }
+
+    func testTopPicksRankArtistsAndLeaveOutCardsWithNothingBehindThem() {
+        func song(_ id: String, _ artist: String) -> Song {
+            Song(videoId: id, title: id, artist: artist, thumbnailUrl: nil, artistId: artist)
+        }
+        XCTAssertEqual(TopPicks.rankedArtists([song("1", "UCone"), song("2", "UCtwo"), song("3", "UCtwo")]), ["UCtwo", "UCone"])
+        XCTAssertTrue(TopPicks.extras(artists: [], mixes: []).isEmpty)
+
+        let mix = ShelfItem(title: "Discover Mix", subtitle: "", thumbnailUrl: nil, videoId: nil, browseId: "VLRDTMAK1")
+        XCTAssertTrue(TopPicks.isMix(mix))
+        XCTAssertEqual(TopPicks.extras(artists: [], mixes: [mix]).map(\.title), ["Discover Mix"])
     }
 
     // MARK: - Against the real InnerTube client over recorded answers
