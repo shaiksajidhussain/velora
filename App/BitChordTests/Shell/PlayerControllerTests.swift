@@ -50,7 +50,11 @@ final class PlayerControllerWiringTests: XCTestCase {
         let song = try harness.song("timedStart1")
 
         harness.player.play([song], startAt: 0)
-        await waitUntil("the engine plays") { harness.engine.isPlaying }
+        // The engine can say it is playing just before the item is ready, which is when it writes
+        // the first-audio line.
+        await waitUntil("first audio is logged") {
+            harness.engine.isPlaying && TrackLog.shared.forTrack(song).contains("first audio for ")
+        }
 
         let pasted = TrackLog.shared.forTrack(song)
         XCTAssertTrue(pasted.contains("resolved '\(song.title)' in "), pasted)
