@@ -38,7 +38,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(s.repeatMode, .off)
         XCTAssertFalse(s.swipeToPlayNext)
         XCTAssertFalse(s.dontRepeatSuggestions)
-        XCTAssertFalse(s.preferMusicOnly)
+        XCTAssertTrue(s.preferMusicOnly)
         XCTAssertTrue(s.smartVersionAlignment)
         XCTAssertEqual(s.audioCacheLimitBytes, 512 * 1_024 * 1_024)
         XCTAssertFalse(s.equalizerEnabled)

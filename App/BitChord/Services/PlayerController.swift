@@ -143,6 +143,23 @@ final class PlayerController {
     /// A video the listener deliberately switched back to from its audio version: the music-only
     /// preference must leave it alone until the playing song changes (Android's `keepVideoId`).
     @ObservationIgnored private var keepVideoId: String?
+    /// The music video the listener asked to watch from the player's menu.
+    private(set) var pictureVideoId: String?
+
+    /// Whether the playing music video shows its picture. By default a track is only heard: the
+    /// picture is asked for, unless "Prefer music-only version" has been turned off.
+    var showsPicture: Bool {
+        guard let song = currentSong, song.isVideo else { return false }
+        return !settings.preferMusicOnly || song.videoId == pictureVideoId
+    }
+
+    /// Watches the video that is already playing; the music-only preference then leaves it alone.
+    func showPicture() {
+        guard let song = currentSong, song.isVideo else { return }
+        keepVideoId = song.videoId
+        pictureVideoId = song.videoId
+    }
+
     /// The last cache read-ahead update this player asked for. Cache updates are chained through
     /// this so a stop's cancellation can never overtake the plan a queue set right after it.
     @ObservationIgnored private var readAheadJob: Task<Void, Never>?
@@ -647,6 +664,7 @@ final class PlayerController {
         // A video the listener switched back to stays theirs until the song changes
         // (MainActivity's `if (keepVideoId != player.song?.videoId) keepVideoId = null`).
         if let kept = keepVideoId, kept != currentSong?.videoId { keepVideoId = nil }
+        if let watched = pictureVideoId, watched != currentSong?.videoId { pictureVideoId = nil }
         guard settings.preferMusicOnly, let song = currentSong, song.isVideo, song.videoId != keepVideoId else { return }
         Task { await switchVersion(automatic: true) }
     }
@@ -701,11 +719,17 @@ final class PlayerController {
         // The queue moved on while the other cut was looked up: nothing to switch, and nothing
         // failed either, so no "Couldn't find" for a track that is no longer playing.
         guard currentSong?.queueEntryId == song.queueEntryId, currentSong?.videoId == song.videoId else { return }
+        // "Convert to video" was pressed while the automatic switch was still looking.
+        if automatic, keepVideoId == song.videoId {
+            if musicOnlyHold != nil { play() }
+            return
+        }
         guard let other = found, other.videoId != song.videoId else {
             if automatic {
                 DebugLog.w("Player", "music-only switch found no distinct song")
                 if musicOnlyHold != nil { play() }
             } else {
+                pictureVideoId = nil
                 notice = QueueNotice(message: L10n.couldntFind(song.title), symbol: AppSymbol.error)
             }
             return
@@ -731,7 +755,10 @@ final class PlayerController {
         }
         // A manual switch back onto a video: the music-only preference leaves it alone until the
         // song changes (Android's `keepVideoId = original.videoId`).
-        if !song.isVideo, other.isVideo { keepVideoId = other.videoId }
+        if !song.isVideo, other.isVideo {
+            keepVideoId = other.videoId
+            if !automatic { pictureVideoId = other.videoId }
+        }
         // The playhead as it is now, not as it was before the measurement: the track played on.
         let positionMs = fromTheTop ? 0 : Self.alignedPosition(sourceMs: Int64(engine.position * 1_000), offsetMs: offsetMs,
                                                                targetDurationMs: Int64(other.durationMillis))

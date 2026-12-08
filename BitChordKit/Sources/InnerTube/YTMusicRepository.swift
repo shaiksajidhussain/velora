@@ -294,6 +294,10 @@ public final class YTMusicRepository: Sendable {
     public func resolveAudio(for song: Song, using matcher: some SongVersionMatching) async -> Song {
         guard song.isVideo else { return song }
         if let cached = await caches.audioVersion(song.videoId) { return cached }
+        if let paired = await pairedVersion(of: song, wantAudio: true) {
+            await caches.storeAudioVersion(paired, for: song.videoId)
+            return paired
+        }
         for query in matcher.searchQueries(for: song) {
             let candidates = ((try? await search(query: query, filter: .songs)) ?? []).compactMap { result -> Song? in
                 if case .track(let found) = result { return found }
@@ -322,20 +326,59 @@ public final class YTMusicRepository: Sendable {
     public func resolveVideo(for song: Song, using matcher: some SongVersionMatching) async -> Song? {
         guard !song.isVideo else { return nil }
         if let cached = await caches.videoVersion(song.videoId) { return cached.song }
+        // YouTube's own pairing first: an answer rather than a guess.
+        if let paired = await pairedVersion(of: song, wantAudio: false) {
+            await caches.storeVideoVersion(paired, for: song.videoId)
+            return paired
+        }
+        // A real music video wins over any other upload, whichever query turns it up.
+        var other: Song?
         for query in matcher.searchQueries(for: song) {
             let candidates = ((try? await search(query: query, filter: .videos)) ?? []).compactMap { result -> Song? in
                 if case .track(let found) = result { return found }
                 return nil
             }
-            if let match = matcher.bestMatch(among: candidates, for: song) {
+            let (official, rest) = Self.watchable(candidates)
+            if let match = matcher.bestMatch(among: official, for: song) {
                 DebugLog.d(Self.log, "video switch: '\(song.title)' -> '\(match.title)' (\(query))")
                 await caches.storeVideoVersion(match, for: song.videoId)
                 return match
             }
+            if other == nil { other = matcher.bestMatch(among: rest, for: song) }
         }
-        DebugLog.w(Self.log, "video switch: no video match for '\(song.title)' by '\(song.artist)'")
-        await caches.storeVideoVersion(nil, for: song.videoId)
-        return nil
+        if let other {
+            DebugLog.d(Self.log, "video switch: '\(song.title)' -> '\(other.title)' (not labelled official)")
+        } else {
+            DebugLog.w(Self.log, "video switch: no video match for '\(song.title)' by '\(song.artist)'")
+        }
+        await caches.storeVideoVersion(other, for: song.videoId)
+        return other
+    }
+
+    private func pairedVersion(of song: Song, wantAudio: Bool) async -> Song? {
+        guard await client.isSignedIn, let response = try? await client.next(videoId: song.videoId),
+              let paired = InnerTubeParser.parseVersionPair(response, videoId: song.videoId, wantAudio: wantAudio),
+              paired.videoId != song.videoId else { return nil }
+        DebugLog.d(Self.log, "version pair: '\(song.title)' -> '\(paired.title)' (\(paired.videoId))")
+        return paired
+    }
+
+    /// The uploads worth watching, official music videos apart from the rest. "Official Audio",
+    /// lyric and visualizer uploads are a still or a text card, so they are left out altogether.
+    public static func watchable(_ candidates: [Song]) -> (official: [Song], rest: [Song]) {
+        var official: [Song] = []
+        var rest: [Song] = []
+        for song in candidates {
+            let title = song.title.lowercased()
+            if ["official audio", "(audio)", "[audio]", "audio only", "lyric", "visualizer", "visualiser", "+ visual"]
+                .contains(where: title.contains) { continue }
+            if title.contains("official") && title.contains("video") {
+                official.append(song)
+            } else {
+                rest.append(song)
+            }
+        }
+        return (official, rest)
     }
 
     // MARK: - Account
@@ -531,6 +574,9 @@ public final class YTMusicRepository: Sendable {
         try await call("browse:\(browseId)") {
             let response = try await self.client.browse(browseId)
             var page = browseId.hasPrefix("MPREb") ? try await self.albumPage(response) : Self.page(of: response)
+            if let show = InnerTubeParser.podcastShow(response), let token = page.continuation {
+                await self.caches.storeShow(show, for: token)
+            }
             // Only a playlist has an owner in the sense that matters, and only its own first
             // response can be asked.
             if browseId.hasPrefix("VL") { page.owned = InnerTubeParser.parsePlaylistOwned(response) }
@@ -554,7 +600,12 @@ public final class YTMusicRepository: Sendable {
 
     /// The page ``SongPage/continuation`` points at.
     public func moreSongs(token: String) async throws -> SongPage {
-        try await call("browse:more") { Self.page(of: try await self.client.browseContinuation(token)) }
+        try await call("browse:more") {
+            let show = await self.caches.show(for: token)
+            let page = Self.page(of: try await self.client.browseContinuation(token), show: show)
+            if let show, let next = page.continuation { await self.caches.storeShow(show, for: next) }
+            return page
+        }
     }
 
     /// Whether `browseId` is a playlist the account made — asked on its own by whatever needs it
@@ -564,7 +615,8 @@ public final class YTMusicRepository: Sendable {
         try await call("owner:\(browseId)") { InnerTubeParser.parsePlaylistOwned(try await self.client.browse(browseId)) }
     }
 
-    static func page(of response: InnerTubeJSON) -> SongPage {
+    /// `show` is the podcast a continuation response pages through, if any.
+    static func page(of response: InnerTubeJSON, show: String? = nil) -> SongPage {
         let library = InnerTubeParser.parseLibraryState(response)
         let header = InnerTubeParser.parseBrowseHeader(response)
         // A playlist page is scoped to its own shelf so its suggestions never read as songs the user
@@ -576,7 +628,8 @@ public final class YTMusicRepository: Sendable {
         return SongPage(
             // One response can name the same track twice — an album page with a "you might also
             // like" shelf, say.
-            songs: InnerTubeParser.collectSongsDeep(response).distinct(by: \.videoId),
+            songs: InnerTubeParser.collectSongsDeep(response, show: InnerTubeParser.podcastShow(response) ?? show)
+                .distinct(by: \.videoId),
             continuation: InnerTubeParser.continuationToken(response),
             library: library,
             header: header,
@@ -606,11 +659,13 @@ public final class YTMusicRepository: Sendable {
             response = try await client.browse("VL\(playlistId.removingPrefix("VL"))")
         }
         var page = 1
+        // Named by the first page alone.
+        let show = InnerTubeParser.podcastShow(response)
         while true {
             // Same shelf-scoping as page(of:): a playlist (Liked Music and the library songs feed
             // included) is read from its own shelf so a trailing suggestions shelf never joins in.
             let shelf = InnerTubeParser.parsePlaylistShelf(response)
-            for song in shelf?.songs ?? InnerTubeParser.collectSongsDeep(response) {
+            for song in shelf?.songs ?? InnerTubeParser.collectSongsDeep(response, show: show) {
                 if byId.updateValue(song, forKey: song.videoId) == nil { order.append(song.videoId) }
             }
             guard let token = shelf?.continuation ?? InnerTubeParser.continuationToken(response), page < Self.maxPages else { break }
@@ -839,6 +894,11 @@ private actor RepositoryCaches {
     private var videoVersions: [String: VideoLookup] = [:]
 
     struct VideoLookup { let song: Song? }
+
+    /// The podcast each continuation token pages through.
+    private var shows: [String: String] = [:]
+    func show(for token: String) -> String? { shows[token] }
+    func storeShow(_ show: String, for token: String) { shows[token] = show }
 
     func moodGenre(_ key: String) -> [HomeShelf]? { moodGenreShelves[key] }
     func storeMoodGenre(_ shelves: [HomeShelf], for key: String) {

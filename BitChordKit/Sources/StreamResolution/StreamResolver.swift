@@ -133,6 +133,13 @@ public actor StreamResolver {
         return try await coalescedResolve(videoId)
     }
 
+    /// Where a music video's picture is, or nil when no client offers one this device can play.
+    /// The user agent is the one the media fetch should carry.
+    public func video(_ videoId: String, maxHeight: Int) async -> (url: URL, userAgent: String)? {
+        guard YouTubeVideoId.isValid(videoId) else { return nil }
+        return await extractor.extractVideo(videoId: videoId, maxHeight: maxHeight)
+    }
+
     /// How many bytes the whole track is, or nil if neither the URL nor the format says. Read
     /// from the resolved URL's `clen`, falling back to the format's declared `contentLength`
     /// (the two agree in practice) rather than learned from a request that reaches the end of

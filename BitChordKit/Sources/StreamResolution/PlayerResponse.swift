@@ -57,6 +57,8 @@ struct PlayerResponse: Decodable {
 
     struct Format: Decodable {
         var itag: Int
+        var width: Int?
+        var height: Int?
         var url: String?
         var signatureCipher: String?
         var cipher: String?
@@ -159,6 +161,16 @@ struct PlayerResponse: Decodable {
     /// read progressive streams) must not read as "no usable format".
     var audioFormats: [Format] {
         ((streamingData?.adaptiveFormats ?? []) + (streamingData?.formats ?? [])).filter(\.isAudio)
+    }
+
+    /// The picture to use when there is no HLS manifest: H.264 in MP4 (what every iPhone decodes),
+    /// the tallest whose shorter side fits `maxHeight`, else the smallest.
+    func videoFormat(maxHeight: Int) -> Format? {
+        let usable = ((streamingData?.adaptiveFormats ?? []) + (streamingData?.formats ?? [])).filter {
+            $0.mimeType?.hasPrefix("video/mp4") == true && $0.mimeType?.contains("avc1") == true
+                && ($0.url != nil || $0.signatureCipher != nil || $0.cipher != nil)
+        }
+        return underCeiling(usable.map { (kbps: min($0.width ?? 0, $0.height ?? 0), value: $0) }, maxKbps: maxHeight)
     }
 
     /// Loudness for `format`, falling back to the response-wide figure.

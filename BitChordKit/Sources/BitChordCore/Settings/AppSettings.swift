@@ -188,7 +188,7 @@ public final class AppSettings {
 
     /// Prefer the catalogue audio release when the selected result is a music video. The video is
     /// still handed to the player first so its metadata shows while the match resolves.
-    public var preferMusicOnly: Bool = false {
+    public var preferMusicOnly: Bool = true {
         didSet { write(.preferMusicOnly, preferMusicOnly) }
     }
 
@@ -905,7 +905,7 @@ public final class AppSettings {
         repeatMode = RepeatMode(rawValue: readInt(.repeatMode, default: RepeatMode.off.rawValue)) ?? .off
         swipeToPlayNext = readBool(.swipeToPlayNext, default: false)
         dontRepeatSuggestions = readBool(.dontRepeatSuggestions, default: false)
-        preferMusicOnly = readBool(.preferMusicOnly, default: false)
+        preferMusicOnly = readBool(.preferMusicOnly, default: true)
         smartVersionAlignment = readBool(.smartVersionAlignment, default: true)
         audioCacheLimitBytes = readInt64(.audioCacheLimitBytes, default: Self.defaultAudioCacheLimitBytes)
 

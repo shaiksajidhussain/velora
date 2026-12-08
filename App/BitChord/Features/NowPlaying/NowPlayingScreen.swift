@@ -446,8 +446,13 @@ private struct PortraitPlayer: View {
     /// Full-bleed is a phone idiom: on by setting, and only while the player fills its window.
     /// The banner also stays once it has settled for this track, so a clip dropping out does not
     /// flip the screen between the banner and the sleeve (NowPlayingScreen.kt's `heroT`).
+    /// The current track's id while its picture is being watched, on the card.
+    private var musicVideoId: String? {
+        player.showsPicture ? player.currentSong?.videoId : nil
+    }
+
     private var heroMode: Bool {
-        model.hero.isHero(
+        musicVideoId == nil && model.hero.isHero(
             // Cinematic is the original player and keeps the Full-bleed setting; the other layouts
             // decide for themselves.
             fullBleedArtwork: style.fullBleed(presentation: presentation,
@@ -596,9 +601,11 @@ private struct PortraitPlayer: View {
                             isPlaying: player.isPlaying,
                             pausedForTransition: router.nowPlaying.isMoving || model.paneMoving,
                             onCanvasRendered: { model.canvas.rendered = $0 },
-                            onCanvasFrame: canvasFrameHandler(main: true)
+                            onCanvasFrame: canvasFrameHandler(main: true),
+                            videoId: main ? musicVideoId : nil
                         )
-                        .modifier(SleeveStyling(style: main ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
+                        // A video keeps the plain card: a round or tilted sleeve would crop it.
+                        .modifier(SleeveStyling(style: main && musicVideoId == nil ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
                         .docked(open: rect, shape: ArtworkShape(corner: main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
                                                                 castsShadow: image != nil), pose: pose)
                         .animation(reduceAnimation ? nil : .spring(response: 0.55, dampingFraction: 0.62), value: player.playWhenReady)

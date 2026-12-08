@@ -192,6 +192,9 @@ final class ArtworkImageCache: @unchecked Sendable {
             touch(file)
             return data
         }
+        // Layouts draw one cover at different sizes: a larger copy already kept serves a smaller
+        // one without asking the network again.
+        if let data = largerCopy(of: url) { return data }
         guard let (data, response) = try? await session.data(from: url),
               (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
               // An error page served with a 200 must not be cached as the cover.
@@ -200,6 +203,21 @@ final class ArtworkImageCache: @unchecked Sendable {
         try? data.write(to: file, options: .atomic)
         trimIfNeeded()
         return data
+    }
+
+    /// The disk copy of this cover at a larger rung of ``ArtworkSize`` than `url` asks for.
+    private func largerCopy(of url: URL) -> Data? {
+        let raw = url.absoluteString
+        guard let hint = raw.firstMatch(of: #/w(\d+)-h\d+/#), let wanted = Int(hint.1) else { return nil }
+        for size in [ArtworkSize.card, ArtworkSize.lockScreen, ArtworkSize.header, ArtworkSize.player] where size > wanted {
+            guard let other = Artwork.resized(raw, to: size).flatMap(URL.init(string:)) else { continue }
+            let file = diskURL(for: other)
+            if let data = try? Data(contentsOf: file) {
+                touch(file)
+                return data
+            }
+        }
+        return nil
     }
 
     /// A disk hit is a use, so trimming evicts the least recently used first.
@@ -402,6 +420,8 @@ struct ArtworkImage: View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         if url?.absoluteString == LikedTile.artwork {
             LikedTileArt().clipShape(shape)
+        } else if url?.absoluteString == StationTile.artwork {
+            StationTileArt().clipShape(shape)
         } else {
             artwork(shape)
         }

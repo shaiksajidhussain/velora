@@ -219,10 +219,16 @@ struct SongActionsSheet: View {
                 EmptyView()
             }
             if offersVersion {
-                SheetActionRow(symbol: song.isVideo ? AppSymbol.musicNote : "video",
-                               label: song.isVideo ? L10n.convertToAudio : L10n.convertToVideo, accent: palette.accentColor) {
+                let watching = player.showsPicture
+                SheetActionRow(symbol: watching ? AppSymbol.musicNote : "video",
+                               label: watching ? L10n.convertToAudio : L10n.convertToVideo, accent: palette.accentColor) {
                     close()
-                    Task { await player.switchVersion() }
+                    // A video already playing as sound only just gets its picture.
+                    if !watching, song.isVideo {
+                        player.showPicture()
+                    } else {
+                        Task { await player.switchVersion() }
+                    }
                 }
             }
             SheetDivider(color: palette.dividerColor, vertical: 6)

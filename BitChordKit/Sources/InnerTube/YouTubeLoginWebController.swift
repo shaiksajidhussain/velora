@@ -59,6 +59,7 @@ public final class YouTubeLoginWebController: NSObject, WKNavigationDelegate {
     /// True between ``tearDown()`` and ``resume()``: the page is not loading and its media is suspended.
     public private(set) var isTornDown = false
     private var loadWasInterrupted = false
+    private var sentToMusic = false
     /// Where the interrupted load was heading, so ``resume()`` can open it as a plain GET.
     private var interruptedURL: URL?
     /// The top-level GET navigation in flight, or nil when none is (a form POST is never recorded).
@@ -116,6 +117,16 @@ public final class YouTubeLoginWebController: NSObject, WKNavigationDelegate {
         return outcome
     }
 
+    /// Some devices finish signing in on plain YouTube, where there is nothing to confirm. Once.
+    private func continueToMusic() async {
+        let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
+        guard !sentToMusic, !isTornDown,
+              let header = YouTubeWebLogin.cookieHeader(from: cookies, for: YouTubeWebLogin.musicURL),
+              SAPISIDAuth.hasSigningSecret(header) else { return }
+        sentToMusic = true
+        webView.load(URLRequest(url: YouTubeWebLogin.musicURL))
+    }
+
     // MARK: WKNavigationDelegate
 
     /// Stops any media a page started, so a track played inside the sign-in web view cannot outlive
@@ -157,8 +168,9 @@ public final class YouTubeLoginWebController: NSObject, WKNavigationDelegate {
 
     public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         inFlightURL = nil
-        // Reaching the Music origin only enables confirmation. A multi-channel login can still be
-        // waiting for the listener to choose an identity on this very page.
+        if mode == .signIn, !sentToMusic, YouTubeWebLogin.isPlainYouTube(webView.url) {
+            Task { await continueToMusic() }
+        }
         isPageReady = YouTubeWebLogin.isReadyForConfirmation(webView.url)
     }
 

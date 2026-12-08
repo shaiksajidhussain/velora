@@ -71,10 +71,11 @@ public enum PlaybackQualityBadge: Hashable, Sendable {
         effectiveQuality: AudioQuality,
         stats: NerdStats.Snapshot?
     ) -> PlaybackQualityBadge? {
-        let losslessRequested = effectiveQuality == .lossless
         // Dolby Atmos is final, like lossless: nothing is looked for past it.
         let settled = stats?.isLossless == true || stats?.isDolbyAtmos == true
-        if (stillRacing && !settled) || (isLoading && losslessRequested && stats == nil) {
+        // Only over sound: while the track is still loading nothing is being upgraded yet, and the
+        // label read as though the start were waiting for the better copy.
+        if stillRacing && !settled && !isLoading {
             return .upgrading(alreadyHighQuality: stats?.isHiQuality == true)
         }
         guard let stats else { return nil }

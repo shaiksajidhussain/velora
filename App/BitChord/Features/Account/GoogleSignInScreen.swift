@@ -4,16 +4,13 @@ import SwiftUI
 import WebKit
 
 /// Signing in to YouTube Music (ports auth/YtMusicLoginScreen.kt and the full-screen host MainActivity
-/// wraps it in: a close button, the title, and — once YouTube Music itself has loaded — a hint and
-/// "Use this profile").
+/// wraps it in: a close button and the title).
 ///
 /// Google's real sign-in page runs in a web view, so 2-step verification and passkeys work as they
-/// do in Safari. When Google hands back to music.youtube.com nothing is saved yet: a login with
-/// several channels can still pick its Personal or Brand profile on that page (YouTube Music's own
-/// avatar menu → Switch account). "Use this profile" takes the session from the page as it then
-/// stands — the cookies from WebKit's jar and the identity from the page's `ytcfg` — and the account
-/// manager checks it answers as that profile before storing anything. A refusal leaves the page
-/// open with "Couldn't read this profile…" in place of the hint.
+/// do in Safari. When Google hands back to music.youtube.com the sign-in finishes by itself, with a
+/// spinner over the page: the cookies come from WebKit's jar and the identity from the page's
+/// `ytcfg`, and the account manager checks it answers as that profile before storing anything. If
+/// that fails, the page is uncovered with a hint and "Use this profile".
 struct GoogleSignInScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(AppRouter.self) private var router
@@ -33,9 +30,19 @@ struct GoogleSignInScreen: View {
         VStack(spacing: 0) {
             header
             GoogleSignInWebView(controller: session.controller)
+                .overlay {
+                    if session.signingIn {
+                        ProgressView(L10n.checking)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Color(.systemBackground))
+                    }
+                }
                 .ignoresSafeArea(edges: .bottom)
         }
         .background(Color(.systemBackground))
+        .onChange(of: session.pageReady) { _, ready in
+            if ready { Task { await signInAutomatically() } }
+        }
         .task {
             if startsLoading { await session.start() }
         }
@@ -64,7 +71,7 @@ struct GoogleSignInScreen: View {
                     .font(AppTheme.Typeface.title)
                     .foregroundStyle(.primary)
                     .accessibilityAddTraits(.isHeader)
-                if session.pageReady {
+                if session.offersConfirm {
                     Text(session.captureFailed ? L10n.profileUnavailable : L10n.switchProfileHint)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -74,7 +81,7 @@ struct GoogleSignInScreen: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if session.pageReady {
+            if session.offersConfirm {
                 Button(session.confirming ? L10n.checking : L10n.useThisProfile) {
                     Task { await confirm() }
                 }
@@ -95,6 +102,17 @@ struct GoogleSignInScreen: View {
             await model.accounts.handleWebSession(captured, mode: .signIn)
         }
         guard accepted else { return }
+        finish()
+    }
+
+    private func signInAutomatically() async {
+        let accepted = await session.signInAutomatically { captured in
+            await model.accounts.handleWebSession(captured, mode: .signIn)
+        }
+        if accepted { finish() }
+    }
+
+    private func finish() {
         Haptics.shared.play(.toggleOn)
         GoogleSignInModel.landAfterSignIn(router)
         dismiss()
@@ -102,7 +120,7 @@ struct GoogleSignInScreen: View {
 }
 
 /// The sign-in screen's state: the WebKit controller, whether YouTube Music has loaded (which
-/// reveals the confirm button), and a confirmation in flight or refused.
+/// starts the sign-in), and a confirmation in flight or refused.
 @MainActor
 @Observable
 final class GoogleSignInModel {
@@ -111,6 +129,12 @@ final class GoogleSignInModel {
     private(set) var confirming = false
     private(set) var captureFailed = false
     private var started = false
+    /// The automatic sign-in is running.
+    private(set) var signingIn = false
+    private var triedAutomatically = false
+
+    /// "Use this profile" is the fallback, shown only when the app isn't doing it by itself.
+    var offersConfirm: Bool { pageReady && !signingIn }
 
     init(controller: YouTubeLoginWebController? = nil) {
         self.controller = controller ?? YouTubeLoginWebController(mode: .signIn)
@@ -145,6 +169,33 @@ final class GoogleSignInModel {
         let accepted = await accept(captured)
         if !accepted { captureFailed = true }
         return accepted
+    }
+
+    /// Takes the profile the page shows without being asked, asking again while the page is still
+    /// filling in its identity. Once per screen: after giving up or being refused, the button is
+    /// the way in.
+    func signInAutomatically(attempts: Int = 10, pause: Duration = .milliseconds(700),
+                             capture: (() async -> Result<CapturedSession, WebSessionCaptureFailure>)? = nil,
+                             accept: (CapturedSession) async -> Bool) async -> Bool {
+        guard !triedAutomatically, !confirming else { return false }
+        triedAutomatically = true
+        signingIn = true
+        defer { signingIn = false }
+        for attempt in 0..<attempts {
+            if attempt > 0 { try? await Task.sleep(for: pause) }
+            // The screen was closed or left: don't sign anyone in behind their back.
+            if controller.isTornDown {
+                triedAutomatically = false
+                return false
+            }
+            let outcome: Result<CapturedSession, WebSessionCaptureFailure>
+            if let capture { outcome = await capture() } else { outcome = await controller.capture() }
+            guard case .success(let captured) = outcome else { continue }
+            let accepted = await accept(captured)
+            if !accepted { captureFailed = true }
+            return accepted
+        }
+        return false
     }
 
     /// Where a finished sign-in lands: the Library tab (MainActivity's `selectedTab = 2`).

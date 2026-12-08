@@ -65,10 +65,10 @@ public enum WebSessionCaptureFailure: Error, Hashable, Sendable {
 ///
 /// ``WebSessionMode/signIn`` loads the standard Google web login with `continue=music.youtube.com`.
 /// The user authenticates on the real accounts.google.com page (2FA and passkeys work). When Google
-/// redirects back to music.youtube.com the listener confirms the profile the live page shows; nothing
-/// is captured automatically, because a multi-channel login can still be choosing its Personal or
-/// Brand identity on that very page (capturing on page load is the race that used to create a fake
-/// "Personal" profile and close too soon). The browser's local Google cookies are cleared on the way
+/// redirects back to music.youtube.com the app takes the profile the live page shows, once the page
+/// says it is signed in and the account manager has checked it answers as that profile. Another
+/// channel can be chosen afterwards; "Use this profile" remains for a page that couldn't be read.
+/// A sign-in that ends on plain YouTube is sent on to Music. The browser's local Google cookies are cleared on the way
 /// in *without* visiting Google's logout endpoint, so adding an account cannot invalidate a
 /// previously saved one.
 ///
@@ -107,6 +107,13 @@ public enum YouTubeWebLogin {
     /// Music. Reaching it only *enables* confirmation — see the type's discussion.
     public static func isReadyForConfirmation(_ url: URL?) -> Bool {
         url?.absoluteString.hasPrefix(musicOrigin) == true
+    }
+
+    /// Whether a fresh sign-in has ended on YouTube itself rather than YouTube Music, past its own
+    /// sign-in hop, and so should be sent on (given the jar holds a session).
+    public static func isPlainYouTube(_ url: URL?) -> Bool {
+        guard let url, let host = url.host()?.lowercased() else { return false }
+        return ["youtube.com", "www.youtube.com", "m.youtube.com"].contains(host) && !url.path().hasPrefix("/signin")
     }
 
     /// Origins whose cookies make up "the Google login" in the browser's jar. Only these are cleared

@@ -152,6 +152,8 @@ struct PlayerSleeve: View {
     var pausedForTransition = false
     var onCanvasRendered: (Bool) -> Void = { _ in }
     var onCanvasFrame: ((ArtworkPixels) -> Void)?
+    /// The playing music video, whose picture covers the artwork.
+    var videoId: String? = nil
 
     var body: some View {
         // Overlays of a flexible base, so a filled picture can't size the sleeve: `scaledToFill`
@@ -180,6 +182,9 @@ struct PlayerSleeve: View {
                         onFrame: onCanvasFrame
                     )
                 }
+            }
+            .overlay {
+                if let videoId { MusicVideoLayer(videoId: videoId) }
             }
             .animation(.easeOut(duration: 0.25), value: image == nil)
     }

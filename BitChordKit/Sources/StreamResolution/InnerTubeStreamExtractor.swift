@@ -163,6 +163,31 @@ actor InnerTubeStreamExtractor {
         )
     }
 
+    /// A music video's picture: the first client that answers with an HLS manifest, which AVPlayer
+    /// plays natively, or else with an H.264 rendition. Separate from the audio walk: it benches
+    /// and excludes nothing, so a missing picture never affects what is heard.
+    func extractVideo(videoId: String, maxHeight: Int) async -> (url: URL, userAgent: String)? {
+        let authSession = await auth?.streamAuthSession()
+        for profile in catalog where !(profile.usesPlayerScript && cipher == nil) {
+            let response: PlayerResponse
+            do {
+                response = try await requestPlayer(profile, videoId: videoId, auth: authSession)
+            } catch {
+                if Self.isOffline(error) || Task.isCancelled { return nil }
+                continue
+            }
+            guard PlayabilityVerdict.classify(response.playabilityStatus) == .playable else { continue }
+            if let manifest = response.streamingData?.hlsManifestUrl.flatMap(URL.init(string:)) {
+                return (manifest, profile.userAgent)
+            }
+            if let format = response.videoFormat(maxHeight: maxHeight),
+               let stream = try? await makeStream(format, response: response, profile: profile, videoId: videoId) {
+                return (stream.url, profile.userAgent)
+            }
+        }
+        return nil
+    }
+
     /// The device has no network at all. Fast, possibly host-specific failures (a refused
     /// connection, an unknown host) and a dropped connection (a Wi-Fi to cellular switch, after
     /// which the next request may well go through) still let the walk try the next client.

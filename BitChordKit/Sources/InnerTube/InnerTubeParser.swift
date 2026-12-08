@@ -448,7 +448,10 @@ public enum InnerTubeParser {
     /// videoId. Layout-agnostic, so it survives the differences between playlist, album, library
     /// and history pages. One row per video id, in the order each id was first seen, holding the
     /// last row read for it (Android's LinkedHashMap).
-    static func collectSongsDeep(_ root: InnerTubeJSON) -> [Song] {
+    ///
+    /// A podcast page's episodes are a different renderer altogether and don't name their show, so
+    /// they are credited to `show`; see ``podcastShow(_:)``.
+    static func collectSongsDeep(_ root: InnerTubeJSON, show: String? = nil) -> [Song] {
         var order: [String] = []
         var byId: [String: Song] = [:]
         // A release's own rows are credited by its header, not one by one.
@@ -460,6 +463,10 @@ public enum InnerTubeParser {
                    let song = parseResponsiveListItem(renderer, fallback: credit) {
                     if byId.updateValue(song, forKey: song.videoId) == nil { order.append(song.videoId) }
                 }
+                if let renderer = object["musicMultiRowListItemRenderer"],
+                   let song = parseMultiRowListItem(renderer, show: show) {
+                    if byId.updateValue(song, forKey: song.videoId) == nil { order.append(song.videoId) }
+                }
                 for value in object.values { walk(value) }
             case .array(let array):
                 for value in array { walk(value) }
@@ -469,6 +476,63 @@ public enum InnerTubeParser {
         }
         walk(root)
         return order.compactMap { byId[$0] }
+    }
+
+    /// The show a podcast page lists episodes for, off its own header, or nil on a page that lists
+    /// none. A continuation has no header, so a pager carries this from the first page.
+    static func podcastShow(_ root: InnerTubeJSON) -> String? {
+        if collectRenderers(root, "musicMultiRowListItemRenderer").isEmpty { return nil }
+        return parseBrowseHeader(root)?.title
+    }
+
+    /// One podcast episode, as a show page lists them. Nothing about it is shaped like a track row:
+    /// the id is on the row's own tap, title and subtitle are plain fields, and the runtime is in
+    /// its progress bar as "2 hr 43 min". Never a video, though the art is a widescreen still.
+    private static func parseMultiRowListItem(_ renderer: InnerTubeJSON, show: String?) -> Song? {
+        guard let videoId = renderer.o("onTap").o("watchEndpoint").s("videoId")
+            ?? renderer.o("overlay").o("musicItemThumbnailOverlayRenderer").o("content")
+                .o("musicPlayButtonRenderer").o("playNavigationEndpoint").o("watchEndpoint").s("videoId")
+        else { return nil }
+        let title = renderer.o("title").runs()
+        if title.isBlankText { return nil }
+        let secondTitle = renderer.o("secondTitle").runs()
+        return Song(
+            videoId: videoId,
+            title: title,
+            artist: secondTitle.isBlankText ? (show ?? "Unknown artist") : secondTitle,
+            thumbnailUrl: renderer.o("thumbnail").o("musicThumbnailRenderer").o("thumbnail").a("thumbnails")
+                .bestThumbnail(),
+            durationText: episodeRuntime(renderer.o("playbackProgress").o("musicPlaybackProgressRenderer")
+                .o("durationText").runs()),
+            isExplicit: hasExplicitBadge(renderer)
+        )
+    }
+
+    /// "2 hr 43 min" as the "2:43:00" every other row states its runtime in. Nil for anything it
+    /// can't read, such as another language's units.
+    static func episodeRuntime(_ text: String) -> String? {
+        var seconds = 0
+        for match in text.matches(of: #/(\d+)\s*([hHmMsS])/#) {
+            guard let count = Int(match.1) else { continue }
+            switch match.2.lowercased() {
+            case "h": seconds += count * 3600
+            case "m": seconds += count * 60
+            default: seconds += count
+            }
+        }
+        if seconds == 0 { return nil }
+        let hours = seconds / 3600, minutes = seconds % 3600 / 60, rest = seconds % 60
+        return hours > 0 ? String(format: "%d:%02d:%02d", hours, minutes, rest) : String(format: "%d:%02d", minutes, rest)
+    }
+
+    /// The show an episode row's subtitle links to, by the page type that link opens.
+    private static func showNameFromRuns(_ runs: [InnerTubeJSON]) -> String? {
+        runs.lazy.compactMap { run -> String? in
+            guard let endpoint = run.o("navigationEndpoint").o("browseEndpoint"),
+                  pageTypeOf(endpoint).contains("PODCAST_SHOW"),
+                  let name = run.s("text"), !name.isBlankText else { return nil }
+            return name
+        }.first
     }
 
     /// A playlist page's own tracks, the ones YouTube suggests adding, and the token for the rest.
@@ -612,6 +676,9 @@ public enum InnerTubeParser {
             $0.o("musicResponsiveListItemFlexColumnRenderer").o("text").a("runs") ?? []
         })
         let creditedArtists = artistNamesFromRuns(subtitleRuns)
+        // A podcast episode is billed to its show, which links to a podcast page, not an artist.
+        let episode = rowType == "episode" || renderer.findString("musicVideoType") == "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"
+        let show = episode ? showNameFromRuns(subtitleRuns) : nil
 
         let thumbnails = renderer.o("thumbnail").o("musicThumbnailRenderer").o("thumbnail").a("thumbnails")
 
@@ -623,6 +690,7 @@ public enum InnerTubeParser {
             // carry no credit at all, so retain the linked and page-level fallbacks.
             artist: creditedArtists
                 ?? credits.artistName.flatMap { $0.isBlankText ? nil : $0 }
+                ?? show
                 ?? artist
                 ?? fallback.artistName
                 ?? "Unknown artist",
@@ -633,8 +701,9 @@ public enum InnerTubeParser {
             albumName: credits.albumName ?? fallback.albumName,
             // The row type word is the clean signal when present ("All" tab); otherwise a
             // music-video upload gives itself away with widescreen art where a catalogue track has
-            // square album cover art.
-            isVideo: rowType == "video" || thumbnails.isNotSquare(),
+            // square album cover art. Not an episode, whose art is a widescreen still too: it is
+            // listened to, and a "video" is dropped from the All tab's results.
+            isVideo: !episode && (rowType == "video" || thumbnails.isNotSquare()),
             // Only playlist rows carry one; on an album or a search hit this is simply absent, which
             // is what makes "remove from playlist" offer itself exactly where it means something.
             setVideoId: renderer.o("playlistItemData").s("playlistSetVideoId"),
@@ -965,35 +1034,68 @@ public enum InnerTubeParser {
         var order: [String] = []
         var byId: [String: Song] = [:]
         for renderer in collectRenderers(root, "playlistPanelVideoRenderer") {
-            guard let videoId = renderer.s("videoId") else { continue }
-            let title = renderer.o("title").runs()
-            if title.isBlankText { continue }
-            // The byline packs artist, views and likes into one run list; only the leading runs
-            // before the first bullet are the credit.
-            let bylineRuns = renderer.o("longBylineText").a("runs") ?? []
-            let byline = bylineRuns.map { $0.s("text") ?? "" }
-            let artist = byline.prefix { !$0.contains("•") }.joined().trimmedText
-            // Those same runs link out to the artist and album pages, which is how a track started
-            // from the queue knows where it came from.
-            let credits = creditsOf(bylineRuns)
-            let length = renderer.o("lengthText").runs()
-            let song = Song(
-                videoId: videoId,
-                title: title,
-                artist: artist,
-                thumbnailUrl: renderer.o("thumbnail").a("thumbnails").bestThumbnail(),
-                durationText: length.isBlankText ? nil : length,
-                artistId: credits.artistId,
-                albumId: credits.albumId,
-                albumName: credits.albumName,
-                // A catalogue track is credited "Artist • Album • Year"; the matching music video is
-                // "Artist • 417M views • 2.4M likes".
-                isVideo: byline.contains { $0.range(of: "views", options: .caseInsensitive) != nil },
-                isExplicit: hasExplicitBadge(renderer)
-            )
-            if byId.updateValue(song, forKey: videoId) == nil { order.append(videoId) }
+            guard let song = panelSong(renderer) else { continue }
+            if byId.updateValue(song, forKey: song.videoId) == nil { order.append(song.videoId) }
         }
         return order.compactMap { byId[$0] }
+    }
+
+    private static func panelSong(_ renderer: InnerTubeJSON) -> Song? {
+        guard let videoId = renderer.s("videoId") else { return nil }
+        let title = renderer.o("title").runs()
+        if title.isBlankText { return nil }
+        // The byline packs artist, views and likes into one run list; only the leading runs before
+        // the first bullet are the credit.
+        let bylineRuns = renderer.o("longBylineText").a("runs") ?? []
+        let byline = bylineRuns.map { $0.s("text") ?? "" }
+        let artist = byline.prefix { !$0.contains("•") }.joined().trimmedText
+        // Those same runs link out to the artist and album pages, which is how a track started from
+        // the queue knows where it came from.
+        let credits = creditsOf(bylineRuns)
+        let length = renderer.o("lengthText").runs()
+        return Song(
+            videoId: videoId,
+            title: title,
+            artist: artist,
+            thumbnailUrl: renderer.o("thumbnail").a("thumbnails").bestThumbnail(),
+            durationText: length.isBlankText ? nil : length,
+            artistId: credits.artistId,
+            albumId: credits.albumId,
+            albumName: credits.albumName,
+            // A catalogue track is credited "Artist • Album • Year"; the matching music video is
+            // "Artist • 417M views • 2.4M likes".
+            isVideo: byline.contains { $0.range(of: "views", options: .caseInsensitive) != nil },
+            isExplicit: hasExplicitBadge(renderer)
+        )
+    }
+
+    /// The other version of `videoId` as YouTube Music itself pairs it (the pairing behind its own
+    /// Song/Video switch), or nil when it pairs none. Signed-out answers carry no pairs. The pair
+    /// can come either way round: the track asked about as the row's own, or as its counterpart.
+    static func parseVersionPair(_ root: InnerTubeJSON, videoId: String, wantAudio: Bool) -> Song? {
+        // A row whose type YouTube left out is still half of a pair; only the wrong kind is refused.
+        func fits(_ row: InnerTubeJSON) -> Bool {
+            guard let type = row.o("navigationEndpoint").o("watchEndpoint").o("watchEndpointMusicSupportedConfigs")
+                .o("watchEndpointMusicConfig").s("musicVideoType") else { return true }
+            return (type == "MUSIC_VIDEO_TYPE_ATV") == wantAudio
+        }
+        for wrapper in collectRenderers(root, "playlistPanelVideoWrapperRenderer") {
+            guard let primary = wrapper.o("primaryRenderer").o("playlistPanelVideoRenderer") else { continue }
+            let others = (wrapper.a("counterpart") ?? []).compactMap { $0.o("counterpartRenderer").o("playlistPanelVideoRenderer") }
+            let found: InnerTubeJSON?
+            if primary.s("videoId") == videoId {
+                found = others.first(where: fits)
+            } else if others.contains(where: { $0.s("videoId") == videoId }), fits(primary) {
+                found = primary
+            } else {
+                continue
+            }
+            if let found, var song = panelSong(found) {
+                song.isVideo = !wantAudio
+                return song
+            }
+        }
+        return nil
     }
 
     /// The account's own state for one track, read off the watch queue's row menu: the thumbs rating,

@@ -4,8 +4,8 @@ import SwiftUI
 import XCTest
 @testable import BitChord
 
-/// PORTING §2.2 "Google sign-in": Google's real page in a web view, confirmed with "Use this
-/// profile" once YouTube Music has loaded; nothing is stored until the account manager accepts the
+/// "Google sign-in": Google's real page in a web view, taken by itself once YouTube Music has
+/// loaded, with "Use this profile" as the fallback; nothing is stored until the account manager accepts the
 /// captured session, and a refusal keeps the page open.
 @MainActor
 final class GoogleSignInTests: XCTestCase {
@@ -19,7 +19,7 @@ final class GoogleSignInTests: XCTestCase {
         let model = GoogleSignInModel(controller: controller)
         XCTAssertEqual(YouTubeWebLogin.startURL(for: .signIn).host(), "accounts.google.com")
         XCTAssertTrue(YouTubeWebLogin.startURL(for: .signIn).absoluteString.contains("continue=https%3A%2F%2Fmusic.youtube.com"))
-        // "Use this profile" only once YouTube Music itself has loaded.
+        // Nothing is offered until YouTube Music itself has loaded.
         XCTAssertFalse(model.pageReady)
         controller.onPageReadyChange?(true)
         XCTAssertTrue(model.pageReady)
@@ -63,6 +63,43 @@ final class GoogleSignInTests: XCTestCase {
         XCTAssertEqual(router.path(for: .home), [.album(browseId: "MPREb_1", seed: nil)])
         GoogleSignInModel.landAfterSignIn(router)
         XCTAssertEqual(router.selectedTab, .library)
+    }
+
+    func testTheSignInFinishesByItselfOnceThePageSaysWhoItIs() async {
+        let model = GoogleSignInModel(controller: YouTubeLoginWebController(mode: .signIn, dataStore: .nonPersistent()))
+        model.setPageReady(true)
+        var asked = 0
+        let accepted = await model.signInAutomatically(pause: .zero, capture: {
+            asked += 1
+            XCTAssertFalse(model.offersConfirm)
+            return asked < 3 ? .failure(.notSignedIn) : .success(self.captured())
+        }) { _ in true }
+        XCTAssertTrue(accepted)
+        XCTAssertEqual(asked, 3)
+        XCTAssertFalse(model.captureFailed)
+    }
+
+    func testWhenItCannotSignInByItselfTheButtonIsOfferedAndItDoesNotKeepTrying() async {
+        let model = GoogleSignInModel(controller: YouTubeLoginWebController(mode: .signIn, dataStore: .nonPersistent()))
+        model.setPageReady(true)
+        var asked = 0
+        for _ in 0..<2 {
+            let accepted = await model.signInAutomatically(attempts: 2, pause: .zero, capture: {
+                asked += 1
+                return .failure(.notSignedIn)
+            }) { _ in true }
+            XCTAssertFalse(accepted)
+        }
+        XCTAssertEqual(asked, 2)
+        XCTAssertTrue(model.offersConfirm)
+    }
+
+    func testOnlyPlainYouTubeIsSentOnToMusic() {
+        XCTAssertTrue(YouTubeWebLogin.isPlainYouTube(URL(string: "https://m.youtube.com/")))
+        XCTAssertTrue(YouTubeWebLogin.isPlainYouTube(URL(string: "https://www.youtube.com/?app=desktop")))
+        XCTAssertFalse(YouTubeWebLogin.isPlainYouTube(URL(string: "https://www.youtube.com/signin?next=x")))
+        XCTAssertFalse(YouTubeWebLogin.isPlainYouTube(YouTubeWebLogin.musicURL))
+        XCTAssertFalse(YouTubeWebLogin.isPlainYouTube(YouTubeWebLogin.loginURL))
     }
 
     /// A captured session is only stored once the account menu answers as it — offline it can't,

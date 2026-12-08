@@ -9,6 +9,20 @@ import XCTest
 /// the end nears, pull to refresh; a song card starts a one-off, a collection opens its page.
 @MainActor
 final class HomeFeedTests: XCTestCase {
+    func testTheStationIsACardInTheMadeForYouRowAndKeepsOldSongsOnce() {
+        let mix = ShelfItem(title: "My Supermix", subtitle: "", thumbnailUrl: nil, videoId: nil, browseId: "VLRDTMAK1")
+        let shelves = [HomeShelf(title: "Trending", items: [mix]), HomeShelf(title: "Mixed for you", items: [mix])]
+        let page = StationTile.adding(to: shelves, name: "Asha")
+        XCTAssertEqual(page.map(\.title), ["Trending", "Mixed for you"])
+        XCTAssertEqual(page[1].items.map(\.title), ["Asha's Station", "My Supermix"])
+        XCTAssertEqual(page[0].items.count, 1)
+
+        let played = Song(videoId: "a", title: "A", artist: "x", thumbnailUrl: nil)
+        let liked = Song(videoId: "b", title: "B", artist: "y", thumbnailUrl: nil)
+        XCTAssertEqual(StationTile.songs(history: [played], liked: [played, liked]).map(\.videoId).sorted(), ["a", "b"])
+        XCTAssertEqual(StationTile.title(nil), "Your Station")
+    }
+
     // MARK: - Against the real InnerTube client over recorded answers
 
     /// The regression for "Home stays on its skeletons forever": the model must reach .success

@@ -378,11 +378,28 @@ final class VersionSwitchWiringTests: XCTestCase {
         XCTAssertEqual(harness.player.songs.count, 1, "the queue slot now holds the audio version")
     }
 
+    func testByDefaultAVideoIsOnlyHeardUntilItsPictureIsAskedFor() async throws {
+        let harness = PlayerHarness(test: self)
+        var video = try harness.song("soundOnlyVid1", seconds: 12)
+        video.isVideo = true
+        harness.settings.preferMusicOnly = true
+        harness.player.versionFinder = { _ in nil }
+
+        harness.player.play([video], startAt: 0)
+        await waitUntil("it plays") { harness.engine.isPlaying }
+        XCTAssertFalse(harness.player.showsPicture)
+
+        harness.player.showPicture()
+        XCTAssertTrue(harness.player.showsPicture)
+        XCTAssertEqual(harness.player.currentSong?.videoId, video.videoId)
+    }
+
     func testAVideoKeepsPlayingWhileTheMusicOnlyPreferenceIsOff() async throws {
         let harness = PlayerHarness(test: self)
         var video = try harness.song("musicOffVideo", seconds: 12)
         video.isVideo = true
         let audio = try harness.song("musicOffAudio", seconds: 12)
+        harness.settings.preferMusicOnly = false
         var looks = 0
         harness.player.versionFinder = { _ in
             looks += 1
@@ -405,6 +422,7 @@ final class VersionSwitchWiringTests: XCTestCase {
         var video = try harness.song("musicHoldVideo", seconds: 20)
         video.isVideo = true
         let audio = try harness.song("musicHoldAudio", seconds: 20)
+        harness.settings.preferMusicOnly = false
         var looking = false
         var released = false
         harness.player.versionFinder = { _ in
