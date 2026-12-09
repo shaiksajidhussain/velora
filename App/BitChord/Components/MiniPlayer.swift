@@ -128,7 +128,7 @@ struct MiniPlayer: View {
                 .accessibilityHidden(true)
             } else if appearance.adaptiveBackgrounds, style != .edgeToEdge {
                 ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
-                    shape.fill(RGB(palette.accent).color.opacity(0.22))
+                    shape.fill(RGB(palette.accent).color.opacity(0.12))
                 }
                 .accessibilityHidden(true)
             }
@@ -298,6 +298,7 @@ private struct MiniPlayerSurface<S: Shape>: ViewModifier {
     let shape: S
     let solid: Bool
     @Environment(\.glassIntensity) private var intensity
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
         if solid || intensity == .reduced {
@@ -314,9 +315,28 @@ private struct MiniPlayerSurface<S: Shape>: ViewModifier {
     }
 
     private func glassBar(_ content: Content) -> some View {
-        content
-            .clipShape(shape)
-            .glassSurface(in: shape, interactive: true)
-            .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
+        Group {
+            if #available(iOS 26.0, *), !reduceTransparency {
+                // Clear glass, so what scrolls under the bar shows through, with a light rim on the
+                // edge it catches (as on Android).
+                content
+                    // A light dimming under the type keeps it readable over a pale cover.
+                    .background { shape.fill(Color.black.opacity(0.32)) }
+                    .clipShape(shape)
+                    .glassEffect(.clear.interactive(), in: shape)
+                    .overlay {
+                        shape.stroke(
+                            LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.06), .white.opacity(0.22)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing),
+                            lineWidth: 0.8)
+                    }
+                    .allowsHitTesting(true)
+            } else {
+                content
+                    .clipShape(shape)
+                    .glassSurface(in: shape, interactive: true)
+            }
+        }
+        .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
     }
 }

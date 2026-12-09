@@ -27,7 +27,18 @@ final class HomeFeedTests: XCTestCase {
 
         let mix = ShelfItem(title: "Discover Mix", subtitle: "", thumbnailUrl: nil, videoId: nil, browseId: "VLRDTMAK1")
         XCTAssertTrue(TopPicks.isMix(mix))
-        XCTAssertEqual(TopPicks.extras(artists: [], mixes: [mix]).map(\.title), ["Discover Mix"])
+        XCTAssertEqual(TopPicks.extras(artists: [], mixes: [mix]).map(\.title), ["Discovery Station"])
+    }
+
+    func testADiscoveryStationLeavesOutWhatTheListenerHasPlayedAndTheSeedArtist() {
+        func song(_ id: String, _ artist: String) -> Song { Song(videoId: id, title: id, artist: artist, thumbnailUrl: nil) }
+        let heard = [song("h1", "Heard")]
+        let candidates = [song("h1", "Heard")] + (1...14).map { song("n\($0)", $0 == 1 ? "Seed Artist" : "Other") }
+        let station = TopPicks.discovered(candidates, heard: heard, artist: "Seed Artist")
+        XCTAssertEqual(station.count, 13)
+        XCTAssertFalse(station.contains { $0.videoId == "h1" || $0.artist == "Seed Artist" })
+        // Too little left: the station keeps the whole radio rather than ending at once.
+        XCTAssertEqual(TopPicks.discovered(Array(candidates.prefix(5)), heard: heard, artist: nil).count, 5)
     }
 
     func testSmooth60fpsHoldsTheAppsFrameLoopsAt60() {

@@ -108,6 +108,9 @@ struct TopPick: Identifiable, Sendable {
         /// The artist's own songs, shuffled.
         case featuredArtist(songsBrowseId: String?, songs: [Song])
         case mix(browseId: String, shuffled: Bool)
+        /// Music the listener hasn't played: Discover Mix when the account has one, else the radio
+        /// off their top artist's song, minus everything already in their history.
+        case discovery(browseId: String?, seed: String?, artist: String?)
     }
 
     let id: String
@@ -173,10 +176,17 @@ enum TopPicks {
                                      eyebrow: "Featuring \(name)", title: "\(name) & Similar", image: page.thumbnailUrl))
             }
         }
-        for (word, shuffled) in [("new release", false), ("discover", true), ("supermix", true)] {
+        for (word, shuffled) in [("new release", false), ("supermix", true)] {
             guard let mix = mixes.first(where: { $0.title.lowercased().contains(word) }), let id = mix.browseId else { continue }
             cards.append(TopPick(id: "mix-\(word)", kind: .mix(browseId: id, shuffled: shuffled),
                                  eyebrow: "Made for You", title: mix.title, image: mix.thumbnailUrl))
+        }
+        if let discover = mixes.first(where: { $0.title.lowercased().contains("discover") })?.browseId {
+            cards.append(TopPick(id: "discovery", kind: .discovery(browseId: discover, seed: nil, artist: nil),
+                                 eyebrow: "Made for You", title: "Discovery Station"))
+        } else if let page = artists.first, let seed = page.songs.first?.videoId {
+            cards.append(TopPick(id: "discovery", kind: .discovery(browseId: nil, seed: seed, artist: page.name),
+                                 eyebrow: "Made for You", title: "Discovery Station"))
         }
         return cards
     }
@@ -223,7 +233,29 @@ enum TopPicks {
         case .mix(let browseId, let shuffled):
             let songs = (try? await repository.browseSongs(browseId: browseId).songs) ?? []
             return shuffled ? songs.shuffled() : songs
+        case .discovery(let browseId, let seed, let artist):
+            async let history = try? repository.history()
+            let candidates: [Song]
+            if let browseId {
+                candidates = (try? await repository.browseSongs(browseId: browseId).songs) ?? []
+            } else if let seed {
+                candidates = (try? await repository.radio(videoId: seed)) ?? []
+            } else {
+                candidates = []
+            }
+            return discovered(candidates, heard: await history ?? [], artist: artist)
         }
+    }
+
+    /// What the listener hasn't played yet (and, for an artist's radio, not that artist), shuffled;
+    /// unfiltered when too little is left for a station.
+    static func discovered(_ candidates: [Song], heard: [Song], artist: String?) -> [Song] {
+        let played = Set(heard.map(\.videoId))
+        let name = artist?.lowercased()
+        let fresh = candidates.filter { song in
+            !played.contains(song.videoId) && (name == nil || !song.artist.lowercased().contains(name!))
+        }
+        return (fresh.count >= 12 ? fresh : candidates).shuffled()
     }
 
     /// Three of the mood's own playlists, shuffled together, from the shelf nearest the listener.
@@ -279,25 +311,52 @@ final class TopPicksModel {
     }
 }
 
-/// The row: tall cards, the next one showing past the edge. It sits above every Home layout.
+/// How the row looks in a Home layout: its cards' size and shape, and where the caption sits.
+struct TopPickForm {
+    /// The card's width as a share of the page, and its ceiling.
+    var share: CGFloat = 0.54
+    var maxWidth: CGFloat = 240
+    /// Width over height.
+    var ratio: CGFloat = 0.75
+    var circle = false
+    /// The caption under the picture (small cards) rather than on it in a glass panel.
+    var captionBelow = false
+    var spacing: CGFloat = 12
+
+    static func form(for style: HomeStyle) -> TopPickForm {
+        switch style {
+        case .storyRings, .vinylWall, .radioDial:
+            TopPickForm(share: 0.36, maxWidth: 150, ratio: 1, circle: true, captionBelow: true, spacing: 14)
+        case .topPicks, .quickPicks, .shortcutGrid, .compactDaily, .modularBento, .galleryWall, .minimalMono, .typeset,
+             .timeline, .bookshelf, .mixtape, .filmStrip, .recordCrate, .polaroidWall, .ticketStubs, .dailyMixTiles,
+             .mosaicFlow, .artistFirst:
+            TopPickForm(share: 0.42, maxWidth: 170, ratio: 1, captionBelow: true, spacing: 12)
+        default:
+            TopPickForm()
+        }
+    }
+}
+
+/// The row. It sits above every Home layout and takes that layout's heading and card form.
 struct TopPicksRow: View {
     let picks: [TopPick]
     let name: String?
     let width: CGFloat
+    let style: HomeStyle
     /// The card whose queue is being fetched.
     let busy: String?
     let onTap: (TopPick, String) -> Void
 
-    private var cardWidth: CGFloat { min(width * 0.54, 240) }
+    private var form: TopPickForm { .form(for: style) }
+    private var cardWidth: CGFloat { min(width * form.share, form.maxWidth) }
+    private var cardHeight: CGFloat { cardWidth / form.ratio }
+    private var corner: CGFloat { style == .glassGallery ? 22 : 14 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Top Picks for You")
-                .font(.title2.bold())
-                .padding(.horizontal, BrowseMetrics.gutter)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            StyledShelfHeader(style: style, shelf: HomeShelf(title: "Top Picks for You", items: []), index: 0)
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 12) {
+                LazyHStack(alignment: .top, spacing: form.spacing) {
                     ForEach(picks) { pick in
                         let title = pick.title.isEmpty ? TopPicks.stationTitle(name) : pick.title
                         Button { onTap(pick, title) } label: { card(pick, title: title) }
@@ -306,18 +365,43 @@ struct TopPicksRow: View {
                 }
                 .padding(.horizontal, BrowseMetrics.gutter)
             }
-            .frame(height: cardWidth / 0.75)
+            .scrollClipDisabled()
         }
-        .padding(.top, 8)
-        .padding(.bottom, 16)
+        .padding(.bottom, BrowseMetrics.shelfBottom)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.topPicks")
     }
 
+    private func clip<V: View>(_ view: V) -> some View {
+        Group {
+            if form.circle {
+                view.clipShape(Circle()).contentShape(Circle())
+            } else {
+                view.clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+            }
+        }
+    }
+
+    @ViewBuilder
     private func card(_ pick: TopPick, title: String) -> some View {
-        art(pick)
-            .frame(width: cardWidth, height: cardWidth / 0.75)
-            .overlay(alignment: .bottomLeading) {
+        let picture = clip(
+            art(pick)
+                .frame(width: cardWidth, height: cardHeight)
+                .overlay { if busy == pick.id { ProgressView().controlSize(.large).tint(.white) } }
+        )
+        if form.captionBelow {
+            VStack(alignment: form.circle ? .center : .leading, spacing: 6) {
+                picture
+                VStack(alignment: form.circle ? .center : .leading, spacing: 1) {
+                    Text(pick.eyebrow).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                }
+                .multilineTextAlignment(form.circle ? .center : .leading)
+            }
+            .frame(width: cardWidth)
+        } else {
+            picture.overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(pick.eyebrow).font(.caption.weight(.semibold)).opacity(0.85).lineLimit(1)
                     Text(title).font(.headline).lineLimit(2)
@@ -328,11 +412,7 @@ struct TopPicksRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
             }
-            .overlay {
-                if busy == pick.id { ProgressView().controlSize(.large).tint(.white) }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
     }
 
     @ViewBuilder
@@ -340,6 +420,8 @@ struct TopPicksRow: View {
         switch pick.kind {
         case .station:
             StationArt()
+        case .discovery:
+            DiscoveryArt()
         case .mood(let mood):
             ZStack {
                 LinearGradient(colors: mood.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -354,28 +436,65 @@ struct TopPicksRow: View {
     }
 }
 
-/// The station card's artwork: rings around a radio mark, in the listener's accent colour.
+/// The station card's artwork, as on Android: a coral-to-pink field with a bold chevron
+/// pointing right, a second one trailing it, and a slow shimmer so the card feels alive.
 private struct StationArt: View {
-    @Environment(\.appearanceTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height)
-            ZStack {
-                Color.black
-                LinearGradient(colors: [theme.accentColor, theme.accentColor.opacity(0.45)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                ForEach(1..<4) { ring in
-                    Circle().strokeBorder(.white.opacity(0.16), lineWidth: 1)
-                        .frame(width: side * (0.34 + 0.24 * CGFloat(ring)))
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
+            let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            Canvas { context, size in
+                let drift = CGFloat(sin(t * 0.8)) * size.width * 0.03
+                func chevron(tipX: CGFloat, depth: CGFloat, spread: CGFloat) -> Path {
+                    var path = Path()
+                    let midY = size.height * 0.5
+                    path.move(to: CGPoint(x: tipX, y: midY))
+                    path.addLine(to: CGPoint(x: tipX - depth, y: midY - spread))
+                    path.addLine(to: CGPoint(x: tipX - depth * 0.55, y: midY))
+                    path.addLine(to: CGPoint(x: tipX - depth, y: midY + spread))
+                    path.closeSubpath()
+                    return path
                 }
-                Image(systemName: "dot.radiowaves.left.and.right")
-                    .font(.system(size: max(side * 0.28, 12), weight: .semibold))
-                    .foregroundStyle(.white)
+                context.fill(chevron(tipX: size.width * 0.98 + drift, depth: size.width * 0.72, spread: size.height * 0.5),
+                             with: .color(Color(red: 1.0, green: 0.42, blue: 0.62).opacity(0.85)))
+                context.fill(chevron(tipX: size.width * 0.74 - drift, depth: size.width * 0.5, spread: size.height * 0.36),
+                             with: .color(Color(red: 1.0, green: 0.55, blue: 0.3).opacity(0.75)))
+                context.fill(chevron(tipX: size.width * 0.52 + drift, depth: size.width * 0.34, spread: size.height * 0.24),
+                             with: .color(.white.opacity(0.14)))
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .clipped()
+            .background(LinearGradient(colors: [Color(red: 1.0, green: 0.55, blue: 0.2), Color(red: 0.93, green: 0.12, blue: 0.3)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay {
+                // A soft light sweeping across the card.
+                LinearGradient(colors: [.clear, .white.opacity(0.18), .clear],
+                               startPoint: UnitPoint(x: CGFloat(sin(t * 0.6)) * 0.5 + 0.2, y: 0),
+                               endPoint: UnitPoint(x: CGFloat(sin(t * 0.6)) * 0.5 + 0.8, y: 1))
+            }
         }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The Discovery Station's artwork: a fan of coloured shards opening from the right edge.
+private struct DiscoveryArt: View {
+    var body: some View {
+        Canvas { context, size in
+            let apex = CGPoint(x: size.width, y: size.height * 0.46)
+            let colors: [Color] = [.indigo, .blue, .teal, .purple, .indigo, .blue]
+            let shards = 12
+            for index in 0..<shards {
+                let top = CGFloat(index) / CGFloat(shards)
+                let bottom = CGFloat(index + 1) / CGFloat(shards)
+                var shard = Path()
+                shard.move(to: apex)
+                shard.addLine(to: CGPoint(x: -size.width * 0.1, y: size.height * (top * 1.3 - 0.15)))
+                shard.addLine(to: CGPoint(x: -size.width * 0.1, y: size.height * (bottom * 1.3 - 0.15)))
+                shard.closeSubpath()
+                context.fill(shard, with: .color(colors[index % colors.count].opacity(0.35 + 0.4 * Double(index % 3) / 2)))
+            }
+        }
+        .background(LinearGradient(colors: [.purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing))
         .accessibilityHidden(true)
     }
 }

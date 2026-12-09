@@ -70,7 +70,7 @@ struct HomeScreen: View {
                         case .success(let shelves):
                             if model.accounts.isSignedIn, !topPicks.picks.isEmpty {
                                 TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
-                                            width: proxy.size.width, busy: startingPick, onTap: openPick)
+                                            width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                             }
                             shelfList(shelves, width: proxy.size.width)
                         }

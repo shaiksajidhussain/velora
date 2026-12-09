@@ -450,8 +450,9 @@ struct ArtworkImage: View {
                 }
                 if loadedURL == url, image != nil { return }
                 var fetched = await ArtworkImageCache.shared.image(for: url, pixels: pixels)
-                // A dropped request used to leave the placeholder up until the view was rebuilt.
-                for wait in [2, 6] where fetched == nil && !url.isFileURL {
+                // A dropped request used to leave the placeholder up until the view was rebuilt; on a weak
+                // connection one short retry wasn't enough, so the cover keeps asking, backing off.
+                for wait in [2, 4, 8, 15, 30, 60] where fetched == nil && !url.isFileURL {
                     do { try await Task.sleep(for: .seconds(wait)) } catch { return }
                     fetched = await ArtworkImageCache.shared.image(for: url, pixels: pixels)
                 }
