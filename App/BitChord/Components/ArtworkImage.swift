@@ -10,6 +10,40 @@ import UIKit
 // Coil: a memory cache sized to a share of RAM under an absolute ceiling, a 100 MB disk cache
 // under Caches, and a short fade so covers develop rather than flicker in.
 
+/// Caps how many covers download at once. Every list row prefetches the covers after it, so a
+/// Home page could ask for hundreds together; on a slow link they shared the bandwidth until the
+/// ones on screen timed out and were left as placeholders. Waiters go in arrival order.
+final class DownloadGate: @unchecked Sendable {
+    private let limit: Int
+    private let lock = NSLock()
+    private var active = 0
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    init(limit: Int) { self.limit = limit }
+
+    /// Downloads running now.
+    var running: Int { lock.withLock { active } }
+
+    func acquire() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let proceed: Bool = lock.withLock {
+                if active < limit { active += 1; return true }
+                waiters.append(continuation)
+                return false
+            }
+            if proceed { continuation.resume() }
+        }
+    }
+
+    func release() {
+        let next: CheckedContinuation<Void, Never>? = lock.withLock {
+            if waiters.isEmpty { active -= 1; return nil }
+            return waiters.removeFirst()
+        }
+        next?.resume()
+    }
+}
+
 /// Artwork loading with a memory and a disk cache. Thread-safe; one per process.
 final class ArtworkImageCache: @unchecked Sendable {
     static let shared = ArtworkImageCache()
@@ -44,6 +78,7 @@ final class ArtworkImageCache: @unchecked Sendable {
     private let directory: URL
     private let session: URLSession
     private let lock = NSLock()
+    private let gate = DownloadGate(limit: 8)
     /// Downloads (or disk reads) running, per URL: every size of a cover shares one.
     private var fetches: [URL: Task<Data?, Never>] = [:]
     /// Decodes running, per memory key: rows showing the same cover at one size share one.
@@ -133,6 +168,8 @@ final class ArtworkImageCache: @unchecked Sendable {
     /// priority; one already in memory or on its way costs nothing.
     func prefetch(_ urls: some Sequence<URL>, pixels: Int) {
         for url in urls where memoryImage(for: url, pixels: pixels) == nil {
+            // Best effort: with downloads already queued, the covers on screen come first.
+            guard gate.running < 4 else { return }
             _ = decodeTask(url, pixels: pixels, priority: .utility)
         }
     }
@@ -195,6 +232,8 @@ final class ArtworkImageCache: @unchecked Sendable {
         // Layouts draw one cover at different sizes: a larger copy already kept serves a smaller
         // one without asking the network again.
         if let data = largerCopy(of: url) { return data }
+        await gate.acquire()
+        defer { gate.release() }
         guard let (data, response) = try? await session.data(from: url),
               (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
               // An error page served with a 200 must not be cached as the cover.
