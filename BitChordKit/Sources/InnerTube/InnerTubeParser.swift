@@ -267,12 +267,12 @@ public enum InnerTubeParser {
         let header = carousel.o("header").o("musicCarouselShelfBasicHeaderRenderer")
         let title = header.o("title").runs()
         let strapline = header.o("strapline").runs()
-        // Whole shelves like "Video charts" carry nothing but video compilations — each card would
-        // fail its own video check on the way to a dead-end page, so the shelf is dropped outright.
-        if Patterns.videoWord.containsMatch(in: title) { return nil }
-        let items: [ShelfItem] = (carousel.a("contents") ?? []).compactMap { item in
-            if let card = parseTwoRowItem(item.o("musicTwoRowItemRenderer")) { return card }
-            if let song = parseResponsiveListItem(item.o("musicResponsiveListItemRenderer")), !song.isVideo {
+        // A shelf billed as videos ("Music videos for you") keeps the videos it can play and loses
+        // the video compilations ("Video charts"), which open onto pages with nothing on them.
+        let videos = Patterns.videoWord.containsMatch(in: title)
+        var items: [ShelfItem] = (carousel.a("contents") ?? []).compactMap { item in
+            if let card = parseTwoRowItem(item.o("musicTwoRowItemRenderer"), keepVideos: videos) { return card }
+            if let song = parseResponsiveListItem(item.o("musicResponsiveListItemRenderer")), videos || !song.isVideo {
                 return ShelfItem(title: song.title, subtitle: song.artist, thumbnailUrl: song.thumbnailUrl, videoId: song.videoId, browseId: nil)
             }
             // A chart row with nothing to play — "Top artists" lists the artist alone, no track —
@@ -280,6 +280,7 @@ public enum InnerTubeParser {
             // whole shelf.
             return parseArtistRow(item.o("musicResponsiveListItemRenderer"))
         }
+        if videos { items.removeAll { $0.videoId == nil } }
         if items.isEmpty { return nil }
         return HomeShelf(title: title.isBlankText ? "For you" : title, items: items, subtitle: strapline)
     }
@@ -476,6 +477,25 @@ public enum InnerTubeParser {
         }
         walk(root)
         return order.compactMap { byId[$0] }
+    }
+
+    /// The history page as YouTube Music files it: one shelf per stretch of time ("Today",
+    /// "Yesterday", …), newest first. A song played on two days is listed under both.
+    public struct HistoryDay: Hashable, Sendable {
+        public var title: String
+        public var songs: [Song]
+
+        public init(title: String, songs: [Song]) {
+            self.title = title
+            self.songs = songs
+        }
+    }
+
+    static func parseHistory(_ root: InnerTubeJSON) -> [HistoryDay] {
+        collectRenderers(root, "musicShelfRenderer").compactMap { shelf in
+            let songs = collectSongsDeep(shelf)
+            return songs.isEmpty ? nil : HistoryDay(title: shelf.o("title").runs(), songs: songs)
+        }
     }
 
     /// The show a podcast page lists episodes for, off its own header, or nil on a page that lists
@@ -1236,7 +1256,7 @@ public enum InnerTubeParser {
         }
     }
 
-    private static func parseTwoRowItem(_ renderer: InnerTubeJSON?) -> ShelfItem? {
+    private static func parseTwoRowItem(_ renderer: InnerTubeJSON?, keepVideos: Bool = false) -> ShelfItem? {
         guard let renderer else { return nil }
         let title = renderer.o("title").runs()
         if title.isBlankText { return nil }
@@ -1251,8 +1271,9 @@ public enum InnerTubeParser {
         let thumbnails = renderer.o("thumbnailRenderer").o("musicThumbnailRenderer").o("thumbnail").a("thumbnails")
         let subtitle = renderer.o("subtitle").runs()
         // A card with no browse target is a playable track; widescreen art on one of those means
-        // it's a music-video upload rather than the catalogue track — drop it.
-        if resolvedBrowseId == nil, videoId != nil, thumbnails.isNotSquare() { return nil }
+        // it's a music-video upload rather than the catalogue track — dropped, except from a shelf
+        // that says it is videos.
+        if !keepVideos, resolvedBrowseId == nil, videoId != nil, thumbnails.isNotSquare() { return nil }
         // An album/playlist billed as a video chart/compilation is the same dead-end as in
         // parseBrowseItem. A plain track card is exempt: a song can legitimately be titled "Video
         // Games" without being a music-video upload.

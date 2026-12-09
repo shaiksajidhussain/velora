@@ -7,6 +7,7 @@ import Theming
 /// Library layouts, background — and Visual Studio. Each tile opens the full gallery. Drawn in the
 /// app's theme like every other sheet.
 struct AppearanceSheet: View {
+    @AppStorage(LiquidBar.key) private var liquidBar = false
     @Bindable private var appearance = AppearanceStore.shared
     @Environment(\.appearanceTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
@@ -20,6 +21,7 @@ struct AppearanceSheet: View {
             NowPlayingPalette { palette, art in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
+                        if #available(iOS 26.1, *) { liquidBarToggle }
                         packStrip
                         LazyVGrid(columns: columns, spacing: 14) {
                             tile("Theme", appearance.theme.title, id: "themes") {
@@ -75,6 +77,20 @@ struct AppearanceSheet: View {
     private var fontsSummary: String {
         let f = appearance.fonts
         return f.ui == f.titles ? f.ui.title : "\(f.ui.title) · \(f.titles.title) titles"
+    }
+
+    /// The tab bar's two forms (as the Android app's Liquid Glass switch).
+    private var liquidBarToggle: some View {
+        Toggle(isOn: $liquidBar) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Liquid Glass bar").font(.subheadline.weight(.semibold))
+                Text("Shrinks while you scroll, with the player in the middle. Off keeps all five tabs.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, Space.inset)
+        .accessibilityIdentifier("appearance.liquidBar")
     }
 
     private var packStrip: some View {

@@ -30,6 +30,7 @@ struct MusicVideoLayer: View {
     @Environment(PlayerController.self) private var player
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(VideoQuality.key) private var quality = VideoQuality.auto
     @State private var picture: (id: String, url: URL, userAgent: String)?
 
     var body: some View {
@@ -37,18 +38,20 @@ struct MusicVideoLayer: View {
             if let picture, picture.id == videoId, scenePhase == .active {
                 MusicVideoSurface(url: picture.url, userAgent: picture.userAgent, maxHeight: maxHeight,
                                   position: player.position, playing: player.isPlaying, speed: player.speed)
-                    .id(picture.url)
+                    // A new quality starts a new picture, even from the same address.
+                    .id("\(picture.url.absoluteString)|\(maxHeight)")
             }
         }
-        .task(id: videoId) {
+        .task(id: "\(videoId)|\(maxHeight)") {
             guard let found = await app.streamResolver.video(videoId, maxHeight: maxHeight), !Task.isCancelled else { return }
             picture = (videoId, found.url, found.userAgent)
         }
         .accessibilityHidden(true)
     }
 
-    /// Lower on mobile data.
-    private var maxHeight: Int { app.network.status.isMetered == false ? 720 : 480 }
+    private var maxHeight: Int {
+        VideoQuality.ceiling(chosen: quality, metered: app.network.status.isMetered != false)
+    }
 }
 
 private struct MusicVideoSurface: UIViewRepresentable {

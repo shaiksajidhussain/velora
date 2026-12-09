@@ -22,7 +22,11 @@ struct BrowseNavigator {
     /// A song card starts a one-off from itself (`playRadio`: it plays, the listener's queue follows
     /// and AutoPlay carries on); any other card opens its page.
     func openCard(_ item: ShelfItem, source: QueueSource) {
-        if let song = item.shelfSong {
+        if let song = item.shelfSong, item.isVideoCard {
+            // A video was asked for, so it is watched: the player opens on its picture.
+            player.watchVideo(song, source: source)
+            router.nowPlaying.open()
+        } else if let song = item.shelfSong {
             player.playSong(song, source: source)
         } else if let page = item.shelfBrowseItem {
             router.open(AppRoute.item(page))

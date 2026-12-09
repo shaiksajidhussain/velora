@@ -29,9 +29,58 @@ enum MiniPlayerSwipe: Hashable {
     }
 }
 
+/// The Liquid Glass bar setting.
+enum LiquidBar {
+    static let key = "appearance.liquidTabBar"
+
+    /// Whether the system's glass bar is in use: switched on, on an iOS that can hold the mini
+    /// player in it.
+    static func isActive(_ enabled: Bool) -> Bool {
+        if #available(iOS 26.1, *) { return enabled }
+        return false
+    }
+}
+
+/// The one frosted pill the mini player and the tab bar share (as on Android): what scrolls under
+/// it shows through, blurred, behind a light tint that keeps the type readable and a thin edge.
+struct PillSurface<S: Shape>: ViewModifier {
+    let shape: S
+    private static var tint: Color {
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: 0.28) : UIColor(white: 1, alpha: 0.25) })
+    }
+
+    func body(content: Content) -> some View {
+        content
+            // The system material does the blur; under Reduce Transparency it turns solid by itself.
+            .background {
+                shape.fill(.ultraThinMaterial)
+                shape.fill(Self.tint)
+            }
+            .clipShape(shape)
+            .overlay { shape.stroke(Color.primary.opacity(0.14), lineWidth: 0.8).allowsHitTesting(false) }
+            .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
+    }
+}
+
+/// The mini player inside the tab bar's own glass: full width above the tabs, or, once the bar
+/// has shrunk, between Home and Search.
+@available(iOS 26.0, *)
+struct AccessoryMiniPlayer: View {
+    let tab: AppTab
+    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
+
+    var body: some View {
+        MiniPlayer(tab: tab, accessory: true, inline: placement == .inline)
+    }
+}
+
 /// The mini player. Shown by the tab shell only while something is loaded.
 struct MiniPlayer: View {
     let tab: AppTab
+    /// Drawn on the tab bar's glass, so it brings no surface of its own.
+    var accessory = false
+    /// The shrunk bar's narrow slot: no skip button.
+    var inline = false
 
     @Environment(PlayerController.self) private var player
     @Environment(AppRouter.self) private var router
@@ -61,12 +110,13 @@ struct MiniPlayer: View {
     private func content(_ song: Song) -> some View {
         // Mini-player style (Phase 5): the shape, surface and width change; the taps, swipes,
         // safe area and playback state are the same in every style.
-        let style = appearance.miniPlayerStyle
+        let style = accessory ? MiniPlayerStyle.liquidGlass : appearance.miniPlayerStyle
         let shape = style == .edgeToEdge ? AnyShape(Rectangle()) : AnyShape(Capsule(style: .continuous))
         let tinted = style == .artworkTinted
+        let art: CGFloat = accessory ? 30 : 40
         return HStack(spacing: style == .capsule ? 8 : 10) {
             ArtworkImage(song: song, pixels: ArtworkSize.row)
-                .frame(width: 40, height: 40)
+                .frame(width: art, height: art)
                 .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
                 .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
                     router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: AppTheme.artCorner), on: tab)
@@ -94,6 +144,7 @@ struct MiniPlayer: View {
             .offset(x: dragOffset * 0.35)
 
             playPauseButton
+            if !inline {
             Button {
                 Haptics.shared.play(.skipNext)
                 player.next()
@@ -108,32 +159,29 @@ struct MiniPlayer: View {
             .opacity(player.controlsLocked ? 0.3 : 1)
             .accessibilityLabel(L10n.widgetNext)
             .accessibilityIdentifier("miniPlayer.next")
+            }
         }
         .padding(.horizontal, style == .edgeToEdge ? AppTheme.gutter + 4 : 12)
-        .padding(.vertical, style == .capsule ? 5 : 8)
+        .padding(.vertical, accessory ? 2 : (style == .capsule ? 5 : 8))
         .foregroundStyle(tinted ? Color.white : Color.primary, tinted ? Color.white.opacity(0.7) : Color.secondary)
         .overlay(alignment: .bottom) {
-            MiniPlayerProgress(tint: appearanceTheme.accentColor)
-                .padding(.horizontal, 22)
-                .padding(.bottom, 1)
+            if !accessory {
+                MiniPlayerProgress(tint: appearanceTheme.accentColor)
+                    .padding(.horizontal, 22)
+                    .padding(.bottom, 1)
+            }
         }
         .background {
-            // Premium surface: Liquid Glass lit by the artwork (Adaptive backgrounds), or a solid
-            // fill when Reduce Dynamic Blur or Reduced glass asks for one.
             // Artwork Tinted: one solid fill in the cover's darkest colour (white type on it).
             if tinted {
                 ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
                     shape.fill(RGB(palette.background).scaled(0.5).color)
                 }
                 .accessibilityHidden(true)
-            } else if appearance.adaptiveBackgrounds, style != .edgeToEdge {
-                ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
-                    shape.fill(RGB(palette.accent).color.opacity(0.12))
-                }
-                .accessibilityHidden(true)
             }
         }
-        .modifier(MiniPlayerSurface(shape: shape, solid: settings.reduceDynamicBlur || style == .edgeToEdge || tinted))
+        .modifier(MiniPlayerSurface(shape: shape, solid: settings.reduceDynamicBlur || style == .edgeToEdge || tinted,
+                                    bare: accessory))
         .contentShape(shape)
         .onTapGesture {
             // Deliberately silent (Android): the sheet rising is its own confirmation.
@@ -145,7 +193,7 @@ struct MiniPlayer: View {
             cancelDrag(cancelled)
         }
         .offset(y: -lift)
-        .padding(.horizontal, style == .edgeToEdge ? 0 : AppTheme.gutter)
+        .padding(.horizontal, style == .edgeToEdge || accessory ? 0 : AppTheme.gutter)
         .frame(maxWidth: style == .capsule ? 340 : (style == .edgeToEdge ? .infinity : AppTheme.floatingBarMaxWidth))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("miniPlayer")
@@ -292,51 +340,22 @@ private struct MiniPlayerProgress: View {
     }
 }
 
-/// The mini player's surface: an interactive Liquid Glass capsule on iOS 26 (following the Glass
-/// Intensity setting), the old material bar elsewhere, a solid fill under Reduce Dynamic Blur.
+/// The mini player's surface: nothing on the Liquid Glass bar, which brings its own; otherwise
+/// the shared pill, or a solid fill under Reduce Dynamic Blur.
 private struct MiniPlayerSurface<S: Shape>: ViewModifier {
     let shape: S
     let solid: Bool
-    @Environment(\.glassIntensity) private var intensity
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    var bare = false
 
     func body(content: Content) -> some View {
-        if solid || intensity == .reduced {
-            solidBar(content)
+        if bare {
+            content
+        } else if solid {
+            content
+                .background { shape.fill(Color(uiColor: .secondarySystemBackground)) }
+                .clipShape(shape)
         } else {
-            glassBar(content)
+            content.modifier(PillSurface(shape: shape))
         }
-    }
-
-    private func solidBar(_ content: Content) -> some View {
-        content
-            .background { shape.fill(Color(uiColor: .secondarySystemBackground)) }
-            .clipShape(shape)
-    }
-
-    private func glassBar(_ content: Content) -> some View {
-        Group {
-            if #available(iOS 26.0, *), !reduceTransparency {
-                // Clear glass, so what scrolls under the bar shows through, with a light rim on the
-                // edge it catches (as on Android).
-                content
-                    // A light dimming under the type keeps it readable over a pale cover.
-                    .background { shape.fill(Color.black.opacity(0.32)) }
-                    .clipShape(shape)
-                    .glassEffect(.clear.interactive(), in: shape)
-                    .overlay {
-                        shape.stroke(
-                            LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.06), .white.opacity(0.22)],
-                                           startPoint: .topLeading, endPoint: .bottomTrailing),
-                            lineWidth: 0.8)
-                    }
-                    .allowsHitTesting(true)
-            } else {
-                content
-                    .clipShape(shape)
-                    .glassSurface(in: shape, interactive: true)
-            }
-        }
-        .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
     }
 }

@@ -312,13 +312,29 @@ extension View {
     }
 }
 
+private struct SystemTypeSizeKey: EnvironmentKey {
+    static let defaultValue: DynamicTypeSize? = nil
+}
+
+private extension EnvironmentValues {
+    var systemTypeSize: DynamicTypeSize? {
+        get { self[SystemTypeSizeKey.self] }
+        set { self[SystemTypeSizeKey.self] = newValue }
+    }
+}
+
 /// Font Studio's interface face and size: a design and a width for every system font that doesn't
 /// name its own, and the text size moved against the system's Dynamic Type.
 private struct InterfaceFont: ViewModifier {
-    @Environment(\.dynamicTypeSize) private var system
+    @Environment(\.dynamicTypeSize) private var current
+    /// The size before an outer copy of this moved it: a sheet applies it again, and the step
+    /// must not be taken twice.
+    @Environment(\.systemTypeSize) private var outer
     let fonts: FontOptions
     func body(content: Content) -> some View {
+        let system = outer ?? current
         content
+            .environment(\.systemTypeSize, system)
             .fontDesign(fonts.ui.interfaceDesign)
             .fontWidth(fonts.ui.interfaceWidth)
             .dynamicTypeSize(fonts.typeSize(from: system))

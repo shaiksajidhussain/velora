@@ -131,6 +131,14 @@ public final class YTMusicRepository: Sendable {
         try await call("history") { try await self.fetchHistory() }
     }
 
+    /// The same history, kept under its day headings for the listening summary. Only the page
+    /// YouTube Music sends first, so it reaches back a limited way.
+    public func historyDays() async throws -> [InnerTubeParser.HistoryDay] {
+        try await call("history:days") {
+            InnerTubeParser.parseHistory(try await self.client.browse(Self.historyBrowseId))
+        }
+    }
+
     /// Account listening history for the Recents feed (CarPlay's browse tree); empty signed out.
     public func recents() async throws -> [Song] {
         try await call("recents") {

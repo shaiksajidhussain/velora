@@ -69,13 +69,14 @@ final class TypeAndLyricsTests: XCTestCase {
 
     func testInterfaceSizeStepsStayOutOfAccessibilitySizes() {
         var fonts = FontOptions()
-        XCTAssertEqual(fonts.typeSize(from: .large), .large)
+        XCTAssertEqual(fonts.typeSize(from: .large), .medium, "the app's own size is a step under the system's")
+        XCTAssertEqual(fonts.typeSize(from: .accessibility2), .accessibility2)
         fonts.uiSize = 2
-        XCTAssertEqual(fonts.typeSize(from: .large), .xxLarge)
+        XCTAssertEqual(fonts.typeSize(from: .large), .xLarge)
         XCTAssertEqual(fonts.typeSize(from: .xxxLarge), .xxxLarge)
         XCTAssertEqual(fonts.typeSize(from: .accessibility2), .accessibility2, "never shrinks a reader's accessibility size")
         fonts.uiSize = -2
-        XCTAssertEqual(fonts.typeSize(from: .large), .small)
+        XCTAssertEqual(fonts.typeSize(from: .large), .xSmall)
     }
 
     func testUntouchedTitlesKeepEachPlaceItsOwnFont() {

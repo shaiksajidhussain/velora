@@ -311,28 +311,98 @@ final class TopPicksModel {
     }
 }
 
-/// How the row looks in a Home layout: its cards' size and shape, and where the caption sits.
-struct TopPickForm {
-    /// The card's width as a share of the page, and its ceiling.
-    var share: CGFloat = 0.54
-    var maxWidth: CGFloat = 240
+/// What the listener chose for the row's cards; by default it follows the Home layout.
+enum TopPicksLook: String, CaseIterable, Identifiable {
+    case auto, squares, tall, circles, wide
+
+    static let key = "appearance.topPicksLook"
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .auto: "Match Home layout"
+        case .squares: "Squares"
+        case .tall: "Tall cards"
+        case .circles: "Circles"
+        case .wide: "Wide cards"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .auto: "wand.and.stars"
+        case .squares: "square.fill"
+        case .tall: "rectangle.portrait.fill"
+        case .circles: "circle.fill"
+        case .wide: "rectangle.fill"
+        }
+    }
+}
+
+/// How the row looks: its cards' size and shape, and where the caption sits.
+struct TopPickForm: Equatable {
+    /// The card's width; nil takes a share of the page.
+    var width: CGFloat?
     /// Width over height.
     var ratio: CGFloat = 0.75
+    var corner: CGFloat = 14
     var circle = false
-    /// The caption under the picture (small cards) rather than on it in a glass panel.
+    /// The caption under the picture (small cards) rather than on it.
     var captionBelow = false
     var spacing: CGFloat = 12
 
-    static func form(for style: HomeStyle) -> TopPickForm {
-        switch style {
-        case .storyRings, .vinylWall, .radioDial:
-            TopPickForm(share: 0.36, maxWidth: 150, ratio: 1, circle: true, captionBelow: true, spacing: 14)
-        case .topPicks, .quickPicks, .shortcutGrid, .compactDaily, .modularBento, .galleryWall, .minimalMono, .typeset,
-             .timeline, .bookshelf, .mixtape, .filmStrip, .recordCrate, .polaroidWall, .ticketStubs, .dailyMixTiles,
-             .mosaicFlow, .artistFirst:
-            TopPickForm(share: 0.42, maxWidth: 170, ratio: 1, captionBelow: true, spacing: 12)
-        default:
-            TopPickForm()
+    func cardWidth(in page: CGFloat) -> CGFloat { width ?? min(page * 0.58, 260) }
+
+    private static func below(_ width: CGFloat, _ corner: CGFloat, ratio: CGFloat = 1, spacing: CGFloat = 12) -> TopPickForm {
+        TopPickForm(width: width, ratio: ratio, corner: corner, captionBelow: true, spacing: spacing)
+    }
+
+    private static func on(_ width: CGFloat, _ corner: CGFloat, ratio: CGFloat, spacing: CGFloat = 12) -> TopPickForm {
+        TopPickForm(width: width, ratio: ratio, corner: corner, spacing: spacing)
+    }
+
+    static func form(for style: HomeStyle, look: TopPicksLook = .auto, page: CGFloat = 402) -> TopPickForm {
+        switch look {
+        case .squares: return below(150, 14)
+        case .tall: return TopPickForm()
+        case .circles: return TopPickForm(width: 136, ratio: 1, circle: true, captionBelow: true, spacing: 14)
+        case .wide: return on(min(page - 80, 320), 18, ratio: 1.65)
+        case .auto: break
+        }
+        // Each layout's card, as in the Android app (topPickForm).
+        return switch style {
+        case .nativeElegance: TopPickForm()
+        case .dailyFeed: below(164, 12, spacing: 14)
+        case .signature: on(168, 40, ratio: 0.75)
+        case .cinematic: on(248, 14, ratio: 248.0 / 148)
+        case .mosaicFlow: on(168, 6, ratio: 0.8, spacing: 4)
+        case .editorialStudio: below(132, 2, ratio: 132.0 / 172)
+        case .coverStories: on(page - 60, 24, ratio: 1 / 1.15)
+        case .compactDaily: below(112, 8, spacing: 10)
+        case .modularBento: on(156, 18, ratio: 1, spacing: 8)
+        case .artistFirst: TopPickForm(width: 120, ratio: 1, circle: true, captionBelow: true, spacing: 16)
+        case .coverflow: below(112, 10, spacing: 10)
+        case .topPicks: below(150, 8)
+        case .quickPicks: below(104, 6)
+        case .shortcutGrid: below(164, 10, spacing: 14)
+        case .moodGradient: below(184, 22, spacing: 14)
+        case .storyRings: on(150, 18, ratio: 150.0 / 220)
+        case .neonNight: below(148, 12, spacing: 16)
+        case .dailyMixTiles: on(156, 14, ratio: 156.0 / 196)
+        case .magazineCover: below(210, 2, ratio: 1.4, spacing: 18)
+        case .vinylWall: below(140, 3, spacing: 14)
+        case .minimalMono: below(128, 0, spacing: 16)
+        case .spotlight, .chapters, .typeset, .glassGallery: below(132, 14)
+        case .galleryWall: below(132, 2, ratio: 132.0 / 160, spacing: 18)
+        case .recordCrate: below(132, 3)
+        case .cardDeck: on((page - 40) * 0.84, 22, ratio: 1 / 0.6)
+        case .polaroidWall: below(132, 2, spacing: 16)
+        case .radioDial: below(108, 14)
+        case .mixtape: on(176, 9, ratio: 1 / 0.64, spacing: 16)
+        case .filmStrip: below(140, 2, ratio: 140.0 / 132, spacing: 8)
+        case .bookshelf: below(128, 3, ratio: 128.0 / 172, spacing: 10)
+        case .ticketStubs: below(112, 8)
+        case .timeline: below(124, 12)
         }
     }
 }
@@ -347,14 +417,16 @@ struct TopPicksRow: View {
     let busy: String?
     let onTap: (TopPick, String) -> Void
 
-    private var form: TopPickForm { .form(for: style) }
-    private var cardWidth: CGFloat { min(width * form.share, form.maxWidth) }
+    @AppStorage(TopPicksLook.key) private var look = TopPicksLook.auto
+
+    private var form: TopPickForm { .form(for: style, look: look, page: width) }
+    private var cardWidth: CGFloat { form.cardWidth(in: width) }
     private var cardHeight: CGFloat { cardWidth / form.ratio }
-    private var corner: CGFloat { style == .glassGallery ? 22 : 14 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             StyledShelfHeader(style: style, shelf: HomeShelf(title: "Top Picks for You", items: []), index: 0)
+                .overlay(alignment: .trailing) { lookMenu }
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: form.spacing) {
                     ForEach(picks) { pick in
@@ -372,13 +444,35 @@ struct TopPicksRow: View {
         .accessibilityIdentifier("home.topPicks")
     }
 
+    private var lookMenu: some View {
+        Menu {
+            Picker("Top Picks layout", selection: $look) {
+                ForEach(TopPicksLook.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+            }
+            if !HiddenPicks.shared.ids.isEmpty {
+                Button("Show hidden recommendations", systemImage: "arrow.uturn.backward") {
+                    HiddenPicks.shared.restoreAll()
+                }
+            }
+        } label: {
+            Image(systemName: "square.grid.2x2")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .padding(.trailing, BrowseMetrics.gutter - 10)
+        .accessibilityLabel("Top Picks layout")
+        .accessibilityIdentifier("home.topPicks.layout")
+    }
+
     private func clip<V: View>(_ view: V) -> some View {
         Group {
             if form.circle {
                 view.clipShape(Circle()).contentShape(Circle())
             } else {
-                view.clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+                view.clipShape(RoundedRectangle(cornerRadius: form.corner, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: form.corner, style: .continuous))
             }
         }
     }

@@ -46,17 +46,21 @@ struct HomeShelfRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle)
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: BrowseMetrics.cardSpacing) {
-                    ForEach(Array(shelf.items.enumerated()), id: \.offset) { index, item in
-                        HomeShelfCard(item: item)
-                            .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
-                            .prefetchingCovers(after: index, in: shelf.items, ahead: 6, pixels: ArtworkSize.card) { [$0.thumbnailUrl] }
+            if shelf.isVideoShelf {
+                VideoCardsRow(items: shelf.items, onOpen: onOpen, onMenu: onMenu)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: BrowseMetrics.cardSpacing) {
+                        ForEach(Array(shelf.items.enumerated()), id: \.offset) { index, item in
+                            HomeShelfCard(item: item)
+                                .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
+                                .prefetchingCovers(after: index, in: shelf.items, ahead: 6, pixels: ArtworkSize.card) { [$0.thumbnailUrl] }
+                        }
                     }
+                    .padding(.horizontal, BrowseMetrics.gutter)
                 }
-                .padding(.horizontal, BrowseMetrics.gutter)
+                .scrollClipDisabled()
             }
-            .scrollClipDisabled()
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
     }

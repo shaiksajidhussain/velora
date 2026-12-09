@@ -122,11 +122,11 @@ struct DetailArtworkHeaderBackground: View {
                 .overlay {
                     LinearGradient(stops: [
                         .init(color: .clear, location: 0.55),
-                        .init(color: palette.wash.withAlpha(0.88).color, location: 1),
+                        .init(color: palette.wash.withAlpha(isDrawn ? 1 : 0.88).color, location: 1),
                     ], startPoint: .top, endPoint: .bottom)
                 }
                 .clipped()
-            if !reduceBlur {
+            if !reduceBlur, !isDrawn {
                 // The merge band: centred on the artwork's foot, arriving from nothing and leaving
                 // to nothing so it has no edge of its own.
                 art
@@ -149,6 +149,10 @@ struct DetailArtworkHeaderBackground: View {
         .frame(height: artHeight + detailHeaderDrop, alignment: .top)
         .accessibilityHidden(true)
     }
+
+    /// Liked Songs' art is drawn here, not a photograph: blurred along its foot, the white thumb
+    /// smeared into a grey blob over the title. It only fades into the page.
+    private var isDrawn: Bool { artwork == LikedTile.artwork }
 
     private var art: some View {
         GeometryReader { proxy in

@@ -44,6 +44,19 @@ final class DownloadGate: @unchecked Sendable {
     }
 }
 
+/// Asks every cover on screen that is still a placeholder to load again, now.
+@MainActor @Observable
+final class ArtworkReload {
+    static let shared = ArtworkReload()
+    /// Goes up with each request; every cover watches it.
+    private(set) var generation = 0
+
+    func reload() {
+        ArtworkImageCache.shared.restartLoads()
+        generation += 1
+    }
+}
+
 /// Artwork loading with a memory and a disk cache. Thread-safe; one per process.
 final class ArtworkImageCache: @unchecked Sendable {
     static let shared = ArtworkImageCache()
@@ -349,6 +362,21 @@ final class ArtworkImageCache: @unchecked Sendable {
         return files.reduce(0) { $0 + Int64((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
     }
 
+    /// Drops every download and decode under way, and what was found missing, so the next request
+    /// for a cover starts afresh rather than joining one that has stalled. Covers already kept stay.
+    func restartLoads() {
+        let (stalledFetches, stalledDecodes) = lock.withLock {
+            defer {
+                fetches = [:]
+                decodes = [:]
+                diskMisses = []
+            }
+            return (Array(fetches.values), Array(decodes.values))
+        }
+        stalledFetches.forEach { $0.cancel() }
+        stalledDecodes.forEach { $0.cancel() }
+    }
+
     /// "Clear image cache": empties both caches. Returns the bytes freed on disk.
     @discardableResult
     func clear() -> Int64 {
@@ -482,7 +510,7 @@ struct ArtworkImage: View {
             }
             .clipShape(shape)
             .overlay(shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
-            .task(id: url) {
+            .task(id: LoadRequest(url: url, generation: ArtworkReload.shared.generation)) {
                 guard let url else {
                     if !keepsImage { image = nil }
                     return
@@ -501,6 +529,11 @@ struct ArtworkImage: View {
                     loadedURL = url
                 }
             }
+    }
+
+    private struct LoadRequest: Equatable {
+        let url: URL?
+        let generation: Int
     }
 
     /// The loaded image, or one already in memory so a reused row never flashes its placeholder.

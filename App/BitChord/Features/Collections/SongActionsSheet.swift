@@ -151,6 +151,14 @@ struct SongActionsSheet: View {
         } else if resolvingLinks {
             loadingRow(symbol: "person", label: L10n.openArtist, palette: palette)
         }
+        if !fromPlayer, !isOffline, !song.videoId.isEmpty {
+            SheetActionRow(symbol: "hand.raised.slash", label: "Don't recommend this", accent: palette.accentColor,
+                           identifier: "songActions.hide") {
+                close()
+                HiddenPicks.shared.hide(song.videoId)
+                player.notice = QueueNotice(message: "Removed from your recommendations", symbol: "hand.raised.slash")
+            }
+        }
         if fromPlayer {
             SheetActionRow(symbol: AppSymbol.sleepTimer, label: L10n.sleepTimer, value: sleepTimerStatus,
                            accent: palette.accentColor, identifier: "songActions.sleepTimer") {

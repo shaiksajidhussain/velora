@@ -62,7 +62,7 @@ struct FontStudioScreen: View {
         switch appearance.fonts.uiSize {
         case ..<(-1): "Smallest"
         case -1: "Smaller"
-        case 0: "System"
+        case 0: "Default"
         case 1: "Larger"
         default: "Largest"
         }

@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import UIKit
 
 // Ports the scaffold of MainActivity.kt: four tabs (FloatingBottomBar), each with its own page
 // stack, the mini player riding above the tab bar, the queue-action toast, sheets over everything,
@@ -19,7 +20,7 @@ struct RootTabView: View {
 
     var body: some View {
         @Bindable var router = router
-        tabs
+        tabsWithBar
         .sheet(item: $router.sheet) { sheet in
             presented(SheetDestination(sheet: sheet))
         }
@@ -67,6 +68,7 @@ struct RootTabView: View {
             case "profile": router.open(.profile, in: .library)
             case "appearanceSheet": router.present(.appearance)
             case "explore": router.select(.explore)
+            case "radio": router.select(.radio)
             case "search": router.select(.search)
             case "artist":
                 router.open(.artist(browseId: "UC_kRDKYrUlrbtrSiyu5Tflg", seed: BrowseItem(
@@ -119,11 +121,19 @@ struct RootTabView: View {
     }
     #endif
 
-    /// The tabs. On iOS 26 they are native Liquid Glass tabs: Search takes the search role (its
-    /// own floating button) and the bar shrinks while a page scrolls down.
+    @AppStorage(LiquidBar.key) private var liquidBar = false
+
+    private var tabsWithBar: some View {
+        tabs.overlay(alignment: .bottom) {
+            if !LiquidBar.isActive(liquidBar) { ClassicTabBar() }
+        }
+    }
+
+    /// The tabs. With the Liquid Glass bar on, Search is its own button and scrolling shrinks the
+    /// bar, with the mini player moving in between the two. Off, all five stay in one pill.
     @ViewBuilder
     private var tabs: some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.1, *), liquidBar {
             TabView(selection: tabSelection) {
                 ForEach(AppTab.allCases) { tab in
                     Tab(tab.title, systemImage: tab.symbol, value: tab, role: tab == .search ? .search : nil) {
@@ -132,6 +142,20 @@ struct RootTabView: View {
                 }
             }
             .tabBarMinimizeBehavior(.onScrollDown)
+            .tabViewBottomAccessory(isEnabled: player.currentSong != nil) {
+                AccessoryMiniPlayer(tab: router.selectedTab)
+            }
+        } else if #available(iOS 26.0, *) {
+            TabView(selection: tabSelection) {
+                ForEach(AppTab.allCases) { tab in
+                    // Search sits in the pill with the rest, as on Android: no separate search role.
+                    Tab(tab.title, systemImage: tab.symbol, value: tab) {
+                        TabStack(tab: tab)
+                    }
+                }
+            }
+            // All five stay put while scrolling.
+            .tabBarMinimizeBehavior(.never)
         } else {
             TabView(selection: tabSelection) {
                 ForEach(AppTab.allCases) { tab in
@@ -162,14 +186,20 @@ struct TabStack: View {
     let tab: AppTab
     @Environment(AppRouter.self) private var router
     @Environment(\.colorScheme) private var windowScheme
+    @AppStorage(LiquidBar.key) private var liquidBar = false
+
+    /// Without the Liquid Glass bar, the tabs are our own pill, coloured like the mini player.
+    private var classicBar: Bool { !LiquidBar.isActive(liquidBar) }
 
     var body: some View {
         NavigationStack(path: pathBinding) {
             root
+                .toolbar(classicBar ? .hidden : .automatic, for: .tabBar)
                 .themedCanvas()
                 .appTopBar(TopBarPlacement(tab: tab, route: nil, path: router.path(for: tab)))
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
+                        .toolbar(classicBar ? .hidden : .automatic, for: .tabBar)
                         .themedCanvas()
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: router.path(for: tab)))
                         .modifier(LayoutScheme(scheme: layoutScheme == nil ? nil : windowScheme))
@@ -193,7 +223,7 @@ struct TabStack: View {
         switch tab {
         case .home: AppearanceStore.shared.homeStyle.scheme
         case .library: AppearanceStore.shared.libraryAppearance.scheme
-        case .explore, .search: nil
+        case .explore, .radio, .search: nil
         }
     }
 
@@ -206,6 +236,7 @@ struct TabStack: View {
         switch tab {
         case .home: HomeScreen()
         case .explore: ExploreScreen()
+        case .radio: RadioScreen()
         case .library: LibraryScreen()
         case .search: SearchScreen()
         }
@@ -216,6 +247,11 @@ struct TabStack: View {
 private struct BottomAccessory: View {
     let tab: AppTab
     @Environment(PlayerController.self) private var player
+    @AppStorage(LiquidBar.key) private var liquidBar = false
+
+    /// With the Liquid Glass bar the tab view holds the mini player itself.
+    private var classicBar: Bool { !LiquidBar.isActive(liquidBar) }
+    private var showsMiniPlayer: Bool { classicBar && player.currentSong != nil }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -228,14 +264,121 @@ private struct BottomAccessory: View {
                         withAnimation(.easeOut(duration: 0.25)) { player.notice = nil }
                     }
             }
-            if player.currentSong != nil {
+            if showsMiniPlayer {
                 MiniPlayer(tab: tab)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            if classicBar {
+                // Room for the bar the root draws.
+                ClassicTabBar().hidden()
+            }
         }
-        .padding(.bottom, player.currentSong == nil && player.notice == nil ? 0 : 8)
+        .padding(.bottom, classicBar || player.notice == nil ? 0 : 8)
         .animation(.spring(duration: 0.3), value: player.notice?.id)
         .animation(.spring(duration: 0.3), value: player.currentSong == nil)
+    }
+}
+
+/// The five tabs in one pill, as the Android app draws them. There is one on screen, over the tab
+/// view; each tab only holds room for it. So switching pages never rebuilds it, and the highlight
+/// glides from where it was.
+private struct ClassicTabBar: View {
+    @Environment(AppRouter.self) private var router
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Android's `GlassSpring`: damping 0.72, stiffness 320.
+    private var glide: Animation? { reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.72) }
+
+    /// Follows the router a beat behind, so it can glide while the page itself changes at once.
+    @State private var highlight: AppTab?
+
+    private var highlighted: AppTab { highlight ?? router.selectedTab }
+
+    private var highlightIndex: CGFloat {
+        CGFloat(AppTab.allCases.firstIndex(of: highlighted) ?? 0)
+    }
+
+    /// Pages swap outright, as on Android: iOS would otherwise fade one through the other.
+    private func select(_ tab: AppTab) {
+        // The fade is UIKit's, so it is switched off there, just for this change. The highlight
+        // is SwiftUI's and still glides.
+        UIView.setAnimationsEnabled(false)
+        router.select(tab)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { UIView.setAnimationsEnabled(true) }
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(AppTab.allCases) { tab in
+                let selected = highlighted == tab
+                Button {
+                    if router.selectedTab != tab { Haptics.shared.play(.select) }
+                    select(tab)
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: tab.symbol)
+                            .font(.system(size: 20, weight: .semibold))
+                            .scaleEffect(selected ? 1.08 : 1)
+                            .frame(height: 24)
+                        Text(tab.title)
+                            .font(.system(size: 10, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(selected ? Color.primary : Color.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 7)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(NoPressStyle())
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityIdentifier("tab.\(tab.rawValue)")
+            }
+        }
+        .background {
+            GeometryReader { proxy in
+                let width = proxy.size.width / CGFloat(AppTab.allCases.count)
+                TabHighlight(position: highlightIndex, target: highlightIndex, width: width)
+            }
+        }
+        .padding(4)
+        .modifier(PillSurface(shape: Capsule(style: .continuous)))
+        .padding(.horizontal, AppTheme.gutter)
+        .frame(maxWidth: AppTheme.floatingBarMaxWidth)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .onAppear { highlight = router.selectedTab }
+        .onChange(of: router.selectedTab) { _, tab in
+            withAnimation(glide) { highlight = tab }
+        }
+    }
+}
+
+/// The one highlight that travels between the tabs, drawn out along its path while it is still
+/// behind where it is going.
+private struct TabHighlight: View, Animatable {
+    /// In tabs from the left; animated towards `target`.
+    var position: CGFloat
+    let target: CGFloat
+    let width: CGFloat
+
+    var animatableData: CGFloat {
+        get { position }
+        set { position = newValue }
+    }
+
+    var body: some View {
+        let lag = min(abs(target - position), 1)
+        Capsule()
+            .fill(Color.primary.opacity(0.13))
+            .frame(width: width)
+            .scaleEffect(x: 1 + lag * 0.16, y: 1 - lag * 0.08)
+            .offset(x: width * position)
+    }
+}
+
+/// A tab does nothing under the finger: the highlight is the response.
+private struct NoPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
     }
 }
 

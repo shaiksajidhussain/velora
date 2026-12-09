@@ -156,14 +156,20 @@ struct FontOptions: Codable, Hashable, Sendable {
         titleWeight = (try? c.decode(String.self, forKey: .titleWeight)).flatMap(FontWeightChoice.init(rawValue:)) ?? .bold
     }
 
-    /// The Dynamic Type size the interface is drawn at: the system's, moved by `uiSize` steps and
-    /// kept out of the accessibility sizes unless the system is already there.
+    /// The app's own size sits one step under the system's, which matches the Android app's type
+    /// (22 headings, 16 titles, 14 subtitles).
+    static let baseStep = -1
+
+    /// The Dynamic Type size the interface is drawn at: the system's, moved by the app's own step
+    /// and `uiSize`, and kept out of the accessibility sizes unless the system is already there.
     func typeSize(from system: DynamicTypeSize) -> DynamicTypeSize {
-        guard uiSize != 0 else { return system }
+        // A reader on an accessibility size keeps it unless they ask for another here.
+        let step = uiSize + (system.isAccessibilitySize ? 0 : Self.baseStep)
+        guard step != 0 else { return system }
         let all = DynamicTypeSize.allCases
         guard let at = all.firstIndex(of: system) else { return system }
         let ceiling = max(all.firstIndex(of: .xxxLarge) ?? at, at)
-        return all[min(max(at + uiSize, 0), ceiling)]
+        return all[min(max(at + step, 0), ceiling)]
     }
 }
 

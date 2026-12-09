@@ -1,4 +1,5 @@
 import BitChordCore
+import InnerTube
 import PlaybackQueue
 import SwiftUI
 
@@ -119,6 +120,14 @@ struct BrowseActionsSheet: View {
                     player.notice = QueueNotice(message: L10n.pinnedPlaylistLimit(AppSettings.maxPinnedPlaylists), symbol: AppSymbol.pin)
                 }
                 close()
+            }
+        }
+        // Never the account's own playlists, or Liked Music: those aren't recommendations.
+        if fromCard, remote, playlist == nil, item.browseId != YTMusicRepository.likedMusicBrowseId {
+            SheetActionRow(symbol: "hand.raised.slash", label: "Don't recommend this", identifier: "browseActions.hide") {
+                close()
+                HiddenPicks.shared.hide(item.browseId)
+                player.notice = QueueNotice(message: "Removed from your recommendations", symbol: "hand.raised.slash")
             }
         }
         if playlist != nil {

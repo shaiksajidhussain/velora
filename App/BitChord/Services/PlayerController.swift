@@ -160,6 +160,16 @@ final class PlayerController {
         pictureVideoId = song.videoId
     }
 
+    /// Plays `song` as a video with its picture showing, whatever the music-only preference says.
+    @discardableResult
+    func watchVideo(_ song: Song, source: QueueSource) -> QueueEditResult {
+        var video = song
+        video.isVideo = true
+        keepVideoId = video.videoId
+        pictureVideoId = video.videoId
+        return playSong(video, source: source)
+    }
+
     /// The last cache read-ahead update this player asked for. Cache updates are chained through
     /// this so a stop's cancellation can never overtake the plan a queue set right after it.
     @ObservationIgnored private var readAheadJob: Task<Void, Never>?

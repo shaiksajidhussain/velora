@@ -246,6 +246,7 @@ private struct PortraitPlayer: View {
     @Namespace private var namespace
 
     @State private var sleeveFrame: CGRect = .zero
+    @State private var videoFullscreen = false
     /// The player layout (presentation only: shape, backdrop and surfaces around the same player).
     private var appearance: AppearanceStore { .shared }
     private var style: PlayerStyle { appearance.playerStyle }
@@ -387,8 +388,12 @@ private struct PortraitPlayer: View {
         .coordinateSpace(.named(Self.space))
         // The one real artwork, drawn over the faded player and placed by the dock.
         .overlayPreferenceValue(ArtworkSlotKey.self) { slots in
-            artworkOverlay(slots, main: main, hero: hero)
+            ZStack {
+                artworkOverlay(slots, main: main, hero: hero)
+                videoButtons(slots, main: main)
+            }
         }
+        .fullScreenCover(isPresented: $videoFullscreen) { FullscreenVideoView() }
         // Lyrics First opens on the lyrics and Queue Focus on the queue (when the layout is
         // chosen, and each time the player opens).
         .onChange(of: style, initial: true) { _, now in
@@ -586,7 +591,7 @@ private struct PortraitPlayer: View {
         let surface: ArtworkSurface = main ? .card : .thumb
         return GeometryReader { proxy in
             if let slot = slots.last(where: { $0.surface == surface }) {
-                let rect = proxy[slot.bounds]
+                let rect = main && musicVideoId != nil ? videoRect(proxy[slot.bounds]) : proxy[slot.bounds]
                 let image = artworkImage
                 let pose = main && !hero ? ArtworkPose(
                     scale: PlayerArtworkPose.portraitScale(isPlaying: player.playWhenReady) * style.sleeveScale,
@@ -602,7 +607,8 @@ private struct PortraitPlayer: View {
                             pausedForTransition: router.nowPlaying.isMoving || model.paneMoving,
                             onCanvasRendered: { model.canvas.rendered = $0 },
                             onCanvasFrame: canvasFrameHandler(main: true),
-                            videoId: main ? musicVideoId : nil
+                            // One picture at a time: full screen has its own.
+                            videoId: main && !videoFullscreen ? musicVideoId : nil
                         )
                         // A video keeps the plain card: a round or tilted sleeve would crop it.
                         .modifier(SleeveStyling(style: main && musicVideoId == nil ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
@@ -628,6 +634,25 @@ private struct PortraitPlayer: View {
             }
         }
         .allowsHitTesting(false)
+    }
+
+    /// A video sits in a 16:9 frame in the middle of the sleeve's square.
+    private func videoRect(_ square: CGRect) -> CGRect {
+        square.insetBy(dx: 0, dy: (square.height - square.width * 9 / 16) / 2)
+    }
+
+    /// Quality and full screen, in the video's top corner. Apart from the artwork overlay, which
+    /// takes no touches.
+    private func videoButtons(_ slots: [ArtworkSlot], main: Bool) -> some View {
+        GeometryReader { proxy in
+            if main, musicVideoId != nil, let slot = slots.last(where: { $0.surface == .card }) {
+                let rect = videoRect(proxy[slot.bounds])
+                VideoCornerButtons(fullscreen: false) { videoFullscreen = true }
+                    .padding(8)
+                    .frame(width: rect.width, height: rect.height, alignment: .topTrailing)
+                    .position(x: rect.midX, y: rect.midY)
+            }
+        }
     }
 
     /// A glyph under the sleeve that fades in with the drag to say which way a release would skip.

@@ -72,6 +72,14 @@ final class YTMusicRepositoryTests: XCTestCase {
         XCTAssertEqual(recents.count, 6)
     }
 
+    func testHistoryDaysKeepTheirHeadings() async throws {
+        try await signIn()
+        try stub.onBrowse("FEmusic_history", fixture: "signed_in/history.json")
+        let days = try await repository.historyDays()
+        XCTAssertEqual(days.map(\.title), ["Today", "Yesterday"])
+        XCTAssertEqual(days.map(\.songs.count), [3, 4])
+    }
+
     func testRecentlyPlayedStopsAtTwentyAndAFailedHistoryIsNoShelf() async throws {
         try await signIn()
         let rows = (0..<30).map { i in
@@ -91,7 +99,7 @@ final class YTMusicRepositoryTests: XCTestCase {
         XCTAssertEqual(YTMusicRepository.homeSupplementBrowseIds, ["FEmusic_new_releases", "FEmusic_explore"])
         try stub.onBrowse("FEmusic_new_releases", fixture: "new_releases.json")
         let shelves = try await repository.homeSupplement(browseId: "FEmusic_new_releases")
-        XCTAssertEqual(shelves.map(\.title), ["Albums & singles"])
+        XCTAssertEqual(shelves.map(\.title), ["Albums & singles", "Music videos"])
     }
 
     func testQuickPicksPreferTheQuickPicksShelfAndSkipExcludedTracks() async throws {

@@ -36,13 +36,13 @@ final class FeedFixtureParsingTests: XCTestCase {
 
     func testNewReleasesAndExploreSupplements() throws {
         let releases = InnerTubeParser.parseHome(try Fixtures.json("new_releases.json"))
-        XCTAssertEqual(releases.map(\.title), ["Albums & singles"])
+        XCTAssertEqual(releases.map(\.title), ["Albums & singles", "Music videos"])
         XCTAssertEqual(releases[0].items.first?.title, "Tera Mera Rishta (Sad Version)")
         XCTAssertEqual(releases[0].items.first?.subtitle, "Single • Jibon Krishna Das")
         XCTAssertEqual(releases[0].items.first?.browseId, "MPREb_X5MTLlSTUmJ")
 
         let explore = InnerTubeParser.parseHome(try Fixtures.json("explore.json"))
-        XCTAssertEqual(explore.map(\.title), ["New albums & singles"], "the music-video shelves are dropped")
+        XCTAssertEqual(explore.map(\.title), ["New albums & singles", "New music videos"], "the music-video shelves are kept")
         XCTAssertEqual(explore[0].items.first?.title, "PRIMA")
         XCTAssertTrue(explore[0].items.allSatisfy { $0.browseId?.hasPrefix("MPREb") == true })
     }
@@ -72,7 +72,7 @@ final class FeedFixtureParsingTests: XCTestCase {
 
     // MARK: - Shelf rules on small samples
 
-    func testVideoShelvesAndVideoCardsAreDropped() {
+    func testOnlyAVideoShelfKeepsVideoCards() {
         let response = json(#"""
         {"contents":{"singleColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[
           {"musicCarouselShelfRenderer":{"header":{"musicCarouselShelfBasicHeaderRenderer":{"title":{"runs":[{"text":"Music videos for you"}]}}},
@@ -88,11 +88,13 @@ final class FeedFixtureParsingTests: XCTestCase {
         ]}}}}]}}}
         """#)
         let shelves = InnerTubeParser.parseHome(response)
-        XCTAssertEqual(shelves.map(\.title), ["For you"], "a blank title reads as For you; the video shelf is gone")
-        XCTAssertEqual(shelves[0].items.map(\.title), ["Video Games", "Heard again"])
+        XCTAssertEqual(shelves.map(\.title), ["Music videos for you", "For you"], "a blank title reads as For you")
+        XCTAssertEqual(shelves[0].items.map(\.videoId), ["v1"])
+        let shelves2 = Array(shelves.dropFirst())
+        XCTAssertEqual(shelves2[0].items.map(\.title), ["Video Games", "Heard again"])
         // An MPED "non-music audio track page" is the video id itself, not a page.
-        XCTAssertEqual(shelves[0].items[1].videoId, "abcdefghijk")
-        XCTAssertNil(shelves[0].items[1].browseId)
+        XCTAssertEqual(shelves2[0].items[1].videoId, "abcdefghijk")
+        XCTAssertNil(shelves2[0].items[1].browseId)
     }
 
     func testAChartOfArtistsIsKeptAsArtistCards() {

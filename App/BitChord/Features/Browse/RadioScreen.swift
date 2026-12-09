@@ -1,0 +1,262 @@
+import BitChordCore
+import InnerTube
+import PlaybackQueue
+import SwiftUI
+import Theming
+
+// Ports ui/screens/MixesScreen.kt, Android's Radio tab: YouTube Music's "Mixed for you" cards
+// laid out as stations. The page is one flat list, sorted into three kinds by name: the named
+// mixes as square tiles, the listener's own mixes as large cards, and a shelf per mood.
+
+/// The "Mixed for you" cards sorted into the page's three kinds.
+struct MixSections: Equatable {
+    struct Mood: Equatable, Identifiable {
+        var name: String
+        var items: [ShelfItem]
+        var id: String { name.lowercased() }
+    }
+
+    var stations: [ShelfItem] = []
+    var yours: [ShelfItem] = []
+    var moods: [Mood] = []
+
+    var isEmpty: Bool { stations.isEmpty && yours.isEmpty && moods.isEmpty }
+
+    /// The named mixes, lower-case, in the order the tiles show them.
+    private static let signature = ["my supermix", "discover mix", "new release mix", "replay mix", "archive mix", "liked music"]
+
+    /// Titles are read as English ones; in another language a mood's mixes fall under Your Mixes.
+    init(_ mixes: [ShelfItem]) {
+        var seen: Set<String> = []
+        var ranked: [(Int, ShelfItem)] = []
+        var moodNames: [String] = []
+        var members: [String: (name: String, items: [(Int, ShelfItem)])] = [:]
+        func addMood(_ name: String, _ order: Int, _ item: ShelfItem) {
+            let key = name.lowercased()
+            if members[key] == nil {
+                members[key] = (name, [])
+                moodNames.append(key)
+            }
+            members[key]?.items.append((order, item))
+        }
+        for item in mixes where seen.insert(item.browseId ?? item.title).inserted {
+            let title = item.title.trimmingCharacters(in: .whitespaces)
+            if let rank = Self.signature.firstIndex(of: title.lowercased()) {
+                ranked.append((rank, item))
+            } else if let match = title.wholeMatch(of: #/(?i)(.+?)\s+supermix/#) {
+                // A mood's Supermix leads its row.
+                addMood(String(match.1), 0, item)
+            } else if let match = title.wholeMatch(of: #/(?i)(.+?)\s+mix\s*(\d+)/#), match.1.lowercased() != "my" {
+                addMood(String(match.1), Int(match.2) ?? 0, item)
+            } else {
+                yours.append(item)
+            }
+        }
+        stations = ranked.sorted { $0.0 < $1.0 }.map(\.1)
+        moods = moodNames.map { key in
+            let mood = members[key]!
+            return Mood(name: mood.name, items: mood.items.sorted { $0.0 < $1.0 }.map(\.1))
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class RadioModel {
+    enum State: Equatable {
+        case loading
+        case success(MixSections)
+        case failed(String)
+    }
+
+    private(set) var state: State = .loading
+    private var listener: String?
+
+    /// Loads once per listener; `force` (pull to refresh) loads again.
+    func load(_ repository: YTMusicRepository, listener: String?, force: Bool = false) async {
+        if self.listener != listener { state = .loading }
+        if case .success = state, !force { return }
+        self.listener = listener
+        do {
+            let mixes = try await repository.shelfItems(browseId: "FEmusic_mixed_for_you")
+            // Another listener may have signed in while this was loading.
+            guard self.listener == listener else { return }
+            state = .success(MixSections(mixes))
+        } catch {
+            guard self.listener == listener else { return }
+            // A failed refresh keeps what is already shown.
+            if case .success = state { return }
+            state = .failed("Couldn't load your mixes")
+        }
+    }
+}
+
+struct RadioScreen: View {
+    @Environment(AppModel.self) private var model
+    @State private var radio = RadioModel()
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                // Every mix is made from an account's listening; signed out there is only the way in.
+                if !model.accounts.isSignedIn {
+                    SignInBanner { model.router.present(.googleSignIn) }
+                } else {
+                    switch radio.state {
+                    case .loading:
+                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
+                    case .failed(let message):
+                        BrowseMessage(message: message, actionTitle: L10n.retry) { Task { await load(force: true) } }
+                    case .success(let sections):
+                        content(sections)
+                    }
+                }
+            }
+            .padding(.bottom, 16)
+        }
+        .refreshable { await load(force: true) }
+        .navigationTitle("Radio")
+        .navigationBarTitleDisplayMode(.large)
+        .task(id: model.accounts.listenerKey) { await load() }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("screen.radio")
+    }
+
+    private func load(force: Bool = false) async {
+        guard model.accounts.isSignedIn else { return }
+        let (radio, repository, listener) = (radio, model.repository, model.accounts.listenerKey)
+        // Unstructured, so leaving the tab mid-load can't strand the spinner.
+        await Task { await radio.load(repository, listener: listener, force: force) }.value
+    }
+
+    @ViewBuilder
+    private func content(_ sections: MixSections) -> some View {
+        if sections.isEmpty {
+            BrowseMessage(message: "No mixes yet. Play some music and they'll appear here.")
+        } else {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                let hidden = HiddenPicks.shared
+                let stations = hidden.visible(sections.stations)
+                let yours = hidden.visible(sections.yours)
+                if !stations.isEmpty { stationGrid(stations) }
+                if !yours.isEmpty { yourMixes(yours) }
+                ForEach(sections.moods) { mood in
+                    let items = hidden.visible(mood.items)
+                    if !items.isEmpty {
+                        HomeShelfRow(shelf: HomeShelf(title: mood.name, items: items), onOpen: open, onMenu: menu)
+                    }
+                }
+            }
+        }
+    }
+
+    private func stationGrid(_ items: [ShelfItem]) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                StationTile(item: item).cardGestures(item: item, onOpen: open, onMenu: menu)
+            }
+        }
+        .padding(.horizontal, BrowseMetrics.gutter)
+        .padding(.top, 8)
+        .padding(.bottom, 26)
+    }
+
+    private func yourMixes(_ items: [ShelfItem]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BrowseSectionHeader(title: "Your Mixes")
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 14) {
+                    ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                        MixFeatureCard(item: item).cardGestures(item: item, onOpen: open, onMenu: menu)
+                    }
+                }
+                .padding(.horizontal, BrowseMetrics.gutter)
+            }
+            .scrollClipDisabled()
+        }
+        .padding(.bottom, 26)
+    }
+
+    private func open(_ item: ShelfItem) {
+        BrowseNavigator(app: model).openCard(item, source: QueueSource(title: item.title, type: .home))
+    }
+
+    private func menu(_ item: ShelfItem) {
+        BrowseNavigator(app: model).openCardMenu(item)
+    }
+}
+
+/// A named mix as a station: its cover blurred down to colour, the VELORA mark in the middle and
+/// its name along the foot.
+private struct StationTile: View {
+    let item: ShelfItem
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        Color(.secondarySystemFill)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                // Loaded tiny, so stretching it already loses every edge.
+                ArtworkImage(item.thumbnailUrl, pixels: 48, cornerRadius: 0)
+                    .scaleEffect(1.5)
+                    .blur(radius: 18)
+            }
+            .overlay(Color.black.opacity(0.18))
+            .overlay {
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        Capsule().frame(width: 9, height: 3)
+                        Circle().strokeBorder(lineWidth: 3.5).frame(width: 30, height: 30)
+                        Capsule().frame(width: 9, height: 3)
+                    }
+                    .frame(maxHeight: .infinity)
+                    Text(item.title)
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, 8)
+                        .padding(.bottom, 9)
+                }
+                .foregroundStyle(.white)
+            }
+            .clipShape(shape)
+            .contentShape(shape)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(item.title)
+            .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// A large card with its caption on a band tinted from its own cover.
+private struct MixFeatureCard: View {
+    let item: ShelfItem
+    @State private var tint = ArtworkTintModel(cache: .shared)
+
+    private static let width: CGFloat = 240
+
+    var body: some View {
+        let url = Artwork.resized(item.thumbnailUrl, to: ArtworkSize.header).flatMap(URL.init(string:))
+        let palette = tint.palette(for: url, scheme: .dark)
+        VStack(alignment: .leading, spacing: 0) {
+            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.header, width: Self.width, cornerRadius: 0)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title)
+                    .font(.headline)
+                    .foregroundStyle(palette.onBackground.color)
+                    .lineLimit(1)
+                Text(ShelfLocalization.cardSubtitle(item.subtitle))
+                    .font(.subheadline)
+                    .foregroundStyle(palette.onBackgroundVariant.color)
+                    // Two lines held, so every card in the row stands the same height.
+                    .lineLimit(2, reservesSpace: true)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+        }
+        .frame(width: Self.width, alignment: .leading)
+        .background(palette.wash.color)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .task(id: url) { await tint.load(url, artPixels: ArtworkSize.header) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}

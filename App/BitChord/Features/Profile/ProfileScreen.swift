@@ -1,5 +1,6 @@
 import BitChordCore
 import Charts
+import InnerTube
 import Replay
 import SwiftUI
 import Theming
@@ -15,6 +16,14 @@ final class ProfileModel {
     var period: ReplayPeriod = .thisYear
     private(set) var summary: ReplaySummary?
     private(set) var dashboard: ListeningDashboard?
+    /// From the account, not this device; nil until it has answered, or signed out.
+    private(set) var history: HistoryStats?
+
+    func loadHistory(_ repository: YTMusicRepository, signedIn: Bool) async {
+        guard signedIn else { history = nil; return }
+        // A failed refresh keeps what is already shown.
+        if let days = try? await repository.historyDays() { history = HistoryStats(days: days) }
+    }
 
     func load(stats: ReplayListeningStats) async {
         let period = period
@@ -45,7 +54,8 @@ struct ProfileScreen: View {
                 .accessibilityIdentifier("profile.period")
                 if let summary = profile.summary, let dashboard = profile.dashboard {
                     if summary.totalMs == 0 && dashboard.isEmpty {
-                        emptyState
+                        // Straight after a reinstall the account's history is all there is.
+                        if profile.history?.isEmpty != false { emptyState }
                     } else {
                         StatsHeroBlock(summary: summary, dashboard: dashboard, accent: theme.accentColor)
                         HeatmapBlock(dashboard: dashboard, accent: theme.accentColor)
@@ -58,8 +68,11 @@ struct ProfileScreen: View {
                 } else {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40)
                 }
+                if let history = profile.history, !history.isEmpty {
+                    HistoryStatsBlock(stats: history, accent: theme.accentColor)
+                }
                 MakeItYoursBlock()
-                Text("Statistics come from what this app recorded on this device: a song counts once it has played long enough to count as a play. Nothing here is estimated or sent anywhere.")
+                Text("Statistics come from what this app recorded on this device: a song counts once it has played long enough to count as a play. The YouTube Music history section is read from your account, and its listening time is an estimate.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, Space.inset)
@@ -70,7 +83,13 @@ struct ProfileScreen: View {
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.large)
         .task(id: profile.period) { await profile.load(stats: model.replayStats) }
-        .refreshable { await profile.load(stats: model.replayStats) }
+        .task(id: model.accounts.listenerKey) {
+            await profile.loadHistory(model.repository, signedIn: model.accounts.isSignedIn)
+        }
+        .refreshable {
+            await profile.load(stats: model.replayStats)
+            await profile.loadHistory(model.repository, signedIn: model.accounts.isSignedIn)
+        }
         .accessibilityIdentifier("screen.profile")
     }
 

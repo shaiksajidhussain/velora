@@ -72,7 +72,7 @@ struct HomeScreen: View {
                                 TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
                                             width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                             }
-                            shelfList(shelves, width: proxy.size.width)
+                            shelfList(HiddenPicks.shared.visible(shelves), width: proxy.size.width)
                         }
                     }
                 }
@@ -99,10 +99,10 @@ struct HomeScreen: View {
         // with the account photo on the trailing side. Search is its own tab, so no second button.
         .toolbar {
             if #available(iOS 26.0, *) {
-                ToolbarItem(placement: .topBarLeading) { HomeBrandMark() }
+                ToolbarItem(placement: .topBarLeading) { brand }
                     .sharedBackgroundVisibility(.hidden)
             } else {
-                ToolbarItem(placement: .topBarLeading) { HomeBrandMark() }
+                ToolbarItem(placement: .topBarLeading) { brand }
             }
         }
         .navigationTitle(L10n.listenNow)
@@ -153,6 +153,28 @@ struct HomeScreen: View {
         }
     }
 
+    private func reloadPictures() {
+        Haptics.shared.play(.resume)
+        ArtworkReload.shared.reload()
+        model.player.notice = QueueNotice(message: "Reloading pictures", symbol: "arrow.clockwise")
+    }
+
+    /// The wordmark, with the year's Replay beside it through December (as on Android).
+    private var brand: some View {
+        HStack(spacing: 8) {
+            // Tighter beside the pill, or the bar folds the palette and photo into a "…" menu.
+            HomeBrandMark(compact: ReplayYearPill.year(on: .now) != nil)
+                .contentShape(Rectangle())
+                // Three taps on the logo: load any missing pictures again.
+                .onTapGesture(count: 3) { reloadPictures() }
+                .accessibilityAction(named: "Reload pictures") { reloadPictures() }
+            if let year = ReplayYearPill.year(on: .now) {
+                ReplayYearPill(year: year) { model.router.open(.replay) }
+            }
+        }
+        .fixedSize()
+    }
+
     @ViewBuilder
     private func shelfList(_ shelves: [HomeShelf], width: CGFloat) -> some View {
         if appearance.homeStudio.enabled {
@@ -183,7 +205,8 @@ struct HomeScreen: View {
             BrowseMessage(message: message, actionTitle: L10n.retry) {
                 Task { await mood.loadShelves(model.repository) }
             }
-        case .success(let shelves):
+        case .success(let all):
+            let shelves = HiddenPicks.shared.visible(all)
             if appearance.homeStyle.drawsWholeFeed {
                 SpotlightHome(shelves: shelves, width: width,
                               onOpen: { item, shelf in openItem(item, shelfTitle: shelf.title) },
@@ -280,6 +303,13 @@ struct HomeScreen: View {
                             .padding(.top, 10)
                     }
             }
+        } else if shelf.isVideoShelf, appearance.homeStyle != .nativeElegance {
+            // Videos keep their wide frame in every layout, under the layout's heading.
+            VStack(alignment: .leading, spacing: 0) {
+                StyledShelfHeader(style: appearance.homeStyle, shelf: shelf, index: index)
+                VideoCardsRow(items: shelf.items, onOpen: open, onMenu: openMenu)
+            }
+            .padding(.bottom, BrowseMetrics.shelfBottom)
         } else if index == 0 {
             // The layout's hero leads every layout; Recents follows it (HomeLeadOrder).
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
@@ -435,10 +465,12 @@ struct BrowseMessage: View {
 
 /// The original VELORA header mark: the logo and the letter-spaced wordmark.
 private struct HomeBrandMark: View {
+    var compact = false
+
     var body: some View {
-        HStack(spacing: 8) {
-            VeloraLogo(size: 26)
-            Wordmark(size: 14)
+        HStack(spacing: compact ? 5 : 8) {
+            VeloraLogo(size: compact ? 22 : 26)
+            Wordmark(size: compact ? 11 : 14)
         }
         .fixedSize()
         .accessibilityElement(children: .ignore)
