@@ -711,6 +711,12 @@ struct ThemeScheduleScreen: View {
             } footer: {
                 Text("While Low Power Mode is on, the app uses Pure OLED Black, then goes back to your theme.")
             }
+            Section {
+                Toggle("Smooth 60 fps", isOn: Bindable(PowerState.shared).limitTo60)
+                    .accessibilityIdentifier("schedule.limitTo60")
+            } footer: {
+                Text("On a 120 Hz iPhone, the player and lyrics animations hold to 60 fps. Turn it on if scrolling, lyrics or covers stutter at 120 Hz. It applies to the next song or screen you open.")
+            }
         }
         .navigationTitle("Day, Night and Power")
         .themedCanvas()

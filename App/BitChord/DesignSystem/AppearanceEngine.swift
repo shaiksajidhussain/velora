@@ -99,8 +99,13 @@ final class PowerState {
 
     /// Hold decorative motion still: Low Power Mode, or the device is hot.
     var reduced: Bool { lowPower || thermal.rawValue >= ProcessInfo.ThermalState.fair.rawValue }
-    /// Ask for no more than 60 fps: the device is warm (often just from charging) or worse.
-    var capFrameRate: Bool { lowPower || thermal.rawValue >= ProcessInfo.ThermalState.fair.rawValue }
+    /// The listener asked for 60 fps: on a 120 Hz phone, the app's own frame loops hold to 60.
+    var limitTo60: Bool = UserDefaults.standard.bool(forKey: PowerState.limitKey) {
+        didSet { UserDefaults.standard.set(limitTo60, forKey: PowerState.limitKey) }
+    }
+    static let limitKey = "appearance.limitTo60fps"
+    /// Ask for no more than 60 fps: asked for, or the device is warm (often just from charging) or worse.
+    var capFrameRate: Bool { limitTo60 || lowPower || thermal.rawValue >= ProcessInfo.ThermalState.fair.rawValue }
 
     /// The range for a frame loop that would like ProMotion's 120 Hz.
     var fastFrameRange: CAFrameRateRange {

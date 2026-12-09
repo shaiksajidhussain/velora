@@ -30,6 +30,15 @@ final class HomeFeedTests: XCTestCase {
         XCTAssertEqual(TopPicks.extras(artists: [], mixes: [mix]).map(\.title), ["Discover Mix"])
     }
 
+    func testSmooth60fpsHoldsTheAppsFrameLoopsAt60() {
+        let power = PowerState.shared
+        let before = power.limitTo60
+        defer { power.limitTo60 = before }
+        power.limitTo60 = true
+        XCTAssertTrue(power.capFrameRate)
+        XCTAssertEqual(power.fastFrameRange.maximum, 60)
+    }
+
     // MARK: - Against the real InnerTube client over recorded answers
 
     /// The regression for "Home stays on its skeletons forever": the model must reach .success
