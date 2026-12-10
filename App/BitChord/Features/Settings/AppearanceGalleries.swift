@@ -56,11 +56,12 @@ struct AppearanceHubScreen: View {
                 Text("Off: every Home and Library layout draws in your theme. On: the layouts designed dark or light (Cinematic and Mosaic Flow) use their own colours on their own screen.")
             }
             Section {
+                Toggle("Living Lyrics", isOn: $appearance.livingLyrics)
                 Toggle("Adaptive artwork backgrounds", isOn: $appearance.adaptiveBackgrounds)
             } header: {
-                Text("Artwork")
+                Text("Artwork and lyrics")
             } footer: {
-                Text("Adaptive backgrounds take their colours from the cover.")
+                Text("Living Lyrics lights the line being sung, from the lyrics' own timings. Adaptive backgrounds take their colours from the cover. Nothing here analyses the audio.")
             }
             Section("Motion and glass") {
                 Picker("Motion", selection: $appearance.motionIntensity) {
