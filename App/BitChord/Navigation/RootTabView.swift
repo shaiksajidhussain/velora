@@ -187,6 +187,8 @@ struct TabStack: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.colorScheme) private var windowScheme
     @AppStorage(LiquidBar.key) private var liquidBar = false
+    /// How tall the mini player, notice and tab bar are together, for pages to keep clear.
+    @State private var accessoryHeight: CGFloat = 0
 
     /// Without the Liquid Glass bar, the tabs are our own pill, coloured like the mini player.
     private var classicBar: Bool { !LiquidBar.isActive(liquidBar) }
@@ -194,11 +196,13 @@ struct TabStack: View {
     var body: some View {
         NavigationStack(path: pathBinding) {
             root
+                .modifier(BottomRoom(height: accessoryHeight))
                 .toolbar(classicBar ? .hidden : .automatic, for: .tabBar)
                 .themedCanvas()
                 .appTopBar(TopBarPlacement(tab: tab, route: nil, path: router.path(for: tab)))
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
+                        .modifier(BottomRoom(height: accessoryHeight))
                         .toolbar(classicBar ? .hidden : .automatic, for: .tabBar)
                         .themedCanvas()
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: router.path(for: tab)))
@@ -215,6 +219,7 @@ struct TabStack: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomAccessory(tab: tab)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { accessoryHeight = $0 }
         }
     }
 
@@ -239,6 +244,20 @@ struct TabStack: View {
         case .radio: RadioScreen()
         case .library: LibraryScreen()
         case .search: SearchScreen()
+        }
+    }
+}
+
+/// Empty room at the bottom of a page, so its last row scrolls clear of the accessory. It has to be
+/// inside the NavigationStack: an inset put around the stack does not reach the pages' scroll views.
+private struct BottomRoom: ViewModifier {
+    let height: CGFloat
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear
+                .frame(height: height)
+                .allowsHitTesting(false)
         }
     }
 }
