@@ -531,40 +531,34 @@ struct TopPicksRow: View {
 }
 
 /// The station card's artwork, as on Android: a coral-to-pink field with a bold chevron
-/// pointing right, a second one trailing it, and a slow shimmer so the card feels alive.
+/// pointing right and two more trailing it. A still picture: redrawn thirty times a second, with
+/// the bars blurring what is behind them, it cost frames for a shimmer.
 private struct StationArt: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
-            let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-            Canvas { context, size in
-                let drift = CGFloat(sin(t * 0.8)) * size.width * 0.03
-                func chevron(tipX: CGFloat, depth: CGFloat, spread: CGFloat) -> Path {
-                    var path = Path()
-                    let midY = size.height * 0.5
-                    path.move(to: CGPoint(x: tipX, y: midY))
-                    path.addLine(to: CGPoint(x: tipX - depth, y: midY - spread))
-                    path.addLine(to: CGPoint(x: tipX - depth * 0.55, y: midY))
-                    path.addLine(to: CGPoint(x: tipX - depth, y: midY + spread))
-                    path.closeSubpath()
-                    return path
-                }
-                context.fill(chevron(tipX: size.width * 0.98 + drift, depth: size.width * 0.72, spread: size.height * 0.5),
-                             with: .color(Color(red: 1.0, green: 0.42, blue: 0.62).opacity(0.85)))
-                context.fill(chevron(tipX: size.width * 0.74 - drift, depth: size.width * 0.5, spread: size.height * 0.36),
-                             with: .color(Color(red: 1.0, green: 0.55, blue: 0.3).opacity(0.75)))
-                context.fill(chevron(tipX: size.width * 0.52 + drift, depth: size.width * 0.34, spread: size.height * 0.24),
-                             with: .color(.white.opacity(0.14)))
+        Canvas { context, size in
+            func chevron(tipX: CGFloat, depth: CGFloat, spread: CGFloat) -> Path {
+                var path = Path()
+                let midY = size.height * 0.5
+                path.move(to: CGPoint(x: tipX, y: midY))
+                path.addLine(to: CGPoint(x: tipX - depth, y: midY - spread))
+                path.addLine(to: CGPoint(x: tipX - depth * 0.55, y: midY))
+                path.addLine(to: CGPoint(x: tipX - depth, y: midY + spread))
+                path.closeSubpath()
+                return path
             }
-            .background(LinearGradient(colors: [Color(red: 1.0, green: 0.55, blue: 0.2), Color(red: 0.93, green: 0.12, blue: 0.3)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing))
-            .overlay {
-                // A soft light sweeping across the card.
-                LinearGradient(colors: [.clear, .white.opacity(0.18), .clear],
-                               startPoint: UnitPoint(x: CGFloat(sin(t * 0.6)) * 0.5 + 0.2, y: 0),
-                               endPoint: UnitPoint(x: CGFloat(sin(t * 0.6)) * 0.5 + 0.8, y: 1))
-            }
+            context.fill(chevron(tipX: size.width * 0.98, depth: size.width * 0.72, spread: size.height * 0.5),
+                         with: .color(Color(red: 1.0, green: 0.42, blue: 0.62).opacity(0.85)))
+            context.fill(chevron(tipX: size.width * 0.74, depth: size.width * 0.5, spread: size.height * 0.36),
+                         with: .color(Color(red: 1.0, green: 0.55, blue: 0.3).opacity(0.75)))
+            context.fill(chevron(tipX: size.width * 0.52, depth: size.width * 0.34, spread: size.height * 0.24),
+                         with: .color(.white.opacity(0.14)))
+        }
+        .background(LinearGradient(colors: [Color(red: 1.0, green: 0.55, blue: 0.2), Color(red: 0.93, green: 0.12, blue: 0.3)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing))
+        // A soft light across the card.
+        .overlay {
+            LinearGradient(colors: [.clear, .white.opacity(0.18), .clear],
+                           startPoint: UnitPoint(x: 0.2, y: 0), endPoint: UnitPoint(x: 0.8, y: 1))
         }
         .accessibilityHidden(true)
     }

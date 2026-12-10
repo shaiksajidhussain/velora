@@ -8,7 +8,7 @@ import Foundation
 // decides its size, its crop, its blur behind and its controls. Independent of the player layout.
 
 enum LockScreenStyle: String, CaseIterable, Codable, Identifiable, Sendable {
-    case originalArtwork, fullScreen, cinematic, pureOLED, vinyl, gradient, artworkAdaptive, minimal
+    case originalArtwork, cinematic, pureOLED, vinyl, gradient, artworkAdaptive, minimal
 
     static let `default` = LockScreenStyle.originalArtwork
     var id: String { rawValue }
@@ -18,7 +18,6 @@ enum LockScreenStyle: String, CaseIterable, Codable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .originalArtwork: "Original Artwork"
-        case .fullScreen: "Full Screen"
         case .cinematic: "Cinematic"
         case .pureOLED: "Pure OLED"
         case .vinyl: "Vinyl"
@@ -31,7 +30,6 @@ enum LockScreenStyle: String, CaseIterable, Codable, Identifiable, Sendable {
     var summary: String {
         switch self {
         case .originalArtwork: "The cover exactly as the release has it."
-        case .fullScreen: "The cover edge to edge, fading at the foot into a blur of itself, for the full-screen lock screen."
         case .cinematic: "A widescreen band of the cover between black bars, with a soft vignette."
         case .pureOLED: "The cover floating on true black: the darkest look, kind to OLED screens."
         case .vinyl: "The cover as the label of a black record."
@@ -44,7 +42,6 @@ enum LockScreenStyle: String, CaseIterable, Codable, Identifiable, Sendable {
     var symbol: String {
         switch self {
         case .originalArtwork: "photo"
-        case .fullScreen: "rectangle.inset.filled"
         case .cinematic: "film"
         case .pureOLED: "circle.fill"
         case .vinyl: "record.circle"
@@ -104,17 +101,6 @@ enum LockScreenArtworkComposer {
         switch style {
         case .originalArtwork:
             return nil
-        case .fullScreen:
-            // The wash shows through where the cover fades, as in the player's full-bleed layout.
-            if let wash = blurred(cover, radius: 30) { drawAspectFill(ctx, wash, in: rect) } else { fill(ctx, rect, colours.bottom) }
-            ctx.saveGState()
-            if let mask = fadeMask(from: 0.58, to: 0.98) { ctx.clip(to: rect, mask: mask) }
-            drawAspectFill(ctx, cover, in: rect)
-            ctx.restoreGState()
-            // A soft shade at the foot, under the system's controls.
-            let shade = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
-                                   colors: [CGColor(gray: 0, alpha: 0), CGColor(gray: 0, alpha: 0.28)] as CFArray, locations: [0, 1])!
-            ctx.drawLinearGradient(shade, start: CGPoint(x: 0, y: size * 0.5), end: CGPoint(x: 0, y: 0), options: [])
         case .cinematic:
             fill(ctx, rect, CGColor(gray: 0, alpha: 1))
             let band = size / 2.39 * 1.25
@@ -300,19 +286,6 @@ enum LockScreenArtworkComposer {
                                   colors: [CGColor(gray: 0, alpha: 0), CGColor(gray: 0, alpha: strength)] as CFArray, locations: [0.55, 1])!
         let centre = CGPoint(x: rect.midX, y: rect.midY)
         ctx.drawRadialGradient(gradient, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: rect.width * 0.72, options: [.drawsAfterEndLocation])
-    }
-
-    /// A vertical mask: opaque above `from` (a fraction down from the top), clear below `to`.
-    private static func fadeMask(from: CGFloat, to: CGFloat) -> CGImage? {
-        let h = 256
-        guard let ctx = CGContext(data: nil, width: 1, height: h, bitsPerComponent: 8, bytesPerRow: 0,
-                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
-        let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: [CGColor(gray: 1, alpha: 1), CGColor(gray: 0, alpha: 1)] as CFArray,
-                                  locations: [0, 1])!
-        // Bitmap y runs up: the top of the picture is y = h.
-        ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: CGFloat(h) * (1 - from)), end: CGPoint(x: 0, y: CGFloat(h) * (1 - to)),
-                               options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-        return ctx.makeImage()
     }
 
     private static func blurred(_ image: CGImage, radius: Double) -> CGImage? {

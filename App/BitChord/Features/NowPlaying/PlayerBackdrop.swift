@@ -28,11 +28,6 @@ struct PlayerMeshBackdrop: View {
 
     @State private var fade = PlayerMeshFade()
 
-    private var tone: BackdropTone {
-        guard AppearanceStore.shared.adaptiveBackgrounds, let mesh else { return BackdropTone(colors: []).neutralised }
-        return BackdropTone(colors: mesh.controlColors)
-    }
-
     var body: some View {
         GeometryReader { proxy in
             let fraction = proxy.size.height > 0 ? min(max(seam / proxy.size.height, 0), 1) : 0
@@ -47,16 +42,6 @@ struct PlayerMeshBackdrop: View {
                 }
             }
             .blur(radius: ArtworkMeshBackdropStyle.blurRadius(reduceDynamicBlur: reduceBlur), opaque: true)
-            // Adaptive artwork backgrounds: mud calmed, colour lifted (``BackdropTone``), eased
-            // with the mesh's own crossfade.
-            .saturation(tone.saturationScale)
-            .overlay {
-                RadialGradient(colors: [Color(red: 0.36, green: 0.42, blue: 0.75), .clear], center: UnitPoint(x: 0.8, y: 0.25),
-                               startRadius: 0, endRadius: proxy.size.width * 1.1)
-                    .blendMode(.softLight)
-                    .opacity(tone.glow)
-            }
-            .animation(.easeInOut(duration: 0.9), value: tone)
             .overlay(PlayerScrimGradient(stops: ArtworkMeshBackdropStyle.scrimStops))
         }
         .accessibilityHidden(true)

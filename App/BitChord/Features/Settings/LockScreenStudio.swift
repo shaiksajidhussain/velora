@@ -40,9 +40,7 @@ struct LockScreenStylePreview: View {
     @State private var composed: CGImage?
 
     var body: some View {
-        Group {
-            if style == .fullScreen { fullScreen } else { card }
-        }
+        card
         .task(id: style) {
             guard style != .originalArtwork else { composed = nil; return }
             let side = compact ? 360 : 900
@@ -52,39 +50,6 @@ struct LockScreenStylePreview: View {
                 LockScreenArtworkComposer.compose(source, style: look, side: side)
             }.value
         }
-    }
-
-    /// iOS's full-screen lock-screen artwork: the picture from the top edge, the clock and the
-    /// controls over it.
-    private var fullScreen: some View {
-        VStack(spacing: compact ? 4 : 8) {
-            Text("9:41").font(.system(size: compact ? 22 : 54, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white.opacity(0.92))
-                .shadow(color: .black.opacity(0.25), radius: 6)
-                .padding(.top, compact ? 8 : 22)
-            Spacer(minLength: 0)
-            if !compact { controls }
-            Spacer(minLength: compact ? 6 : 18).frame(maxHeight: compact ? 6 : 18)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(alignment: .top) {
-            GeometryReader { geo in
-                ZStack(alignment: .top) {
-                    // Below the square, the system continues the picture's own blurred foot.
-                    Image(decorative: composed ?? cover, scale: 1)
-                        .resizable().scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .blur(radius: compact ? 16 : 34).saturation(1.1)
-                        .clipped()
-                    Image(decorative: composed ?? cover, scale: 1)
-                        .resizable().scaledToFit()
-                        .frame(width: geo.size.width)
-                        .mask(LinearGradient(stops: [.init(color: .black, location: 0.88), .init(color: .clear, location: 1)],
-                                             startPoint: .top, endPoint: .bottom))
-                }
-            }
-        }
-        .clipped()
     }
 
     private var controls: some View {
@@ -180,7 +145,7 @@ struct LockScreenStudioScreen: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Label("What iOS decides", systemImage: "info.circle").font(.footnote.weight(.semibold))
-                    Text("The lock screen is drawn by iOS. VELORA supplies the cover picture; the system chooses its size and crop, the blur behind it, the clock and the controls, and may show it small. The look is composed once per track and kept, and Low Power Mode shows the plain cover. Full screen is iOS's own mode for a large cover: tap the artwork on the lock screen to switch between it and the small one.")
+                    Text("The lock screen is drawn by iOS. VELORA supplies the cover picture; the system chooses its size and crop, the blur behind it, the clock and the controls, and may show it small. The look is composed once per track and kept, and Low Power Mode shows the plain cover.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, Space.inset)

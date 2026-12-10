@@ -86,10 +86,11 @@ extension View {
 }
 
 /// Whether Low Power Mode is on, and how warm the device is, kept current. A phone on charge warms
-/// up, and iOS slows the CPU and GPU as it does. Cool mode: from `.fair` the app's frame loops drop
-/// from 120 to 60 fps and the decorative motion (the turning record, text sheens, loading shimmers,
-/// pulsing dots, lyric glow) holds still, as in Low Power Mode, so the frames that are left go to
-/// scrolling and the player. It all returns when the phone cools.
+/// up, and iOS slows the CPU and GPU as it does. From `.fair` (warm) the decorative motion (the
+/// turning record, text sheens, loading shimmers, pulsing dots) holds still, as in Low Power Mode,
+/// so the frames that are left go to scrolling and the player. Only from `.serious` (properly hot)
+/// do the app's frame loops drop from 120 to 60 fps: dropped as soon as it was warm, the player
+/// felt slow on a phone that was merely charging. It all returns when the phone cools.
 @Observable
 final class PowerState {
     static let shared = PowerState()
@@ -104,8 +105,8 @@ final class PowerState {
         didSet { UserDefaults.standard.set(limitTo60, forKey: PowerState.limitKey) }
     }
     static let limitKey = "appearance.limitTo60fps"
-    /// Ask for no more than 60 fps: asked for, or the device is warm (often just from charging) or worse.
-    var capFrameRate: Bool { limitTo60 || lowPower || thermal.rawValue >= ProcessInfo.ThermalState.fair.rawValue }
+    /// Ask for no more than 60 fps: asked for, Low Power Mode, or the device is hot.
+    var capFrameRate: Bool { limitTo60 || lowPower || thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue }
 
     /// The range for a frame loop that would like ProMotion's 120 Hz.
     var fastFrameRange: CAFrameRateRange {

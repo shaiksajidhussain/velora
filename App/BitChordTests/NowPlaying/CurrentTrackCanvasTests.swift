@@ -87,8 +87,7 @@ final class CurrentTrackCanvasTests: XCTestCase {
         lookup: PlayerCanvasLookup = FakeLookup(clip: nil),
         videoSize: CGSize = CGSize(width: 1280, height: 1280),
         sizes: Sizes = Sizes(),
-        tallSkip: String? = "not offered",
-        coverClip: NowPlayingAnimatedArtwork? = nil
+        tallSkip: String? = "not offered"
     ) -> (service: CurrentTrackCanvas, sink: Sink, cache: CanvasClipCache) {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("np-canvas-\(UUID().uuidString)", isDirectory: true)
@@ -99,8 +98,7 @@ final class CurrentTrackCanvasTests: XCTestCase {
             cache: cache,
             session: RecordingURLProtocol.session(),
             videoSize: { [sizes] url in sizes.byFile[url] ?? videoSize },
-            tallSkip: { tallSkip },
-            coverClip: { _, item in coverClip.map { var c = $0; c.itemID = item; return c } }
+            tallSkip: { tallSkip }
         ) { [sink] in sink.seen.append($0) }
         return (service, sink, cache)
     }
@@ -242,127 +240,5 @@ final class CurrentTrackCanvasTests: XCTestCase {
         _ = cache.store(Data([1]), for: try XCTUnwrap(URL(string: clip.url)))
         await service.update(song: song, allowed: true, spotifyFirst: false)
         XCTAssertTrue(sink.clips.isEmpty, "no size, no key, no publish")
-    }
-
-    // MARK: The cover's own tall clip
-
-    private var coverClip: NowPlayingAnimatedArtwork {
-        NowPlayingAnimatedArtwork(fileURL: URL(fileURLWithPath: "/tmp/cover.mp4"),
-                                  pixels: LockCoverClip.pixels, artworkID: "cover/x")
-    }
-
-    /// No Canvas clip at all: on a phone that offers the 3x4 key, the cover's tall clip goes out.
-    func testATrackWithoutCanvasGetsTheCoversTallClip() async throws {
-        try XCTSkipUnless(carriesAnAnimatedCover, "this runtime takes no animated artwork")
-        let (service, sink, _) = makeService(tallSkip: nil, coverClip: coverClip)
-        await service.update(itemID: "item-1", song: song, allowed: true, spotifyFirst: false, coverMotion: true)
-        XCTAssertEqual(sink.clips.map { $0.map(\.artworkID) }, [["cover/x"]])
-        XCTAssertEqual(sink.clips.last?.first?.itemID, "item-1", "tied to the item it was made for")
-    }
-
-    /// Canvas off (or a local file) needs no Canvas: the cover's clip still goes, with no lookup.
-    func testCanvasOffStillGetsTheCoversTallClipWithoutALookup() async throws {
-        try XCTSkipUnless(carriesAnAnimatedCover, "this runtime takes no animated artwork")
-        let lookup = CountingLookup(clip: CanvasArtwork(url: "https://clips.test/a.mp4"))
-        let (service, sink, _) = makeService(lookup: lookup, tallSkip: nil, coverClip: coverClip)
-        await service.update(song: song, allowed: false, spotifyFirst: false, coverMotion: true)
-        XCTAssertEqual(lookup.lookups, 0)
-        XCTAssertEqual(sink.clips.count, 1)
-    }
-
-    /// A square Canvas clip with no tall rendition: the cover's tall clip joins it.
-    func testASquareCanvasClipIsJoinedByTheCoversTallClip() async throws {
-        try XCTSkipUnless(carriesAnAnimatedCover, "this runtime takes no animated artwork")
-        let clip = CanvasArtwork(url: "https://clips.test/square.mp4")
-        let (service, sink, cache) = makeService(lookup: FakeLookup(clip: clip), tallSkip: nil, coverClip: coverClip)
-        let square = try XCTUnwrap(cache.store(Data([1]), for: try XCTUnwrap(URL(string: clip.url))))
-        await service.update(song: song, allowed: true, spotifyFirst: false, coverMotion: true)
-        XCTAssertEqual(sink.clips.last?.map(\.fileURL), [square, coverClip.fileURL])
-    }
-
-    /// Cover motion off (the setting, Low Power Mode or Reduce Motion), an iPad, or no 3x4 key:
-    /// no cover clip.
-    func testTheCoversTallClipRespectsMotionAndDevice() async throws {
-        try XCTSkipUnless(carriesAnAnimatedCover, "this runtime takes no animated artwork")
-        for (skip, motion) in [(nil, false), ("iPad", true), ("not offered", true)] as [(String?, Bool)] {
-            let (service, sink, _) = makeService(tallSkip: skip, coverClip: coverClip)
-            await service.update(song: song, allowed: true, spotifyFirst: false, coverMotion: motion)
-            XCTAssertTrue(sink.clips.isEmpty, "skip \(skip ?? "none"), motion \(motion)")
-        }
-    }
-
-    /// A lookup that answers only after the cover clip is already out.
-    private final class SlowLookup: PlayerCanvasLookup, @unchecked Sendable {
-        let clip: CanvasArtwork?
-        let sink: Sink
-        var publishesBeforeAnswer: [[NowPlayingAnimatedArtwork]] = []
-        init(clip: CanvasArtwork?, sink: Sink) { self.clip = clip; self.sink = sink }
-        func cachedCanvas(for song: Song, spotifyFirst: Bool) async -> CanvasArtwork? { nil }
-        func lookUpCanvas(for song: Song, spotifyFirst: Bool) async -> CanvasArtwork? {
-            for _ in 0..<200 where await MainActor.run(body: { sink.clips.isEmpty }) {
-                try? await Task.sleep(for: .milliseconds(10))
-            }
-            publishesBeforeAnswer = await MainActor.run { sink.clips }
-            return clip
-        }
-    }
-
-    /// The cover's clip does not wait for the Canvas lookup: it is out while the lookup still
-    /// runs, and a square Canvas clip found afterwards joins it.
-    func testTheCoversTallClipDoesNotWaitForTheCanvasLookup() async throws {
-        try XCTSkipUnless(carriesAnAnimatedCover, "this runtime takes no animated artwork")
-        let clip = CanvasArtwork(url: "https://clips.test/square.mp4")
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("np-canvas-\(UUID().uuidString)", isDirectory: true)
-        let cache = CanvasClipCache(directory: directory)
-        let square = try XCTUnwrap(cache.store(Data([1]), for: try XCTUnwrap(URL(string: clip.url))))
-        let sink = Sink()
-        let lookup = SlowLookup(clip: clip, sink: sink)
-        let made = coverClip
-        let service = CurrentTrackCanvas(
-            lookup: lookup, cache: cache, session: RecordingURLProtocol.session(),
-            videoSize: { _ in CGSize(width: 1280, height: 1280) }, tallSkip: { nil },
-            coverClip: { _, _ in made }
-        ) { [sink] in sink.seen.append($0) }
-        await service.update(song: song, allowed: true, spotifyFirst: false, coverMotion: true)
-        XCTAssertEqual(lookup.publishesBeforeAnswer.map { $0.map(\.fileURL) }, [[made.fileURL]], "out before the lookup answered")
-        XCTAssertEqual(sink.clips.last?.map(\.fileURL), [square, made.fileURL])
-    }
-
-    /// The zoom ends where it starts, so the loop has no seam.
-    func testTheCoverClipLoopsWithoutASeam() {
-        XCTAssertEqual(LockCoverClip.scale(frame: 0, of: 120), 1, accuracy: 1e-9)
-        XCTAssertEqual(LockCoverClip.scale(frame: 60, of: 120), 1 + LockCoverClip.zoom, accuracy: 1e-9)
-        XCTAssertEqual(LockCoverClip.scale(frame: 119, of: 120), LockCoverClip.scale(frame: 1, of: 120), accuracy: 1e-9)
-    }
-
-    /// The cover fills the clip's width from the top, trimming at most 5% a side, as Apple's
-    /// own tall covers fill the lock screen; the blur takes only the space below it.
-    func testTheCoverFillsTheWidthFromTheTop() {
-        let rect = LockCoverClip.coverRect
-        let size = LockCoverClip.pixels
-        XCTAssertEqual(rect.width, rect.height)
-        XCTAssertEqual(rect.maxY, size.height, "against the top (Core Graphics y runs up)")
-        XCTAssertLessThanOrEqual(rect.minX, 0)
-        XCTAssertGreaterThanOrEqual(rect.maxX, size.width)
-        XCTAssertLessThanOrEqual(-rect.minX / rect.width, 0.05, "at most 5% of the cover trimmed a side")
-        XCTAssertGreaterThan(rect.minY, 0, "some blur left below for the controls")
-    }
-
-    /// A real render: a 3:4 video the system can take, from a letterboxed video thumbnail.
-    func testTheCoverClipRendersATallVideo() async throws {
-        let ctx = try XCTUnwrap(CGContext(data: nil, width: 480, height: 360, bitsPerComponent: 8, bytesPerRow: 0,
-                                          space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                          bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue))
-        ctx.setFillColor(CGColor(red: 0.9, green: 0.3, blue: 0.2, alpha: 1))
-        ctx.fill(CGRect(x: 60, y: 0, width: 360, height: 360))
-        let cover = try XCTUnwrap(ctx.makeImage())
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("cover-\(UUID().uuidString).mp4")
-        defer { try? FileManager.default.removeItem(at: file) }
-        let ok = await Task.detached { LockCoverClip.render(cover, to: file) }.value
-        XCTAssertTrue(ok)
-        let size = await CurrentTrackCanvas.assetSize(of: file)
-        XCTAssertEqual(size, LockCoverClip.pixels)
-        let duration = try await AVURLAsset(url: file).load(.duration).seconds
-        XCTAssertEqual(duration, Double(LockCoverClip.seconds), accuracy: 0.1)
     }
 }

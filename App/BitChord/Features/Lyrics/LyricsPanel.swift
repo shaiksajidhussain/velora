@@ -221,10 +221,11 @@ struct LyricsPanelContent: View {
                     trackKey: trackKey,
                     clock: clock,
                     playing: isPlaying && chrome.active,
-                    // Both wait for the panel to land: blurring every row while it was still
-                    // opening made the opening stutter.
-                    blurEnabled: settings.lyricsBlur && !settings.reduceDynamicBlur && !chrome.settling,
-                    glowing: !reduceMotion && !PowerState.shared.reduced && !settings.reduceDynamicBlur && settings.lyricsBlur && !chrome.settling,
+                    // On from the first frame: switched on after landing, every row changed at once
+                    // and the opening hitched.
+                    blurEnabled: settings.lyricsBlur && !settings.reduceDynamicBlur,
+                    // No glow round the sung line: it is redrawn every frame, and lagged on phones.
+                    glowing: false,
                     rises: !systemReduceMotion,
                     reduceMotion: reduceMotion,
                     systemReduceMotion: systemReduceMotion,
@@ -928,10 +929,6 @@ private struct ScaledLyricVoice: View {
         var scaled = style
         let lead = style.typeface == .synced || style.typeface == .plain
         scaled.typeface = options.applied(to: style.typeface.scaled(for: UIContentSizeCategory(dynamicTypeSize)), lead: lead)
-        // Living Lyrics glows only on the line being sung, and not under Reduce Motion / Motion Off.
-        if style.feather, options.highlight == .glow, AppearanceStore.shared.livingLyrics, motion != .off {
-            scaled.livingGlow = UIColor(theme.accentColor).withAlphaComponent(0.9)
-        }
         if options.highlight == .accent { scaled.litColor = UIColor(theme.accentColor) }
         return LyricVoice(line: line, style: scaled, dimAlpha: dimAlpha, glowAlpha: glowAlpha, clock: clock,
                           particleTrigger: particleTrigger)

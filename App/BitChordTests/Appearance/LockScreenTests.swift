@@ -5,10 +5,12 @@ import XCTest
 /// Lock Screen Studio: its options, their storage, packs, and the composer.
 @MainActor
 final class LockScreenTests: XCTestCase {
-    func testEightLooksWithOriginalFirstAndDefault() {
-        XCTAssertEqual(LockScreenStyle.allCases, [.originalArtwork, .fullScreen, .cinematic, .pureOLED, .vinyl, .gradient, .artworkAdaptive, .minimal])
+    func testSevenLooksWithOriginalFirstAndDefault() {
+        XCTAssertEqual(LockScreenStyle.allCases, [.originalArtwork, .cinematic, .pureOLED, .vinyl, .gradient, .artworkAdaptive, .minimal])
         XCTAssertEqual(LockScreenStyle.default, .originalArtwork)
         XCTAssertEqual(LockScreenStyle(stored: "hologram"), .originalArtwork)
+        // The removed Full Screen look: anyone who had it gets the original cover.
+        XCTAssertEqual(LockScreenStyle(stored: "fullScreen"), .originalArtwork)
         for style in LockScreenStyle.allCases { XCTAssertFalse(style.title.isEmpty || style.summary.isEmpty) }
     }
 
@@ -42,8 +44,8 @@ final class LockScreenTests: XCTestCase {
 
     func testEachLookIdIsDistinct() {
         let ids = LockScreenStyle.allCases.compactMap { LockScreenArtwork.style(for: LockScreenOptions(style: $0), lowPower: false)?.id }
-        XCTAssertEqual(ids.count, 8)
-        XCTAssertEqual(Set(ids).count, 8)
+        XCTAssertEqual(ids.count, 7)
+        XCTAssertEqual(Set(ids).count, 7)
     }
 
     // MARK: Square covers for the system
@@ -107,21 +109,6 @@ final class LockScreenTests: XCTestCase {
                                           space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         ctx.draw(image, in: CGRect(x: 0, y: 0, width: 100, height: 100))  // the pixel at (0,0) is the corner
         XCTAssertEqual(Array(pixel.prefix(3)), [0, 0, 0])
-    }
-
-    /// Full Screen keeps the cover itself at the top and fades it out at the foot.
-    func testFullScreenKeepsTheCoverAtTheTopAndFadesTheFoot() throws {
-        let cover = LockScreenPreviewCover.sample
-        let plain = try pixels(cover, side: 100)
-        let full = try pixels(try XCTUnwrap(LockScreenArtworkComposer.compose(cover, style: .fullScreen, side: 100)), side: 100)
-        // Row 5 from the top: the cover, untouched.
-        for x in [10, 50, 90] {
-            let i = (5 * 100 + x) * 4
-            for c in 0..<3 { XCTAssertEqual(Int(full[i + c]), Int(plain[i + c]), accuracy: 3, "x \(x)") }
-        }
-        // The bottom row differs from the cover's own (the blurred, shaded wash shows there).
-        let foot = (98 * 100 + 50) * 4
-        XCTAssertGreaterThan((0..<3).map { abs(Int(full[foot + $0]) - Int(plain[foot + $0])) }.max()!, 0)
     }
 
     /// RGBA bytes, top row first.
