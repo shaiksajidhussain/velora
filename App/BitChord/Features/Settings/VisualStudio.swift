@@ -1,4 +1,5 @@
 import BitChordCore
+import PhotosUI
 import SwiftUI
 import Theming
 
@@ -238,10 +239,14 @@ struct BackgroundGalleryScreen: View {
     @Environment(\.appearanceTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
     @Environment(PlayerController.self) private var player
+    @Bindable private var photo = PhotoBackground.shared
+    @State private var choosingPhoto = false
+    @State private var picked: PhotosPickerItem?
+    @State private var photoFailed = false
 
     var body: some View {
         ScrollView {
-            Text("The background behind every tab. All are still, so they cost nothing while you read. Artwork Adaptive, Artwork Silk and Artwork Liquid change colour with the song. Set the strength with Intensity below.")
+            Text("The background behind every tab. All are still, so they cost nothing while you read. Artwork Adaptive, Artwork Silk and Artwork Liquid change colour with the song. My Photo uses a picture of your own. Set the strength with Intensity below.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, Space.inset)
@@ -249,7 +254,11 @@ struct BackgroundGalleryScreen: View {
             LazyVGrid(columns: galleryColumns, spacing: 18) {
                 ForEach(AppBackground.allCases) { background in
                     GalleryTile(title: background.title, summary: background.summary, selected: appearance.background == background) {
-                        withAnimation(Motion.expand) { appearance.background = background }
+                        if background == .myPhoto, photo.image == nil {
+                            choosingPhoto = true
+                        } else {
+                            withAnimation(Motion.expand) { appearance.background = background }
+                        }
                     } preview: {
                         BackgroundCanvas(background: background, tuning: appearance.backgroundTuning, accent: theme.accentColor,
                                          canvas: theme.id == .system ? Color(uiColor: .systemBackground) : theme.canvasColor,
@@ -261,6 +270,11 @@ struct BackgroundGalleryScreen: View {
             .padding(Space.inset)
             // The strength of whichever background is chosen (the same tuning as Visual Studio's).
             VStack(alignment: .leading, spacing: 14) {
+                if appearance.background == .myPhoto {
+                    Button("Change Photo", systemImage: "photo.on.rectangle") { choosingPhoto = true }
+                        .accessibilityIdentifier("backgrounds.changePhoto")
+                    tuningSlider("Blur", value: $photo.blur, range: 0...1, id: "backgrounds.blur")
+                }
                 tuningSlider("Intensity", value: $appearance.backgroundTuning.intensity, range: BackgroundTuning.intensityRange, id: "backgrounds.intensity")
                 tuningSlider("Brightness", value: $appearance.backgroundTuning.brightness, range: BackgroundTuning.brightnessRange, id: "backgrounds.brightness")
                 Button("Reset") { withAnimation { appearance.backgroundTuning = BackgroundTuning() } }
@@ -271,6 +285,23 @@ struct BackgroundGalleryScreen: View {
             .padding(.horizontal, Space.inset)
             .padding(.bottom, 24)
             .disabled(!appearance.background.isGlobal || appearance.background == .pureBlack)
+        }
+        .photosPicker(isPresented: $choosingPhoto, selection: $picked, matching: .images)
+        .onChange(of: picked) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), photo.use(data) {
+                    withAnimation(Motion.expand) { appearance.background = .myPhoto }
+                } else {
+                    photoFailed = true
+                }
+                picked = nil
+            }
+        }
+        .alert("Couldn't use that photo", isPresented: $photoFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Try a different one.")
         }
         .navigationTitle("Backgrounds")
         .themedCanvas()

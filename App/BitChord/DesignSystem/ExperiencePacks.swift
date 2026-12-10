@@ -196,7 +196,9 @@ enum RandomLook {
             all.filter { $0 != current }.randomElement() ?? current
         }
         store.theme = pick(themes, other: store.theme)
-        store.background = pick(AppBackground.allCases, other: store.background)
+        // My Photo only once there is one: Random shouldn't land on an empty frame.
+        let backgrounds = AppBackground.allCases.filter { $0 != .myPhoto || PhotoBackground.shared.image != nil }
+        store.background = pick(backgrounds, other: store.background)
         store.homeStyle = pick(HomeStyle.allCases, other: store.homeStyle)
         store.playerStyle = pick(PlayerStyle.allCases, other: store.playerStyle)
         store.libraryAppearance = pick(LibraryAppearance.allCases, other: store.libraryAppearance)

@@ -14,7 +14,7 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(MiniPlayerStyle.allCases.count, 4)
         XCTAssertEqual(CustomTheme.templates.count, 8)
         XCTAssertEqual(LibraryAppearance.allCases.count, 6)
-        XCTAssertEqual(AppBackground.allCases.count, 12)
+        XCTAssertEqual(AppBackground.allCases.count, 33)
         XCTAssertEqual(ExperiencePack.allCases.count, 14)
         for id in ThemeID.allCases {
             XCTAssertEqual(AppearanceTheme.resolve(id, systemIsDark: true).id, id)
@@ -159,15 +159,35 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(Array(LibraryAppearance.allCases.prefix(3)), [.standard, .auroraGlass, .mosaicFlow])
     }
 
-    /// Five still backgrounds; Pure OLED Black pins the window dark and only Theme Default leaves
-    /// the pages their own canvas.
-    func testTheFiveStillBackgrounds() {
-        XCTAssertEqual(AppBackground.allCases, [.themeCanvas, .pureBlack, .silk, .liquidMetal, .liquid, .softBlush, .softLavender, .softMint, .softSky, .artworkAdaptive, .artworkSilk, .artworkLiquid])
-        XCTAssertTrue(AppBackground.pureBlack.forcesDark)
+    /// The still backgrounds, the originals first; black, the dark pictures and the photo pin the
+    /// window dark.
+    func testTheStillBackgrounds() {
+        let originals: [AppBackground] = [.themeCanvas, .pureBlack, .silk, .liquidMetal, .liquid, .softBlush, .softLavender, .softMint, .softSky, .artworkAdaptive, .artworkSilk, .artworkLiquid]
+        let dark: [AppBackground] = [.violetHaze, .twilightBlur, .liquidViolet, .liquidOcean, .liquidSunset, .midnight, .deepPurple, .sunset, .forest, .starfield, .waves, .grain, .bokeh, .contour, .retroGrid, .vinylRings, .constellation, .sakura, .honeycomb, .rain]
+        XCTAssertEqual(AppBackground.allCases, originals + dark + [.myPhoto])
+        XCTAssertEqual(AppBackground.allCases.filter(\.isDarkArt), dark)
+        XCTAssertEqual(AppBackground.allCases.filter(\.forcesDark), [.pureBlack] + dark + [.myPhoto])
         XCTAssertEqual(AppBackground.allCases.filter(\.followsArtwork), [.artworkAdaptive, .artworkSilk, .artworkLiquid])
-        for background in AppBackground.allCases where background != .pureBlack {
-            XCTAssertFalse(background.forcesDark, "\(background)")
+    }
+
+    /// A chosen photo is kept, sized down, and is there again on the next launch; anything that
+    /// isn't a picture is refused.
+    @MainActor
+    func testThePhotoBackgroundIsKept() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let photo = PhotoBackground(directory: directory, defaults: scratchDefaults())
+        XCTAssertNil(photo.image)
+        XCTAssertFalse(photo.use(Data("not a picture".utf8)))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let big = UIGraphicsImageRenderer(size: CGSize(width: 3_000, height: 2_000), format: format).jpegData(withCompressionQuality: 0.8) { context in
+            UIColor.purple.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 3_000, height: 2_000))
         }
+        XCTAssertTrue(photo.use(big))
+        XCTAssertEqual(photo.image?.cgImage?.width, PhotoBackground.maxPixels)
+        XCTAssertNotNil(PhotoBackground(directory: directory, defaults: scratchDefaults()).image)
     }
 
     /// Phase 4 migration: the retired moving backgrounds read as their still counterpart, or as

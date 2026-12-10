@@ -33,6 +33,12 @@ final class AudioCacheResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
     /// The byte ranges AVFoundation asked for and hasn't been handed in full yet.
     private var openReads: [ObjectIdentifier: Range<Int64>] = [:]
     private var hasOpened = false
+    /// Fetching the fragment openings of a YouTube stream (see ``FragmentStartPrimer``).
+    private var priming: Task<Void, Never>?
+    /// How many of those are fetched at once; they share one connection.
+    private static let primingRequests = 16
+    /// The longest the player waits on them before it is answered anyway.
+    private static let primingWait: Duration = .seconds(8)
 
     init(key: AudioCacheKey, source: (any AudioRangeDataSource)?, store: AudioCacheStore, retryDelays: [Duration] = []) {
         self.key = key
@@ -77,6 +83,7 @@ final class AudioCacheResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
     deinit {
         let running = lock.withLock { tasks.values }
         for task in running { task.cancel() }
+        priming?.cancel()
     }
 
     // MARK: Serving
@@ -109,7 +116,11 @@ final class AudioCacheResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
             try await store.contentInfo(for: key, source: source, opening: opening)
         }
         let fullyCached = await store.cachedLength(key, position: 0, length: info.contentLength) >= info.contentLength
-        request.answer(info, entireLengthAvailable: fullyCached)
+        var primed = false
+        if opening, !fullyCached, source?.requiresYouTubeDurationFix == true {
+            primed = await primeBeforeAnswering(info)
+        }
+        request.answer(info, entireLengthAvailable: fullyCached || primed)
         guard let range = request.dataRange(length: info.contentLength) else { return }
         let read = ObjectIdentifier(request)
         lock.withLock { openReads[read] = range }
@@ -123,6 +134,73 @@ final class AudioCacheResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
             guard !Task.isCancelled, !AudioCacheStore.isCancellation(error), range.lowerBound > 0,
                   info.contentLength - range.lowerBound <= Self.tailProbeBytes else { throw error }
         }
+    }
+
+    /// Runs ``primeFragmentStarts(_:)``, waiting at most ``primingWait`` for it: true when every
+    /// fragment's opening is on disk. Late, it is stopped and the player reads as it always did:
+    /// left running, it competed with those reads and doubled the wait.
+    private func primeBeforeAnswering(_ info: AudioContentInfo) async -> Bool {
+        let (outcome, report) = AsyncStream<Bool>.makeStream()
+        let work = Task { [weak self] in
+            let done = await TrackLog.about(self?.key.trackID) { await self?.primeFragmentStarts(info) ?? false }
+            report.yield(done)
+        }
+        let limit = Task {
+            try await Task.sleep(for: Self.primingWait)
+            report.yield(false)
+        }
+        lock.withLock { priming = work }
+        defer { limit.cancel() }
+        for await done in outcome {
+            if !done { work.cancel() }
+            return done
+        }
+        work.cancel()
+        return false
+    }
+
+    /// Gets the opening of every fragment onto disk, many at a time, ahead of AVFoundation asking
+    /// for them one by one. Best effort: whatever fails here is fetched when it is asked for.
+    private func primeFragmentStarts(_ info: AudioContentInfo) async -> Bool {
+        let began = ContinuousClock.now
+        var wanted: Int64 = 4 * 1_024
+        var windows: [Range<Int64>] = []
+        // Twice at most: once more for a `sidx` longer than the first read.
+        for _ in 0..<2 {
+            var head = Data()
+            let opening = 0..<min(wanted, info.contentLength)
+            // Exact, as the windows below are: an ordinary read would carry on well past the index,
+            // and on a weak signal those bytes are what everything else is waiting behind.
+            guard (try? await store.fill(key, range: opening, source: source, info: info, exact: true)) != nil,
+                  (try? await serveBytes(opening, info: info, respond: { head.append($0) })) != nil else { return false }
+            switch FragmentStartPrimer.index(head, length: info.contentLength) {
+            case .needs(let count): wanted = Int64(count)
+            case .windows(let found): windows = found
+            case nil: return false
+            }
+            if !windows.isEmpty { break }
+        }
+        guard !windows.isEmpty else { return false }
+        let complete = await withTaskGroup(of: Bool.self) { group in
+            var next = windows.makeIterator()
+            func add() {
+                guard !Task.isCancelled, let window = next.next() else { return }
+                // Exactly the window: rounded up to the usual block, thirty of these would download
+                // most of the song before it played.
+                group.addTask { (try? await self.store.fill(self.key, range: window, source: self.source, info: info, exact: true)) != nil }
+            }
+            for _ in 0..<Self.primingRequests { add() }
+            var all = true
+            while let fetched = await group.next() {
+                all = all && fetched
+                add()
+            }
+            return all && !Task.isCancelled
+        }
+        if complete {
+            TrackLog.d(AudioCacheStore.category, "\(key): \(windows.count) fragment openings in \(TrackLog.ms(since: began))ms", about: key.trackID)
+        }
+        return complete
     }
 
     /// Hands `range` to `respond` piece by piece: off disk where it's cached, from the source (and

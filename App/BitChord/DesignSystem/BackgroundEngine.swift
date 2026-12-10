@@ -11,6 +11,10 @@ import Theming
 /// The background behind every tab. Theme Default is the theme's own canvas, and the default.
 enum AppBackground: String, CaseIterable, Identifiable, Sendable {
     case themeCanvas, pureBlack, silk, liquidMetal, liquid, softBlush, softLavender, softMint, softSky, artworkAdaptive, artworkSilk, artworkLiquid
+    case violetHaze, twilightBlur, liquidViolet, liquidOcean, liquidSunset
+    case midnight, deepPurple, sunset, forest
+    case starfield, waves, grain
+    case bokeh, contour, retroGrid, vinylRings, constellation, sakura, honeycomb, rain, myPhoto
 
     var id: String { rawValue }
 
@@ -39,6 +43,27 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         case .artworkAdaptive: "Artwork Adaptive"
         case .artworkSilk: "Artwork Silk"
         case .artworkLiquid: "Artwork Liquid"
+        case .violetHaze: "Violet Haze"
+        case .twilightBlur: "Twilight Blur"
+        case .liquidViolet: "Liquid Violet"
+        case .liquidOcean: "Liquid Ocean"
+        case .liquidSunset: "Liquid Sunset"
+        case .midnight: "Midnight"
+        case .deepPurple: "Deep Purple"
+        case .sunset: "Sunset"
+        case .forest: "Forest"
+        case .starfield: "Stars"
+        case .waves: "Waves"
+        case .grain: "Grain"
+        case .bokeh: "Bokeh"
+        case .contour: "Contour Lines"
+        case .retroGrid: "Retro Grid"
+        case .vinylRings: "Vinyl Rings"
+        case .constellation: "Constellation"
+        case .sakura: "Sakura"
+        case .honeycomb: "Honeycomb"
+        case .rain: "Rain"
+        case .myPhoto: "My Photo"
         }
     }
 
@@ -56,6 +81,27 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         case .artworkAdaptive: "A still wash of the playing cover's colours, changing with the song."
         case .artworkSilk: "Satin folds in the playing cover's colours, changing with the song."
         case .artworkLiquid: "Glossy pools of the playing cover's colours, changing with the song."
+        case .violetHaze: "Frosted violet, blue and rose, softly blurred."
+        case .twilightBlur: "A blur of periwinkle and plum, like evening light."
+        case .liquidViolet: "Wet violet glass, pooling on deep purple."
+        case .liquidOcean: "Wet blue and teal glass on deep water."
+        case .liquidSunset: "Molten orange and pink glass."
+        case .midnight: "Deep navy falling to black."
+        case .deepPurple: "Rich purple with a violet glow."
+        case .sunset: "Plum into ember, the last of the light."
+        case .forest: "Dark green with a soft glow."
+        case .starfield: "A still night sky."
+        case .waves: "Layered waves of blue and violet."
+        case .grain: "A dusky gradient with a film grain."
+        case .bokeh: "Soft circles of out-of-focus light."
+        case .contour: "Fine map lines drifting across teal dark."
+        case .retroGrid: "An eighties sunset over a neon grid."
+        case .vinylRings: "The grooves of a record, catching the light."
+        case .constellation: "Stars joined by faint lines."
+        case .sakura: "Cherry petals falling through plum dusk."
+        case .honeycomb: "A quiet lattice of amber hexagons."
+        case .rain: "Streaks of rain on a blue night."
+        case .myPhoto: "A picture from your library, as sharp or frosted as you like."
         }
     }
 
@@ -70,6 +116,21 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         case .artworkAdaptive: "photo.artframe"
         case .artworkSilk: "wind"
         case .artworkLiquid: "drop.fill"
+        case .violetHaze, .twilightBlur: "aqi.medium"
+        case .liquidViolet, .liquidOcean, .liquidSunset: "drop.fill"
+        case .midnight, .deepPurple, .sunset, .forest: "circle.lefthalf.filled"
+        case .starfield: "sparkles"
+        case .waves: "water.waves"
+        case .grain: "circle.dotted"
+        case .bokeh: "circle.hexagonpath"
+        case .contour: "map"
+        case .retroGrid: "sun.horizon"
+        case .vinylRings: "opticaldisc"
+        case .constellation: "point.3.connected.trianglepath.dotted"
+        case .sakura: "camera.macro"
+        case .honeycomb: "hexagon"
+        case .rain: "cloud.rain"
+        case .myPhoto: "photo"
         }
     }
 
@@ -79,8 +140,8 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
     /// Whether the background replaces the pages' own canvas (the pages turn clear over it).
     var isGlobal: Bool { self != .themeCanvas }
 
-    /// Drawn for a dark window only: Pure OLED Black pins the app dark, or its text would be black on black.
-    var forcesDark: Bool { self == .pureBlack }
+    /// Drawn for a dark window only: these pin the app dark, or its text would be black on black.
+    var forcesDark: Bool { self == .pureBlack || self == .myPhoto || isDarkArt }
 }
 
 /// The background controls, persisted (AppearanceStore).
@@ -121,7 +182,11 @@ struct BackgroundCanvas: View {
 
     var body: some View {
         ZStack {
-            background == .pureBlack ? Color.black : canvas
+            if background.isDarkArt {
+                RGB(hex: background.artColors[0]).color
+            } else {
+                background == .pureBlack || background == .myPhoto ? Color.black : canvas
+            }
             switch background {
             case .themeCanvas, .pureBlack:
                 EmptyView()
@@ -159,6 +224,15 @@ struct BackgroundCanvas: View {
                     .animation(.easeInOut(duration: 0.6), value: palette)
                 }
                 .opacity(layerOpacity)
+            case .violetHaze, .twilightBlur, .liquidViolet, .liquidOcean, .liquidSunset,
+                 .midnight, .deepPurple, .sunset, .forest, .starfield, .waves, .grain,
+                 .bokeh, .contour, .retroGrid, .vinylRings, .constellation, .sakura, .honeycomb, .rain:
+                // Over its own base, so these are always at their dark strength.
+                DarkArtBackdrop(background: background)
+                    .opacity(0.25 + 0.75 * tuning.intensity)
+            case .myPhoto:
+                PhotoBackdrop()
+                    .opacity(0.25 + 0.75 * tuning.intensity)
             }
         }
         .brightness(background == .themeCanvas || background == .pureBlack ? 0 : (tuning.brightness - 1) * (dark ? 0.22 : 0.12))
