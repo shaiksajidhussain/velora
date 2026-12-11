@@ -77,12 +77,12 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .themeCanvas: "Your theme's own canvas."
         case .pureBlack: "True black everywhere. Lightest on OLED and battery."
-        case .crimsonGlow: "A red light in the top corner, fading to black."
-        case .violetGlow: "A violet light in the top corner, fading to black."
-        case .oceanGlow: "A blue light in the top corner, fading to black."
-        case .emeraldGlow: "A green light in the top corner, fading to black."
-        case .amberGlow: "A warm gold light in the top corner, fading to black."
-        case .artworkGlow: "The corner light in the playing cover's colour, on black."
+        case .crimsonGlow: "Red light from the top and bottom right, on black."
+        case .violetGlow: "Violet light from the top and bottom right, on black."
+        case .oceanGlow: "Blue light from the top and bottom right, on black."
+        case .emeraldGlow: "Green light from the top and bottom right, on black."
+        case .amberGlow: "Warm gold light from the top and bottom right, on black."
+        case .artworkGlow: "The same two lights in the playing cover's colour."
         case .silk: "Soft satin folds in your accent, held still."
         case .liquidMetal: "A brushed, polished steel surface."
         case .liquid: "Glossy pools of your accent, flowing into each other."
@@ -304,9 +304,16 @@ private struct CornerGlow: View {
     let color: Color
 
     var body: some View {
+        // Sound Index's light: one off the upper right and one off the bottom, so the colour
+        // reaches the whole screen.
         GeometryReader { proxy in
-            RadialGradient(colors: [color.opacity(0.9), .clear], center: .topTrailing,
-                           startRadius: 0, endRadius: proxy.size.width * 0.95)
+            let w = proxy.size.width
+            ZStack {
+                RadialGradient(colors: [color.opacity(0.9), .clear], center: UnitPoint(x: 1.05, y: 0.12),
+                               startRadius: 0, endRadius: w * 0.95)
+                RadialGradient(colors: [color.opacity(0.68), .clear], center: UnitPoint(x: 0.8, y: 1.05),
+                               startRadius: 0, endRadius: w * 0.9)
+            }
         }
     }
 }
