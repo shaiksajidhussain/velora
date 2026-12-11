@@ -319,7 +319,9 @@ private struct PortraitPlayer: View {
                 )
                 .gesture(dismissDrag)
                 Group {
-                    if main {
+                    if main, style.isTerminal {
+                        TerminalPlayer(style: style, song: song, model: model)
+                    } else if main {
                         mainBlock()
                     } else {
                         panelBlock
@@ -332,7 +334,8 @@ private struct PortraitPlayer: View {
                 // A pick owns the screen: the transport is hidden for as long as it is on, and a
                 // scroll that would reveal it is refused (see the panel's lower-half tap), so
                 // nothing brings the player back under somebody choosing lines.
-                if deckShown || deckMounted {
+                // A terminal layout has its own controls on its main page.
+                if (deckShown || deckMounted) && !(style.isTerminal && main) {
                     PlayerDeck(song: song, model: model, spread: spread, compact: deckCompact && main,
                                transportOnGlass: style.deckOnGlass && main)
                         // Soft Touch sculpts its keys unless another key style was chosen.

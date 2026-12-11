@@ -68,7 +68,8 @@ struct HomeScreen: View {
                                 .frame(maxWidth: .infinity)
                                 .accessibilityIdentifier("home.offlineBackup")
                         case .success(let shelves):
-                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty {
+                            // The concept and terminal layouts open with something of their own.
+                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isTerminal {
                                 TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
                                             width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                             }
@@ -90,6 +91,11 @@ struct HomeScreen: View {
                 await loadTopPicks(force: true)
             }
             .background { HomeStyleBackdrop(style: appearance.homeStyle, heroArt: heroArt) }
+            .overlay {
+                if appearance.homeStyle.isTerminal, appearance.terminal.scanlines {
+                    TerminalScanlines().ignoresSafeArea()
+                }
+            }
         }
         // Layouts follow the theme; only with Layout colours on do Cinematic and Mosaic Flow pin their own.
         .tint(appearance.homeStyle.followsTheme ? nil : appearance.homeStyle.accent)
@@ -290,7 +296,10 @@ struct HomeScreen: View {
     private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat) -> some View {
         let open: (ShelfItem) -> Void = { item in openItem(item, shelfTitle: shelf.title) }
         if Self.isRecents(shelf) {
-            if settings.homeRecentsViewType == .list || appearance.homeStyle == .nativeElegance {
+            if appearance.homeStyle.isTerminal {
+                // The terminal layouts are lists already.
+                StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
+            } else if settings.homeRecentsViewType == .list || appearance.homeStyle == .nativeElegance {
                 // Columns of tracks (or Native Elegance's own cards): the original Recents.
                 RecentShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
             } else {
@@ -469,8 +478,15 @@ private struct HomeBrandMark: View {
 
     var body: some View {
         HStack(spacing: compact ? 5 : 8) {
-            VeloraLogo(size: compact ? 22 : 26)
-            Wordmark(size: compact ? 11 : 14)
+            if let terminal = TerminalKit.home {
+                // A prompt in place of the picture and the spaced wordmark.
+                Text(">_ " + Brand.name.uppercased())
+                    .font(.system(size: compact ? 13 : 16, weight: .bold, design: .monospaced))
+                    .foregroundStyle(terminal.accent)
+            } else {
+                VeloraLogo(size: compact ? 22 : 26)
+                Wordmark(size: compact ? 11 : 14)
+            }
         }
         .fixedSize()
         .accessibilityElement(children: .ignore)
@@ -481,7 +497,7 @@ private struct HomeBrandMark: View {
 }
 
 /// Home keeps its title for the back button on pushed pages, but does not draw it.
-private struct HiddenBarTitle: ViewModifier {
+struct HiddenBarTitle: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
             content.toolbar(removing: .title)

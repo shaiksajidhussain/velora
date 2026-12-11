@@ -22,7 +22,9 @@ struct ReplayYearPill: View {
 
     var body: some View {
         let glyphs = Array("REPLAY'" + String(format: "%02d", year % 100))
-        Button(action: action) {
+        let terminal = TerminalKit.home
+        let shape = terminal == nil ? AnyShape(Capsule()) : AnyShape(Rectangle())
+        return Button(action: action) {
             HStack(spacing: 0) {
                 ForEach(Array(glyphs.enumerated()), id: \.offset) { index, glyph in
                     // Where this letter comes from: above (-1) or below (1). It leaves the other way.
@@ -35,14 +37,14 @@ struct ReplayYearPill: View {
                     .font(.system(size: 8, weight: .bold))
                     .padding(.leading, 3)
             }
-            .font(.system(size: 11, weight: .black))
-            .foregroundStyle(.white)
+            .font(.system(size: 11, weight: .black, design: terminal == nil ? .default : .monospaced))
+            .foregroundStyle(terminal?.screen ?? .white)
             .padding(.leading, 9)
             .padding(.trailing, 7)
             .frame(height: height)
-            .background(Color(red: 0.34, green: 0.19, blue: 0.64))
-            .clipShape(Capsule())
-            .contentShape(Capsule())
+            .background(terminal?.accent ?? Color(red: 0.34, green: 0.19, blue: 0.64))
+            .clipShape(shape)
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Replay \(String(year))")

@@ -47,6 +47,7 @@ final class AppearanceStore {
         static let homeStudio = "appearance.homeStudio"
         // Lock Screen Studio.
         static let lockScreen = "appearance.lockScreen"
+        static let terminal = "appearance.terminal"
 
         /// Settings retired in Phase 4 with the moving visuals (the visual presets, their render
         /// quality, Living Cover's drift and the background speed). Removed from storage on launch.
@@ -119,6 +120,8 @@ final class AppearanceStore {
     var lyrics: LyricsOptions { didSet { saveJSON(lyrics, Key.lyrics) } }
     /// Lock Screen Studio: the look of the system's Now Playing cover, apart from the player's.
     var lockScreen: LockScreenOptions { didSet { saveJSON(lockScreen, Key.lockScreen) } }
+    /// Terminal Studio: how the terminal layouts are drawn.
+    var terminal: TerminalOptions { didSet { saveJSON(terminal, Key.terminal) } }
     /// Immersive player: the controls hidden until the next tap. Not saved: it ends with the player.
     var immersivePlayer = false
     /// Moves when the schedule's period changes, so the theme re-resolves (see ThemeScheduleClock).
@@ -197,6 +200,7 @@ final class AppearanceStore {
         lyrics = json(Key.lyrics, LyricsOptions()).sanitised()
         homeStudio = json(Key.homeStudio, HomeStudioConfig()).sanitised()
         lockScreen = json(Key.lockScreen, LockScreenOptions()).sanitised()
+        terminal = json(Key.terminal, TerminalOptions())
     }
 
     private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
@@ -244,6 +248,7 @@ final class AppearanceStore {
         resetFonts()
         resetLyrics()
         resetLockScreen()
+        terminal = TerminalOptions()
         // Saved custom themes and packs are the person's work: a reset never deletes them.
         customPackID = nil
     }

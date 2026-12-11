@@ -22,8 +22,17 @@ struct LibraryScreen: View {
 
     var body: some View {
         let store = store
+        let terminal = AppearanceStore.shared.libraryAppearance.terminalLook.map { TerminalKit.paired($0) }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                if let terminal {
+                    Text(">_ " + L10n.library.uppercased())
+                        .font(terminal.font(.title2, .bold))
+                        .foregroundStyle(terminal.accent)
+                        .padding(.horizontal, CollectionsMetrics.gutter)
+                        .padding(.vertical, 10)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 LibraryPinnedRow(open: { model.router.open($0) })
                 SmartCollectionsShelf()
                 ReplayEntry(cards: store.replayCards, holder: store.service.accountName,
@@ -33,6 +42,9 @@ struct LibraryScreen: View {
                     // Collections report: `.replay(landing: page)`.
                     model.router.open(.replay)
                 }
+                // The Replay cards keep their art, drained to the screen's one colour.
+                .grayscale(terminal == nil ? 0 : 1)
+                .colorMultiply(terminal.map { $0.isLight ? .white : $0.accent } ?? .white)
                 let onDevice = LibraryShelves.onDevice(settings: settings, downloadedPlaylists: store.service.downloadedPlaylists)
                 LibraryGridShelf(shelf: onDevice, onOpen: open, onLongPress: longPress) {
                     showAll(onDevice)
@@ -58,10 +70,17 @@ struct LibraryScreen: View {
         .collectionsListBottomInset()
         .background { LibraryBackdrop(layout: AppearanceStore.shared.libraryAppearance) }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) { LibraryLayoutSwitcher(appearance: AppearanceStore.shared) }
+            if #available(iOS 26.0, *) {
+                ToolbarItem(placement: .topBarLeading) {
+                    LibraryLayoutSwitcher(appearance: AppearanceStore.shared).modifier(TerminalToolbarBox(kit: terminal))
+                }
+                .sharedBackgroundVisibility(terminal == nil ? .automatic : .hidden)
+            } else {
+                ToolbarItem(placement: .topBarLeading) { LibraryLayoutSwitcher(appearance: AppearanceStore.shared) }
+            }
         }
         .navigationTitle(L10n.library)
-        .navigationBarTitleDisplayMode(.large)
+        .modifier(TerminalPage(kit: terminal))
         .refreshable {
             async let replay: Void = store.loadReplay()
             if store.service.isSignedIn { await store.refreshLibrary() }
@@ -191,7 +210,10 @@ struct LibraryGridShelf<Leading: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             CollectionsSectionHeader(title: localizedLibraryShelfTitle(shelf.title), subtitle: shelf.subtitle,
                                      onShowAll: row.showsShowAll ? onShowAll : nil)
-            if layout == .index {
+            if layout.terminalLook != nil {
+                if let leading { leading.padding(.horizontal, CollectionsMetrics.gutter).padding(.bottom, 8) }
+                TerminalLibraryShelf(layout: layout, items: row.items, onOpen: onOpen, onLongPress: onLongPress)
+            } else if layout == .index {
                 // Index: the shelf as a dense numbered list, titles first.
                 VStack(spacing: 0) {
                     if let leading { leading.padding(.horizontal, CollectionsMetrics.gutter).padding(.bottom, 8) }
@@ -297,6 +319,11 @@ private struct LibraryBackdrop: View {
         Group {
             switch layout {
             case .standard, .index: Color.clear
+            case .directoryTree, .sortableTable, .desktopFolders:
+                ZStack {
+                    TerminalKit.paired(layout.terminalLook ?? .matrix).screen
+                    if AppearanceStore.shared.terminal.scanlines { TerminalScanlines() }
+                }
             case .liquidGlass:
                 RadialGradient(colors: [theme.accentColor.opacity(0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 520)
                     .background(base)

@@ -23,6 +23,7 @@ struct AppearanceSheet: View {
                     VStack(alignment: .leading, spacing: 16) {
                         if #available(iOS 26.1, *) { liquidBarToggle }
                         packStrip
+                        RetroStyleStrip()
                         LazyVGrid(columns: columns, spacing: 14) {
                             tile("Theme", appearance.theme.title, id: "themes") {
                                 ThemePreview(theme: appearance.resolvedTheme)
@@ -50,6 +51,13 @@ struct AppearanceSheet: View {
                             tile("Lock Screen", appearance.lockScreen.style.title, id: "lockScreen") {
                                 LockScreenStylePreview(style: appearance.lockScreen.style, cover: LockScreenPreviewCover.current(player), compact: true)
                             } destination: { LockScreenStudioScreen() }
+                            tile("Terminal Studio", appearance.terminal.phosphor.title, id: "terminal") {
+                                ZStack {
+                                    TerminalKit.current(.matrix).screen
+                                    Text(">_").font(.system(size: 40, weight: .bold, design: .monospaced))
+                                        .foregroundStyle(TerminalKit.current(.matrix).ink)
+                                }
+                            } destination: { TerminalStudioScreen() }
                             tile("Visual Studio", "Tune everything", id: "studio") {
                                 ZStack {
                                     LinearGradient(colors: [theme.accentColor.opacity(0.55), theme.canvasColor], startPoint: .topLeading, endPoint: .bottomTrailing)

@@ -63,18 +63,26 @@ struct HomeMoodChips: View {
     @Environment(\.appearanceTheme) private var theme
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let terminal = TerminalKit.home
+        let shape = terminal == nil ? AnyShape(Capsule()) : AnyShape(Rectangle())
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(moods) { mood in
                     let on = mood == selected
                     Button { onPick(mood) } label: {
                         Text(mood.title)
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 14)
+                            .font(terminal?.font(.footnote, .bold) ?? .subheadline.weight(.semibold))
+                            .textCase(terminal == nil ? nil : .uppercase)
+                            .padding(.horizontal, terminal == nil ? 14 : 12)
                             .frame(minHeight: 34)
-                            .foregroundStyle(on ? Color.white : Color.primary)
-                            .background(Capsule().fill(on ? theme.accentColor : Color.primary.opacity(0.1)))
-                            .contentShape(Capsule())
+                            .foregroundStyle(terminal.map { on ? $0.screen : $0.ink }
+                                             ?? (on ? Color.white : Color.primary))
+                            .background(shape.fill(terminal.map { on ? $0.accent : Color.clear }
+                                                   ?? (on ? theme.accentColor : Color.primary.opacity(0.1))))
+                            .overlay {
+                                if let terminal, !on { Rectangle().strokeBorder(terminal.faint, lineWidth: 1) }
+                            }
+                            .contentShape(shape)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])

@@ -10,7 +10,7 @@ import Theming
 
 /// The background behind every tab. Theme Default is the theme's own canvas, and the default.
 enum AppBackground: String, CaseIterable, Identifiable, Sendable {
-    case themeCanvas, pureBlack, silk, liquidMetal, liquid, softBlush, softLavender, softMint, softSky, artworkAdaptive, artworkSilk, artworkLiquid
+    case themeCanvas, pureBlack, crimsonGlow, violetGlow, oceanGlow, emeraldGlow, amberGlow, artworkGlow, silk, liquidMetal, liquid, softBlush, softLavender, softMint, softSky, artworkAdaptive, artworkSilk, artworkLiquid
     case violetHaze, twilightBlur, liquidViolet, liquidOcean, liquidSunset
     case midnight, deepPurple, sunset, forest
     case starfield, waves, grain
@@ -33,6 +33,12 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .themeCanvas: "Theme Default"
         case .pureBlack: "Pure OLED Black"
+        case .crimsonGlow: "Crimson Glow"
+        case .violetGlow: "Violet Glow"
+        case .oceanGlow: "Ocean Glow"
+        case .emeraldGlow: "Emerald Glow"
+        case .amberGlow: "Amber Glow"
+        case .artworkGlow: "Artwork Glow"
         case .silk: "Silk"
         case .liquidMetal: "Liquid Metal"
         case .liquid: "Liquid"
@@ -71,6 +77,12 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .themeCanvas: "Your theme's own canvas."
         case .pureBlack: "True black everywhere. Lightest on OLED and battery."
+        case .crimsonGlow: "A red light in the top corner, fading to black."
+        case .violetGlow: "A violet light in the top corner, fading to black."
+        case .oceanGlow: "A blue light in the top corner, fading to black."
+        case .emeraldGlow: "A green light in the top corner, fading to black."
+        case .amberGlow: "A warm gold light in the top corner, fading to black."
+        case .artworkGlow: "The corner light in the playing cover's colour, on black."
         case .silk: "Soft satin folds in your accent, held still."
         case .liquidMetal: "A brushed, polished steel surface."
         case .liquid: "Glossy pools of your accent, flowing into each other."
@@ -109,6 +121,7 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .themeCanvas: "square.fill"
         case .pureBlack: "circle.fill"
+        case .crimsonGlow, .violetGlow, .oceanGlow, .emeraldGlow, .amberGlow, .artworkGlow: "light.max"
         case .silk: "wind"
         case .liquidMetal: "circle.hexagongrid"
         case .liquid: "drop.fill"
@@ -135,13 +148,28 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Whether it takes its colours from the playing cover.
-    var followsArtwork: Bool { self == .artworkAdaptive || self == .artworkSilk || self == .artworkLiquid }
+    var followsArtwork: Bool { self == .artworkAdaptive || self == .artworkSilk || self == .artworkLiquid || self == .artworkGlow }
+
+    /// The colour of a glow background's light; nil for the rest, and for Artwork Glow, which
+    /// takes the cover's.
+    var glowHex: UInt32? {
+        switch self {
+        case .crimsonGlow: 0xB02E32
+        case .violetGlow: 0x6D3BD1
+        case .oceanGlow: 0x1F6FC4
+        case .emeraldGlow: 0x138A5E
+        case .amberGlow: 0xB87414
+        default: nil
+        }
+    }
+
+    var isGlow: Bool { glowHex != nil || self == .artworkGlow }
 
     /// Whether the background replaces the pages' own canvas (the pages turn clear over it).
     var isGlobal: Bool { self != .themeCanvas }
 
     /// Drawn for a dark window only: these pin the app dark, or its text would be black on black.
-    var forcesDark: Bool { self == .pureBlack || self == .myPhoto || isDarkArt }
+    var forcesDark: Bool { self == .pureBlack || self == .myPhoto || isDarkArt || isGlow }
 }
 
 /// The background controls, persisted (AppearanceStore).
@@ -185,11 +213,20 @@ struct BackgroundCanvas: View {
             if background.isDarkArt {
                 RGB(hex: background.artColors[0]).color
             } else {
-                background == .pureBlack || background == .myPhoto ? Color.black : canvas
+                background == .pureBlack || background == .myPhoto || background.isGlow ? Color.black : canvas
             }
             switch background {
             case .themeCanvas, .pureBlack:
                 EmptyView()
+            case .crimsonGlow, .violetGlow, .oceanGlow, .emeraldGlow, .amberGlow:
+                CornerGlow(color: RGB(hex: background.glowHex ?? 0).color)
+                    .opacity(0.25 + 0.75 * tuning.intensity)
+            case .artworkGlow:
+                ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
+                    CornerGlow(color: RGB(palette.accent).color)
+                        .animation(.easeInOut(duration: 0.6), value: palette)
+                }
+                .opacity(0.25 + 0.75 * tuning.intensity)
             case .silk:
                 SilkStill(colors: [accent, RGB(hex: 0xE9D5FF).color, RGB(hex: 0xFBCFE8).color], dark: dark)
                     .opacity(layerOpacity)
@@ -261,6 +298,18 @@ struct BackgroundCanvas: View {
 }
 
 // MARK: - The still layers
+
+/// A light in the top right corner, fading to black before halfway down. One plain gradient.
+private struct CornerGlow: View {
+    let color: Color
+
+    var body: some View {
+        GeometryReader { proxy in
+            RadialGradient(colors: [color.opacity(0.9), .clear], center: .topTrailing,
+                           startRadius: 0, endRadius: proxy.size.width * 0.95)
+        }
+    }
+}
 
 /// Silk: fine threads folded into satin, drawn once and flattened (the blur is baked in).
 private struct SilkStill: View {

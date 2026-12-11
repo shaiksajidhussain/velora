@@ -13,12 +13,14 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
     case system, light, dark, oled, adaptive, custom,
          amethyst, crimson, ocean, emerald, auroraFlow,
          porcelain, carbon, softSage, sandstone, nordic, midnightInk, roseQuartz, espresso, titanium,
+         // The Terminal collection.
+         terminalGreen, terminalAmber, terminalCyan, terminalPaper, terminalBeige, terminalDOS, terminalMagenta, terminalGreenBar,
          // Phase 5: the person's own theme from Custom Theme Studio (AppearanceStore.customTheme).
          studio
 
     var id: String { rawValue }
 
-    /// The twenty designed themes; the studio slot is offered by Custom Theme Studio instead.
+    /// The designed themes; the studio slot is offered by Custom Theme Studio instead.
     static var builtIn: [ThemeID] { allCases.filter { $0 != .studio } }
 
     var title: String {
@@ -30,6 +32,14 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
         case .softSage: "Soft Sage"
         case .midnightInk: "Midnight Ink"
         case .roseQuartz: "Rose Quartz"
+        case .terminalGreen: "Phosphor Green"
+        case .terminalAmber: "Amber CRT"
+        case .terminalCyan: "Ice Cyan"
+        case .terminalPaper: "Paper White"
+        case .terminalBeige: "Beige Box"
+        case .terminalDOS: "DOS Blue"
+        case .terminalMagenta: "Hot Magenta"
+        case .terminalGreenBar: "Green Bar"
         case .studio: "My Theme"
         default: rawValue.capitalized
         }
@@ -57,7 +67,9 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 /// its own structure: artwork sizes, hierarchy, type, section arrangement and density.
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     // The gallery's order (stored values are the raw names, so reordering moves nothing anyone chose).
-    case coverflow, radioDial, polaroidWall, nativeElegance, dailyFeed, cinematic, compactDaily, ticketStubs,
+    case coverflow, matrixTerminal, amberCRT, cyberTerminal, unixMinimal, retroSystem, dosClassic,
+         monthlyPulse, soundIndex, glassConsole, hello, softPress, afterglow, offset, daylight, orbit, strata,
+         radioDial, polaroidWall, nativeElegance, dailyFeed, cinematic, compactDaily, ticketStubs,
          topPicks, quickPicks, shortcutGrid, moodGradient, storyRings, neonNight, dailyMixTiles, magazineCover, vinylWall, minimalMono, mosaicFlow, editorialStudio, coverStories,
          modularBento, artistFirst, galleryWall, recordCrate, cardDeck,
          timeline, mixtape, filmStrip, bookshelf,
@@ -82,6 +94,12 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
+        case .matrixTerminal: "Matrix Terminal"
+        case .amberCRT: "Amber CRT"
+        case .cyberTerminal: "Cyber Terminal"
+        case .unixMinimal: "Unix Minimal"
+        case .retroSystem: "Retro System"
+        case .dosClassic: "DOS Classic"
         case .signature: "VELORA Signature"
         case .dailyFeed: "Daily Feed"
         case .nativeElegance: "Native Elegance"
@@ -117,6 +135,16 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .magazineCover: "Magazine Cover"
         case .vinylWall: "Vinyl Wall"
         case .minimalMono: "Minimal Mono"
+        case .monthlyPulse: "Monthly Pulse"
+        case .soundIndex: "Sound Index"
+        case .glassConsole: "Glass Console"
+        case .hello: "Hello"
+        case .softPress: "Soft Press"
+        case .afterglow: "Afterglow"
+        case .offset: "Offset"
+        case .daylight: "Daylight"
+        case .orbit: "Orbit"
+        case .strata: "Strata"
         }
     }
 
@@ -157,6 +185,22 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .magazineCover: "The opening as a magazine cover with a masthead and cover lines; every shelf an article spread."
         case .vinylWall: "Record sleeves hung on a wall, the lead one large, each with its disc peeking out above."
         case .minimalMono: "Black and white only: grey covers, hairlines and large, light lowercase type."
+        case .matrixTerminal: "A shell session: prompts for headings, numbered songs and a text progress bar."
+        case .amberCRT: "Amber instrument panels with double lines, preset keys and a numbered programme."
+        case .cyberTerminal: "A sci-fi readout: cut-corner panels, hex numbers and cyan on deep navy."
+        case .unixMinimal: "Plain text only: no boxes and no artwork, just names in a quiet monospace."
+        case .retroSystem: "A light 1980s desktop with windows, title bars and folders."
+        case .dosClassic: "Blue file manager: double borders and every song listed as a file."
+        case .monthlyPulse: "Your month first: minutes listened, your top artists ranked large, your top songs."
+        case .soundIndex: "A huge headline in a warm light, then wide rows you read like a table of contents."
+        case .glassConsole: "A frosted control panel: resume, a round dial of controls and two quick picks."
+        case .hello: "A greeting with your name, one big card to start with, then playlists with play buttons."
+        case .softPress: "Soft raised and pressed-in surfaces around a round cover you can feel."
+        case .afterglow: "One pick in the glow of its own cover, and almost nothing else."
+        case .offset: "Covers of different sizes set off the grid, with room to breathe."
+        case .daylight: "The sky of this hour, when you usually listen, and what to play right now."
+        case .orbit: "Your artists as circles, each as big as the time you give them."
+        case .strata: "Every shelf a coloured sheet, laid over the one above."
         }
     }
 
@@ -197,6 +241,22 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .magazineCover: "magazine"
         case .vinylWall: "record.circle"
         case .minimalMono: "circle.lefthalf.filled"
+        case .matrixTerminal: "chevron.left.forwardslash.chevron.right"
+        case .amberCRT: "tv"
+        case .cyberTerminal: "cpu"
+        case .unixMinimal: "dollarsign"
+        case .retroSystem: "macwindow"
+        case .dosClassic: "externaldrive"
+        case .monthlyPulse: "chart.bar.xaxis"
+        case .soundIndex: "textformat.size.larger"
+        case .glassConsole: "dial.medium"
+        case .hello: "hand.wave"
+        case .softPress: "circle.circle"
+        case .afterglow: "sparkle"
+        case .offset: "rectangle.3.offgrid"
+        case .daylight: "sun.max"
+        case .orbit: "circle.hexagongrid"
+        case .strata: "square.3.layers.3d"
         }
     }
 
@@ -215,7 +275,8 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
     // Phase 5 upgraded four in place under new names (Vinyl Studio, Floating Glass Dock,
     // Immersive Fullscreen, Typography OLED: the stored values are unchanged) and added three.
     case cinematic, classic, vinyl, glass, essentialOLED, fullBleed, typographyFirst, hiFiStudio, lyricsFirst, queueFocus,
-         orbitGlass, portraitCinema, softTouch
+         orbitGlass, portraitCinema, softTouch,
+         processMonitor, scope, manPage, mediaWindow
 
     static let `default` = PlayerStyle.cinematic
 
@@ -250,6 +311,10 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "Orbit Glass"
         case .portraitCinema: "Portrait Cinema"
         case .softTouch: "Soft Touch"
+        case .processMonitor: "Process Monitor"
+        case .scope: "Scope"
+        case .manPage: "Man Page"
+        case .mediaWindow: "Media Window"
         }
     }
 
@@ -268,6 +333,10 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "A round cover in a glass ring of progress, the next and last songs either side."
         case .portraitCinema: "A tall poster of the cover, a round play key and the current lyric beneath."
         case .softTouch: "Sculpted, soft-shadowed surfaces in pastel or your theme's colours."
+        case .processMonitor: "The song as a running process: meters, key commands and the queue as a list."
+        case .scope: "An amber oscilloscope panel with a still pattern for each song and big keys."
+        case .manPage: "The song written as a manual page: name, details, lyrics and see also."
+        case .mediaWindow: "A 1980s media player window with the queue in a second window."
         }
     }
 
@@ -286,13 +355,17 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "circle.circle"
         case .portraitCinema: "rectangle.portrait"
         case .softTouch: "hand.point.up.left"
+        case .processMonitor: "terminal"
+        case .scope: "waveform.path"
+        case .manPage: "doc.plaintext"
+        case .mediaWindow: "macwindow.on.rectangle"
         }
     }
 }
 
 /// Library presentations, independent of the Home layout, player style and theme.
 enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
-    case standard, auroraGlass, mosaicFlow, liquidGlass, posterWall, index
+    case standard, auroraGlass, mosaicFlow, liquidGlass, posterWall, index, directoryTree, sortableTable, desktopFolders
 
     var id: String { rawValue }
 
@@ -304,6 +377,9 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
         case .liquidGlass: "Liquid Glass"
         case .posterWall: "Poster Wall"
         case .index: "Index"
+        case .directoryTree: "Directory Tree"
+        case .sortableTable: "Sortable Table"
+        case .desktopFolders: "Desktop Folders"
         }
     }
 
@@ -315,6 +391,9 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
         case .liquidGlass: "Glass cards with a soft reflection on each."
         case .posterWall: "Tall one-sheet posters, like a cinema lobby."
         case .index: "A dense, numbered list: titles first, small artwork."
+        case .directoryTree: "Your library as folders and files in a green terminal."
+        case .sortableTable: "Plain rows and columns you can sort by name."
+        case .desktopFolders: "Folders in a window, like an old desktop."
         }
     }
 
@@ -326,15 +405,22 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
         case .liquidGlass: "drop"
         case .posterWall: "rectangle.portrait.on.rectangle.portrait"
         case .index: "list.number"
+        case .directoryTree: "list.bullet.indent"
+        case .sortableTable: "tablecells"
+        case .desktopFolders: "folder"
         }
     }
 
     /// Aurora, Mosaic, Liquid Glass and Poster Wall were designed dark; Standard and Index follow the theme.
     /// Applied only with Layout colours on.
-    var designScheme: ColorScheme? { self == .standard || self == .index ? nil : .dark }
+    var designScheme: ColorScheme? { self == .standard || self == .index || terminalLook != nil ? nil : .dark }
 
     /// The scheme the layout pins: its design scheme with Layout colours on, else none (the theme's).
-    @MainActor var scheme: ColorScheme? { AppearanceStore.shared.layoutColors ? designScheme : nil }
+    /// A terminal layout always draws on its own screen.
+    @MainActor var scheme: ColorScheme? {
+        if let terminalLook { return TerminalKit.paired(terminalLook).scheme }
+        return AppearanceStore.shared.layoutColors ? designScheme : nil
+    }
 }
 
 /// How much the app moves. The system Reduce Motion setting always wins.

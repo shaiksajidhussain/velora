@@ -63,7 +63,7 @@ struct RootTabView: View {
         .task {
             // `-redesignOpen …` (RedesignDebugLaunch): screens for the redesign's screenshots.
             switch RedesignDebugLaunch.target {
-            case "settings", "appearance", "themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio", "fonts", "lyrics", "lockScreen":
+            case "settings", "appearance", "themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio", "fonts", "lyrics", "lockScreen", "terminal":
                 router.open(.settings)
             case "profile": router.open(.profile, in: .library)
             case "appearanceSheet": router.present(.appearance)
@@ -271,6 +271,7 @@ private struct BottomAccessory: View {
     /// With the Liquid Glass bar the tab view holds the mini player itself.
     private var classicBar: Bool { !LiquidBar.isActive(liquidBar) }
     private var showsMiniPlayer: Bool { classicBar && player.currentSong != nil }
+    private var terminal: TerminalKit? { classicBar ? TerminalKit.bars : nil }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -293,6 +294,11 @@ private struct BottomAccessory: View {
             }
         }
         .padding(.bottom, classicBar || player.notice == nil ? 0 : 8)
+        // Square bars leave gaps a page would show through: the screen colour fills them.
+        .padding(.top, terminal == nil ? 0 : 8)
+        .background {
+            if let terminal { terminal.screen.ignoresSafeArea(edges: .bottom) }
+        }
         .animation(.spring(duration: 0.3), value: player.notice?.id)
         .animation(.spring(duration: 0.3), value: player.currentSong == nil)
     }
@@ -327,7 +333,10 @@ private struct ClassicTabBar: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
+        // A terminal Home layout turns the pill into a square box with a block cursor.
+        let terminal = TerminalKit.bars
+        let shape = terminal == nil ? AnyShape(Capsule(style: .continuous)) : AnyShape(Rectangle())
+        return HStack(spacing: 0) {
             ForEach(AppTab.allCases) { tab in
                 let selected = highlighted == tab
                 Button {
@@ -340,10 +349,13 @@ private struct ClassicTabBar: View {
                             .scaleEffect(selected ? 1.08 : 1)
                             .frame(height: 24)
                         Text(tab.title)
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold, design: terminal == nil ? .default : .monospaced))
+                            .textCase(terminal == nil ? nil : .uppercase)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
-                    .foregroundStyle(selected ? Color.primary : Color.secondary)
+                    .foregroundStyle(terminal.map { selected ? $0.screen : $0.dim }
+                                     ?? (selected ? Color.primary : Color.secondary))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)
                     .contentShape(Rectangle())
@@ -356,11 +368,12 @@ private struct ClassicTabBar: View {
         .background {
             GeometryReader { proxy in
                 let width = proxy.size.width / CGFloat(AppTab.allCases.count)
-                TabHighlight(position: highlightIndex, target: highlightIndex, width: width)
+                TabHighlight(position: highlightIndex, target: highlightIndex, width: width,
+                             shape: shape, fill: terminal?.accent ?? Color.primary.opacity(0.13))
             }
         }
-        .padding(4)
-        .modifier(PillSurface(shape: Capsule(style: .continuous)))
+        .padding(terminal?.border == .double ? 6 : 4)
+        .modifier(TabBarSurface(terminal: terminal))
         .padding(.horizontal, AppTheme.gutter)
         .frame(maxWidth: AppTheme.floatingBarMaxWidth)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -378,6 +391,8 @@ private struct TabHighlight: View, Animatable {
     var position: CGFloat
     let target: CGFloat
     let width: CGFloat
+    let shape: AnyShape
+    let fill: Color
 
     var animatableData: CGFloat {
         get { position }
@@ -386,11 +401,33 @@ private struct TabHighlight: View, Animatable {
 
     var body: some View {
         let lag = min(abs(target - position), 1)
-        Capsule()
-            .fill(Color.primary.opacity(0.13))
+        shape
+            .fill(fill)
             .frame(width: width)
             .scaleEffect(x: 1 + lag * 0.16, y: 1 - lag * 0.08)
             .offset(x: width * position)
+    }
+}
+
+/// The frosted pill, or the terminal look's solid box and frame.
+private struct TabBarSurface: ViewModifier {
+    let terminal: TerminalKit?
+
+    func body(content: Content) -> some View {
+        if let terminal {
+            content
+                .background(Rectangle().fill(terminal.isLight ? terminal.paper : terminal.screen))
+                .overlay {
+                    // Unix Minimal draws no frames: a rule along the top is enough.
+                    if terminal.border == .none {
+                        Rectangle().fill(terminal.faint).frame(height: 1).frame(maxHeight: .infinity, alignment: .top)
+                    } else {
+                        TerminalFrame(kit: terminal)
+                    }
+                }
+        } else {
+            content.modifier(PillSurface(shape: Capsule(style: .continuous)))
+        }
     }
 }
 

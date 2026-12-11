@@ -62,9 +62,14 @@ private struct ThemedCard<S: InsettableShape>: ViewModifier {
     let shape: S
     var glow = false
     @Environment(\.appearanceTokens) private var tokens
+    @Environment(\.terminalSurface) private var terminal
 
     func body(content: Content) -> some View {
-        if let corner = tokens.cornerOverride {
+        if let terminal {
+            content
+                .background(terminal.paper)
+                .overlay { TerminalFrame(kit: terminal) }
+        } else if let corner = tokens.cornerOverride {
             styled(content, RoundedRectangle(cornerRadius: corner, style: .continuous))
         } else {
             styled(content, shape)

@@ -110,21 +110,28 @@ struct MiniPlayer: View {
     private func content(_ song: Song) -> some View {
         // Mini-player style (Phase 5): the shape, surface and width change; the taps, swipes,
         // safe area and playback state are the same in every style.
-        let style = accessory ? MiniPlayerStyle.liquidGlass : appearance.miniPlayerStyle
-        let shape = style == .edgeToEdge ? AnyShape(Rectangle()) : AnyShape(Capsule(style: .continuous))
+        // A chosen terminal style keeps its own colours; otherwise a terminal Home layout lends its.
+        let chosen = appearance.miniPlayerStyle
+        let matched = accessory || chosen.terminalLook != nil ? nil : TerminalKit.bars
+        let style = accessory ? MiniPlayerStyle.liquidGlass : matched?.look.miniStyle ?? chosen
+        // The terminal styles: square, monospaced, on their own screen colour.
+        let terminal = matched ?? style.terminalLook.map { TerminalKit.current($0) }
+        let corner = terminal == nil ? AppTheme.artCorner : 0
+        let shape = style == .edgeToEdge || terminal != nil ? AnyShape(Rectangle()) : AnyShape(Capsule(style: .continuous))
         let tinted = style == .artworkTinted
         let art: CGFloat = accessory ? 30 : 40
         return HStack(spacing: style == .capsule ? 8 : 10) {
-            ArtworkImage(song: song, pixels: ArtworkSize.row)
+            ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: corner)
                 .frame(width: art, height: art)
                 .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
                 .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
-                    router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: AppTheme.artCorner), on: tab)
+                    router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: corner), on: tab)
                 }
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
-                    Text(song.title)
-                        .font(fonts.titleFont(size: 16, typeSize: typeSize, fallback: AppTheme.Typeface.title))
+                    Text(style == .promptLine ? "> " + song.title : song.title)
+                        .font(terminal?.font(.subheadline, .bold)
+                              ?? fonts.titleFont(size: 16, typeSize: typeSize, fallback: AppTheme.Typeface.title))
                         .keepsTitleFace(fonts)
                         .lineLimit(1)
                         .accessibilityIdentifier("miniPlayer.title")
@@ -134,7 +141,7 @@ struct MiniPlayer: View {
                 }
                 if style != .capsule {
                     Text(song.artist)
-                        .font(AppTheme.Typeface.bodySmall)
+                        .font(terminal?.font(.caption) ?? AppTheme.Typeface.bodySmall)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .accessibilityIdentifier("miniPlayer.artist")
@@ -163,10 +170,12 @@ struct MiniPlayer: View {
         }
         .padding(.horizontal, style == .edgeToEdge ? AppTheme.gutter + 4 : 12)
         .padding(.vertical, accessory ? 2 : (style == .capsule ? 5 : 8))
-        .foregroundStyle(tinted ? Color.white : Color.primary, tinted ? Color.white.opacity(0.7) : Color.secondary)
+        .fontDesign(terminal == nil ? nil : .monospaced)
+        .foregroundStyle(terminal?.ink ?? (tinted ? Color.white : Color.primary),
+                         terminal?.dim ?? (tinted ? Color.white.opacity(0.7) : Color.secondary))
         .overlay(alignment: .bottom) {
             if !accessory {
-                MiniPlayerProgress(tint: appearanceTheme.accentColor)
+                MiniPlayerProgress(tint: terminal?.accent ?? appearanceTheme.accentColor)
                     .padding(.horizontal, 22)
                     .padding(.bottom, 1)
             }
@@ -180,8 +189,22 @@ struct MiniPlayer: View {
                 .accessibilityHidden(true)
             }
         }
+        .background {
+            if let terminal {
+                ZStack {
+                    if style == .titleBar { Rectangle().fill(.black).offset(x: 4, y: 4) }
+                    Rectangle().fill(terminal.isLight ? terminal.paper : terminal.screen)
+                    if style == .statusLine {
+                        Rectangle().fill(terminal.faint).frame(height: 1).frame(maxHeight: .infinity, alignment: .top)
+                    } else {
+                        TerminalFrame(kit: terminal)
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+        }
         .modifier(MiniPlayerSurface(shape: shape, solid: settings.reduceDynamicBlur || style == .edgeToEdge || tinted,
-                                    bare: accessory))
+                                    bare: accessory || terminal != nil))
         .contentShape(shape)
         .onTapGesture {
             // Deliberately silent (Android): the sheet rising is its own confirmation.
@@ -356,6 +379,30 @@ private struct MiniPlayerSurface<S: Shape>: ViewModifier {
                 .clipShape(shape)
         } else {
             content.modifier(PillSurface(shape: shape))
+        }
+    }
+}
+
+extension TerminalLook {
+    /// The mini player shape that goes with the look.
+    var miniStyle: MiniPlayerStyle {
+        switch self {
+        case .matrix: .promptLine
+        case .amber, .cyber, .dos: .segmentBar
+        case .unix: .statusLine
+        case .retro: .titleBar
+        }
+    }
+}
+
+extension MiniPlayerStyle {
+    var terminalLook: TerminalLook? {
+        switch self {
+        case .promptLine: .matrix
+        case .segmentBar: .amber
+        case .statusLine: .unix
+        case .titleBar: .retro
+        default: nil
         }
     }
 }

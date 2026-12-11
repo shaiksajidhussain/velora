@@ -168,7 +168,7 @@ enum ArtworkPresentation: String, CaseIterable, Identifiable, Sendable, Codable 
 
 /// How the mini player is drawn.
 enum MiniPlayerStyle: String, CaseIterable, Identifiable, Sendable, Codable {
-    case liquidGlass, capsule, edgeToEdge, artworkTinted
+    case liquidGlass, capsule, edgeToEdge, artworkTinted, promptLine, segmentBar, statusLine, titleBar
     static let `default` = MiniPlayerStyle.liquidGlass
     var id: String { rawValue }
     var title: String {
@@ -177,6 +177,10 @@ enum MiniPlayerStyle: String, CaseIterable, Identifiable, Sendable, Codable {
         case .capsule: "Compact Capsule"
         case .edgeToEdge: "Edge to Edge"
         case .artworkTinted: "Artwork Tinted"
+        case .promptLine: "Prompt Line"
+        case .segmentBar: "Segment Bar"
+        case .statusLine: "Status Line"
+        case .titleBar: "Title-bar Window"
         }
     }
     var summary: String {
@@ -185,6 +189,10 @@ enum MiniPlayerStyle: String, CaseIterable, Identifiable, Sendable, Codable {
         case .capsule: "A small floating pill with the cover and play button."
         case .edgeToEdge: "A full-width bar on a solid surface."
         case .artworkTinted: "A solid bar in the playing cover's colour."
+        case .promptLine: "A green command line in a thin box."
+        case .segmentBar: "An amber panel with a bar of square segments."
+        case .statusLine: "One quiet line of plain text, like an editor's status bar."
+        case .titleBar: "A small desktop window with a hard shadow."
         }
     }
 }

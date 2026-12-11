@@ -9,10 +9,13 @@ import Theming
 extension HomeStyle {
     /// Whether the layout draws in its own designed colours: only with Layout colours on, and only
     /// for the layouts designed in a fixed scheme. Otherwise it follows the app theme.
-    @MainActor var ownsColors: Bool { AppearanceStore.shared.layoutColors && designScheme != nil }
+    @MainActor var ownsColors: Bool { isTerminal || (AppearanceStore.shared.layoutColors && designScheme != nil) }
 
     /// The scheme the layout pins on its screen, or nil to keep the theme's.
-    @MainActor var scheme: ColorScheme? { ownsColors ? designScheme : nil }
+    @MainActor var scheme: ColorScheme? {
+        if let terminalLook { return TerminalKit.current(terminalLook).scheme }
+        return ownsColors ? designScheme : nil
+    }
 
     @MainActor var followsTheme: Bool { !ownsColors }
 
@@ -24,7 +27,8 @@ extension HomeStyle {
 
     /// The layout's designed signature colour (used only with Layout colours on).
     var designAccent: Color {
-        switch self {
+        if isTerminal { return terminalAccent }
+        return switch self {
         case .cinematic: RGB(hex: 0xFFD6A0).color
         case .mosaicFlow: RGB(hex: 0x4F7BFF).color
         case .neonNight: RGB(hex: 0xFF2BD6).color
@@ -40,13 +44,20 @@ extension HomeStyle {
     }
 
     var designCanvas: Color {
-        switch self {
+        if isTerminal { return terminalCanvas }
+        return switch self {
         case .cinematic: RGB(hex: 0x07070A).color
         case .mosaicFlow: RGB(hex: 0x050505).color
         case .neonNight: RGB(hex: 0x05030A).color
         default: .clear
         }
     }
+}
+
+extension HomeStyle {
+    /// A terminal layout's colours, following Terminal Studio. (Read on the main actor, where views are.)
+    var terminalAccent: Color { MainActor.assumeIsolated { TerminalKit.current(terminalLook ?? .matrix).accent } }
+    var terminalCanvas: Color { MainActor.assumeIsolated { TerminalKit.current(terminalLook ?? .matrix).screen } }
 }
 
 // MARK: - Backdrop
@@ -86,6 +97,12 @@ struct HomeStyleBackdrop: View {
             // page are one surface; stopping at the bar's edge drew a hard line under the title.
             // It is a translucent wash of the accent, so the bar keeps the theme's light or dark.
             .ignoresSafeArea()
+            // The concept layouts' light, at its own strength (it sets its opacity itself).
+            if style.isConcept {
+                ConceptBackdrop(style: style)
+                    .opacity(colorScheme == .light && style != .softPress ? 0.5 : 1)
+                    .ignoresSafeArea()
+            }
         }
         // Following the theme, not under the top bar: a page layer drawn beneath the Liquid Glass
         // bar makes it take the window's style rather than the theme's (ThemeWiringTests); the theme
@@ -105,6 +122,10 @@ struct StyledShelfHeader: View {
 
     var body: some View {
         switch style {
+        case _ where style.isTerminal:
+            TerminalShelfHeader(style: style, shelf: shelf)
+        case _ where style.isConcept:
+            ConceptShelfHeader(style: style, shelf: shelf)
         case _ where style.isStudio:
             StudioShelfHeader(style: style, shelf: shelf, index: index)
         case _ where style.isObject:
@@ -238,7 +259,11 @@ struct StyledShelfRow: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
-        if style.isDailyFeed {
+        if style.isTerminal {
+            TerminalShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isConcept {
+            ConceptShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isDailyFeed {
             DailyFeedShelfRow(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isStudio {
             StudioShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
@@ -288,6 +313,10 @@ struct StyledHomeHero: View {
     var body: some View {
         if style == .nativeElegance || shelf.items.isEmpty {
             HeroShelf(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isTerminal {
+            TerminalHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isConcept {
+            ConceptHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style == .signature {
             signatureHero
         } else if style.isDailyFeed {

@@ -59,6 +59,144 @@ struct HomeLayoutPreview: View {
     @ViewBuilder
     private func content(_ w: CGFloat) -> some View {
         switch style {
+        case .matrixTerminal, .amberCRT, .cyberTerminal, .unixMinimal, .retroSystem, .dosClassic:
+            TerminalPreview(kit: TerminalKit.current(style.terminalLook ?? .matrix))
+        case .monthlyPulse:
+            line(w * 0.7, 7, 0.4)
+            title("1,905 min")
+            HStack(spacing: 5) {
+                ForEach(1..<4, id: \.self) { n in
+                    art((w - 10) / 3, w * 0.48, RoundedRectangle(cornerRadius: 6))
+                        .overlay(alignment: .topLeading) { Text("\(n)").font(.system(size: 15, weight: .heavy)).foregroundStyle(.white).padding(4) }
+                }
+            }
+            ForEach(0..<3, id: \.self) { _ in
+                HStack(spacing: 5) { art(18, 18, RoundedRectangle(cornerRadius: 3)); line(w * 0.55, 4) }
+            }
+        case .soundIndex:
+            Text("SOUNDS").font(.system(size: 30, weight: .black).width(.compressed))
+            Capsule().fill(accent).frame(width: 28, height: 2)
+            ForEach(0..<4, id: \.self) { _ in
+                HStack(spacing: 6) {
+                    art(w * 0.26, w * 0.17, RoundedRectangle(cornerRadius: 4))
+                    VStack(alignment: .leading, spacing: 3) { line(w * 0.38, 4); line(w * 0.28, 3, 0.35) }
+                    Spacer(minLength: 0)
+                }
+                .padding(4)
+                .frame(width: w)
+                .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 7))
+            }
+        case .glassConsole:
+            VStack(spacing: 8) {
+                HStack(spacing: 5) { art(20, 20, RoundedRectangle(cornerRadius: 5)); line(w * 0.4, 4); Spacer(minLength: 0) }
+                ZStack {
+                    Circle().strokeBorder(Color.primary.opacity(0.25), lineWidth: 1).frame(width: w * 0.5, height: w * 0.5)
+                    Circle().fill(Color.primary).frame(width: w * 0.22, height: w * 0.22)
+                }
+                HStack(spacing: 8) { ForEach(0..<4, id: \.self) { _ in Circle().fill(Color.primary.opacity(0.14)).frame(width: 18, height: 18) } }
+            }
+            .padding(8)
+            .frame(width: w)
+            .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
+            HStack(spacing: 6) {
+                ForEach(0..<2, id: \.self) { _ in art((w - 6) / 2, w * 0.3, RoundedRectangle(cornerRadius: 10)) }
+            }
+        case .hello:
+            title("Hey, Alex")
+            HStack(spacing: 4) {
+                Capsule().fill(accent).frame(width: w * 0.18, height: 12)
+                ForEach(0..<3, id: \.self) { _ in Capsule().fill(Color.primary.opacity(0.12)).frame(width: w * 0.22, height: 12) }
+            }
+            .frame(width: w, alignment: .leading)
+            .clipped()
+            art(w, w * 0.5, RoundedRectangle(cornerRadius: 12))
+            ForEach(0..<3, id: \.self) { _ in
+                HStack(spacing: 6) {
+                    art(22, 22, RoundedRectangle(cornerRadius: 6)); line(w * 0.45, 4); Spacer(minLength: 0)
+                    Circle().fill(Color.primary.opacity(0.14)).frame(width: 14, height: 14)
+                }
+                .frame(width: w)
+            }
+        case .softPress:
+            title("Good evening")
+            art(w * 0.56, w * 0.56, Circle())
+                .padding(6)
+                .background(Circle().fill(Color.primary.opacity(0.08)).shadow(color: .black.opacity(0.25), radius: 5, x: 4, y: 4))
+                .frame(width: w)
+            HStack(spacing: 10) {
+                Circle().fill(Color.primary.opacity(0.12)).frame(width: 18, height: 18)
+                Circle().fill(accent).frame(width: 26, height: 26)
+                Circle().fill(Color.primary.opacity(0.12)).frame(width: 18, height: 18)
+            }
+            .frame(width: w)
+            HStack(spacing: 8) {
+                ForEach(0..<2, id: \.self) { _ in
+                    art((w - 8) / 2 - 12, w * 0.26, RoundedRectangle(cornerRadius: 7))
+                        .padding(6)
+                        .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 11))
+                }
+            }
+        case .afterglow:
+            art(w * 0.66, w * 0.66, RoundedRectangle(cornerRadius: 10))
+                .shadow(color: accent.opacity(0.6), radius: 18)
+                .frame(width: w)
+                .padding(.top, 10)
+            VStack(spacing: 4) { line(w * 0.45, 7, 0.95); line(w * 0.3, 4, 0.4) }.frame(width: w)
+            Circle().fill(Color.primary).frame(width: 26, height: 26).frame(width: w)
+            HStack(spacing: 5) { ForEach(0..<5, id: \.self) { _ in art((w - 20) / 5, (w - 20) / 5, RoundedRectangle(cornerRadius: 4)) } }
+        case .offset:
+            title("Listen slowly.")
+            HStack(alignment: .top, spacing: 8) {
+                art(w * 0.6, w * 0.76)
+                art(w * 0.4 - 8, w * 0.4 - 8).padding(.top, 24)
+            }
+            HStack(alignment: .top, spacing: 8) {
+                art(w * 0.4 - 8, w * 0.4 - 8).padding(.top, 10)
+                art(w * 0.6, w * 0.6)
+            }
+        case .daylight:
+            title("Evening")
+            HStack(alignment: .bottom, spacing: 2) {
+                ForEach(0..<16, id: \.self) { i in
+                    Capsule().fill(Color.primary.opacity(i == 12 ? 1 : 0.3))
+                        .frame(width: (w - 30) / 16, height: [5, 4, 4, 8, 14, 16, 11, 13, 17, 14, 18, 22, 28, 24, 18, 10][i])
+                }
+            }
+            HStack(spacing: 8) {
+                art(w * 0.36, w * 0.36, RoundedRectangle(cornerRadius: 10))
+                VStack(alignment: .leading, spacing: 5) { line(w * 0.3, 6, 0.95); line(w * 0.22, 4, 0.4); Circle().fill(Color.primary).frame(width: 16, height: 16) }
+                Spacer(minLength: 0)
+            }
+            .padding(6)
+            .frame(width: w)
+            .background(Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 14))
+            ForEach(0..<2, id: \.self) { _ in
+                HStack(spacing: 6) { art(20, 20, Circle()); line(w * 0.45, 4) }
+            }
+        case .orbit:
+            title("Your orbit")
+            ZStack {
+                art(w * 0.5, w * 0.5, Circle()).offset(x: -w * 0.02, y: 0)
+                art(w * 0.27, w * 0.27, Circle()).offset(x: w * 0.34, y: -w * 0.26)
+                art(w * 0.3, w * 0.3, Circle()).offset(x: -w * 0.3, y: w * 0.34)
+                art(w * 0.34, w * 0.34, Circle()).offset(x: w * 0.28, y: w * 0.31)
+                art(w * 0.2, w * 0.2, Circle()).offset(x: -w * 0.34, y: -w * 0.27)
+            }
+            .frame(width: w, height: w)
+            line(w * 0.6, 5)
+        case .strata:
+            VStack(spacing: -10) {
+                ForEach(0..<4, id: \.self) { depth in
+                    VStack(alignment: .leading, spacing: 5) {
+                        line(w * 0.4, 5, 0.85)
+                        HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in art((w - 26) / 3, w * 0.2, RoundedRectangle(cornerRadius: 6)) } }
+                    }
+                    .padding(8)
+                    .padding(.bottom, 8)
+                    .frame(width: w)
+                    .background(Color.primary.opacity(0.05 + 0.04 * Double(depth)), in: UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14))
+                }
+            }
         case .signature:
             title("Listen Now")
             art(w * 0.7, w * 0.8, UnevenRoundedRectangle(topLeadingRadius: w * 0.35, bottomLeadingRadius: 8, bottomTrailingRadius: 8, topTrailingRadius: w * 0.35))
@@ -584,12 +722,14 @@ struct PlayerLayoutPreview: View {
                 backdrop
                 VStack(alignment: .leading, spacing: 8) {
                     switch style {
+                    case .processMonitor, .scope, .manPage, .mediaWindow:
+                        TerminalPreview(kit: TerminalKit.current(style.terminalLook ?? .matrix), player: true).padding(10)
                     case .lyricsFirst: lyricsPane(w)
                     case .queueFocus: queuePane(w)
                     default: mainPane(w)
                     }
                     Spacer(minLength: 0)
-                    deck
+                    if !style.isTerminal { deck }
                 }
                 .padding(.bottom, 12)
             }
@@ -806,5 +946,52 @@ struct PreviewDeckSurface: ViewModifier {
     let onGlass: Bool
     func body(content: Content) -> some View {
         if onGlass { content.glassSurface(in: Capsule()) } else { content }
+    }
+}
+
+// MARK: - Terminal
+
+/// A miniature terminal screen in a look's own colours: lines of text, and keys for a player.
+struct TerminalPreview: View {
+    let kit: TerminalKit
+    var player = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(heading).font(.system(size: 10, weight: .bold, design: .monospaced))
+            TerminalPanel(kit: kit, title: kit.look == .retro ? "Playing" : nil, padding: 6) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Night Drive").font(.system(size: 9, weight: .bold, design: .monospaced))
+                    TerminalSegments(kit: kit, fraction: 0.6, count: 14, height: 5)
+                }
+            }
+            ForEach(Array(["Paper Sky", "Low Tide", "Orchard", "Static", "North"].prefix(player ? 3 : 5).enumerated()), id: \.offset) { i, name in
+                Text("\(i + 1)  \(name)").font(.system(size: 9, design: .monospaced)).lineLimit(1)
+            }
+            if player {
+                HStack(spacing: 4) {
+                    ForEach(["|<", "PLAY", ">|"], id: \.self) { key in
+                        Text(key).font(.system(size: 9, weight: .bold, design: .monospaced))
+                            .frame(maxWidth: .infinity, minHeight: 20)
+                            .overlay { Rectangle().strokeBorder(kit.ink, lineWidth: 1) }
+                    }
+                }
+            }
+        }
+        .foregroundStyle(kit.ink)
+        .padding(6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(kit.screen)
+    }
+
+    private var heading: String {
+        switch kit.look {
+        case .matrix: "velora:~$ _"
+        case .amber: "VELORA/AMBER"
+        case .cyber: "VELORA//SYS"
+        case .unix: "$ velora"
+        case .retro: "◆ VELORA"
+        case .dos: "C:\\MUSIC>_"
+        }
     }
 }

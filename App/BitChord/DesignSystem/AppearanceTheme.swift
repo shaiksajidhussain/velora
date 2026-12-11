@@ -138,6 +138,15 @@ struct AppearanceTheme: Equatable, Sendable {
         case .roseQuartz: return light(.roseQuartz, 0xF8EFF0, 0xFFFFFF, 0xA04862)
         case .espresso: return dark(.espresso, 0x17110D, 0x241B15, 0xD9A066)
         case .titanium: return dark(.titanium, 0x1D1F22, 0x2A2D31, 0xC8D1DC)
+        // The Terminal collection's themes.
+        case .terminalGreen: return dark(.terminalGreen, 0x020A04, 0x0A1A0F, 0x3CFF7A)
+        case .terminalAmber: return dark(.terminalAmber, 0x140C00, 0x241800, 0xFFB000)
+        case .terminalCyan: return dark(.terminalCyan, 0x040B13, 0x0C1B2A, 0x4DF3FF)
+        case .terminalPaper: return dark(.terminalPaper, 0x101010, 0x1C1C1C, 0xE4E4DC)
+        case .terminalBeige: return light(.terminalBeige, 0xD9D5C7, 0xFBF9F0, 0x1D3A8A)
+        case .terminalDOS: return dark(.terminalDOS, 0x00007A, 0x0000A8, 0xFFFF55)
+        case .terminalMagenta: return dark(.terminalMagenta, 0x12040F, 0x240C1F, 0xFF8ADF)
+        case .terminalGreenBar: return light(.terminalGreenBar, 0xEAF3E4, 0xF8FCF5, 0x1E5C2E)
         case .custom:
             var t = dark
             t.id = .custom

@@ -393,6 +393,8 @@ struct TopPickForm: Equatable {
         case .vinylWall: below(140, 3, spacing: 14)
         case .minimalMono: below(128, 0, spacing: 16)
         case .spotlight, .chapters, .typeset, .glassGallery: below(132, 14)
+        case .matrixTerminal, .amberCRT, .cyberTerminal, .unixMinimal, .retroSystem, .dosClassic,
+             .monthlyPulse, .soundIndex, .glassConsole, .hello, .softPress, .afterglow, .offset, .daylight, .orbit, .strata: below(132, 14)
         case .galleryWall: below(132, 2, ratio: 132.0 / 160, spacing: 18)
         case .recordCrate: below(132, 3)
         case .cardDeck: on((page - 40) * 0.84, 22, ratio: 1 / 0.6)

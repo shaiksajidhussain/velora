@@ -70,28 +70,62 @@ private struct AppTopBarItems: ViewModifier {
     @Environment(AppRouter.self) private var router
 
     func body(content: Content) -> some View {
+        // On a terminal Home or Library the buttons sit in square boxes, without the system's
+        // glass capsule.
+        let terminal = placement.showsAppearance ? TerminalKit.home
+            : placement.showsHistory ? AppearanceStore.shared.libraryAppearance.terminalLook.map { TerminalKit.paired($0) } : nil
         content.toolbar {
             if placement.showsItems {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    if placement.showsHistory {
-                        Button {
-                            router.open(.history)
-                        } label: {
-                            Image(systemName: AppSymbol.history)
-                        }
-                        .accessibilityLabel(L10n.listeningHistory)
-                        .accessibilityIdentifier("topBar.history")
-                    }
-                    switch placement.sortButton {
-                    case .songs(let browseId): SongSortButton(browseId: browseId)
-                    case .library: LibrarySortButton()
-                    case nil: EmptyView()
-                    }
-                    if placement.showsAppearance { AppearanceButton() }
-                    TopBarDownloadButton()
-                    TopBarAccountButton()
+                if #available(iOS 26.0, *) {
+                    ToolbarItemGroup(placement: .topBarTrailing) { items(terminal) }
+                        .sharedBackgroundVisibility(terminal == nil ? .automatic : .hidden)
+                } else {
+                    ToolbarItemGroup(placement: .topBarTrailing) { items(terminal) }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func items(_ terminal: TerminalKit?) -> some View {
+        if placement.showsHistory {
+            Button {
+                router.open(.history)
+            } label: {
+                Image(systemName: AppSymbol.history)
+            }
+            .accessibilityLabel(L10n.listeningHistory)
+            .accessibilityIdentifier("topBar.history")
+            .modifier(TerminalToolbarBox(kit: terminal))
+        }
+        switch placement.sortButton {
+        case .songs(let browseId): SongSortButton(browseId: browseId)
+        case .library: LibrarySortButton()
+        case nil: EmptyView()
+        }
+        if placement.showsAppearance {
+            AppearanceButton()
+                .modifier(TerminalToolbarBox(kit: terminal))
+        }
+        TopBarDownloadButton()
+        TopBarAccountButton()
+            .modifier(TerminalToolbarBox(kit: terminal))
+    }
+}
+
+/// A square outline around a top-bar button; nothing without a terminal look.
+struct TerminalToolbarBox: ViewModifier {
+    let kit: TerminalKit?
+
+    func body(content: Content) -> some View {
+        if let kit {
+            content
+                .tint(kit.accent)
+                .foregroundStyle(kit.accent)
+                .frame(width: 38, height: 38)
+                .overlay { Rectangle().strokeBorder(kit.faint, lineWidth: 1) }
+        } else {
+            content
         }
     }
 }

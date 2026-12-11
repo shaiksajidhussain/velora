@@ -13,7 +13,7 @@ enum RedesignDebugLaunch {
 
     /// The gallery the appearance hub should push, if any.
     static var gallery: String? {
-        guard let target, ["themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio", "fonts", "lyrics", "lockScreen"].contains(target) else { return nil }
+        guard let target, ["themes", "homeGallery", "playerGallery", "libraryGallery", "presets", "backgrounds", "packs", "studio", "fonts", "lyrics", "lockScreen", "terminal"].contains(target) else { return nil }
         return target
     }
 

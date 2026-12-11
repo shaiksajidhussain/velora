@@ -37,6 +37,9 @@ struct AppearanceHubScreen: View {
                 link("Player Controls", appearance.controlStyle.title, "playpause", "appearance.controls") { PlayerControlsScreen() }
                 link("Mini Player", appearance.miniPlayerStyle.title, "rectangle.bottomhalf.filled", "appearance.mini") { MiniPlayerStyleScreen() }
             }
+            Section("Terminal") {
+                link("Terminal Studio", appearance.terminal.phosphor.title, "terminal", "appearance.terminal") { TerminalStudioScreen() }
+            }
             Section("Type and lyrics") {
                 link("Font Studio", appearance.fonts.ui.title, "textformat", "appearance.fonts") { FontStudioScreen() }
                 link("Lyrics Style Studio", appearance.lyrics.layout.title, appearance.lyrics.layout.symbol, "appearance.lyrics") { LyricsStudioScreen() }
@@ -117,6 +120,7 @@ struct AppearanceHubScreen: View {
             case "progress": ProgressStudioScreen()
             case "controls": PlayerControlsScreen()
             case "mini": MiniPlayerStyleScreen()
+            case "terminal": TerminalStudioScreen()
             case "schedule": ThemeScheduleScreen()
             case "fonts": FontStudioScreen()
             case "lyrics": LyricsStudioScreen()
@@ -435,10 +439,13 @@ struct LibraryLayoutPreview: View {
                 case .auroraGlass:
                     LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color], base: RGB(hex: 0x050814).color)
                 case .mosaicFlow, .liquidGlass, .posterWall: RGB(hex: 0x050505).color
+                case .directoryTree, .sortableTable, .desktopFolders: TerminalKit.current(layout.terminalLook ?? .matrix).screen
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Library").font(.system(size: 15, weight: .heavy))
-                    if layout == .index {
+                    if let look = layout.terminalLook {
+                        TerminalPreview(kit: TerminalKit.current(look))
+                    } else if layout == .index {
                         ForEach(0..<6, id: \.self) { i in
                             HStack(spacing: 6) {
                                 Text("0\(i + 1)").font(.system(size: 8, design: .monospaced)).fontDesign(.monospaced).foregroundStyle(.secondary)

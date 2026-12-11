@@ -4,17 +4,17 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // 20 designed themes plus the studio slot, 34 Home and 13 player layouts.
-        XCTAssertEqual(ThemeID.builtIn.count, 20)
-        XCTAssertEqual(ThemeID.allCases.count, 21)
-        XCTAssertEqual(HomeStyle.allCases.count, 35)
-        XCTAssertEqual(PlayerStyle.allCases.count, 13)
+        // 20 designed themes plus the studio slot, 50 Home and 13 player layouts.
+        XCTAssertEqual(ThemeID.builtIn.count, 28)
+        XCTAssertEqual(ThemeID.allCases.count, 29)
+        XCTAssertEqual(HomeStyle.allCases.count, 51)
+        XCTAssertEqual(PlayerStyle.allCases.count, 17)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)
-        XCTAssertEqual(MiniPlayerStyle.allCases.count, 4)
+        XCTAssertEqual(MiniPlayerStyle.allCases.count, 8)
         XCTAssertEqual(CustomTheme.templates.count, 8)
-        XCTAssertEqual(LibraryAppearance.allCases.count, 6)
-        XCTAssertEqual(AppBackground.allCases.count, 33)
+        XCTAssertEqual(LibraryAppearance.allCases.count, 9)
+        XCTAssertEqual(AppBackground.allCases.count, 39)
         XCTAssertEqual(ExperiencePack.allCases.count, 14)
         for id in ThemeID.allCases {
             XCTAssertEqual(AppearanceTheme.resolve(id, systemIsDark: true).id, id)
@@ -81,22 +81,38 @@ final class AppearanceThemeTests: XCTestCase {
         let saved = store.layoutColors
         defer { store.layoutColors = saved }
         store.layoutColors = false
-        for style in HomeStyle.allCases {
+        // The terminal layouts are a screen of their own, so they pin their scheme either way.
+        for style in HomeStyle.allCases where !style.isTerminal {
             XCTAssertNil(style.scheme, "\(style)")
             XCTAssertTrue(style.followsTheme, "\(style)")
         }
-        for layout in LibraryAppearance.allCases { XCTAssertNil(layout.scheme, "\(layout)") }
+        for style in HomeStyle.terminals { XCTAssertNotNil(style.scheme, "\(style)") }
+        for layout in LibraryAppearance.allCases where layout.terminalLook == nil { XCTAssertNil(layout.scheme, "\(layout)") }
         store.layoutColors = true
         XCTAssertEqual(HomeStyle.cinematic.scheme, .dark)
         XCTAssertEqual(HomeStyle.mosaicFlow.scheme, .dark)
         XCTAssertEqual(HomeStyle.neonNight.scheme, .dark)
-        for style in HomeStyle.allCases where style != .cinematic && style != .mosaicFlow && style != .neonNight {
+        for style in HomeStyle.allCases where style != .cinematic && style != .mosaicFlow && style != .neonNight && !style.isTerminal {
             XCTAssertNil(style.scheme, "\(style)")
         }
         XCTAssertNil(HomeStyle.signature.scheme)
         XCTAssertNil(HomeStyle.nativeElegance.scheme)
         XCTAssertEqual(LibraryAppearance.auroraGlass.scheme, .dark)
         XCTAssertNil(LibraryAppearance.standard.scheme)
+    }
+
+    /// Each Retro Style sets one whole terminal look, and reads as chosen afterwards.
+    @MainActor
+    func testARetroStyleSetsTheWholeLook() {
+        let store = AppearanceStore(defaults: scratchDefaults())
+        XCTAssertEqual(RetroStyle.allCases.map(\.home), HomeStyle.terminals)
+        for style in RetroStyle.allCases {
+            style.apply(to: store)
+            XCTAssertTrue(style.matches(store), "\(style)")
+            XCTAssertTrue(style.player.isTerminal, "\(style)")
+            XCTAssertNotNil(style.library.terminalLook, "\(style)")
+            XCTAssertEqual(store.miniPlayerStyle, .default, "\(style)")
+        }
     }
 
     /// Flags read "YES"/"NO" strings (the launch-argument domain) as well as stored Booleans.
@@ -153,7 +169,8 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(HomeStyle.default, .coverflow, "Coverflow opens a new install and leads the gallery")
         XCTAssertEqual(PlayerStyle.default, .cinematic)
         XCTAssertEqual(Array(ThemeID.allCases.prefix(10)), [.system, .light, .dark, .oled, .adaptive, .custom, .amethyst, .crimson, .ocean, .emerald])
-        XCTAssertEqual(Array(HomeStyle.allCases.prefix(4)), [.coverflow, .radioDial, .polaroidWall, .nativeElegance])
+        XCTAssertEqual(Array(HomeStyle.allCases.prefix(17)), [.coverflow] + HomeStyle.terminals + HomeStyle.concepts)
+        XCTAssertEqual(Array(HomeStyle.allCases.dropFirst(17).prefix(3)), [.radioDial, .polaroidWall, .nativeElegance])
         XCTAssertEqual(HomeStyle.allCases.last, .signature)
         XCTAssertEqual(Array(PlayerStyle.allCases.prefix(3)), [.cinematic, .classic, .vinyl])
         XCTAssertEqual(Array(LibraryAppearance.allCases.prefix(3)), [.standard, .auroraGlass, .mosaicFlow])
@@ -164,10 +181,13 @@ final class AppearanceThemeTests: XCTestCase {
     func testTheStillBackgrounds() {
         let originals: [AppBackground] = [.themeCanvas, .pureBlack, .silk, .liquidMetal, .liquid, .softBlush, .softLavender, .softMint, .softSky, .artworkAdaptive, .artworkSilk, .artworkLiquid]
         let dark: [AppBackground] = [.violetHaze, .twilightBlur, .liquidViolet, .liquidOcean, .liquidSunset, .midnight, .deepPurple, .sunset, .forest, .starfield, .waves, .grain, .bokeh, .contour, .retroGrid, .vinylRings, .constellation, .sakura, .honeycomb, .rain]
-        XCTAssertEqual(AppBackground.allCases, originals + dark + [.myPhoto])
+        // The glows sit right after black.
+        let glows: [AppBackground] = [.crimsonGlow, .violetGlow, .oceanGlow, .emeraldGlow, .amberGlow, .artworkGlow]
+        XCTAssertEqual(AppBackground.allCases, Array(originals.prefix(2)) + glows + originals.dropFirst(2) + dark + [.myPhoto])
+        XCTAssertEqual(AppBackground.allCases.filter(\.isGlow), glows)
         XCTAssertEqual(AppBackground.allCases.filter(\.isDarkArt), dark)
-        XCTAssertEqual(AppBackground.allCases.filter(\.forcesDark), [.pureBlack] + dark + [.myPhoto])
-        XCTAssertEqual(AppBackground.allCases.filter(\.followsArtwork), [.artworkAdaptive, .artworkSilk, .artworkLiquid])
+        XCTAssertEqual(AppBackground.allCases.filter(\.forcesDark), [.pureBlack] + glows + dark + [.myPhoto])
+        XCTAssertEqual(AppBackground.allCases.filter(\.followsArtwork), [.artworkGlow, .artworkAdaptive, .artworkSilk, .artworkLiquid])
     }
 
     /// A chosen photo is kept, sized down, and is there again on the next launch; anything that
@@ -267,17 +287,19 @@ final class AppearanceThemeTests: XCTestCase {
     /// Each player layout composes the player its own way: no two share the same set of choices.
     @MainActor
     func testPlayerLayoutsAreStructurallyDistinct() {
-        let signatures = PlayerStyle.allCases.map { style in
+        // The terminal players replace the whole page, so these sleeve and deck traits don't apply.
+        let styles = PlayerStyle.allCases.filter { !$0.isTerminal }
+        let signatures = styles.map { style in
             "\(style.sleeveScale)|\(style.sleeveCorner(side: 300))|\(style.sleeveAnchor)|\(style.forcesFullBleed)|\(style.deckOnGlass)|"
                 + "\(style.deckOnPanel)|\(style.deckCompact)|\(style.deckHairline)|\(style.drawsSoftSurface)|\(style.skipsMesh)|"
                 + "\(style.standsOnBlur)|\(style.spinsSleeve)|\(style.opensLyrics)|\(style.opensQueue)|\(String(describing: style.fixedArtwork))"
         }
-        XCTAssertEqual(Set(signatures).count, PlayerStyle.allCases.count, signatures.joined(separator: "\n"))
+        XCTAssertEqual(Set(signatures).count, styles.count, signatures.joined(separator: "\n"))
         // Only Vinyl's record turns; Lyrics First and Queue Focus open their pane.
         XCTAssertEqual(PlayerStyle.allCases.filter(\.spinsSleeve), [.vinyl])
         XCTAssertEqual(PlayerStyle.allCases.filter(\.opensLyrics), [.lyricsFirst])
         XCTAssertEqual(PlayerStyle.allCases.filter(\.opensQueue), [.queueFocus])
-        XCTAssertEqual(PlayerStyle.allCases.filter(\.skipsMesh), [.essentialOLED, .typographyFirst])
+        XCTAssertEqual(styles.filter(\.skipsMesh), [.essentialOLED, .typographyFirst])
         // The four upgraded in place keep their stored values under the new names.
         XCTAssertEqual(PlayerStyle(stored: "vinyl").title, "Vinyl Studio")
         XCTAssertEqual(PlayerStyle(stored: "glass").title, "Floating Glass Dock")
