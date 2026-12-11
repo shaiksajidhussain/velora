@@ -174,7 +174,9 @@ struct TerminalPlayer: View {
     private func cover(_ kit: TerminalKit, small: CGFloat, large: CGFloat) -> some View {
         if kit.options.artwork != .hidden {
             let side = kit.options.artwork == .large ? large : small
+            // The slot is where the artwork flies from and to as the player closes and opens.
             TerminalCover(kit: kit, url: song.thumbnailUrl, pixels: ArtworkSize.header).frame(width: side, height: side)
+                .artworkSlot(.card)
         }
     }
 

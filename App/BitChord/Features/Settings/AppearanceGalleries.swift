@@ -343,7 +343,8 @@ struct HomeLayoutGalleryScreen: View {
                     .padding(.top, 8)
                     .accessibilityIdentifier("homeLayout.studio")
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
-                    ForEach(HomeStyle.allCases) { style in
+                    // The terminal layouts are chosen from Retro Styles, so they aren't listed twice.
+                    ForEach(HomeStyle.allCases.filter { !$0.isTerminal }) { style in
                         GalleryTile(title: style.title, summary: style.summary, selected: !appearance.homeStudio.enabled && appearance.homeStyle == style) {
                             withAnimation(Motion.expand) { appearance.homeStyle = style }
                         } preview: {

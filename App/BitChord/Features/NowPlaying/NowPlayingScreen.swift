@@ -396,6 +396,14 @@ private struct PortraitPlayer: View {
                 videoButtons(slots, main: main)
             }
         }
+        // A terminal layout switches to lyrics and the queue like a screen changing: the regular
+        // player's slide and flying artwork would show through between its own two pages.
+        .transaction(value: model.panes.pane) { transaction in
+            if style.isTerminal {
+                transaction.animation = nil
+                transaction.disablesAnimations = true
+            }
+        }
         .fullScreenCover(isPresented: $videoFullscreen) { FullscreenVideoView() }
         // Lyrics First opens on the lyrics and Queue Focus on the queue (when the layout is
         // chosen, and each time the player opens).
@@ -592,11 +600,13 @@ private struct PortraitPlayer: View {
     /// fade, and the stats on its foot. The banner is the sleeve's stand-in on the main pane.
     private func artworkOverlay(_ slots: [ArtworkSlot], main: Bool, hero: Bool) -> some View {
         let surface: ArtworkSurface = main ? .card : .thumb
+        // A terminal layout draws its own cover; this one only flies it to and from the mini player.
+        let terminal = main && style.isTerminal
         return GeometryReader { proxy in
             if let slot = slots.last(where: { $0.surface == surface }) {
-                let rect = main && musicVideoId != nil ? videoRect(proxy[slot.bounds]) : proxy[slot.bounds]
+                let rect = main && !terminal && musicVideoId != nil ? videoRect(proxy[slot.bounds]) : proxy[slot.bounds]
                 let image = artworkImage
-                let pose = main && !hero ? ArtworkPose(
+                let pose = main && !hero && !terminal ? ArtworkPose(
                     scale: PlayerArtworkPose.portraitScale(isPlaying: player.playWhenReady) * style.sleeveScale,
                     offset: CGSize(width: PlayerSkipSwipe.artworkOffset(translation: model.swipeTranslation) + style.sleeveShift(side: rect.width).width,
                                    height: -model.queuePull * 36 + style.sleeveShift(side: rect.height).height)
@@ -605,18 +615,19 @@ private struct PortraitPlayer: View {
                     if !(main && hero) {
                         PlayerSleeve(
                             image: image,
-                            canvas: main ? model.canvas.canvas : nil,
+                            canvas: main && !terminal ? model.canvas.canvas : nil,
                             isPlaying: player.isPlaying,
                             pausedForTransition: router.nowPlaying.isMoving || model.paneMoving,
                             onCanvasRendered: { model.canvas.rendered = $0 },
                             onCanvasFrame: canvasFrameHandler(main: true),
                             // One picture at a time: full screen has its own.
-                            videoId: main && !videoFullscreen ? musicVideoId : nil
+                            videoId: main && !terminal && !videoFullscreen ? musicVideoId : nil
                         )
                         // A video keeps the plain card: a round or tilted sleeve would crop it.
-                        .modifier(SleeveStyling(style: main && musicVideoId == nil ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
-                        .docked(open: rect, shape: ArtworkShape(corner: main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
-                                                                castsShadow: image != nil), pose: pose)
+                        .modifier(SleeveStyling(style: main && !terminal && musicVideoId == nil ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
+                        .docked(open: rect, shape: ArtworkShape(corner: terminal ? 0 : main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
+                                                                castsShadow: !terminal && image != nil), pose: pose)
+                        .opacity(terminal && !router.nowPlaying.isMoving ? 0 : 1)
                         .animation(reduceAnimation ? nil : .spring(response: 0.55, dampingFraction: 0.62), value: player.playWhenReady)
                         .transition(.opacity)
                     }
@@ -648,7 +659,7 @@ private struct PortraitPlayer: View {
     /// takes no touches.
     private func videoButtons(_ slots: [ArtworkSlot], main: Bool) -> some View {
         GeometryReader { proxy in
-            if main, musicVideoId != nil, let slot = slots.last(where: { $0.surface == .card }) {
+            if main, !style.isTerminal, musicVideoId != nil, let slot = slots.last(where: { $0.surface == .card }) {
                 let rect = videoRect(proxy[slot.bounds])
                 VideoCornerButtons(fullscreen: false) { videoFullscreen = true }
                     .padding(8)

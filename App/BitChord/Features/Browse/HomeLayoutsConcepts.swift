@@ -467,6 +467,7 @@ private struct RankedSongs: View {
 /// Tall cards with their place in the list set large.
 private struct RankedCards: View {
     let items: [ShelfItem]
+    var numbered = true
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
 
@@ -481,7 +482,9 @@ private struct RankedCards: View {
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .overlay(alignment: .topLeading) {
-                    Text("\(position + 1)").font(.system(size: 44, weight: .heavy)).foregroundStyle(.white).padding(.leading, 12)
+                    if numbered {
+                        Text("\(position + 1)").font(.system(size: 44, weight: .heavy)).foregroundStyle(.white).padding(.leading, 12)
+                    }
                 }
                 .overlay(alignment: .bottomLeading) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -563,6 +566,53 @@ private struct SoftSurface: ViewModifier {
 
 // MARK: - Openings
 
+/// The layouts with one large card let you swipe through the first few picks.
+private struct HeroPager<Card: View>: View {
+    static var limit: Int { 5 }
+
+    let items: [ShelfItem]
+    @ViewBuilder let card: (ShelfItem) -> Card
+
+    @State private var page: Int? = 0
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ScrollView(.horizontal) {
+                HStack(spacing: 10) {
+                    ForEach(Array(items.enumerated()), id: \.offset) { position, item in
+                        card(item)
+                            .containerRelativeFrame(.horizontal)
+                            .id(position)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
+            .scrollPosition(id: $page)
+            .scrollIndicators(.hidden)
+            .contentMargins(.horizontal, BrowseMetrics.gutter, for: .scrollContent)
+            // Edge to edge, so the next card slides in from the side of the screen.
+            .padding(.horizontal, -BrowseMetrics.gutter)
+            if items.count > 1 {
+                HStack(spacing: 6) {
+                    ForEach(items.indices, id: \.self) { position in
+                        Capsule()
+                            .fill(Color.primary.opacity(position == page ?? 0 ? 0.85 : 0.25))
+                            .frame(width: position == page ?? 0 ? 16 : 6, height: 6)
+                    }
+                }
+                .animation(.snappy(duration: 0.2), value: page)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// The listener's liked songs, for a layout that gives them a row of their own.
+    @Entry var homeLikedShelf: HomeShelf?
+}
+
 /// The top of a concept layout: its own opening, then the first shelf in the layout's rows.
 struct ConceptHomeHero: View {
     let style: HomeStyle
@@ -574,12 +624,14 @@ struct ConceptHomeHero: View {
     @Environment(AppModel.self) private var model
     @Environment(\.appearanceTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.homeLikedShelf) private var liked
     /// This month's listening, for the layouts that are built from it.
     @State private var month: ReplaySummary?
 
     private var inner: CGFloat { width - BrowseMetrics.gutter * 2 }
     private var accent: Color { style.accent(in: theme) }
     private var lead: ShelfItem? { shelf.items.first }
+    private var picks: [ShelfItem] { Array(shelf.items.prefix(HeroPager<EmptyView>.limit)) }
     private var name: String? {
         model.accounts.activeProfile?.name.split(separator: " ").first.map(String.init)
     }
@@ -606,10 +658,10 @@ struct ConceptHomeHero: View {
     private var remainder: HomeShelf? {
         let shown = switch style {
         case .glassConsole: 3
-        case .hello, .softPress: 1
+        case .hello, .daylight: picks.count
+        case .softPress: 1
         case .afterglow: 6
         case .offset: 4
-        case .daylight: 1
         default: 0
         }
         let items = Array(shelf.items.dropFirst(shown))
@@ -659,7 +711,12 @@ struct ConceptHomeHero: View {
             .padding(.bottom, 20)
             .contentShape(Rectangle())
             .onTapGesture { model.router.open(.replay) }
-            if let month, !month.artists.isEmpty {
+            if let liked, !liked.items.isEmpty {
+                SectionTitle(text: "Your liked songs")
+                RankedCards(items: liked.items, numbered: false, onOpen: onOpen, onMenu: onMenu)
+                    .padding(.bottom, BrowseMetrics.shelfBottom)
+            } else if let month, !month.artists.isEmpty {
+                // Signed out, or nothing liked yet.
                 SectionTitle(text: "Your top artists")
                 RankedCards(items: month.artists.prefix(8).map(Self.item(artist:)), onOpen: onOpen, onMenu: onMenu)
                     .padding(.bottom, BrowseMetrics.shelfBottom)
@@ -802,14 +859,14 @@ struct ConceptHomeHero: View {
             .font(.system(size: 34, weight: .bold))
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
-            if let lead { featureCard(lead) }
+            if !picks.isEmpty { HeroPager(items: picks) { featureCard($0) } }
         }
         .padding(.horizontal, BrowseMetrics.gutter)
         .padding(.top, 8)
         .padding(.bottom, 22)
     }
 
-    /// The one large card, always warm with dark text, whatever the theme.
+    /// The large card, always warm with dark text, whatever the theme.
     private func featureCard(_ item: ShelfItem) -> some View {
         let ink = RGB(hex: 0x1E1207).color
         return HStack(spacing: 12) {
@@ -988,28 +1045,34 @@ struct ConceptHomeHero: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("When you listen this month")
             }
-            if let lead {
-                HStack(spacing: 18) {
-                    ConceptCover(url: lead.thumbnailUrl, pixels: ArtworkSize.header, corner: 20).frame(width: 136, height: 136)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Right now").font(.caption.weight(.semibold)).foregroundStyle(accent)
-                        Text(lead.title).font(.title3.weight(.bold)).lineLimit(3)
-                        Spacer(minLength: 0)
-                        Image(systemName: "play.fill")
-                            .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
-                            .frame(width: 46, height: 46).background(Circle().fill(Color.primary)).accessibilityHidden(true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: 136)
+            if !picks.isEmpty {
+                HeroPager(items: picks) { item in
+                    daylightCard(item, eyebrow: item == lead ? "Right now" : "Up next")
                 }
-                .padding(16)
-                .pane(30, strength: 0.1)
-                .conceptCard(lead, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
             }
         }
         .padding(.horizontal, BrowseMetrics.gutter)
         .padding(.top, 10)
         .padding(.bottom, 22)
+    }
+
+    private func daylightCard(_ item: ShelfItem, eyebrow: LocalizedStringKey) -> some View {
+        HStack(spacing: 18) {
+            ConceptCover(url: item.thumbnailUrl, pixels: ArtworkSize.header, corner: 20).frame(width: 136, height: 136)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(eyebrow).font(.caption.weight(.semibold)).foregroundStyle(accent)
+                Text(item.title).font(.title3.weight(.bold)).lineLimit(3)
+                Spacer(minLength: 0)
+                Image(systemName: "play.fill")
+                    .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
+                    .frame(width: 46, height: 46).background(Circle().fill(Color.primary)).accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 136)
+        }
+        .padding(16)
+        .pane(30, strength: 0.1)
+        .conceptCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
     }
 
     // MARK: Orbit

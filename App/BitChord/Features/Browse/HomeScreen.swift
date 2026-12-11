@@ -322,6 +322,7 @@ struct HomeScreen: View {
         } else if index == 0 {
             // The layout's hero leads every layout; Recents follows it (HomeLeadOrder).
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
+                .environment(\.homeLikedShelf, feed.liked)
         } else if appearance.homeStyle == .nativeElegance {
             HomeShelfRow(shelf: shelf, onOpen: open, onMenu: openMenu)
         } else {
