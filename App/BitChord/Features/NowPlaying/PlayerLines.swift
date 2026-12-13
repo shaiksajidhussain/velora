@@ -20,17 +20,14 @@ struct LinePlayerBackdrop: View {
     @Environment(\.appearanceTheme) private var theme
 
     var body: some View {
+        // The same page behind the artwork, the lyrics and the queue.
         ZStack(alignment: .top) {
-            if main {
-                let dark = theme.followsSystem || theme.isDark
-                theme.followsSystem ? Color.black : theme.canvasColor
-                LineBackdrop(line: line, accent: theme.accentColor, dark: dark)
-                LinearGradient(stops: [.init(color: .black.opacity(0.8), location: 0), .init(color: .black.opacity(0.6), location: 0.7),
-                                       .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 124)
-            } else {
-                Color.black
-            }
+            let dark = theme.followsSystem || theme.isDark
+            theme.followsSystem ? Color.black : theme.canvasColor
+            LineBackdrop(line: line, accent: theme.accentColor, dark: dark)
+            LinearGradient(stops: [.init(color: .black.opacity(0.8), location: 0), .init(color: .black.opacity(0.6), location: 0.7),
+                                   .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 124)
         }
         .ignoresSafeArea()
     }

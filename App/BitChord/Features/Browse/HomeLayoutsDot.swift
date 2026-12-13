@@ -2,12 +2,14 @@ import BitChordCore
 import InnerTube
 import SwiftUI
 
-// Dot Matrix Home: a paged hero, three doors (Liked, Downloads, Jam), the song that is on and a row
-// of recently played covers, in grey with one red accent.
+// Dot Matrix Home: a greeting, a mix in focus beside Liked Songs and Downloads, then rows of covers,
+// in grey with one red accent.
 
 extension EnvironmentValues {
     /// The feed's Recents shelf, for the Dot Matrix opening to draw as its own row.
     @Entry var homeRecentShelf: HomeShelf?
+    /// The feed's daily mixes, for the Dot Matrix hero.
+    @Entry var homeMixShelf: HomeShelf?
 }
 
 /// The dot lettering where it can spell the words and stays readable, plain bold type otherwise.
@@ -42,6 +44,7 @@ struct DotHomeChips: View {
                         .accessibilityIdentifier("home.mood.\(mood.title)")
                 }
                 chip("Mixes") { model.router.select(.radio) }
+                chip("Playlists") { library("Playlists") }
                 chip("Artists") { library("Artists") }
                 chip("Albums") { library("Albums") }
                 chip("Genres") { model.router.select(.explore) }
@@ -71,7 +74,37 @@ struct DotHomeChips: View {
     }
 }
 
-/// The opening. `shelf` feeds the hero, five pages of it.
+/// "Good Evening" in dots, over the line the app signs itself with.
+struct DotGreeting: View {
+    var body: some View {
+        let hour = Calendar.current.component(.hour, from: .now)
+        VStack(alignment: .leading, spacing: 6) {
+            DotText(text: "Good \(DaylightSky.partOfDay(hour: hour).capitalized)", height: 30)
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .bottom) {
+                Text("Your music, your style.").font(.subheadline).foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Canvas { canvas, size in
+                    let heights = [1, 1, 2, 4, 2, 3, 6, 4, 4, 4, 2, 1, 1]
+                    for (column, dots) in heights.enumerated() {
+                        for row in 0..<dots {
+                            let y = size.height / 2 + (CGFloat(row) - CGFloat(dots - 1) / 2) * 5
+                            canvas.fill(Path(ellipseIn: CGRect(x: CGFloat(column) * 8, y: y - 1.5, width: 3, height: 3)), with: .foreground)
+                        }
+                    }
+                }
+                .frame(width: 99, height: 30)
+                .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, BrowseMetrics.gutter)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+    }
+}
+
+/// The opening: a mix in focus beside the two doors, then the lead shelf and Recently Played as
+/// rows of covers.
 struct DotHomeOpening: View {
     let shelf: HomeShelf
     let width: CGFloat
@@ -84,24 +117,38 @@ struct DotHomeOpening: View {
     @Environment(\.appearanceTheme) private var theme
     @Environment(\.homeLikedShelf) private var liked
     @Environment(\.homeRecentShelf) private var recents
-    @State private var page: Int? = 0
+    @Environment(\.homeMixShelf) private var mixes
     @State private var downloads: Int?
 
     private var inner: CGFloat { max(width - BrowseMetrics.gutter * 2, 200) }
-    private var heroes: [ShelfItem] { Array(shelf.items.prefix(Self.heroCount)) }
+    private var heroWidth: CGFloat { ((inner - 10) * 0.56).rounded(.down) }
+    /// The daily mixes where the feed has them; otherwise the lead shelf opens the page.
+    private var heroes: [ShelfItem] { Array((mixes ?? shelf).items.prefix(Self.heroCount)) }
+    private var covers: [ShelfItem] { mixes == nil ? Array(shelf.items.dropFirst(Self.heroCount)) : shelf.items }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            hero
-            tiles
-            DotNowPlayingCard()
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                hero
+                doors
+            }
+            .frame(height: 220)
+            jam
         }
         .padding(.horizontal, BrowseMetrics.gutter)
-        .padding(.top, 8)
-        .padding(.bottom, 22)
+        .padding(.top, 6)
+        .padding(.bottom, 24)
         .task { downloads = model.downloadLibrary.songs(includeImported: false).count }
+        if !covers.isEmpty {
+            coverRow(Text(verbatim: ShelfLocalization.title(shelf.title)), title: ShelfLocalization.title(shelf.title),
+                     items: covers, more: shelf.moreBrowseId.map { id in
+                         { model.router.open(.libraryShowAll(browseId: id, title: ShelfLocalization.title(shelf.title))) }
+                     })
+        }
         if let recents, !recents.items.isEmpty {
-            recentRow(recents)
+            coverRow(Text("Recently Played"), title: String(localized: "Recently Played"), items: recents.items) {
+                model.router.open(.history)
+            }
         }
     }
 
@@ -110,50 +157,39 @@ struct DotHomeOpening: View {
     private var hero: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: 0) {
-                ForEach(Array(heroes.enumerated()), id: \.offset) { index, item in
-                    heroPage(item).frame(width: inner).id(index)
+                ForEach(Array(heroes.enumerated()), id: \.offset) { _, item in
+                    heroPage(item).frame(width: heroWidth, height: 220)
                 }
             }
             .scrollTargetLayout()
         }
         .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $page)
-        .frame(height: 220)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(alignment: .bottom) {
-            HStack(spacing: 8) {
-                ForEach(heroes.indices, id: \.self) { index in
-                    Circle().fill(index == (page ?? 0) ? theme.accentColor : .white.opacity(0.3)).frame(width: 6, height: 6)
-                }
-            }
-            .padding(.bottom, 10)
-            .accessibilityHidden(true)
-        }
+        .frame(width: heroWidth)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func heroPage(_ item: ShelfItem) -> some View {
         LineCover(line: .dot, url: item.thumbnailUrl, corner: 0, pixels: ArtworkSize.header)
             .overlay {
-                LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
+                LinearGradient(colors: [.clear, .black.opacity(0.88)], startPoint: .center, endPoint: .bottom)
             }
             .overlay(alignment: .bottomLeading) {
-                HStack(alignment: .bottom, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        DotTitle(text: item.title, height: 24)
-                        Text(item.subtitle).font(.footnote).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Spacer()
+                        Button { onOpen(item) } label: {
+                            Image(systemName: "play.fill").font(.body).foregroundStyle(.black)
+                                .frame(width: 42, height: 42)
+                                .background(Circle().fill(.white))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Play \(item.title)")
                     }
-                    Spacer(minLength: 0)
-                    Button { onOpen(item) } label: {
-                        Image(systemName: "play.fill").font(.title3).foregroundStyle(.black)
-                            .frame(width: 52, height: 52)
-                            .background(Circle().fill(.white))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Play \(item.title)")
+                    DotTitle(text: item.title, height: 17)
+                    Text(item.subtitle).font(.caption).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
                 }
                 .foregroundStyle(.white)
-                .padding(.horizontal, 18)
-                .padding(.bottom, 28)
+                .padding(14)
             }
             .contentShape(Rectangle())
             .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
@@ -161,75 +197,101 @@ struct DotHomeOpening: View {
             .accessibilityIdentifier("heroCard")
     }
 
-    // MARK: Tiles
+    // MARK: Doors
 
-    private var tiles: some View {
-        let party = model.listenTogether.state
+    private var doors: some View {
         // The liked shelf stops at twenty, so a full one only says "at least".
         let likedCount = liked.map { $0.items.count >= 20 ? "20+" : "\($0.items.count)" }
-        return HStack(spacing: 10) {
-            tile("heart", "Liked Songs", detail: Text(verbatim: likedCount ?? " ")) {
+        return VStack(spacing: 10) {
+            door("♡", "Liked Songs", detail: likedCount.map { Text("\($0) tracks") } ?? Text(verbatim: " ")) {
                 model.router.open(AppRoute.browse(YTMusicRepository.likedMusicBrowseId))
             }
-            tile("arrow.down.to.line", "Downloads", detail: Text(verbatim: downloads.map(String.init) ?? " ")) {
+            door(nil, "Downloads", detail: downloads.map { Text("\($0) tracks") } ?? Text(verbatim: " ")) {
                 model.router.open(.downloads)
-            }
-            tile("person.2", "Jam", live: party.inParty,
-                 detail: party.inParty ? Text("\(party.members.count) online") : Text("Listen together")) {
-                model.router.open(.listenTogether)
             }
         }
     }
 
-    private func tile(_ symbol: String, _ title: LocalizedStringKey, live: Bool = false, detail: Text,
-                      action: @escaping () -> Void) -> some View {
+    private func door(_ dots: String?, _ title: LocalizedStringKey, detail: Text, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 3) {
-                Image(systemName: symbol).font(.system(size: 22, weight: .light))
-                Spacer(minLength: 8)
-                Text(title).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
-                if live {
-                    Text("Live").font(.caption2.weight(.bold)).foregroundStyle(theme.onAccent)
-                        .padding(.horizontal, 6).background(Capsule().fill(theme.accentColor))
+            HStack(spacing: 8) {
+                Group {
+                    if let dots {
+                        DotText(text: dots, height: 26)
+                    } else {
+                        Image(systemName: "arrow.down.to.line").font(.system(size: 22, weight: .light))
+                    }
                 }
-                detail.font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                    detail.font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 116, alignment: .leading)
-            .lineSurface(.dot, radius: 18)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .lineSurface(.dot, radius: 16)
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.primary.opacity(0.14), lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Recently played
-
-    private func recentRow(_ recents: HomeShelf) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                DotText(text: "RECENTLY PLAYED", height: 16).accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button { model.router.open(.history) } label: {
-                    HStack(spacing: 4) {
-                        Text("View All")
-                        Image(systemName: "chevron.right")
-                    }
-                    .font(.footnote.weight(.semibold))
-                    .contentShape(Rectangle())
+    /// Only while there is a Jam to go back to.
+    @ViewBuilder
+    private var jam: some View {
+        let party = model.listenTogether.state
+        if party.inParty {
+            Button { model.router.open(.listenTogether) } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "person.2")
+                    Text("Jam").font(.subheadline.weight(.semibold))
+                    Text("Live").font(.caption2.weight(.bold)).foregroundStyle(theme.onAccent)
+                        .padding(.horizontal, 6).background(Capsule().fill(theme.accentColor))
+                    Spacer()
+                    Text("\(party.members.count) online").font(.caption).foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
+                .padding(14)
+                .lineSurface(.dot, radius: 16)
             }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: Cover rows
+
+    private func coverRow(_ heading: Text, title: String, items: [ShelfItem], more: (() -> Void)?) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button { more?() } label: {
+                HStack {
+                    if DotText.canDraw(title), title.count <= 26 {
+                        DotText(text: title, height: 18)
+                    } else {
+                        heading.font(.title3.weight(.bold)).lineLimit(1)
+                    }
+                    Spacer()
+                    if more != nil { Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)) }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .allowsHitTesting(more != nil)
+            .accessibilityAddTraits(.isHeader)
             .padding(.horizontal, BrowseMetrics.gutter)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 12) {
-                    ForEach(Array(recents.items.prefix(20).enumerated()), id: \.offset) { _, item in
+                    ForEach(Array(items.prefix(20).enumerated()), id: \.offset) { _, item in
                         VStack(alignment: .leading, spacing: 4) {
-                            LineCover(line: .dot, url: item.thumbnailUrl, corner: 16).frame(width: 112, height: 112)
+                            LineCover(line: .dot, url: item.thumbnailUrl, corner: 14)
+                                .frame(width: 104, height: 104)
+                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.16), lineWidth: 1))
                             Text(item.title).font(.footnote.weight(.semibold)).lineLimit(1)
                             Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
-                        .frame(width: 112)
+                        .frame(width: 104)
                         .contentShape(Rectangle())
                         .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
                         .accessibilityElement(children: .combine)
@@ -240,84 +302,6 @@ struct DotHomeOpening: View {
             }
             .contentMargins(.horizontal, BrowseMetrics.gutter, for: .scrollContent)
         }
-        .padding(.bottom, BrowseMetrics.shelfBottom)
-    }
-}
-
-/// The song that is on. Its own view, so the running position redraws only this card.
-private struct DotNowPlayingCard: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.appearanceTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let player = model.player
-        if let song = player.currentSong {
-            let duration = max(player.duration, 0)
-            let fraction = duration > 0 ? min(player.position / duration, 1) : 0
-            HStack(spacing: 14) {
-                LineCover(line: .dot, url: song.thumbnailUrl, corner: 14).frame(width: 76, height: 76)
-                VStack(alignment: .leading, spacing: 6) {
-                    DotTitle(text: song.title, height: 15)
-                    HStack(alignment: .bottom) {
-                        Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        Spacer(minLength: 6)
-                        levels(playing: player.isPlaying && !reduceMotion)
-                    }
-                    progress(fraction)
-                }
-                Button { player.togglePlayPause() } label: {
-                    Image(systemName: player.playWhenReady ? "pause.fill" : "play.fill")
-                        .font(.title3)
-                        .frame(width: 52, height: 52)
-                        .overlay {
-                            Circle().strokeBorder(Color.primary, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 6]))
-                        }
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .disabled(player.controlsLocked)
-                .accessibilityLabel(player.playWhenReady ? "Pause" : "Play")
-            }
-            .padding(14)
-            .lineSurface(.dot, radius: 22)
-            .contentShape(Rectangle())
-            .onTapGesture { model.router.nowPlaying.open() }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("home.dot.nowPlaying")
-        }
-    }
-
-    /// Seven columns of dots that move while the song does.
-    private func levels(playing: Bool) -> some View {
-        TimelineView(.animation(minimumInterval: 0.2, paused: !playing)) { context in
-            let tick = context.date.timeIntervalSinceReferenceDate * 5
-            Canvas { canvas, size in
-                for column in 0..<7 {
-                    let dots = 1 + Int(abs(sin(tick * 0.7 + Double(column) * 1.9)) * 4)
-                    for row in 0..<dots {
-                        canvas.fill(Path(ellipseIn: CGRect(x: CGFloat(column) * 6, y: size.height - CGFloat(row + 1) * 5, width: 3, height: 3)),
-                                    with: .color(theme.accentColor))
-                    }
-                }
-            }
-            .frame(width: 39, height: 25)
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func progress(_ fraction: Double) -> some View {
-        Canvas { canvas, size in
-            let count = max(Int(size.width / 8), 2)
-            let knob = Int((Double(count - 1) * fraction).rounded())
-            for index in 0..<count {
-                let side: CGFloat = index == knob ? 9 : 4
-                let x = CGFloat(index) * (size.width - 9) / CGFloat(count - 1) + (9 - side) / 2
-                canvas.fill(Path(ellipseIn: CGRect(x: x, y: (size.height - side) / 2, width: side, height: side)),
-                            with: .color(.primary.opacity(index <= knob ? 1 : 0.35)))
-            }
-        }
-        .frame(height: 10)
-        .accessibilityHidden(true)
+        .padding(.bottom, 22)
     }
 }

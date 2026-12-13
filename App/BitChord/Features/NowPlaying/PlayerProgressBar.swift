@@ -26,7 +26,7 @@ struct PlayerProgressBar: View {
         case .thinLine:
             PlayerThinSlider(value: value, onChange: onChange, onEnd: onEnd, onCancel: onCancel, loading: loading,
                              transitionWindow: transitionWindow, idleHeight: options.thickness + 2, activeHeight: options.thickness + 7,
-                             tint: options.accent ?? .white)
+                             tint: options.accent ?? Color.primary)
         case .circular:
             CircularProgress(value: value, onChange: onChange, onEnd: onEnd, onCancel: onCancel, options: options)
         default:
@@ -62,7 +62,7 @@ private struct LinearProgress: View {
         GeometryReader { proxy in
             let width = max(proxy.size.width, 1)
             let fraction = min(max(value, 0), 1)
-            let tint = options.accent ?? .white
+            let tint = options.accent ?? Color.primary
             ZStack(alignment: .leading) {
                 ProgressShape(style: options.style, thickness: options.thickness, band: band, width: width, fraction: fraction, tint: tint)
                     .frame(width: width, height: band)
@@ -121,7 +121,7 @@ private struct ProgressShape: View {
             filledMask(WavePath().stroke(style: StrokeStyle(lineWidth: max(thickness * 0.6, 2), lineCap: .round)), filled: filled)
         case .silkCurve:
             ZStack {
-                SilkCurve().stroke(Color.white.opacity(0.26), style: StrokeStyle(lineWidth: max(thickness * 0.6, 2), lineCap: .round))
+                SilkCurve().stroke(Color.primary.opacity(0.26), style: StrokeStyle(lineWidth: max(thickness * 0.6, 2), lineCap: .round))
                 SilkCurve().trim(from: 0, to: fraction)
                     .stroke(tint, style: StrokeStyle(lineWidth: max(thickness * 0.6, 2), lineCap: .round))
             }
@@ -133,12 +133,12 @@ private struct ProgressShape: View {
             filledMask(Segments(count: 10, height: max(thickness, 3)), filled: filled)
         case .capsule:
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.22))
+                Capsule().fill(Color.primary.opacity(0.22))
                 Capsule().fill(tint).frame(width: max(filled, band))
             }
         default: // classic
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.26)).frame(height: thickness)
+                Capsule().fill(Color.primary.opacity(0.26)).frame(height: thickness)
                 Capsule().fill(tint).frame(width: max(filled, thickness), height: thickness)
             }
         }
@@ -147,7 +147,7 @@ private struct ProgressShape: View {
     /// The shape twice: dim, then in the tint up to the position.
     private func filledMask<S: View>(_ shape: S, filled: CGFloat) -> some View {
         ZStack(alignment: .leading) {
-            shape.foregroundStyle(Color.white.opacity(0.26))
+            shape.foregroundStyle(Color.primary.opacity(0.26))
             shape.foregroundStyle(tint)
                 .mask(alignment: .leading) { Rectangle().frame(width: filled) }
         }
@@ -248,10 +248,10 @@ private struct CircularProgress: View {
     private static let side: CGFloat = 58
 
     var body: some View {
-        let tint = options.accent ?? .white
+        let tint = options.accent ?? Color.primary
         let fraction = min(max(value, 0), 1)
         ZStack {
-            Circle().stroke(Color.white.opacity(0.22), lineWidth: 5)
+            Circle().stroke(Color.primary.opacity(0.22), lineWidth: 5)
             Circle().trim(from: 0, to: fraction)
                 .stroke(tint, style: StrokeStyle(lineWidth: dragging ? 8 : 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))

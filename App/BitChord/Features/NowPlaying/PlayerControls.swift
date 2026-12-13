@@ -28,7 +28,7 @@ struct PlayerThinSlider: View {
     var idleHeight: CGFloat = 7
     var activeHeight: CGFloat = 12
     /// The played part's colour (Progress Bar Studio's accent; white by default).
-    var tint: Color = .white
+    var tint: Color = Color.primary
 
     @State private var dragging = false
     /// Resets on its own when the system takes the touch away, which `onEnded` never hears about.
@@ -40,11 +40,11 @@ struct PlayerThinSlider: View {
             let width = max(proxy.size.width, 1)
             let height = dragging ? activeHeight : idleHeight
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.26))
+                Capsule().fill(Color.primary.opacity(0.26))
                 if let window = transitionWindow, window.upperBound > window.lowerBound {
                     let from = width * min(max(window.lowerBound, 0), 1)
                     let to = width * min(max(window.upperBound, 0), 1)
-                    Capsule().fill(Color.white.opacity(0.5))
+                    Capsule().fill(Color.primary.opacity(0.5))
                         .frame(width: max(to - from, 0))
                         .offset(x: from)
                 }
@@ -104,7 +104,7 @@ private struct SliderSheen: View {
                 // clock happened to be, sometimes off the end of the bar.
                 let t = reduceMotion ? 0.5 : (cycle < 1 ? cycle : 2 - cycle)
                 let x = -band + t * (proxy.size.width + band)
-                LinearGradient(colors: [.clear, .white.opacity(0.92), .clear], startPoint: .leading, endPoint: .trailing)
+                LinearGradient(colors: [.clear, Color.primary.opacity(0.92), .clear], startPoint: .leading, endPoint: .trailing)
                     .frame(width: band)
                     .offset(x: x)
             }
@@ -152,7 +152,7 @@ struct PlayerScrubberView: View {
                         Text(duration > 0 ? (options.timeLabels == .elapsedAndTotal ? PlayerTime.format(duration) : labels.remaining) : "--:--")
                     }
                     .font(.caption.weight(.medium).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(Color.primary.opacity(0.55))
                 }
                 if let badge {
                     PlayerQualityBadgeView(badge: badge)
@@ -188,13 +188,13 @@ struct PlayerQualityBadgeView: View {
         HStack(spacing: 4) {
             Image(systemName: badge.playerSymbol)
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(badge.shimmers ? 0.7 : 0.45))
+                .foregroundStyle(Color.primary.opacity(badge.shimmers ? 0.7 : 0.45))
             if badge.shimmers {
                 PlayerShimmerText(text: badge.playerLabel, font: .caption.weight(.semibold))
             } else {
                 Text(badge.playerLabel)
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(Color.primary.opacity(0.45))
             }
         }
         .lineLimit(1)
@@ -215,7 +215,7 @@ struct PlayerShimmerText: View {
     var body: some View {
         Text(text)
             .font(font)
-            .foregroundStyle(.white.opacity(baseAlpha))
+            .foregroundStyle(Color.primary.opacity(baseAlpha))
             .overlay {
                 if !reduceMotion {
                     // 30 fps, and no frames while the app is in the background or in Low Power Mode.
@@ -227,9 +227,9 @@ struct PlayerShimmerText: View {
                             let center = -band + progress * (width + 2 * band)
                             LinearGradient(
                                 stops: [
-                                    .init(color: .white.opacity(baseAlpha), location: 0),
-                                    .init(color: .white, location: 0.5),
-                                    .init(color: .white.opacity(baseAlpha), location: 1),
+                                    .init(color: Color.primary.opacity(baseAlpha), location: 0),
+                                    .init(color: Color.primary, location: 0.5),
+                                    .init(color: Color.primary.opacity(baseAlpha), location: 1),
                                 ],
                                 startPoint: .leading, endPoint: .trailing
                             )
@@ -316,7 +316,7 @@ struct PlayerTransportRow: View {
             Spacer(minLength: 0)
         }
         .buttonStyle(PlayerGlyphButtonStyle())
-        .foregroundStyle(.white)
+        .foregroundStyle(Color.primary)
         .animation(.easeOut(duration: 0.2), value: previousEnabled)
         .animation(.easeOut(duration: 0.2), value: nextEnabled)
     }
@@ -334,8 +334,8 @@ struct ControlKeyFace: ViewModifier {
         case .circular:
             content
                 .frame(width: diameter, height: diameter)
-                .background(Circle().fill(Color.white.opacity(primary ? 0.16 : 0)))
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.4), lineWidth: 1.2))
+                .background(Circle().fill(Color.primary.opacity(primary ? 0.16 : 0)))
+                .overlay(Circle().strokeBorder(Color.primary.opacity(0.4), lineWidth: 1.2))
         case .glass:
             content
                 .frame(width: diameter, height: diameter)
@@ -344,9 +344,9 @@ struct ControlKeyFace: ViewModifier {
             content
                 .frame(width: diameter, height: diameter)
                 .background(
-                    Circle().fill(Color.white.opacity(primary ? 0.12 : 0.07))
+                    Circle().fill(Color.primary.opacity(primary ? 0.12 : 0.07))
                         .shadow(color: .black.opacity(0.4), radius: 8, x: 5, y: 5)
-                        .shadow(color: .white.opacity(0.07), radius: 6, x: -4, y: -4)
+                        .shadow(color: Color.primary.opacity(0.07), radius: 6, x: -4, y: -4)
                 )
         case .classic, .minimal, .compact:
             content
@@ -360,7 +360,7 @@ struct PlayerGlyphButtonStyle: ButtonStyle {
         configuration.label
             .background(
                 Circle()
-                    .fill(Color.white.opacity(configuration.isPressed ? 0.12 : 0))
+                    .fill(Color.primary.opacity(configuration.isPressed ? 0.12 : 0))
                     .padding(6)
             )
             .scaleEffect(configuration.isPressed ? 0.86 : 1)
@@ -385,7 +385,7 @@ struct PlayerVolumeRow: View {
             Image(systemName: "speaker.wave.3.fill")
         }
         .font(.footnote)
-        .foregroundStyle(.white.opacity(0.5))
+        .foregroundStyle(Color.primary.opacity(0.5))
         .accessibilityElement(children: .contain)
     }
 }
@@ -397,7 +397,7 @@ struct PlayerSystemVolumeSlider: UIViewRepresentable {
     func makeUIView(context: Context) -> CentredVolumeView {
         let view = CentredVolumeView(frame: .zero)
         view.onDraggingChange = onDraggingChange
-        view.tintColor = .white
+        view.tintColor = .label
         view.setMinimumVolumeSliderImage(Self.track(alpha: 0.92), for: .normal)
         view.setMaximumVolumeSliderImage(Self.track(alpha: 0.26), for: .normal)
         view.setVolumeThumbImage(Self.thumb(), for: .normal)
@@ -417,7 +417,7 @@ struct PlayerSystemVolumeSlider: UIViewRepresentable {
     private static func track(alpha: CGFloat) -> UIImage {
         let size = CGSize(width: 7, height: 6)
         let image = UIGraphicsImageRenderer(size: size).image { _ in
-            UIColor.white.withAlphaComponent(alpha).setFill()
+            UIColor.label.withAlphaComponent(alpha).setFill()
             UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 3).fill()
         }
         return image.resizableImage(withCapInsets: UIEdgeInsets(top: 0, left: 3, bottom: 0, right: 3))
@@ -478,9 +478,9 @@ struct PlayerCircleGlyph: View {
         Image(systemName: symbol)
             .font(.system(size: 16, weight: .semibold))
             .contentTransition(.symbolEffect(.replace))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.primary)
             .frame(width: 34, height: 34)
-            .background(Circle().fill(Color.white.opacity(active ? 0.34 : 0.18)))
+            .background(Circle().fill(Color.primary.opacity(active ? 0.34 : 0.18)))
             .frame(width: 44, height: 44)
             .contentShape(Circle())
             .animation(.easeOut(duration: 0.18), value: active)
@@ -628,9 +628,9 @@ private struct BottomGlyph: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 21, weight: .medium))
-                .foregroundStyle(.white.opacity(highlighted ? 1 : 0.75))
+                .foregroundStyle(Color.primary.opacity(highlighted ? 1 : 0.75))
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(Color.white.opacity(highlighted ? 0.2 : 0)))
+                .background(Circle().fill(Color.primary.opacity(highlighted ? 0.2 : 0)))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -648,14 +648,14 @@ private struct Pill<Content: View>: View {
     var body: some View {
         HStack(spacing: 0) { content }
             .frame(height: 44)
-            .background(Capsule().fill(Color.white.opacity(0.12)))
+            .background(Capsule().fill(Color.primary.opacity(0.12)))
             .clipShape(Capsule())
     }
 }
 
 private struct PillDivider: View {
     var body: some View {
-        Rectangle().fill(Color.white.opacity(0.2)).frame(width: 1, height: 44)
+        Rectangle().fill(Color.primary.opacity(0.2)).frame(width: 1, height: 44)
     }
 }
 
@@ -677,9 +677,9 @@ private struct PillSegment: View {
                     Text(trailing).font(.footnote.weight(.bold))
                 }
             }
-            .foregroundStyle(.white.opacity(highlighted ? 1 : 0.75))
+            .foregroundStyle(Color.primary.opacity(highlighted ? 1 : 0.75))
             .frame(width: width, height: 44)
-            .background(Color.white.opacity(highlighted ? 0.14 : 0))
+            .background(Color.primary.opacity(highlighted ? 0.14 : 0))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -729,7 +729,7 @@ struct PlayerOutputCaption: View {
                 } else {
                     Text(party.inParty ? party.jamName : outputName)
                         .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(Color.primary.opacity(0.55))
                 }
             }
             .lineLimit(1)
@@ -751,7 +751,7 @@ struct PlayerOutputCaption: View {
 struct PlayerMarqueeText: View {
     let text: String
     var font: Font
-    var color: Color = .white
+    var color: Color = Color.primary
     var enabled = true
     var startDelay: TimeInterval = 0
     var onOverflowChange: (Bool) -> Void = { _ in }

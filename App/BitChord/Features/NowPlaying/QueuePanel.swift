@@ -25,7 +25,7 @@ struct QueuePanel: View {
             HStack {
                 Text(L10n.queue)
                     .font(.title2.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.primary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if sections.canClearUserQueue {
@@ -196,7 +196,7 @@ private struct QueueRowView: View {
                 // long press anywhere on the row, the handle included.
                 Image(systemName: "line.3.horizontal")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(Color.primary.opacity(0.4))
                     .frame(width: 20)
                     .padding(.leading, -4)
                     .accessibilityHidden(true)
@@ -207,24 +207,24 @@ private struct QueueRowView: View {
                 .frame(width: 44, height: 44)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                ExplicitSongTitle(song: row.song, font: .body.weight(.semibold), color: .white.opacity(isCurrent ? 1 : 0.92))
+                ExplicitSongTitle(song: row.song, font: .body.weight(.semibold), color: Color.primary.opacity(isCurrent ? 1 : 0.92))
                 Text(row.song.artist)
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(Color.primary.opacity(0.55))
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             if isCurrent {
                 Image(systemName: "waveform")
                     .font(.subheadline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.primary)
                     .accessibilityLabel(L10n.nowPlaying)
             }
             if !locked {
                 Button(action: onRemove) {
                     Image(systemName: "xmark")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(Color.primary.opacity(0.55))
                         .frame(width: 32, height: 32)
                         .contentShape(Circle())
                 }
@@ -254,7 +254,7 @@ private struct QueueHeading<Trailing: View>: View {
         HStack {
             Text(title)
                 .font(.headline)
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(Color.primary.opacity(0.75))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             trailing
@@ -282,15 +282,15 @@ struct AutoplayHeading: View {
                 .fontWeight(.semibold)
                 .scaledToFit()
                 .frame(width: 13.5)
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(Color.primary.opacity(0.75))
                 .frame(width: 18, height: 18)
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.autoplay)
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.primary)
                 Text(hasTracks ? L10n.autoplayQueueDescription : L10n.autoplayEmptyDescription)
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(Color.primary.opacity(0.55))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -308,7 +308,7 @@ private struct ClearQueueButton: View {
     var body: some View {
         Button(L10n.clear, action: action)
             .font(font)
-            .foregroundStyle(.white.opacity(locked ? 0.25 : 0.75))
+            .foregroundStyle(Color.primary.opacity(locked ? 0.25 : 0.75))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .contentShape(Capsule())

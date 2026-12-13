@@ -1,4 +1,5 @@
 import BitChordCore
+import InnerTube
 import SwiftUI
 
 // The Home openings and shelves of the eight design lines. The Library's line layouts draw the same
@@ -184,6 +185,8 @@ struct LineHomeHero: View {
     @Environment(AppModel.self) private var model
     @Environment(\.appearanceTheme) private var theme
     @Environment(\.homeLikedShelf) private var liked
+    @Environment(\.homeMixShelf) private var mixes
+    @State private var downloads = 0
 
     private var inner: CGFloat { max(width - BrowseMetrics.gutter * 2, 200) }
     private var lead: ShelfItem? { shelf.items.first }
@@ -191,28 +194,14 @@ struct LineHomeHero: View {
     private var song: Song? { model.player.currentSong }
     private var hour: Int { Calendar.current.component(.hour, from: .now) }
 
-    /// How much of the first shelf the opening shows.
-    private var shown: Int {
-        switch line {
-        case .dot: DotHomeOpening.heroCount
-        case .brutal: 3
-        }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if line == .dot {
                 DotHomeOpening(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
             } else {
                 VStack(alignment: .leading, spacing: 14) { brutal }
-                    .padding(.horizontal, BrowseMetrics.gutter)
                     .padding(.top, 8)
                     .padding(.bottom, 22)
-            }
-            let rest = Array(shelf.items.dropFirst(shown))
-            if !rest.isEmpty {
-                LineShelfRow(line: line, shelf: HomeShelf(title: shelf.title, items: rest, subtitle: shelf.subtitle), width: width,
-                             onOpen: onOpen, onMenu: onMenu)
             }
         }
     }
@@ -225,48 +214,96 @@ struct LineHomeHero: View {
 
     // MARK: Neo Brutalism
 
+    /// The width of one swipeable page, leaving the next one peeking in from the right.
+    private var page: CGFloat { inner - 28 }
+
     @ViewBuilder
     private var brutal: some View {
         line.heading("VELORA*", size: 36)
+            .padding(.horizontal, BrowseMetrics.gutter)
+        // Today's picks, then each daily mix, Liked Songs and Downloads, sideways.
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 16) {
+                slab("PRESS PLAY\nON TODAY", detail: Text("\(shelf.items.count) fresh picks"), fill: theme.accentColor,
+                     ink: theme.onAccent, label: lead.map { "Play \($0.title)" } ?? "Play") {
+                    if let lead { onOpen(lead) }
+                }
+                ForEach(Array((mixes?.items ?? []).prefix(8).enumerated()), id: \.offset) { index, mix in
+                    slab(mix.title.uppercased(), detail: Text(mixes.map { ShelfLocalization.title($0.title) } ?? "Daily mix"), fill: block(index), ink: .black,
+                         label: "Play \(mix.title)") { onOpen(mix) }
+                }
+                slab("LIKED\nSONGS", detail: likedCount.map { Text("\($0) tracks") } ?? Text(verbatim: " "), fill: block(2),
+                     ink: .black, label: "Liked Songs", symbol: "heart.fill") {
+                    model.router.open(AppRoute.browse(YTMusicRepository.likedMusicBrowseId))
+                }
+                slab("YOUR\nDOWNLOADS", detail: Text("\(downloads) tracks"), fill: block(1), ink: .black,
+                     label: "Downloads", symbol: "arrow.down") { model.router.open(.downloads) }
+            }
+            .padding(.bottom, 6)
+            .scrollTargetLayout()
+        }
+        .contentMargins(.horizontal, BrowseMetrics.gutter, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned)
+        .scrollClipDisabled()
+        .task { downloads = model.downloadLibrary.songs(includeImported: false).count }
+        // The whole shelf: one cover and two blocks to a page.
+        SidewaysPages(items: shelf.items, perPage: 3, pageWidth: page, spacing: 18) { _, items in
+            covers(items)
+        }
+    }
+
+    /// The liked shelf stops at twenty, so a full one only says "at least".
+    private var likedCount: String? { liked.map { $0.items.count >= 20 ? "20+" : "\($0.items.count)" } }
+
+    private func block(_ index: Int) -> Color { RGB(hex: brutalBlocks[index % brutalBlocks.count]).color }
+
+    private func slab(_ title: String, detail: Text, fill: Color, ink: Color, label: String, symbol: String = "play.fill",
+                      action: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("PRESS PLAY\nON TODAY").font(.system(size: 36, weight: .black)).accessibilityAddTraits(.isHeader)
+            Text(title).font(.system(size: 34, weight: .black)).lineLimit(2).minimumScaleFactor(0.6)
+                .frame(height: 84, alignment: .topLeading)
+                .accessibilityAddTraits(.isHeader)
             HStack {
-                Text("\(shelf.items.count) fresh picks").fontWeight(.bold)
+                detail.fontWeight(.bold).lineLimit(1)
                 Spacer()
-                play(lead, size: 56)
+                LineKey(line: line, symbol: symbol, label: label, size: 56, primary: true, action: action)
             }
         }
-        .foregroundStyle(theme.onAccent)
+        .foregroundStyle(ink)
         .padding(16)
-        .lineSurface(line, fill: theme.accentColor)
-        HStack(alignment: .top, spacing: 16) {
-            if let lead {
+        .frame(width: page, alignment: .leading)
+        .lineSurface(line, fill: fill)
+    }
+
+    private func covers(_ items: [ShelfItem]) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            if let first = items.first {
                 VStack(alignment: .leading, spacing: 6) {
-                    LineCover(line: line, url: lead.thumbnailUrl).aspectRatio(1, contentMode: .fit)
-                    Text(lead.title).font(.subheadline.weight(.heavy)).lineLimit(1)
+                    LineCover(line: line, url: first.thumbnailUrl).aspectRatio(1, contentMode: .fit)
+                    Text(first.title).font(.subheadline.weight(.heavy)).lineLimit(1)
                 }
                 .padding(10)
-                .frame(width: inner * 0.56)
+                .frame(width: page * 0.56)
                 .lineSurface(line)
-                .lineItem(lead, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
+                .lineItem(first, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
             }
             VStack(spacing: 16) {
-                ForEach(1..<3, id: \.self) { index in
-                    if let item = pick(index) {
-                        Text(item.title.uppercased())
-                            .font(.system(size: 15, weight: .black))
-                            .lineLimit(3)
-                            .foregroundStyle(.black)
-                            .padding(10)
-                            .frame(maxWidth: .infinity, minHeight: inner * 0.27, alignment: .topLeading)
-                            .lineSurface(line, fill: RGB(hex: brutalBlocks[index == 1 ? 0 : 2]).color)
-                            .rotationEffect(.degrees(index == 1 ? 2 : -2))
-                            .lineItem(item, onOpen: onOpen, onMenu: onMenu)
-                    }
+                ForEach(Array(items.dropFirst().enumerated()), id: \.offset) { index, item in
+                    Text(item.title.uppercased())
+                        .font(.system(size: 15, weight: .black))
+                        .lineLimit(3)
+                        .foregroundStyle(.black)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, minHeight: page * 0.28, alignment: .topLeading)
+                        .lineSurface(line, fill: block(index == 0 ? 0 : 2))
+                        .rotationEffect(.degrees(index == 0 ? 2 : -2))
+                        .lineItem(item, onOpen: onOpen, onMenu: onMenu)
                 }
             }
+            .frame(maxWidth: .infinity)
         }
         .padding(.trailing, 5)
+        .padding(.bottom, 6)
     }
 
 }

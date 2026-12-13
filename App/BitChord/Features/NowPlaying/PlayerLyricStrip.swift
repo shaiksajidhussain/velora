@@ -29,7 +29,7 @@ struct PlayerLyricStrip: View {
             }
         }
         .font(.headline)
-        .foregroundStyle(.white)
+        .foregroundStyle(Color.primary)
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: 26)
@@ -60,7 +60,7 @@ struct PlayerLyricStrip: View {
             // the catalog doesn't carry, so the wait is shown as a quiet note instead.
             Image(systemName: AppSymbol.musicNote)
                 .font(.footnote)
-                .foregroundStyle(.white.opacity(0.4))
+                .foregroundStyle(Color.primary.opacity(0.4))
                 .symbolEffect(.pulse, options: .repeating)
                 .accessibilityHidden(true)
         }
@@ -96,7 +96,7 @@ struct LyricStripRow<Words: View>: View {
                 Image(systemName: AppSymbol.chevronRight)
                     .font(.system(size: 12, weight: .semibold))
                     .frame(width: LyricStripMetrics.chevronSize, height: LyricStripMetrics.chevronSize)
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(Color.primary.opacity(0.5))
                     .flipsForRightToLeftLayoutDirection(true)
                     .accessibilityHidden(true)
                 Spacer(minLength: 0)
@@ -114,7 +114,7 @@ struct LyricStripRow<Words: View>: View {
 private struct LyricStripPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(.white.opacity(configuration.isPressed ? 0.1 : 0))
+            .background(Color.primary.opacity(configuration.isPressed ? 0.1 : 0))
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
@@ -246,7 +246,7 @@ private struct SyncedLyricStripLine: View {
             )
         } else {
             Text(item.text)
-                .foregroundStyle(.white.opacity(item.instrumental ? 0.5 : 1))
+                .foregroundStyle(Color.primary.opacity(item.instrumental ? 0.5 : 1))
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
@@ -316,7 +316,7 @@ struct PlayerLyricsStatus: View {
             let status = Self.status(session)
             if !status.isEmpty {
                 Text(status)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(Color.primary.opacity(0.55))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -326,7 +326,7 @@ struct PlayerLyricsStatus: View {
             } label: {
                 Text(L10n.changeLyricsProvider)
                     .underline()
-                    .foregroundStyle(.white.opacity(0.72))
+                    .foregroundStyle(Color.primary.opacity(0.72))
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -362,7 +362,7 @@ private struct LyricsUnavailableLine: View {
 
     var body: some View {
         Text(L10n.lyricsNotAvailable)
-            .foregroundStyle(.white.opacity(0.55))
+            .foregroundStyle(Color.primary.opacity(0.55))
             .opacity(visible ? 1 : 0)
             .task(id: trackKey) {
                 visible = true

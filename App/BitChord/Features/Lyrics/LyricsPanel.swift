@@ -286,7 +286,7 @@ struct LyricsPanelContent: View {
             } else {
                 Text(L10n.noLyricsForTrack)
                     .font(.headline)
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(Color.primary.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityIdentifier("lyrics.empty")
@@ -874,8 +874,8 @@ private struct LyricRow: View {
     }
 
     private var rowFill: Color {
-        if picked { return .white.opacity(0.16) }
-        if picking { return .white.opacity(0.05) }
+        if picked { return Color.primary.opacity(0.16) }
+        if picking { return Color.primary.opacity(0.05) }
         return .clear
     }
 
@@ -924,9 +924,11 @@ private struct ScaledLyricVoice: View {
     @Environment(\.effectiveMotion) private var motion
     @Environment(\.appearanceTheme) private var theme
     @Environment(\.lyricsOptions) private var options
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         var scaled = style
+        if scheme == .light { scaled.ink = .black }
         let lead = style.typeface == .synced || style.typeface == .plain
         scaled.typeface = options.applied(to: style.typeface.scaled(for: UIContentSizeCategory(dynamicTypeSize)), lead: lead)
         // Living Lyrics glows only on the line being sung, and not under Reduce Motion / Motion Off.
@@ -972,7 +974,7 @@ private struct LyricGapRow: View {
                     ForEach(0..<3, id: \.self) { dot in
                         let lit = min(max(through * 3 - Double(dot), 0), 1)
                         Circle()
-                            .fill(.white.opacity(metrics.gapDotRest + (1 - metrics.gapDotRest) * lit))
+                            .fill(Color.primary.opacity(metrics.gapDotRest + (1 - metrics.gapDotRest) * lit))
                             .frame(width: metrics.gapDotSize, height: metrics.gapDotSize)
                     }
                 }
@@ -1009,10 +1011,10 @@ private struct LyricSectionHeader: View {
         Text(title.uppercased())
             .font(.system(size: 11.5, weight: .bold))
             .tracking(1.3)
-            .foregroundStyle(.white.opacity(0.9))
+            .foregroundStyle(Color.primary.opacity(0.9))
             .padding(.horizontal, 11)
             .padding(.vertical, 4)
-            .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
+            .background(Color.primary.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
             .padding(.horizontal, LyricsPanelMetrics.glowRoom)
             .padding(.top, first ? 6 : 24)
             .padding(.bottom, 8)
@@ -1068,9 +1070,9 @@ private struct LyricsSkeleton: View {
         let band = column * 0.45
         let startX = -band + CGFloat(sweep) * (column + band * 2)
         return RoundedRectangle(cornerRadius: 4)
-            .fill(.white.opacity(0.10))
+            .fill(Color.primary.opacity(0.10))
             .overlay(alignment: .leading) {
-                LinearGradient(colors: [.white.opacity(0.10), .white.opacity(0.26), .white.opacity(0.10)], startPoint: .leading, endPoint: .trailing)
+                LinearGradient(colors: [Color.primary.opacity(0.10), Color.primary.opacity(0.26), Color.primary.opacity(0.10)], startPoint: .leading, endPoint: .trailing)
                     .frame(width: band)
                     .offset(x: startX)
             }
@@ -1165,15 +1167,15 @@ struct LyricsTranslationDisc: View {
         let tint: Double = (!enabled || state == .sameLanguage) ? 0.42 : (active ? 1 : 0.78)
         Button(action: action) {
             ZStack {
-                Circle().fill(.white.opacity(active ? 0.34 : 0.18))
+                Circle().fill(Color.primary.opacity(active ? 0.34 : 0.18))
                 if loading {
                     ProgressView()
                         .controlSize(.small)
-                        .tint(.white.opacity(tint))
+                        .tint(Color.primary.opacity(tint))
                 } else {
                     Image(systemName: kind.symbol)
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(.white.opacity(tint))
+                        .foregroundStyle(Color.primary.opacity(tint))
                 }
             }
             .frame(width: 34, height: 34)

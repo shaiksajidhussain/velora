@@ -36,6 +36,7 @@ struct HomeScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if appearance.homeStyle.line == .dot, !appearance.homeStudio.enabled {
+                        DotGreeting()
                         DotHomeChips(moods: mood.moods, selected: mood.selected) { mood.toggle($0, catalog: model.repository) }
                     } else if !mood.moods.isEmpty {
                         HomeMoodChips(moods: mood.moods, selected: mood.selected) {
@@ -297,8 +298,9 @@ struct HomeScreen: View {
     @ViewBuilder
     private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat) -> some View {
         let open: (ShelfItem) -> Void = { item in openItem(item, shelfTitle: shelf.title) }
-        if Self.isRecents(shelf), appearance.homeStyle.line == .dot, index > 0 {
-            // Drawn by the opening, as its Recently Played row.
+        if let line = appearance.homeStyle.line, index > 0,
+           (line == .dot && Self.isRecents(shelf)) || (mood.selected == nil && HomeLeadOrder.isDailyMixes(shelf)) {
+            // Drawn by the opening: Recently Played, and the mixes in its hero.
             EmptyView()
         } else if Self.isRecents(shelf) {
             if appearance.homeStyle.isTerminal || appearance.homeStyle.line != nil {
@@ -329,6 +331,7 @@ struct HomeScreen: View {
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
                 .environment(\.homeLikedShelf, feed.liked)
                 .environment(\.homeRecentShelf, mood.selected == nil ? feed.state.value?.first(where: Self.isRecents) : nil)
+                .environment(\.homeMixShelf, mood.selected == nil ? feed.state.value?.dropFirst().first(where: HomeLeadOrder.isDailyMixes) : nil)
         } else if appearance.homeStyle == .nativeElegance {
             HomeShelfRow(shelf: shelf, onOpen: open, onMenu: openMenu)
         } else {
@@ -482,6 +485,7 @@ struct BrowseMessage: View {
 /// The original VELORA header mark: the logo and the letter-spaced wordmark.
 private struct HomeBrandMark: View {
     var compact = false
+    @Environment(\.appearanceTheme) private var theme
 
     var body: some View {
         HStack(spacing: compact ? 5 : 8) {
@@ -491,8 +495,9 @@ private struct HomeBrandMark: View {
                     .font(.system(size: compact ? 13 : 16, weight: .bold, design: .monospaced))
                     .foregroundStyle(terminal.accent)
             } else if AppearanceStore.shared.homeStyle.line == .dot {
-                DotText(text: Brand.name, height: compact ? 15 : 20)
+                DotText(text: Brand.name.uppercased(), height: compact ? 15 : 20)
                     .frame(width: (compact ? 15 : 20) * CGFloat(Brand.name.count * 6 - 1) / 7, height: compact ? 15 : 20)
+                Circle().fill(theme.accentColor).frame(width: 6, height: 6)
             } else {
                 VeloraLogo(size: compact ? 22 : 26)
                 Wordmark(size: compact ? 11 : 14)

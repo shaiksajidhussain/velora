@@ -270,6 +270,8 @@ private struct PortraitPlayer: View {
     @GestureState private var artworkDragging = false
     @GestureState private var dismissDragging = false
 
+    @Environment(\.appearanceTheme) private var pageTheme
+
     private static let space = "nowPlaying.portrait"
     private static let topStrip: CGFloat = 34
 
@@ -331,6 +333,7 @@ private struct PortraitPlayer: View {
                         mainBlock()
                     } else {
                         panelBlock
+                            .environment(\.colorScheme, paneScheme(main: main))
                     }
                 }
                 .frame(maxWidth: NowPlayingLayout.maxWidth)
@@ -346,6 +349,7 @@ private struct PortraitPlayer: View {
                                transportOnGlass: style.deckOnGlass && main)
                         // Soft Touch sculpts its keys unless another key style was chosen.
                         .environment(\.playerControlStyle, style == .softTouch && appearance.controlStyle == .classic ? .softTouch : appearance.controlStyle)
+                        .environment(\.colorScheme, paneScheme(main: main))
                         .overlay(alignment: .top) {
                             if style.deckHairline && main { ChromeHairline().offset(y: -6) }
                         }
@@ -501,6 +505,12 @@ private struct PortraitPlayer: View {
     }
 
     // MARK: Backdrop
+
+    /// A design line keeps its theme behind the lyrics and the queue, so a light theme needs dark
+    /// ink there. Everywhere else the player stays dark.
+    private func paneScheme(main: Bool) -> ColorScheme {
+        !main && style.line != nil && !pageTheme.followsSystem && !pageTheme.isDark ? .light : .dark
+    }
 
     @ViewBuilder
     private func backdrop(main: Bool, seam: CGFloat) -> some View {

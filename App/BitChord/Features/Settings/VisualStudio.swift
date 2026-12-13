@@ -126,6 +126,10 @@ struct ExperiencePackCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 ZStack(alignment: .bottomLeading) {
                     BackgroundCanvas(background: pack.background, accent: theme.accentColor, canvas: theme.canvasColor, dark: theme.isDark)
+                    // The Home's own light, for the packs that have one.
+                    if ExperiencePack.homePacks.contains(pack) {
+                        ConceptBackdrop(style: pack.home).environment(\.globalBackgroundActive, false)
+                    }
                     Image(systemName: pack.symbol)
                         .font(.title2)
                         .foregroundStyle(theme.accentColor)

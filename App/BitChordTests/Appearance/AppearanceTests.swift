@@ -15,7 +15,7 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(CustomTheme.templates.count, 8)
         XCTAssertEqual(LibraryAppearance.allCases.count, 11)
         XCTAssertEqual(AppBackground.allCases.count, 41)
-        XCTAssertEqual(ExperiencePack.allCases.count, 16)
+        XCTAssertEqual(ExperiencePack.allCases.count, 19)
         for id in ThemeID.allCases {
             XCTAssertEqual(AppearanceTheme.resolve(id, systemIsDark: true).id, id)
         }

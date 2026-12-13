@@ -151,7 +151,31 @@ struct MiniPlayer: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .offset(x: dragOffset * 0.35)
 
+            // Dot Matrix's bar has both skips around a ringed play key.
+            if style == .discPill, !inline {
+                Button {
+                    Haptics.shared.play(.skipNext)
+                    player.previous()
+                } label: {
+                    Image(systemName: "backward.end.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(width: 32, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(player.controlsLocked)
+                .opacity(player.controlsLocked ? 0.3 : 1)
+                .accessibilityLabel("Previous")
+                .accessibilityIdentifier("miniPlayer.previous")
+            }
+
             playPauseButton
+                .overlay {
+                    if style == .discPill {
+                        Circle().strokeBorder(Color.primary, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, 5]))
+                            .allowsHitTesting(false)
+                    }
+                }
             if !inline {
             Button {
                 Haptics.shared.play(.skipNext)

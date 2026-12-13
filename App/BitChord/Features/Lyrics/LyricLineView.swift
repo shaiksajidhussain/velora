@@ -49,6 +49,8 @@ struct LyricVoiceStyle: Equatable {
     var livingGlow: UIColor?
     /// Lyrics Style Studio's accent highlight: the sung words are drawn in this colour (nil: white).
     var litColor: UIColor?
+    /// The words' colour where the page behind them is light (nil: white).
+    var ink: UIColor?
 }
 
 /// The UIKit side: the three layers and the arithmetic that fills them.
@@ -280,7 +282,7 @@ final class LyricLineUIView: UIView, LyricClockListener {
     private func drawDim(in context: CGContext) {
         guard let layout = currentLayout else { return }
         // A line with no word timings lights whole on this copy: the accent goes on it while sung.
-        let tint = !style.sweeps && style.feather ? style.litColor : nil
+        let tint = (!style.sweeps && style.feather ? style.litColor : nil) ?? style.ink
         tinted(context, tint) { drawText(layout, in: context, position: positionMs, revealed: nil) }
     }
 
@@ -312,7 +314,7 @@ final class LyricLineUIView: UIView, LyricClockListener {
             revealed = line.revealedChars(position)
         }
         if revealed <= 0 { return }
-        tinted(context, style.feather ? style.litColor : nil) { drawLitText(layout, in: context, position: position, revealed: revealed) }
+        tinted(context, (style.feather ? style.litColor : nil) ?? style.ink) { drawLitText(layout, in: context, position: position, revealed: revealed) }
     }
 
     private func drawLitText(_ layout: LyricTextLayout, in context: CGContext, position: Int, revealed: Float) {

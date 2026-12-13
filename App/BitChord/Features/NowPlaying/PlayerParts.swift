@@ -135,7 +135,7 @@ struct PlayerCredits: View {
                     if song.isExplicit == true {
                         Image(systemName: AppSymbol.explicit)
                             .font(.caption)
-                            .foregroundStyle(.white.opacity(0.8))
+                            .foregroundStyle(Color.primary.opacity(0.8))
                             .accessibilityHidden(true)
                     }
                 }
@@ -143,7 +143,7 @@ struct PlayerCredits: View {
                 .onTapGesture { open(song.albumId) }
                 .accessibilityAddTraits(song.albumId == nil ? [] : .isLink)
                 PlayerMarqueeText(text: song.artist, font: compact ? .subheadline.weight(.medium) : .title3.weight(.medium),
-                            color: .white.opacity(0.55), enabled: !compact,
+                            color: Color.primary.opacity(0.55), enabled: !compact,
                             startDelay: titleOverflowing ? PlayerMarqueeText.artistStagger : 0)
                     .contentShape(Rectangle())
                     .onTapGesture { open(song.artistId) }
