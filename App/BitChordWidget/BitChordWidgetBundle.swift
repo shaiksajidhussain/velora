@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -10,6 +11,11 @@ struct BitChordWidgetBundle: WidgetBundle {
         NowPlayingSquareWidget()
         NowPlayingWideWidget()
         NowPlayingPillWidget()
+        LibraryWidget()
+        PulseWidget()
+        LockToggleWidget()
+        LockNowPlayingWidget()
+        if #available(iOS 18.0, *) { PlaybackControl() }
     }
 }
 
@@ -19,7 +25,7 @@ struct NowPlayingSquareWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
-            CompactWidgetView(snapshot: entry.snapshot, art: entry.art)
+            CompactWidgetView(snapshot: entry.snapshot, art: entry.art, style: entry.style)
         }
         .configurationDisplayName(SharedStrings.widgetSquareLabel)
         .description(SharedStrings.widgetSquareDescription)
@@ -35,7 +41,7 @@ struct NowPlayingWideWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
-            WideWidgetView(snapshot: entry.snapshot, art: entry.art)
+            WideWidgetView(snapshot: entry.snapshot, art: entry.art, style: entry.style)
         }
         .configurationDisplayName(SharedStrings.widgetWideLabel)
         .description(SharedStrings.widgetWideDescription)
@@ -50,11 +56,94 @@ struct NowPlayingPillWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
-            PillWidgetView(snapshot: entry.snapshot, art: entry.art)
+            PillWidgetView(snapshot: entry.snapshot, art: entry.art, style: entry.style)
         }
         .configurationDisplayName(SharedStrings.widgetPillLabel)
         .description(SharedStrings.widgetPillDescription)
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
+    }
+}
+
+struct LibraryWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.music.bitchord.widget.library", provider: LibraryProvider()) { entry in
+            LibraryWidgetFamily(entry: entry)
+        }
+        .configurationDisplayName(SharedStrings.widgetLibraryLabel)
+        .description(SharedStrings.widgetLibraryDescription)
+        .supportedFamilies([.systemMedium, .systemLarge])
+        .contentMarginsDisabled()
+    }
+}
+
+private struct LibraryWidgetFamily: View {
+    let entry: LibraryEntry
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        LibraryWidgetView(style: entry.style, library: entry.library, large: family == .systemLarge)
+    }
+}
+
+struct PulseWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.music.bitchord.widget.pulse", provider: LibraryProvider()) { entry in
+            PulseWidgetFamily(entry: entry)
+        }
+        .configurationDisplayName(SharedStrings.widgetPulseLabel)
+        .description(SharedStrings.widgetPulseDescription)
+        .supportedFamilies([.systemMedium, .systemLarge])
+        .contentMarginsDisabled()
+    }
+}
+
+private struct PulseWidgetFamily: View {
+    let entry: LibraryEntry
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        PulseWidgetView(style: entry.style, library: entry.library, large: family == .systemLarge, date: entry.date)
+    }
+}
+
+/// The round Lock Screen button.
+struct LockToggleWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.music.bitchord.widget.lock.toggle", provider: NowPlayingProvider()) { entry in
+            LockToggleView(snapshot: entry.snapshot)
+                .containerBackground(for: .widget) {}
+                .widgetURL(SharedConstants.openPlayerURL)
+        }
+        .configurationDisplayName(SharedStrings.widgetLockToggleLabel)
+        .description(SharedStrings.widgetLockDescription)
+        .supportedFamilies([.accessoryCircular])
+    }
+}
+
+/// The Lock Screen strip with the song and its buttons.
+struct LockNowPlayingWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.music.bitchord.widget.lock.playing", provider: NowPlayingProvider()) { entry in
+            LockNowPlayingView(snapshot: entry.snapshot)
+                .containerBackground(for: .widget) {}
+                .widgetURL(SharedConstants.openPlayerURL)
+        }
+        .configurationDisplayName("Now playing")
+        .description(SharedStrings.widgetLockDescription)
+        .supportedFamilies([.accessoryRectangular])
+    }
+}
+
+/// Control Center (and the Lock Screen's buttons, and the Action button).
+@available(iOS 18.0, *)
+struct PlaybackControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.music.bitchord.control.playback") {
+            ControlWidgetButton(action: TogglePlaybackIntent()) {
+                Label(SharedStrings.widgetLockToggleLabel, systemImage: "playpause.fill")
+            }
+        }
+        .displayName(LocalizedStringResource("widget_control_label", defaultValue: "VELORA play or pause"))
     }
 }

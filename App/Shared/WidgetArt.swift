@@ -32,6 +32,11 @@ struct WidgetArt {
         return make(from: image)
     }
 
+    /// A small cover the app saved into the App Group for the Library and Pulse widgets.
+    static func image(named name: String) -> UIImage? {
+        NowPlayingSnapshot.containerURL.flatMap { UIImage(contentsOfFile: $0.appending(path: name).path) }
+    }
+
     static func make(from image: UIImage) -> WidgetArt? {
         guard let cover = downscaled(image), let input = CIImage(image: cover) else { return nil }
         let extent = input.extent

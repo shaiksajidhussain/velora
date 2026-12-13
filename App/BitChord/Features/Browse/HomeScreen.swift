@@ -146,6 +146,11 @@ struct HomeScreen: View {
         }
         #endif
         .task { await mood.loadMoods(model.repository) }
+        // The Library widget shows the daily mixes Home loaded.
+        .task(id: feed.state.value?.count ?? 0) {
+            guard let shelves = feed.state.value else { return }
+            WidgetPublisher.shared.noteMixes(shelves.first(where: HomeLeadOrder.isDailyMixes)?.items ?? [], model: model)
+        }
         // After the feed, which carries the account's mixes.
         .task(id: "\(model.accounts.listenerKey ?? "")|\(feed.state.value != nil)") { await loadTopPicks() }
         .task(id: model.accounts.listenerKey) {

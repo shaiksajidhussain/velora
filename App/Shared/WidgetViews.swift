@@ -145,10 +145,20 @@ struct CompactWidgetView: View {
     var snapshot: NowPlayingSnapshot?
     var art: WidgetArt?
     var canvas: WidgetCanvas = .widgetKit
+    var style: WidgetStyle = .plain
 
     static let band: CGFloat = 66
 
     var body: some View {
+        if style.line != nil {
+            LineNowPlayingView(size: .square, style: style, snapshot: snapshot, art: art, canvas: canvas)
+        } else {
+            covered
+        }
+    }
+
+    @ViewBuilder
+    private var covered: some View {
         let face = WidgetFace(snapshot)
         VStack(spacing: 3) {
             Spacer(minLength: 0)
@@ -181,10 +191,20 @@ struct WideWidgetView: View {
     var snapshot: NowPlayingSnapshot?
     var art: WidgetArt?
     var canvas: WidgetCanvas = .widgetKit
+    var style: WidgetStyle = .plain
 
     static let band: CGFloat = 60
 
     var body: some View {
+        if style.line != nil {
+            LineNowPlayingView(size: .wide, style: style, snapshot: snapshot, art: art, canvas: canvas)
+        } else {
+            covered
+        }
+    }
+
+    @ViewBuilder
+    private var covered: some View {
         let face = WidgetFace(snapshot)
         VStack(spacing: 0) {
             Spacer(minLength: 0)
@@ -229,8 +249,18 @@ struct PillWidgetView: View {
     var snapshot: NowPlayingSnapshot?
     var art: WidgetArt?
     var canvas: WidgetCanvas = .widgetKit
+    var style: WidgetStyle = .plain
 
     var body: some View {
+        if style.line != nil {
+            LineNowPlayingView(size: .row, style: style, snapshot: snapshot, art: art, canvas: canvas)
+        } else {
+            covered
+        }
+    }
+
+    @ViewBuilder
+    private var covered: some View {
         let face = WidgetFace(snapshot)
         HStack(spacing: 6) {
             Group {

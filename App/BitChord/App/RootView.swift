@@ -53,6 +53,7 @@ struct AppShell: View {
             }
             .onChange(of: scenePhase) { _, phase in
                 model.scenePhaseChanged(phase)
+                if phase == .background || phase == .active { WidgetPublisher.shared.publish(model) }
             }
             .task { model.start() }
             // VELORA updates: on launch (at most hourly) and every few hours while open. The sheet

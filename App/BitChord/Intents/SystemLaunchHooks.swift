@@ -101,7 +101,14 @@ final class SystemGalleryPresenter {
         guard window == nil else { return }
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .alert + 1
-        window.rootViewController = UIHostingController(rootView: SystemWidgetGallery())
+        let arguments = ProcessInfo.processInfo.arguments
+        let page = arguments.firstIndex(of: "-systemGallery").flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil }
+        window.rootViewController = switch page {
+        case "dot": UIHostingController(rootView: LineWidgetGallery(line: .dot))
+        case "brutal": UIHostingController(rootView: LineWidgetGallery(line: .brutal))
+        case "lock": UIHostingController(rootView: LineWidgetGallery(line: nil))
+        default: UIHostingController(rootView: SystemWidgetGallery())
+        }
         window.makeKeyAndVisible()
         self.window = window
     }
@@ -156,6 +163,64 @@ struct SystemWidgetGallery: View {
             LinearGradient(colors: [Color(red: 0.16, green: 0.3, blue: 0.55), Color(red: 0.45, green: 0.2, blue: 0.5)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
         )
+    }
+}
+
+/// `-systemGallery dot|brutal|lock`: the designed widgets with sample data.
+struct LineWidgetGallery: View {
+    /// Nil for the plain look and the Lock Screen widgets.
+    var line: DesignLine?
+
+    private var style: WidgetStyle {
+        guard let line, let theme = line.themes.first.flatMap({ ThemeID.lineThemes[$0] }) else { return .plain }
+        return WidgetStyle(line: line.rawValue, canvas: theme.canvas, elevated: theme.elevated, accent: theme.accent, light: theme.light)
+    }
+
+    private var library: WidgetLibrary {
+        var library = WidgetLibrary(downloadCount: 24)
+        library.month = WidgetLibrary.monthKey()
+        library.minutes = 1284
+        library.topArtist = "Daft Punk"
+        library.topTracks = ["Get Lucky", "Instant Crush", "Something About Us", "Digital Love"].map {
+            .init(videoId: $0, title: $0, artist: "Daft Punk")
+        }
+        library.mixes = ["My Mix 1", "My Mix 2", "My Mix 3", "My Mix 4"].map { .init(title: $0, link: SharedConstants.openPlayerURL) }
+        return library
+    }
+
+    var body: some View {
+        let snapshot = SystemWidgetGallery.sampleSnapshot
+        let art = SystemWidgetGallery.sampleArt
+        ScrollView {
+            VStack(spacing: 14) {
+                if let line {
+                    HStack(spacing: 22) {
+                        LineNowPlayingView(size: .square, style: style, snapshot: snapshot, art: art, canvas: .inline).frame(width: 158, height: 158)
+                        LineNowPlayingView(size: .square, style: style, canvas: .inline).frame(width: 158, height: 158)
+                    }
+                    .id(line)
+                    LineNowPlayingView(size: .wide, style: style, snapshot: snapshot, art: art, canvas: .inline).frame(width: 338, height: 158)
+                    LineNowPlayingView(size: .row, style: style, snapshot: snapshot, art: art, canvas: .inline).frame(width: 338, height: 158)
+                    LibraryWidgetView(style: style, library: library, large: false, canvas: .inline).frame(width: 338, height: 158)
+                    PulseWidgetView(style: style, library: library, large: false, canvas: .inline).frame(width: 338, height: 158)
+                    LibraryWidgetView(style: style, library: library, large: true, canvas: .inline).frame(width: 338, height: 354)
+                    PulseWidgetView(style: style, library: library, large: true, canvas: .inline).frame(width: 338, height: 354)
+                } else {
+                    Group {
+                        LockToggleView(snapshot: snapshot).frame(width: 72, height: 72).clipShape(Circle())
+                        LockNowPlayingView(snapshot: snapshot).frame(width: 172, height: 76)
+                    }
+                    .foregroundStyle(.white)
+                    LineNowPlayingView(size: .wide, style: style, snapshot: snapshot, art: art, canvas: .inline).frame(width: 338, height: 158)
+                    LibraryWidgetView(style: style, library: library, large: false, canvas: .inline).frame(width: 338, height: 158)
+                    PulseWidgetView(style: style, library: library, large: false, canvas: .inline).frame(width: 338, height: 158)
+                }
+            }
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+        }
+        .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-galleryBottom") ? .bottom : .top)
+        .background(Color(red: 0.3, green: 0.3, blue: 0.4).ignoresSafeArea())
     }
 }
 #endif

@@ -62,5 +62,19 @@ enum SharedStrings {
     static var removeFromLiked: String { tr("remove_from_liked", "Remove from liked") }
     static var shuffleOn: String { tr("shuffle_on", "Shuffle on") }
     static var shuffleOff: String { tr("shuffle_off", "Shuffle off") }
+    static var widgetLikedSongs: String { tr("widget_liked_songs", "Liked Songs") }
+    static var widgetDownloads: String { tr("widget_downloads", "Downloads") }
+    static var widgetHistory: String { tr("widget_history", "History") }
+    static var widgetReplay: String { tr("widget_replay", "Replay") }
+    static var widgetLibraryLabel: String { tr("widget_library_label", "Library") }
+    static var widgetLibraryDescription: String { tr("widget_library_description", "Liked Songs, Downloads and your daily mixes, one tap away.") }
+    static var widgetPulseLabel: String { tr("widget_pulse_label", "Monthly Pulse") }
+    static var widgetPulseDescription: String { tr("widget_pulse_description", "Your minutes, top songs and top artist this month.") }
+    static var widgetPulseEmpty: String { tr("widget_pulse_empty", "Play something to start your month.") }
+    static var widgetPulseMinutes: String { tr("widget_pulse_minutes", "minutes this month") }
+    static var widgetTopArtist: String { tr("widget_top_artist", "Top artist") }
+    static var widgetLockToggleLabel: String { tr("widget_lock_toggle_label", "Play or pause") }
+    static var widgetLockDescription: String { tr("widget_lock_description", "Playback from the Lock Screen.") }
+    static var widgetControlLabel: String { tr("widget_control_label", "VELORA play or pause") }
     static var appName: String { tr("app_name", "BitChord") }
 }
