@@ -344,7 +344,7 @@ struct HomeLayoutGalleryScreen: View {
                     .accessibilityIdentifier("homeLayout.studio")
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
                     // The terminal layouts are chosen from Retro Styles, so they aren't listed twice.
-                    ForEach(HomeStyle.allCases.filter { !$0.isTerminal }) { style in
+                    ForEach(HomeStyle.pickerOrder) { style in
                         GalleryTile(title: style.title, summary: style.summary, selected: !appearance.homeStudio.enabled && appearance.homeStyle == style) {
                             withAnimation(Motion.expand) { appearance.homeStyle = style }
                         } preview: {
@@ -371,7 +371,7 @@ struct PlayerLayoutGalleryScreen: View {
         NowPlayingPalette { palette, art in
             ScrollView {
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
-                    ForEach(PlayerStyle.allCases) { style in
+                    ForEach(PlayerStyle.pickerOrder) { style in
                         GalleryTile(title: style.title, summary: style.summary, selected: appearance.playerStyle == style) {
                             withAnimation(Motion.expand) { appearance.playerStyle = style }
                         } preview: {
@@ -406,7 +406,7 @@ struct LibraryLayoutGalleryScreen: View {
         NowPlayingPalette { palette, art in
             ScrollView {
                 LazyVGrid(columns: galleryColumns, spacing: 18) {
-                    ForEach(LibraryAppearance.allCases) { layout in
+                    ForEach(LibraryAppearance.pickerOrder) { layout in
                         GalleryTile(title: layout.title, summary: layout.summary, selected: appearance.libraryAppearance == layout) {
                             withAnimation(Motion.expand) { appearance.libraryAppearance = layout }
                         } preview: {
@@ -437,11 +437,15 @@ struct LibraryLayoutPreview: View {
             ZStack(alignment: .topLeading) {
                 switch layout {
                 case .standard, .index: Color(uiColor: .systemBackground)
+                case .dotIndex, .cardStacks: theme.canvasColor
                 case .auroraGlass:
                     LivingAurora(colors: [theme.accentColor, RGB(hex: 0x7C3AED).color, RGB(hex: 0x0EA5E9).color], base: RGB(hex: 0x050814).color)
                 case .mosaicFlow, .liquidGlass, .posterWall: RGB(hex: 0x050505).color
                 case .directoryTree, .sortableTable, .desktopFolders: TerminalKit.current(layout.terminalLook ?? .matrix).screen
                 }
+                if let line = layout.line {
+                    LinePreview(line: line, page: .library, palette: palette, art: art)
+                } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Library").font(.system(size: 15, weight: .heavy))
                     if let look = layout.terminalLook {
@@ -484,6 +488,7 @@ struct LibraryLayoutPreview: View {
                     }
                 }
                 .padding(10)
+                }
             }
             .environment(\.colorScheme, layout.scheme ?? windowScheme)
             .foregroundStyle(.primary)

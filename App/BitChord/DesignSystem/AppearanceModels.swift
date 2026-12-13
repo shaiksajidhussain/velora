@@ -16,6 +16,7 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
          // The Terminal collection.
          terminalGreen, terminalAmber, terminalCyan, terminalPaper, terminalBeige, terminalDOS, terminalMagenta, terminalGreenBar,
          // Phase 5: the person's own theme from Custom Theme Studio (AppearanceStore.customTheme).
+         dotDark, dotLight, dotCrimson, dotSmoke, brutalBanana, brutalBlue, brutalCream, brutalNight,
          studio
 
     var id: String { rawValue }
@@ -41,6 +42,7 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
         case .terminalMagenta: "Hot Magenta"
         case .terminalGreenBar: "Green Bar"
         case .studio: "My Theme"
+        case .dotDark, .dotLight, .dotCrimson, .dotSmoke, .brutalBanana, .brutalBlue, .brutalCream, .brutalNight: Self.lineThemes[self]?.title ?? rawValue
         default: rawValue.capitalized
         }
     }
@@ -74,10 +76,11 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
          modularBento, artistFirst, galleryWall, recordCrate, cardDeck,
          timeline, mixtape, filmStrip, bookshelf,
          spotlight, chapters, typeset, glassGallery,
+         dotWidgets, brutalPoster,
          signature
 
-    /// Coverflow: the first Home a new install sees, and the first in the gallery.
-    static let `default` = HomeStyle.coverflow
+    /// Monthly Pulse: the Home of anyone who hasn't picked a layout.
+    static let `default` = HomeStyle.monthlyPulse
 
     var id: String { rawValue }
 
@@ -94,6 +97,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
+        case .dotWidgets, .brutalPoster: line?.title ?? rawValue
         case .matrixTerminal: "Matrix Terminal"
         case .amberCRT: "Amber CRT"
         case .cyberTerminal: "Cyber Terminal"
@@ -150,6 +154,8 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
 
     var summary: String {
         switch self {
+        case .dotWidgets: "A dot wordmark, a mix in focus, quick tiles and recent plays."
+        case .brutalPoster: "A loud poster of lopsided blocks with hard shadows."
         case .signature: "VELORA's own: arched artwork and a warm glow, in your theme's colours."
         case .nativeElegance: "System-native: calm cards and clear hierarchy."
         case .dailyFeed: "Nine tiles to a page up top, songs four to a column with Play all, wide videos and large mixes."
@@ -206,6 +212,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
 
     var symbol: String {
         switch self {
+        case .dotWidgets, .brutalPoster: line?.symbol ?? "square"
         case .signature: "sun.horizon"
         case .nativeElegance: "leaf"
         case .dailyFeed: "square.grid.3x3.fill"
@@ -276,9 +283,11 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
     // Immersive Fullscreen, Typography OLED: the stored values are unchanged) and added three.
     case cinematic, classic, vinyl, glass, essentialOLED, fullBleed, typographyFirst, hiFiStudio, lyricsFirst, queueFocus,
          orbitGlass, portraitCinema, softTouch,
-         processMonitor, scope, manPage, mediaWindow
+         processMonitor, scope, manPage, mediaWindow,
+         dotTurntable, brutalSlab
 
     static let `default` = PlayerStyle.cinematic
+    static let linePlayers: [PlayerStyle] = [.dotTurntable, .brutalSlab]
 
     var id: String { rawValue }
 
@@ -298,6 +307,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
+        case .dotTurntable, .brutalSlab: ["Dot Turntable", "Slab Keys"][Self.linePlayers.firstIndex(of: self) ?? 0]
         case .cinematic: "Cinematic"
         case .classic: "Classic"
         case .vinyl: "Vinyl Studio"
@@ -320,6 +330,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
 
     var summary: String {
         switch self {
+        case .dotTurntable, .brutalSlab: ["A record with a red stylus and pixel progress.", "A boxed cover, a huge title and three slab keys."][Self.linePlayers.firstIndex(of: self) ?? 0]
         case .cinematic: "Full-bleed art dissolving into light."
         case .classic: "A centred cover, clear controls and nothing in the way."
         case .vinyl: "The cover as a record's label, with grooves and a tonearm. Turning is optional."
@@ -342,6 +353,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
 
     var symbol: String {
         switch self {
+        case .dotTurntable, .brutalSlab: line?.symbol ?? "square"
         case .cinematic: "film"
         case .classic: "square.on.square"
         case .vinyl: "record.circle"
@@ -365,12 +377,17 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
 
 /// Library presentations, independent of the Home layout, player style and theme.
 enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
-    case standard, auroraGlass, mosaicFlow, liquidGlass, posterWall, index, directoryTree, sortableTable, desktopFolders
+    case standard, auroraGlass, mosaicFlow, liquidGlass, posterWall, index, directoryTree, sortableTable, desktopFolders,
+         dotIndex, cardStacks
+
+    static let lineLibraries: [LibraryAppearance] = [.dotIndex, .cardStacks]
+    var line: DesignLine? { DesignLine.allCases.first { $0.library == self } }
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
+        case .dotIndex, .cardStacks: ["Dot Index", "Card Stacks"][Self.lineLibraries.firstIndex(of: self) ?? 0]
         case .standard: "Standard"
         case .auroraGlass: "Aurora Glass"
         case .mosaicFlow: "Mosaic Flow"
@@ -385,6 +402,7 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
 
     var summary: String {
         switch self {
+        case .dotIndex, .cardStacks: ["Numbered rows with dotted rules.", "Bright stacked cards with tilted covers."][Self.lineLibraries.firstIndex(of: self) ?? 0]
         case .standard: "Pinned shelves and your saved items, in your theme."
         case .auroraGlass: "Frosted glass tiles over aurora light."
         case .mosaicFlow: "Artwork first, edge to edge."
@@ -399,6 +417,7 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
 
     var symbol: String {
         switch self {
+        case .dotIndex, .cardStacks: line?.symbol ?? "square"
         case .standard: "square.stack"
         case .auroraGlass: "sparkles"
         case .mosaicFlow: "square.grid.2x2"
@@ -413,7 +432,7 @@ enum LibraryAppearance: String, CaseIterable, Identifiable, Sendable {
 
     /// Aurora, Mosaic, Liquid Glass and Poster Wall were designed dark; Standard and Index follow the theme.
     /// Applied only with Layout colours on.
-    var designScheme: ColorScheme? { self == .standard || self == .index || terminalLook != nil ? nil : .dark }
+    var designScheme: ColorScheme? { self == .standard || self == .index || terminalLook != nil || line != nil ? nil : .dark }
 
     /// The scheme the layout pins: its design scheme with Layout colours on, else none (the theme's).
     /// A terminal layout always draws on its own screen.

@@ -59,6 +59,8 @@ struct HomeLayoutPreview: View {
     @ViewBuilder
     private func content(_ w: CGFloat) -> some View {
         switch style {
+        case .dotWidgets, .brutalPoster:
+            if let line = style.line { LinePreview(line: line, page: .home, palette: palette, art: art).frame(height: w * 1.67) }
         case .matrixTerminal, .amberCRT, .cyberTerminal, .unixMinimal, .retroSystem, .dosClassic:
             TerminalPreview(kit: TerminalKit.current(style.terminalLook ?? .matrix))
         case .monthlyPulse:
@@ -722,6 +724,8 @@ struct PlayerLayoutPreview: View {
                 backdrop
                 VStack(alignment: .leading, spacing: 8) {
                     switch style {
+                    case .dotTurntable, .brutalSlab:
+                        if let line = style.line { LinePreview(line: line, page: .player, palette: palette, art: art) }
                     case .processMonitor, .scope, .manPage, .mediaWindow:
                         TerminalPreview(kit: TerminalKit.current(style.terminalLook ?? .matrix), player: true).padding(10)
                     case .lyricsFirst: lyricsPane(w)
@@ -729,7 +733,7 @@ struct PlayerLayoutPreview: View {
                     default: mainPane(w)
                     }
                     Spacer(minLength: 0)
-                    if !style.isTerminal { deck }
+                    if !style.drawsOwnPage { deck }
                 }
                 .padding(.bottom, 12)
             }

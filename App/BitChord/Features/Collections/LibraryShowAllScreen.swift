@@ -79,7 +79,10 @@ struct LibraryShowAllScreen: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .task { if !isLibraryShelf, remote.isLoading { await reload() } }
+        .task {
+            // Opened from Home, before the Library tab has ever asked for its shelves.
+            if isLibraryShelf { await store.loadLibraryIfNeeded() } else if remote.isLoading { await reload() }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.libraryShowAll")
     }

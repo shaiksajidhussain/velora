@@ -35,7 +35,9 @@ struct HomeScreen: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !mood.moods.isEmpty {
+                    if appearance.homeStyle.line == .dot, !appearance.homeStudio.enabled {
+                        DotHomeChips(moods: mood.moods, selected: mood.selected) { mood.toggle($0, catalog: model.repository) }
+                    } else if !mood.moods.isEmpty {
                         HomeMoodChips(moods: mood.moods, selected: mood.selected) {
                             mood.toggle($0, catalog: model.repository)
                         }
@@ -69,7 +71,7 @@ struct HomeScreen: View {
                                 .accessibilityIdentifier("home.offlineBackup")
                         case .success(let shelves):
                             // The concept and terminal layouts open with something of their own.
-                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isTerminal {
+                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil {
                                 TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
                                             width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                             }
@@ -295,8 +297,11 @@ struct HomeScreen: View {
     @ViewBuilder
     private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat) -> some View {
         let open: (ShelfItem) -> Void = { item in openItem(item, shelfTitle: shelf.title) }
-        if Self.isRecents(shelf) {
-            if appearance.homeStyle.isTerminal {
+        if Self.isRecents(shelf), appearance.homeStyle.line == .dot, index > 0 {
+            // Drawn by the opening, as its Recently Played row.
+            EmptyView()
+        } else if Self.isRecents(shelf) {
+            if appearance.homeStyle.isTerminal || appearance.homeStyle.line != nil {
                 // The terminal layouts are lists already.
                 StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
             } else if settings.homeRecentsViewType == .list || appearance.homeStyle == .nativeElegance {
@@ -323,6 +328,7 @@ struct HomeScreen: View {
             // The layout's hero leads every layout; Recents follows it (HomeLeadOrder).
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
                 .environment(\.homeLikedShelf, feed.liked)
+                .environment(\.homeRecentShelf, mood.selected == nil ? feed.state.value?.first(where: Self.isRecents) : nil)
         } else if appearance.homeStyle == .nativeElegance {
             HomeShelfRow(shelf: shelf, onOpen: open, onMenu: openMenu)
         } else {
@@ -484,6 +490,9 @@ private struct HomeBrandMark: View {
                 Text(">_ " + Brand.name.uppercased())
                     .font(.system(size: compact ? 13 : 16, weight: .bold, design: .monospaced))
                     .foregroundStyle(terminal.accent)
+            } else if AppearanceStore.shared.homeStyle.line == .dot {
+                DotText(text: Brand.name, height: compact ? 15 : 20)
+                    .frame(width: (compact ? 15 : 20) * CGFloat(Brand.name.count * 6 - 1) / 7, height: compact ? 15 : 20)
             } else {
                 VeloraLogo(size: compact ? 22 : 26)
                 Wordmark(size: compact ? 11 : 14)

@@ -122,6 +122,8 @@ struct StyledShelfHeader: View {
 
     var body: some View {
         switch style {
+        case _ where style.line != nil:
+            LineShelfHeader(line: style.line ?? .dot, shelf: shelf)
         case _ where style.isTerminal:
             TerminalShelfHeader(style: style, shelf: shelf)
         case _ where style.isConcept:
@@ -259,7 +261,9 @@ struct StyledShelfRow: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
-        if style.isTerminal {
+        if let line = style.line {
+            LineShelfRow(line: line, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isTerminal {
             TerminalShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isConcept {
             ConceptShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
@@ -313,6 +317,8 @@ struct StyledHomeHero: View {
     var body: some View {
         if style == .nativeElegance || shelf.items.isEmpty {
             HeroShelf(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if let line = style.line {
+            LineHomeHero(line: line, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isTerminal {
             TerminalHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isConcept {

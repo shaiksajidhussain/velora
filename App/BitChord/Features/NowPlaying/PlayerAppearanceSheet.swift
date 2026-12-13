@@ -19,7 +19,7 @@ struct PlayerAppearanceSheet: View {
                             ScrollViewReader { reader in
                                 ScrollView(.horizontal, showsIndicators: false) {
                                     LazyHStack(spacing: 12) {
-                                        ForEach(PlayerStyle.allCases) { style in
+                                        ForEach(PlayerStyle.pickerOrder) { style in
                                             layoutTile(style, palette: palette, art: art).id(style)
                                         }
                                     }

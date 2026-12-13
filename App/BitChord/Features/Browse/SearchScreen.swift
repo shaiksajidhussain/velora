@@ -24,12 +24,14 @@ struct SearchScreen: View {
     @State private var search = SearchModel()
     @State private var pendingPlay: String?
     @FocusState private var fieldFocused: Bool
+    @State private var voice = VoiceSearch()
 
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
-                    SearchField(text: queryBinding, focus: $fieldFocused) { search.submit() }
+                    SearchField(text: queryBinding, prompt: voice.listening ? "Listening…" : L10n.searchHint, focus: $fieldFocused,
+                                onSubmit: { search.submit() }, onMic: toggleVoice, listening: voice.listening)
                     // The way back out of a search (iOS's search bar Cancel): clears the field,
                     // drops the keyboard and returns to the start page (recent searches).
                     if fieldFocused || !search.query.isEmpty {
@@ -65,6 +67,17 @@ struct SearchScreen: View {
         // Search has no big in-list heading to hand its title to — the field takes that space —
         // so the bar's title is always up, as on Android.
         .navigationTitle(L10n.search)
+        .onDisappear { voice.cancel() }
+        .alert("Voice search", isPresented: Binding(get: { voice.problem != nil }, set: { if !$0 { voice.problem = nil } })) {
+            if voice.problem == .notAllowed, let settings = URL(string: UIApplication.openSettingsURLString) {
+                Button("Open Settings") { UIApplication.shared.open(settings) }
+            }
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(voice.problem == .notAllowed
+                 ? "Allow the microphone and speech recognition for VELORA in Settings."
+                 : "Voice search isn't available right now. Check your connection and try again.")
+        }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if search.catalog == nil { search.catalog = model.repository }
@@ -94,6 +107,25 @@ struct SearchScreen: View {
 
     private var queryBinding: Binding<String> {
         Binding(get: { search.query }, set: { search.onQueryChange($0) })
+    }
+
+    /// The music pauses while the microphone listens, and comes back afterwards.
+    private func toggleVoice() {
+        guard !voice.listening else { return voice.finish() }
+        fieldFocused = false
+        search.onQueryChange("")
+        let player = model.player
+        let wasPlaying = player.isPlaying
+        if wasPlaying { player.togglePlayPause() }
+        Task {
+            await voice.start(onText: { search.onQueryChange($0) }) { words in
+                if let words {
+                    search.onQueryChange(words)
+                    search.submit()
+                }
+                if wasPlaying, !player.isPlaying { player.togglePlayPause() }
+            }
+        }
     }
 
     // MARK: - Content

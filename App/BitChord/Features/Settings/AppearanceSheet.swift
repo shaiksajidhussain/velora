@@ -107,7 +107,7 @@ struct AppearanceSheet: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 12) {
                     RandomPackCard().frame(width: 132)
-                    ForEach(ExperiencePack.allCases) { pack in
+                    ForEach(ExperiencePack.pickerOrder) { pack in
                         ExperiencePackCard(pack: pack, selected: pack.matches(appearance)) {
                             withAnimation(Motion.palette) { pack.apply(to: appearance) }
                         }

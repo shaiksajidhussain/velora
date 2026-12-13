@@ -14,7 +14,9 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
     case violetHaze, twilightBlur, liquidViolet, liquidOcean, liquidSunset
     case midnight, deepPurple, sunset, forest
     case starfield, waves, grain
-    case bokeh, contour, retroGrid, vinylRings, constellation, sakura, honeycomb, rain, myPhoto
+    case bokeh, contour, retroGrid, vinylRings, constellation, sakura, honeycomb, rain,
+         dotField, gridPaper,
+         myPhoto
 
     var id: String { rawValue }
 
@@ -31,6 +33,7 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
+        case .dotField, .gridPaper: ["Dot Field", "Grid Paper"][(Self.allCases.firstIndex(of: self) ?? 0) - (Self.allCases.firstIndex(of: .dotField) ?? 0)]
         case .themeCanvas: "Theme Default"
         case .pureBlack: "Pure OLED Black"
         case .crimsonGlow: "Crimson Glow"
@@ -75,6 +78,7 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
 
     var summary: String {
         switch self {
+        case .dotField, .gridPaper: "The still " + (line?.title ?? "") + " backdrop, over your theme."
         case .themeCanvas: "Your theme's own canvas."
         case .pureBlack: "True black everywhere. Lightest on OLED and battery."
         case .crimsonGlow: "Red light from the top and bottom right, on black."
@@ -119,6 +123,7 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
 
     var symbol: String {
         switch self {
+        case .dotField, .gridPaper: line?.symbol ?? "square"
         case .themeCanvas: "square.fill"
         case .pureBlack: "circle.fill"
         case .crimsonGlow, .violetGlow, .oceanGlow, .emeraldGlow, .amberGlow, .artworkGlow: "light.max"
@@ -208,6 +213,9 @@ struct BackgroundCanvas: View {
     let dark: Bool
     var artwork: String?
 
+    /// The Brightness setting as a glow takes it.
+    private var glowLift: Double { (tuning.brightness - 1) * 0.22 }
+
     var body: some View {
         ZStack {
             if background.isDarkArt {
@@ -220,12 +228,14 @@ struct BackgroundCanvas: View {
                 EmptyView()
             case .crimsonGlow, .violetGlow, .oceanGlow, .emeraldGlow, .amberGlow:
                 CornerGlow(color: RGB(hex: background.glowHex ?? 0).color)
+                    .brightness(glowLift)
                     .opacity(0.25 + 0.75 * tuning.intensity)
             case .artworkGlow:
                 ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
                     CornerGlow(color: RGB(palette.accent).color)
                         .animation(.easeInOut(duration: 0.6), value: palette)
                 }
+                .brightness(glowLift)
                 .opacity(0.25 + 0.75 * tuning.intensity)
             case .silk:
                 SilkStill(colors: [accent, RGB(hex: 0xE9D5FF).color, RGB(hex: 0xFBCFE8).color], dark: dark)
@@ -267,12 +277,18 @@ struct BackgroundCanvas: View {
                 // Over its own base, so these are always at their dark strength.
                 DarkArtBackdrop(background: background)
                     .opacity(0.25 + 0.75 * tuning.intensity)
+            case .dotField, .gridPaper:
+                if let line = background.line {
+                    LineBackdrop(line: line, accent: accent, dark: dark)
+                        .opacity(0.4 + 0.6 * tuning.intensity)
+                }
             case .myPhoto:
                 PhotoBackdrop()
                     .opacity(0.25 + 0.75 * tuning.intensity)
             }
         }
-        .brightness(background == .themeCanvas || background == .pureBlack ? 0 : (tuning.brightness - 1) * (dark ? 0.22 : 0.12))
+        // A glow lifts its light only, so the black around it stays black.
+        .brightness(background == .themeCanvas || background == .pureBlack || background.isGlow ? 0 : (tuning.brightness - 1) * (dark ? 0.22 : 0.12))
         .clipped()
         .accessibilityHidden(true)
     }

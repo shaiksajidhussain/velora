@@ -42764,97 +42764,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Party läuft auf dem offiziellen BitChord-Server.\n\nMöchtest du zurück zum offiziellen Server wechseln und der Party %1$@ beitreten?"
+            "value" : "Diese Party läuft auf dem offiziellen VELORA Music-Server.\n\nMöchtest du zurück zum offiziellen Server wechseln und der Party %1$@ beitreten?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This party is hosted on the official BitChord server.\n\nDo you want to switch back to the official server and join party %1$@?"
+            "value" : "This party is hosted on the official VELORA Music server.\n\nDo you want to switch back to the official server and join party %1$@?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta fiesta está alojada en el servidor oficial de BitChord.\n\n¿Quieres volver al servidor oficial y unirte a la fiesta %1$@?"
+            "value" : "Esta fiesta está alojada en el servidor oficial de VELORA Music.\n\n¿Quieres volver al servidor oficial y unirte a la fiesta %1$@?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette session est hébergée sur le serveur officiel de BitChord.\n\nVeux-tu revenir au serveur officiel et rejoindre la session %1$@ ?"
+            "value" : "Cette session est hébergée sur le serveur officiel de VELORA Music.\n\nVeux-tu revenir au serveur officiel et rejoindre la session %1$@ ?"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "המסיבה הזו מתארחת בשרת הרשמי של BitChord.\n\nלחזור לשרת הרשמי ולהצטרף למסיבה %1$@?"
+            "value" : "המסיבה הזו מתארחת בשרת הרשמי של VELORA Music.\n\nלחזור לשרת הרשמי ולהצטרף למסיבה %1$@?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह पार्टी BitChord के आधिकारिक सर्वर पर चल रही है।\n\nक्या आप आधिकारिक सर्वर पर लौटकर पार्टी %1$@ में शामिल होना चाहते हैं?"
+            "value" : "यह पार्टी VELORA Music के आधिकारिक सर्वर पर चल रही है।\n\nक्या आप आधिकारिक सर्वर पर लौटकर पार्टी %1$@ में शामिल होना चाहते हैं?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesta ini di-host di server resmi BitChord.\n\nMau kembali ke server resmi dan ikut pesta %1$@?"
+            "value" : "Pesta ini di-host di server resmi VELORA Music.\n\nMau kembali ke server resmi dan ikut pesta %1$@?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo party è ospitato sul server ufficiale di BitChord.\n\nVuoi tornare al server ufficiale ed entrare nel party %1$@?"
+            "value" : "Questo party è ospitato sul server ufficiale di VELORA Music.\n\nVuoi tornare al server ufficiale ed entrare nel party %1$@?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このパーティーはBitChord公式サーバーでホストされています。\n\n公式サーバーに戻して、パーティー %1$@ に参加しますか？"
+            "value" : "このパーティーはVELORA Music公式サーバーでホストされています。\n\n公式サーバーに戻して、パーティー %1$@ に参加しますか？"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta impreza działa na oficjalnym serwerze BitChord.\n\nCzy chcesz wrócić na oficjalny serwer i dołączyć do imprezy %1$@?"
+            "value" : "Ta impreza działa na oficjalnym serwerze VELORA Music.\n\nCzy chcesz wrócić na oficjalny serwer i dołączyć do imprezy %1$@?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta festa está hospedada no servidor oficial do BitChord.\n\nQuer voltar ao servidor oficial e entrar na festa %1$@?"
+            "value" : "Esta festa está hospedada no servidor oficial do VELORA Music.\n\nQuer voltar ao servidor oficial e entrar na festa %1$@?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта вечеринка размещена на официальном сервере BitChord.\n\nВернуться на официальный сервер и присоединиться к вечеринке %1$@?"
+            "value" : "Эта вечеринка размещена на официальном сервере VELORA Music.\n\nВернуться на официальный сервер и присоединиться к вечеринке %1$@?"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ปาร์ตี้นี้โฮสต์อยู่บนเซิร์ฟเวอร์ทางการของ BitChord\n\nต้องการกลับไปใช้เซิร์ฟเวอร์ทางการและเข้าร่วมปาร์ตี้ %1$@ หรือไม่"
+            "value" : "ปาร์ตี้นี้โฮสต์อยู่บนเซิร์ฟเวอร์ทางการของ VELORA Music\n\nต้องการกลับไปใช้เซิร์ฟเวอร์ทางการและเข้าร่วมปาร์ตี้ %1$@ หรือไม่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu parti resmi BitChord sunucusunda barındırılıyor.\n\nResmi sunucuya geri dönüp %1$@ partisine katılmak istiyor musun?"
+            "value" : "Bu parti resmi VELORA Music sunucusunda barındırılıyor.\n\nResmi sunucuya geri dönüp %1$@ partisine katılmak istiyor musun?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This party is hosted on the official BitChord server.\n\nDo you want to switch back to the official server and join party %1$@?"
+            "value" : "This party is hosted on the official VELORA Music server.\n\nDo you want to switch back to the official server and join party %1$@?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此派对托管在 BitChord 官方服务器上。\n\n要切换回官方服务器并加入派对 %1$@ 吗？"
+            "value" : "此派对托管在 VELORA Music 官方服务器上。\n\n要切换回官方服务器并加入派对 %1$@ 吗？"
           }
         }
       }
@@ -73435,97 +73435,97 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Music/BitChord gespeichert"
+            "value" : "In Music/VELORA gespeichert"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saved to Music/BitChord"
+            "value" : "Saved to Music/VELORA"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardada en Music/BitChord"
+            "value" : "Guardada en Music/VELORA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrée dans Musique/BitChord"
+            "value" : "Enregistrée dans Musique/VELORA"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "נשמר ב-Music/BitChord"
+            "value" : "נשמר ב-Music/VELORA"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Music/BitChord में सेव किया गया"
+            "value" : "Music/VELORA में सेव किया गया"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disimpan ke Music/BitChord"
+            "value" : "Disimpan ke Music/VELORA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvato in Musica/BitChord"
+            "value" : "Salvato in Musica/VELORA"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Music/BitChordに保存済み"
+            "value" : "Music/VELORAに保存済み"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisano w Music/BitChord"
+            "value" : "Zapisano w Music/VELORA"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvo em Música/BitChord"
+            "value" : "Salvo em Música/VELORA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранено в Музыка/BitChord"
+            "value" : "Сохранено в Музыка/VELORA"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "บันทึกลง Music/BitChord แล้ว"
+            "value" : "บันทึกลง Music/VELORA แล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Müzik/BitChord klasörüne kaydedildi"
+            "value" : "Müzik/VELORA klasörüne kaydedildi"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã lưu vào Music/BitChord"
+            "value" : "Đã lưu vào Music/VELORA"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已保存到 Music/BitChord"
+            "value" : "已保存到 Music/VELORA"
           }
         }
       }
@@ -96880,85 +96880,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ steht zum Download bereit."
+            "value" : "VELORA %1$@ steht zum Download bereit."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ is available to download."
+            "value" : "VELORA %1$@ is available to download."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ está disponible para descargar."
+            "value" : "VELORA %1$@ está disponible para descargar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ est disponible au téléchargement."
+            "value" : "VELORA %1$@ est disponible au téléchargement."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ זמין להורדה."
+            "value" : "VELORA %1$@ זמין להורדה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ डाउनलोड के लिए उपलब्ध है।"
+            "value" : "VELORA %1$@ डाउनलोड के लिए उपलब्ध है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ tersedia untuk diunduh."
+            "value" : "VELORA %1$@ tersedia untuk diunduh."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ è disponibile per il download."
+            "value" : "VELORA %1$@ è disponibile per il download."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ がダウンロード可能です。"
+            "value" : "VELORA %1$@ がダウンロード可能です。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ jest dostępny do pobrania."
+            "value" : "VELORA %1$@ jest dostępny do pobrania."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O bitchord %1$@ está disponível para download."
+            "value" : "O VELORA %1$@ está disponível para download."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ доступен для загрузки."
+            "value" : "VELORA %1$@ доступен для загрузки."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ พร้อมให้ดาวน์โหลดแล้ว"
+            "value" : "VELORA %1$@ พร้อมให้ดาวน์โหลดแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ indirilmeye hazır."
+            "value" : "VELORA %1$@ indirilmeye hazır."
           }
         },
         "vi" : {
@@ -96970,7 +96970,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ 现已可供下载。"
+            "value" : "VELORA %1$@ 现已可供下载。"
           }
         }
       }
@@ -96981,85 +96981,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ wird heruntergeladen…"
+            "value" : "VELORA %1$@ wird heruntergeladen…"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Downloading bitchord %1$@…"
+            "value" : "Downloading VELORA %1$@…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descargando bitchord %1$@…"
+            "value" : "Descargando VELORA %1$@…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Téléchargement de bitchord %1$@…"
+            "value" : "Téléchargement de VELORA %1$@…"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מוריד את bitchord %1$@…"
+            "value" : "מוריד את VELORA %1$@…"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ डाउनलोड हो रहा है…"
+            "value" : "VELORA %1$@ डाउनलोड हो रहा है…"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengunduh bitchord %1$@…"
+            "value" : "Mengunduh VELORA %1$@…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download di bitchord %1$@ in corso…"
+            "value" : "Download di VELORA %1$@ in corso…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ をダウンロード中…"
+            "value" : "VELORA %1$@ をダウンロード中…"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pobieranie bitchord %1$@…"
+            "value" : "Pobieranie VELORA %1$@…"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baixando bitchord %1$@…"
+            "value" : "Baixando VELORA %1$@…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загрузка bitchord %1$@…"
+            "value" : "Загрузка VELORA %1$@…"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กำลังดาวน์โหลด bitchord %1$@…"
+            "value" : "กำลังดาวน์โหลด VELORA %1$@…"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ indiriliyor…"
+            "value" : "VELORA %1$@ indiriliyor…"
           }
         },
         "vi" : {
@@ -97071,7 +97071,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在下载 bitchord %1$@…"
+            "value" : "正在下载 VELORA %1$@…"
           }
         }
       }
@@ -97082,85 +97082,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ konnte nicht heruntergeladen werden."
+            "value" : "VELORA %1$@ konnte nicht heruntergeladen werden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t download bitchord %1$@."
+            "value" : "Couldn’t download VELORA %1$@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo descargar bitchord %1$@."
+            "value" : "No se pudo descargar VELORA %1$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de télécharger bitchord %1$@."
+            "value" : "Impossible de télécharger VELORA %1$@."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לא ניתן היה להוריד את bitchord %1$@."
+            "value" : "לא ניתן היה להוריד את VELORA %1$@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ डाउनलोड नहीं हो सका।"
+            "value" : "VELORA %1$@ डाउनलोड नहीं हो सका।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gagal mengunduh bitchord %1$@."
+            "value" : "Gagal mengunduh VELORA %1$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile scaricare bitchord %1$@."
+            "value" : "Impossibile scaricare VELORA %1$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ をダウンロードできませんでした。"
+            "value" : "VELORA %1$@ をダウンロードできませんでした。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się pobrać bitchord %1$@."
+            "value" : "Nie udało się pobrać VELORA %1$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível baixar o bitchord %1$@."
+            "value" : "Não foi possível baixar o VELORA %1$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось загрузить bitchord %1$@."
+            "value" : "Не удалось загрузить VELORA %1$@."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ดาวน์โหลด bitchord %1$@ ไม่สำเร็จ"
+            "value" : "ดาวน์โหลด VELORA %1$@ ไม่สำเร็จ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ indirilemedi."
+            "value" : "VELORA %1$@ indirilemedi."
           }
         },
         "vi" : {
@@ -97172,7 +97172,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法下载 bitchord %1$@。"
+            "value" : "无法下载 VELORA %1$@。"
           }
         }
       }
@@ -97183,85 +97183,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ ist bereit zur Installation."
+            "value" : "VELORA %1$@ ist bereit zur Installation."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ is ready to install."
+            "value" : "VELORA %1$@ is ready to install."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ está listo para instalar."
+            "value" : "VELORA %1$@ está listo para instalar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ est prêt à être installé."
+            "value" : "VELORA %1$@ est prêt à être installé."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ מוכן להתקנה."
+            "value" : "VELORA %1$@ מוכן להתקנה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ इंस्टॉल के लिए तैयार है।"
+            "value" : "VELORA %1$@ इंस्टॉल के लिए तैयार है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ siap dipasang."
+            "value" : "VELORA %1$@ siap dipasang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ è pronto da installare."
+            "value" : "VELORA %1$@ è pronto da installare."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ のインストール準備ができました。"
+            "value" : "VELORA %1$@ のインストール準備ができました。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ jest gotowy do zainstalowania."
+            "value" : "VELORA %1$@ jest gotowy do zainstalowania."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ está pronto para instalar."
+            "value" : "VELORA %1$@ está pronto para instalar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ готов к установке."
+            "value" : "VELORA %1$@ готов к установке."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ พร้อมติดตั้งแล้ว"
+            "value" : "VELORA %1$@ พร้อมติดตั้งแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ yüklenmeye hazır."
+            "value" : "VELORA %1$@ yüklenmeye hazır."
           }
         },
         "vi" : {
@@ -97273,7 +97273,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ 已准备好安装。"
+            "value" : "VELORA %1$@ 已准备好安装。"
           }
         }
       }

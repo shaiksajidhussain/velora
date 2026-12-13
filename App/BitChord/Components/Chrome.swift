@@ -54,6 +54,9 @@ struct SearchField: View {
     var prompt: String = L10n.searchHint
     var focus: FocusState<Bool>.Binding
     var onSubmit: () -> Void = {}
+    /// Voice search, where the screen offers it.
+    var onMic: (() -> Void)?
+    var listening = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -76,6 +79,18 @@ struct SearchField: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.clearSearch)
+            }
+            if let onMic, text.isEmpty || listening {
+                Button(action: onMic) {
+                    Image(systemName: listening ? "waveform" : "mic.fill")
+                        .foregroundStyle(listening ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        .symbolEffect(.variableColor.iterative, isActive: listening)
+                        .frame(width: 28, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(listening ? "Stop listening" : "Search by voice")
+                .accessibilityIdentifier("search.mic")
             }
         }
         .padding(.horizontal, 12)

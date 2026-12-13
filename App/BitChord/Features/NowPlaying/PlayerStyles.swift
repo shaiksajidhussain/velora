@@ -86,7 +86,7 @@ extension PlayerStyle {
     var drawsSoftSurface: Bool { self == .softTouch }
 
     /// Essential OLED and Typography OLED draw true black: the artwork mesh is not rendered at all.
-    var skipsMesh: Bool { self == .essentialOLED || self == .typographyFirst || isTerminal }
+    var skipsMesh: Bool { self == .essentialOLED || self == .typographyFirst || drawsOwnPage }
 
     /// The layouts that stand on one blurred copy of the cover rather than the mesh.
     var standsOnBlur: Bool {
@@ -163,6 +163,8 @@ struct PlayerStyleBackdrop: View {
     var body: some View {
         ZStack {
             switch style {
+            case .dotTurntable, .brutalSlab:
+                if let line = style.line { LinePlayerBackdrop(line: line, main: main) }
             case .processMonitor, .scope, .manPage, .mediaWindow:
                 TerminalPlayerBackdrop(look: style.terminalLook ?? .matrix)
             case .essentialOLED, .typographyFirst:

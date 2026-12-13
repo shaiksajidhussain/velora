@@ -5,17 +5,17 @@ import XCTest
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
         // 20 designed themes plus the studio slot, 50 Home and 13 player layouts.
-        XCTAssertEqual(ThemeID.builtIn.count, 28)
-        XCTAssertEqual(ThemeID.allCases.count, 29)
-        XCTAssertEqual(HomeStyle.allCases.count, 51)
-        XCTAssertEqual(PlayerStyle.allCases.count, 17)
+        XCTAssertEqual(ThemeID.builtIn.count, 36)
+        XCTAssertEqual(ThemeID.allCases.count, 37)
+        XCTAssertEqual(HomeStyle.allCases.count, 53)
+        XCTAssertEqual(PlayerStyle.allCases.count, 19)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)
-        XCTAssertEqual(MiniPlayerStyle.allCases.count, 8)
+        XCTAssertEqual(MiniPlayerStyle.allCases.count, 10)
         XCTAssertEqual(CustomTheme.templates.count, 8)
-        XCTAssertEqual(LibraryAppearance.allCases.count, 9)
-        XCTAssertEqual(AppBackground.allCases.count, 39)
-        XCTAssertEqual(ExperiencePack.allCases.count, 14)
+        XCTAssertEqual(LibraryAppearance.allCases.count, 11)
+        XCTAssertEqual(AppBackground.allCases.count, 41)
+        XCTAssertEqual(ExperiencePack.allCases.count, 16)
         for id in ThemeID.allCases {
             XCTAssertEqual(AppearanceTheme.resolve(id, systemIsDark: true).id, id)
         }
@@ -166,7 +166,7 @@ final class AppearanceThemeTests: XCTestCase {
 
     /// The originals stay where they were, with their defaults.
     func testOriginalsArePreserved() {
-        XCTAssertEqual(HomeStyle.default, .coverflow, "Coverflow opens a new install and leads the gallery")
+        XCTAssertEqual(HomeStyle.default, .monthlyPulse, "Monthly Pulse opens a new install")
         XCTAssertEqual(PlayerStyle.default, .cinematic)
         XCTAssertEqual(Array(ThemeID.allCases.prefix(10)), [.system, .light, .dark, .oled, .adaptive, .custom, .amethyst, .crimson, .ocean, .emerald])
         XCTAssertEqual(Array(HomeStyle.allCases.prefix(17)), [.coverflow] + HomeStyle.terminals + HomeStyle.concepts)
@@ -178,12 +178,27 @@ final class AppearanceThemeTests: XCTestCase {
 
     /// The still backgrounds, the originals first; black, the dark pictures and the photo pin the
     /// window dark.
+    /// Each design line is a whole set of its own parts, and its pack applies exactly those.
+    func testEveryDesignLineHasItsOwnParts() {
+        for (line, pack) in zip(DesignLine.allCases, ExperiencePack.linePacks) {
+            XCTAssertEqual(line.home.line, line)
+            XCTAssertEqual(line.player.line, line)
+            XCTAssertEqual(line.library.line, line)
+            XCTAssertEqual(line.miniPlayer.line, line)
+            XCTAssertEqual(line.background.line, line)
+            XCTAssertGreaterThanOrEqual(line.themes.count, 3)
+            XCTAssertEqual(pack.line, line)
+            XCTAssertEqual(pack.theme, line.themes.first)
+            XCTAssertEqual(pack.title, line.title)
+        }
+    }
+
     func testTheStillBackgrounds() {
         let originals: [AppBackground] = [.themeCanvas, .pureBlack, .silk, .liquidMetal, .liquid, .softBlush, .softLavender, .softMint, .softSky, .artworkAdaptive, .artworkSilk, .artworkLiquid]
         let dark: [AppBackground] = [.violetHaze, .twilightBlur, .liquidViolet, .liquidOcean, .liquidSunset, .midnight, .deepPurple, .sunset, .forest, .starfield, .waves, .grain, .bokeh, .contour, .retroGrid, .vinylRings, .constellation, .sakura, .honeycomb, .rain]
         // The glows sit right after black.
         let glows: [AppBackground] = [.crimsonGlow, .violetGlow, .oceanGlow, .emeraldGlow, .amberGlow, .artworkGlow]
-        XCTAssertEqual(AppBackground.allCases, Array(originals.prefix(2)) + glows + originals.dropFirst(2) + dark + [.myPhoto])
+        XCTAssertEqual(AppBackground.allCases, Array(originals.prefix(2)) + glows + originals.dropFirst(2) + dark + DesignLine.allCases.map(\.background) + [.myPhoto])
         XCTAssertEqual(AppBackground.allCases.filter(\.isGlow), glows)
         XCTAssertEqual(AppBackground.allCases.filter(\.isDarkArt), dark)
         XCTAssertEqual(AppBackground.allCases.filter(\.forcesDark), [.pureBlack] + glows + dark + [.myPhoto])
@@ -288,7 +303,7 @@ final class AppearanceThemeTests: XCTestCase {
     @MainActor
     func testPlayerLayoutsAreStructurallyDistinct() {
         // The terminal players replace the whole page, so these sleeve and deck traits don't apply.
-        let styles = PlayerStyle.allCases.filter { !$0.isTerminal }
+        let styles = PlayerStyle.allCases.filter { !$0.drawsOwnPage }
         let signatures = styles.map { style in
             "\(style.sleeveScale)|\(style.sleeveCorner(side: 300))|\(style.sleeveAnchor)|\(style.forcesFullBleed)|\(style.deckOnGlass)|"
                 + "\(style.deckOnPanel)|\(style.deckCompact)|\(style.deckHairline)|\(style.drawsSoftSurface)|\(style.skipsMesh)|"
@@ -318,7 +333,7 @@ final class AppearanceThemeTests: XCTestCase {
         ]
         let homes: [(String, HomeStyle)] = [
             ("modernLuxury", .editorialStudio), ("editorialBento", .editorialStudio), ("livingCinema", .coverStories),
-            ("spatialGlass", .coverflow), ("futureGlass", .coverflow), ("cinematic", .cinematic), ("nonsense", .coverflow),
+            ("spatialGlass", .coverflow), ("futureGlass", .monthlyPulse), ("cinematic", .cinematic), ("nonsense", .monthlyPulse),
         ]
         let players: [(String, PlayerStyle)] = [
             ("minimal", .essentialOLED), ("immersive", .fullBleed), ("livingCinema", .fullBleed), ("editorial", .typographyFirst),

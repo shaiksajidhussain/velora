@@ -81,6 +81,7 @@ struct LibraryScreen: View {
         }
         .navigationTitle(L10n.library)
         .modifier(TerminalPage(kit: terminal))
+        .environment(\.cardLine, AppearanceStore.shared.libraryAppearance.line)
         .refreshable {
             async let replay: Void = store.loadReplay()
             if store.service.isSignedIn { await store.refreshLibrary() }
@@ -210,7 +211,10 @@ struct LibraryGridShelf<Leading: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             CollectionsSectionHeader(title: localizedLibraryShelfTitle(shelf.title), subtitle: shelf.subtitle,
                                      onShowAll: row.showsShowAll ? onShowAll : nil)
-            if layout.terminalLook != nil {
+            if let line = layout.line {
+                if let leading { leading.padding(.horizontal, CollectionsMetrics.gutter).padding(.bottom, 8) }
+                LineLibraryShelf(line: line, items: row.items, onOpen: onOpen, onLongPress: onLongPress)
+            } else if layout.terminalLook != nil {
                 if let leading { leading.padding(.horizontal, CollectionsMetrics.gutter).padding(.bottom, 8) }
                 TerminalLibraryShelf(layout: layout, items: row.items, onOpen: onOpen, onLongPress: onLongPress)
             } else if layout == .index {
@@ -319,6 +323,7 @@ private struct LibraryBackdrop: View {
         Group {
             switch layout {
             case .standard, .index: Color.clear
+            case .dotIndex, .cardStacks: Color.clear
             case .directoryTree, .sortableTable, .desktopFolders:
                 ZStack {
                     TerminalKit.paired(layout.terminalLook ?? .matrix).screen

@@ -319,7 +319,13 @@ private struct PortraitPlayer: View {
                 )
                 .gesture(dismissDrag)
                 Group {
-                    if main, style.isTerminal {
+                    if main, let line = style.line {
+                        LinePlayer(line: line, song: song, model: model)
+                            // Pulled down, sideways or up from anywhere, like the artwork page.
+                            .contentShape(Rectangle())
+                            .gesture(artworkDrag)
+                            .transition(.opacity)
+                    } else if main, style.isTerminal {
                         TerminalPlayer(style: style, song: song, model: model)
                     } else if main {
                         mainBlock()
@@ -335,7 +341,7 @@ private struct PortraitPlayer: View {
                 // scroll that would reveal it is refused (see the panel's lower-half tap), so
                 // nothing brings the player back under somebody choosing lines.
                 // A terminal layout has its own controls on its main page.
-                if (deckShown || deckMounted) && !(style.isTerminal && main) {
+                if (deckShown || deckMounted) && !(style.drawsOwnPage && main) {
                     PlayerDeck(song: song, model: model, spread: spread, compact: deckCompact && main,
                                transportOnGlass: style.deckOnGlass && main)
                         // Soft Touch sculpts its keys unless another key style was chosen.
@@ -362,7 +368,7 @@ private struct PortraitPlayer: View {
                         .animation(NowPlayingMotion.collapse, value: deckShown)
                         .transition(.asymmetric(
                             insertion: main ? AnyTransition.opacity.animation(.linear(duration: 0.7)) : .playerDeckSlide,
-                            removal: .identity
+                            removal: style.line != nil ? .opacity.animation(.easeOut(duration: 0.12)) : .identity
                         ))
                 }
             }
@@ -397,7 +403,8 @@ private struct PortraitPlayer: View {
             }
         }
         // A terminal layout switches to lyrics and the queue like a screen changing: the regular
-        // player's slide and flying artwork would show through between its own two pages.
+        // player's slide and flying artwork would show through between its own two pages. The design
+        // lines glide like the regular player, their cover flying up into the header.
         .transaction(value: model.panes.pane) { transaction in
             if style.isTerminal {
                 transaction.animation = nil
@@ -601,7 +608,7 @@ private struct PortraitPlayer: View {
     private func artworkOverlay(_ slots: [ArtworkSlot], main: Bool, hero: Bool) -> some View {
         let surface: ArtworkSurface = main ? .card : .thumb
         // A terminal layout draws its own cover; this one only flies it to and from the mini player.
-        let terminal = main && style.isTerminal
+        let terminal = main && style.drawsOwnPage
         return GeometryReader { proxy in
             if let slot = slots.last(where: { $0.surface == surface }) {
                 let rect = main && !terminal && musicVideoId != nil ? videoRect(proxy[slot.bounds]) : proxy[slot.bounds]
@@ -612,7 +619,9 @@ private struct PortraitPlayer: View {
                                    height: -model.queuePull * 36 + style.sleeveShift(side: rect.height).height)
                 ) : .rest
                 ZStack {
-                    if !(main && hero) {
+                    // A design line's page draws its cover its own way (a grey record, a framed
+                    // square): a plain copy flown up from the mini player visibly swapped on landing.
+                    if !(main && hero), !(main && style.line != nil) {
                         PlayerSleeve(
                             image: image,
                             canvas: main && !terminal ? model.canvas.canvas : nil,
@@ -659,7 +668,7 @@ private struct PortraitPlayer: View {
     /// takes no touches.
     private func videoButtons(_ slots: [ArtworkSlot], main: Bool) -> some View {
         GeometryReader { proxy in
-            if main, !style.isTerminal, musicVideoId != nil, let slot = slots.last(where: { $0.surface == .card }) {
+            if main, !style.drawsOwnPage, musicVideoId != nil, let slot = slots.last(where: { $0.surface == .card }) {
                 let rect = videoRect(proxy[slot.bounds])
                 VideoCornerButtons(fullscreen: false) { videoFullscreen = true }
                     .padding(8)

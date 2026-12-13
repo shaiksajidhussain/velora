@@ -168,11 +168,15 @@ enum ArtworkPresentation: String, CaseIterable, Identifiable, Sendable, Codable 
 
 /// How the mini player is drawn.
 enum MiniPlayerStyle: String, CaseIterable, Identifiable, Sendable, Codable {
-    case liquidGlass, capsule, edgeToEdge, artworkTinted, promptLine, segmentBar, statusLine, titleBar
+    case liquidGlass, capsule, edgeToEdge, artworkTinted, promptLine, segmentBar, statusLine, titleBar,
+         discPill, stickerBar
     static let `default` = MiniPlayerStyle.liquidGlass
+    static let lineStyles: [MiniPlayerStyle] = [.discPill, .stickerBar]
+    var line: DesignLine? { DesignLine.allCases.first { $0.miniPlayer == self } }
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .discPill, .stickerBar: ["Disc Pill", "Sticker Bar"][Self.lineStyles.firstIndex(of: self) ?? 0]
         case .liquidGlass: "Native Liquid Glass"
         case .capsule: "Compact Capsule"
         case .edgeToEdge: "Edge to Edge"
@@ -185,6 +189,7 @@ enum MiniPlayerStyle: String, CaseIterable, Identifiable, Sendable, Codable {
     }
     var summary: String {
         switch self {
+        case .discPill, .stickerBar: "The " + (line?.title ?? "") + " bar."
         case .liquidGlass: "The system's glass bar above the tabs."
         case .capsule: "A small floating pill with the cover and play button."
         case .edgeToEdge: "A full-width bar on a solid surface."

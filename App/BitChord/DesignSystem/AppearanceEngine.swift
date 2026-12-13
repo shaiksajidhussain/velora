@@ -55,6 +55,9 @@ extension EnvironmentValues {
     /// Whether a global background is showing behind the window's pages, so their canvas turns
     /// clear. Set only at the window root: sheets keep their own canvas.
     @Entry var globalBackgroundActive: Bool = false
+
+    /// Set on a page in a design line's layout: its cards take the line's surface.
+    @Entry var cardLine: DesignLine? = nil
 }
 
 /// A card in the theme's surface colours: elevated fill, hairline stroke and soft shadow.
@@ -63,12 +66,15 @@ private struct ThemedCard<S: InsettableShape>: ViewModifier {
     var glow = false
     @Environment(\.appearanceTokens) private var tokens
     @Environment(\.terminalSurface) private var terminal
+    @Environment(\.cardLine) private var line
 
     func body(content: Content) -> some View {
         if let terminal {
             content
                 .background(terminal.paper)
                 .overlay { TerminalFrame(kit: terminal) }
+        } else if let line {
+            content.lineSurface(line)
         } else if let corner = tokens.cornerOverride {
             styled(content, RoundedRectangle(cornerRadius: corner, style: .continuous))
         } else {

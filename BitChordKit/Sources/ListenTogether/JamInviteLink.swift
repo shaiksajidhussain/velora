@@ -18,14 +18,15 @@ public struct ParsedPartyInvite: Hashable, Sendable {
 /// Two shapes, matching Android byte-for-byte so an invite made on one platform opens
 /// on the other:
 /// 1. `bitchord://party/<CODE>?server=<SERVER>`
-/// 2. `https://bitchord.kushagrasingh.in/invite/<CODE>?server=<SERVER>`
+/// 2. `https://veloramusic.vercel.app/invite/<CODE>?server=<SERVER>`
+/// Links made by older versions, on the upstream domain, are still read.
 /// (Ports `JamInviteLink` in `data/listentogether/JamInviteLink.kt`. The Android
 /// `consume(Intent)` entry point is `PartyInviteInbox/consume(url:)` here — iOS delivers
 /// deep links as `URL`, not intents.)
 public enum JamInviteLink {
-    public static let origin = "https://bitchord.kushagrasingh.in"
+    public static let origin = "https://veloramusic.vercel.app"
 
-    private static let host = "bitchord.kushagrasingh.in"
+    private static let hosts: Set<String> = ["veloramusic.vercel.app", "bitchord.kushagrasingh.in"]
     private static let customScheme = "bitchord"
     private static let customHost = "party"
 
@@ -50,11 +51,11 @@ public enum JamInviteLink {
             return ParsedPartyInvite(code: code, serverUrl: server)
         }
 
-        // 2. Official web domain: https://bitchord.kushagrasingh.in/invite/<CODE>
+        // 2. Official web domain: https://veloramusic.vercel.app/invite/<CODE>
         // Matched entire against the raw string, like the Kotlin regex: Foundation's
         // `URL.path` normalizes a trailing slash away, so the raw path is what decides
         // whether "/invite/ABC123/" or "/invite/ABC123/extra" is an invite (it is not).
-        if scheme == "https" && host == Self.host {
+        if scheme == "https" && Self.hosts.contains(host) {
             guard let path = Self.rawPath(of: value),
                   path.count == "/invite/".count + PartyLimits.codeLength,
                   path.hasPrefix("/invite/"),

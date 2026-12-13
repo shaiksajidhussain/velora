@@ -147,6 +147,9 @@ struct AppearanceTheme: Equatable, Sendable {
         case .terminalDOS: return dark(.terminalDOS, 0x00007A, 0x0000A8, 0xFFFF55)
         case .terminalMagenta: return dark(.terminalMagenta, 0x12040F, 0x240C1F, 0xFF8ADF)
         case .terminalGreenBar: return light(.terminalGreenBar, 0xEAF3E4, 0xF8FCF5, 0x1E5C2E)
+        case .dotDark, .dotLight, .dotCrimson, .dotSmoke, .brutalBanana, .brutalBlue, .brutalCream, .brutalNight:
+            guard let t = ThemeID.lineThemes[id] else { return dark }
+            return t.light ? light(id, t.canvas, t.elevated, t.accent) : Self.dark(id, t.canvas, t.elevated, t.accent)
         case .custom:
             var t = dark
             t.id = .custom

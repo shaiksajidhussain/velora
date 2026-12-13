@@ -9,15 +9,20 @@ import SwiftUI
 
 enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
     case essential, oled, editorial, cinema, studio, liquid, soft,
-         aurora, blush, lavender, coast, nordic, chrome, stage
+         aurora, blush, lavender, coast, nordic, chrome, stage,
+         dotPack, brutalPack
 
     var id: String { rawValue }
 
     /// The recommended, most battery-efficient pack.
     static let recommended = ExperiencePack.essential
 
+    static let linePacks: [ExperiencePack] = [.dotPack, .brutalPack]
+    var line: DesignLine? { Self.linePacks.firstIndex(of: self).map { DesignLine.allCases[$0] } }
+
     var title: String {
         switch self {
+        case .dotPack, .brutalPack: line?.title ?? rawValue
         case .essential: "Essential"
         case .oled: "OLED"
         case .editorial: "Editorial"
@@ -37,6 +42,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
 
     var concept: String {
         switch self {
+        case .dotPack, .brutalPack: "Home, player, mini player, Library, theme and backdrop of " + (line?.title ?? "") + "."
         case .essential: "The plainest, lightest VELORA: your system's colours, solid surfaces, dense lists. Recommended for battery."
         case .oled: "True black everywhere, for night listening and OLED screens."
         case .editorial: "Type and whitespace, like a well-set magazine."
@@ -56,6 +62,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
 
     var symbol: String {
         switch self {
+        case .dotPack, .brutalPack: line?.symbol ?? "square"
         case .essential: "leaf"
         case .oled: "circle.fill"
         case .editorial: "newspaper"
@@ -75,6 +82,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
 
     var theme: ThemeID {
         switch self {
+        case .dotPack, .brutalPack: line?.themes.first ?? .system
         case .essential: .system
         case .oled: .oled
         case .editorial: .porcelain
@@ -94,6 +102,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
 
     var background: AppBackground {
         switch self {
+        case .dotPack, .brutalPack: line?.background ?? .themeCanvas
         case .essential, .editorial, .soft: .themeCanvas
         case .oled: .pureBlack
         case .cinema, .stage: .artworkAdaptive
@@ -109,6 +118,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
 
     var home: HomeStyle {
         switch self {
+        case .dotPack, .brutalPack: line?.home ?? .default
         case .essential: .compactDaily
         case .oled: .signature
         case .editorial: .editorialStudio
@@ -127,6 +137,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
 
     var player: PlayerStyle {
         switch self {
+        case .dotPack, .brutalPack: line?.player ?? .default
         case .essential: .classic
         case .oled: .essentialOLED
         case .editorial: .typographyFirst
@@ -145,6 +156,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
 
     var library: LibraryAppearance {
         switch self {
+        case .dotPack, .brutalPack: line?.library ?? .standard
         case .essential, .studio: .standard
         case .oled, .editorial: .index
         case .cinema: .posterWall
@@ -159,6 +171,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
 
     var glass: GlassIntensity {
         switch self {
+        case .dotPack, .brutalPack: .reduced
         case .essential, .oled, .cinema, .nordic, .stage: .reduced
         case .liquid, .aurora, .chrome: .rich
         case .editorial, .studio, .soft, .blush, .lavender, .coast: .standard
@@ -179,6 +192,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         store.playerStyle = player
         store.libraryAppearance = library
         store.glassIntensity = glass
+        if let line { store.miniPlayerStyle = line.miniPlayer }
         store.layoutColors = false
         store.experience = self
     }

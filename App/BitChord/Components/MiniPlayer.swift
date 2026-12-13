@@ -120,10 +120,11 @@ struct MiniPlayer: View {
         let shape = style == .edgeToEdge || terminal != nil ? AnyShape(Rectangle()) : AnyShape(Capsule(style: .continuous))
         let tinted = style == .artworkTinted
         let art: CGFloat = accessory ? 30 : 40
+        let line = accessory ? nil : style.line
         return HStack(spacing: style == .capsule ? 8 : 10) {
             ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: corner)
                 .frame(width: art, height: art)
-                .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
+                .opacity(router.nowPlaying.coversMiniArt && AppearanceStore.shared.playerStyle.line == nil ? 0 : 1)
                 .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
                     router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: corner), on: tab)
                 }
@@ -204,7 +205,8 @@ struct MiniPlayer: View {
             }
         }
         .modifier(MiniPlayerSurface(shape: shape, solid: settings.reduceDynamicBlur || style == .edgeToEdge || tinted,
-                                    bare: accessory || terminal != nil))
+                                    bare: accessory || terminal != nil || line != nil))
+        .modifier(MiniLineSurface(line: line))
         .contentShape(shape)
         .onTapGesture {
             // Deliberately silent (Android): the sheet rising is its own confirmation.
@@ -336,6 +338,22 @@ struct MiniPlayer: View {
             player.notice = QueueNotice(message: L10n.listenTogetherHostOnlyNotice, symbol: nil)
         case .none:
             break
+        }
+    }
+}
+
+/// A design line's own bar.
+private struct MiniLineSurface: ViewModifier {
+    let line: DesignLine?
+    @Environment(\.appearanceTheme) private var theme
+
+    func body(content: Content) -> some View {
+        if let line {
+            content.lineSurface(line, radius: line == .dot ? 32 : nil,
+                                // Solid: the page scrolls under this bar, and must not show through its words.
+                                fill: theme.elevatedColor)
+        } else {
+            content
         }
     }
 }

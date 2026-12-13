@@ -777,7 +777,7 @@ struct ConceptHomeHero: View {
                              fill: .primary, ink: colorScheme == .dark ? .black : .white) {
                         if playing != nil { model.player.togglePlayPause() } else if let lead { onOpen(lead) }
                     }
-                    RoundKey(symbol: "heart", label: "Like", size: 44, fill: .clear) { if playing != nil { _ = model.player.toggleLike() } }
+                    likeKey(size: 44)
                         .offset(y: -72)
                     RoundKey(symbol: "forward.fill", label: "Next", size: 44, fill: .clear) { _ = model.player.next() }
                         .offset(x: 72)
@@ -817,6 +817,17 @@ struct ConceptHomeHero: View {
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, BrowseMetrics.shelfBottom)
+    }
+
+    /// The layouts' heart: filled while the playing song is liked.
+    private func likeKey(size: CGFloat) -> some View {
+        let liked = model.player.currentSong.map { model.player.likeStatus(of: $0) == .like } ?? false
+        return RoundKey(symbol: liked ? "heart.fill" : "heart", label: liked ? "Remove like" : "Like", size: size,
+                        fill: .clear, ink: liked ? .pink : .primary) {
+            guard model.player.currentSong != nil else { return }
+            Haptics.shared.play(liked ? .toggleOff : .toggleOn)
+            _ = model.player.toggleLike()
+        }
     }
 
     private func consoleHeader(art: String?, eyebrow: String, title: String) -> some View {
@@ -915,7 +926,7 @@ struct ConceptHomeHero: View {
                              label: model.player.isPlaying ? "Pause" : "Play", size: 72, fill: accent, ink: .white) {
                         if playing != nil { model.player.togglePlayPause() } else { onOpen(lead) }
                     }
-                    softKey("heart", "Like", 54) { if playing != nil { _ = model.player.toggleLike() } }
+                    likeKey(size: 54).modifier(SoftSurface(radius: 27))
                 }
             }
         }

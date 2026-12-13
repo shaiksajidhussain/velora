@@ -40,7 +40,7 @@ struct VisualStudioScreen: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 12) {
                         RandomPackCard().frame(width: 150)
-                        ForEach(ExperiencePack.allCases) { pack in
+                        ForEach(ExperiencePack.pickerOrder) { pack in
                             ExperiencePackCard(pack: pack, selected: pack.matches(appearance)) {
                                 withAnimation(Motion.palette) { pack.apply(to: appearance) }
                             }
@@ -207,7 +207,7 @@ struct ExperiencePackGalleryScreen: View {
                 }
                 .padding(14)
                 .themedCard()
-                ForEach(ExperiencePack.allCases) { pack in
+                ForEach(ExperiencePack.pickerOrder) { pack in
                     let selected = pack.matches(appearance)
                     VStack(alignment: .leading, spacing: 10) {
                         ExperiencePackCard(pack: pack, selected: selected) {

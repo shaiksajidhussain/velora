@@ -70,6 +70,7 @@ struct RootTabView: View {
             case "explore": router.select(.explore)
             case "radio": router.select(.radio)
             case "search": router.select(.search)
+            case "library": router.select(.library)
             case "artist":
                 router.open(.artist(browseId: "UC_kRDKYrUlrbtrSiyu5Tflg", seed: BrowseItem(
                     browseId: "UC_kRDKYrUlrbtrSiyu5Tflg", title: "Daft Punk", subtitle: "", thumbnailUrl: nil, type: .artist)))
