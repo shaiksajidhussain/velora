@@ -4,11 +4,11 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // 20 designed themes plus the studio slot, 50 Home and 13 player layouts.
+        // 36 designed themes plus the studio slot, 53 Home and 15 player layouts.
         XCTAssertEqual(ThemeID.builtIn.count, 36)
         XCTAssertEqual(ThemeID.allCases.count, 37)
         XCTAssertEqual(HomeStyle.allCases.count, 53)
-        XCTAssertEqual(PlayerStyle.allCases.count, 19)
+        XCTAssertEqual(PlayerStyle.allCases.count, 15)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)
         XCTAssertEqual(MiniPlayerStyle.allCases.count, 10)
@@ -109,7 +109,7 @@ final class AppearanceThemeTests: XCTestCase {
         for style in RetroStyle.allCases {
             style.apply(to: store)
             XCTAssertTrue(style.matches(store), "\(style)")
-            XCTAssertTrue(style.player.isTerminal, "\(style)")
+            XCTAssertEqual(style.player, .default, "a Retro Style keeps the standard player")
             XCTAssertNotNil(style.library.terminalLook, "\(style)")
             XCTAssertEqual(store.miniPlayerStyle, .default, "\(style)")
         }

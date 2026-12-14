@@ -317,6 +317,9 @@ private struct ClassicTabBar: View {
 
     /// Follows the router a beat behind, so it can glide while the page itself changes at once.
     @State private var highlight: AppTab?
+    @Environment(\.appearanceTheme) private var theme
+    /// Dot Matrix marks the open tab in its red.
+    private var selectedInk: Color { AppearanceStore.shared.homeStyle.line == .dot ? theme.accentColor : .primary }
 
     private var highlighted: AppTab { highlight ?? router.selectedTab }
 
@@ -356,7 +359,7 @@ private struct ClassicTabBar: View {
                             .minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(terminal.map { selected ? $0.screen : $0.dim }
-                                     ?? (selected ? Color.primary : Color.secondary))
+                                     ?? (selected ? selectedInk : Color.secondary))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)
                     .contentShape(Rectangle())

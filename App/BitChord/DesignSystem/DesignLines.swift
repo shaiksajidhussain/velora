@@ -25,9 +25,6 @@ enum DesignLine: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Covers are drained of colour.
-    var greyscale: Bool { self == .dot }
-
     var home: HomeStyle {
         switch self {
         case .dot: .dotWidgets
@@ -355,7 +352,7 @@ extension HomeStyle {
 
 extension PlayerStyle {
     static var pickerOrder: [PlayerStyle] {
-        BitChord.pickerOrder(allCases.filter { !$0.isTerminal }, first: .default, line: \.line)
+        BitChord.pickerOrder(allCases, first: .default, line: \.line)
     }
 }
 

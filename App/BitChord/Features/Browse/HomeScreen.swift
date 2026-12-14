@@ -36,7 +36,6 @@ struct HomeScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if appearance.homeStyle.line == .dot, !appearance.homeStudio.enabled {
-                        DotGreeting()
                         DotHomeChips(moods: mood.moods, selected: mood.selected) { mood.toggle($0, catalog: model.repository) }
                     } else if !mood.moods.isEmpty {
                         HomeMoodChips(moods: mood.moods, selected: mood.selected) {
@@ -502,7 +501,7 @@ private struct HomeBrandMark: View {
             } else if AppearanceStore.shared.homeStyle.line == .dot {
                 DotText(text: Brand.name.uppercased(), height: compact ? 15 : 20)
                     .frame(width: (compact ? 15 : 20) * CGFloat(Brand.name.count * 6 - 1) / 7, height: compact ? 15 : 20)
-                Circle().fill(theme.accentColor).frame(width: 6, height: 6)
+                DotLevels(color: theme.accentColor)
             } else {
                 VeloraLogo(size: compact ? 22 : 26)
                 Wordmark(size: compact ? 11 : 14)

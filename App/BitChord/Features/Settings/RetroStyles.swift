@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Retro Styles: the Terminal collection as one-tap looks, beside the Experience Packs. Each sets
-/// the Home, player and Library layouts, the mini player and the theme together; every part can
+/// the Home and Library layouts, the mini player and the theme together, with the standard player; every part can
 /// still be changed on its own afterwards.
 enum RetroStyle: String, CaseIterable, Identifiable, Sendable {
     case matrix, amber, cyber, unix, retro, dos
@@ -21,14 +21,8 @@ enum RetroStyle: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    var player: PlayerStyle {
-        switch self {
-        case .matrix, .cyber, .dos: .processMonitor
-        case .amber: .scope
-        case .unix: .manPage
-        case .retro: .mediaWindow
-        }
-    }
+    /// A Retro Style keeps the standard full-screen player.
+    var player: PlayerStyle { .default }
 
     var library: LibraryAppearance {
         switch self {
@@ -53,7 +47,7 @@ enum RetroStyle: String, CaseIterable, Identifiable, Sendable {
         store.homeStyle == home && store.playerStyle == player && store.libraryAppearance == library && store.theme == theme
     }
 
-    /// The player, Library and bars take the Home layout's colours, so the whole app agrees.
+    /// Library and bars take the Home layout's colours, so the whole app agrees.
     @MainActor func apply(to store: AppearanceStore) {
         store.theme = theme
         store.background = .themeCanvas

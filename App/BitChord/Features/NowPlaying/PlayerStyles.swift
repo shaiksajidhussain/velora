@@ -165,8 +165,6 @@ struct PlayerStyleBackdrop: View {
             switch style {
             case .dotTurntable, .brutalSlab:
                 if let line = style.line { LinePlayerBackdrop(line: line, main: main) }
-            case .processMonitor, .scope, .manPage, .mediaWindow:
-                TerminalPlayerBackdrop(look: style.terminalLook ?? .matrix)
             case .essentialOLED, .typographyFirst:
                 Color.black
             case .vinyl, .lyricsFirst, .queueFocus, .orbitGlass:

@@ -26,7 +26,6 @@ struct LineCover: View {
             .overlay {
                 if line == .brutal { Rectangle().strokeBorder(Color.primary, lineWidth: 3) }
             }
-            .grayscale(line.greyscale ? 1 : 0)
     }
 }
 

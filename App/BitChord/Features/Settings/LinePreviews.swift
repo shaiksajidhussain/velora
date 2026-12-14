@@ -42,7 +42,6 @@ struct LinePreview: View {
             .frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: line == .brutal ? 0 : corner))
             .overlay { if line == .brutal { Rectangle().strokeBorder(Color.primary, lineWidth: 3) } }
-            .grayscale(line.greyscale ? 1 : 0)
     }
 
     private func bar(_ width: CGFloat, _ opacity: Double = 0.7) -> some View {
@@ -74,12 +73,12 @@ struct LinePreview: View {
         switch line {
         case .dot:
             DotText(text: "VELORA", height: 20)
-            cover(188, 92, 16).grayscale(1)
+            cover(188, 92, 16)
                 .overlay(alignment: .bottomTrailing) { Circle().fill(.white).frame(width: 24, height: 24).padding(10) }
             HStack(spacing: 8) { ForEach(0..<3, id: \.self) { _ in Color.clear.frame(width: 57, height: 52).lineSurface(line, radius: 12) } }
-            HStack(spacing: 10) { cover(34, 34, 8).grayscale(1); bar(80); Spacer(); key("pause.fill", 30) }
+            HStack(spacing: 10) { cover(34, 34, 8); bar(80); Spacer(); key("pause.fill", 30) }
                 .padding(8).lineSurface(line, radius: 14)
-            HStack(spacing: 8) { ForEach(0..<3, id: \.self) { _ in cover(57, 57, 10).grayscale(1) } }
+            HStack(spacing: 8) { ForEach(0..<3, id: \.self) { _ in cover(57, 57, 10) } }
         case .brutal:
             line.heading("VELORA*", size: 30)
             Text("PRESS PLAY\nON TODAY").font(.system(size: 26, weight: .black))

@@ -726,8 +726,6 @@ struct PlayerLayoutPreview: View {
                     switch style {
                     case .dotTurntable, .brutalSlab:
                         if let line = style.line { LinePreview(line: line, page: .player, palette: palette, art: art) }
-                    case .processMonitor, .scope, .manPage, .mediaWindow:
-                        TerminalPreview(kit: TerminalKit.current(style.terminalLook ?? .matrix), player: true).padding(10)
                     case .lyricsFirst: lyricsPane(w)
                     case .queueFocus: queuePane(w)
                     default: mainPane(w)

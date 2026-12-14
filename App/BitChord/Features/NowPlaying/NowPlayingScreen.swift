@@ -327,8 +327,6 @@ private struct PortraitPlayer: View {
                             .contentShape(Rectangle())
                             .gesture(artworkDrag)
                             .transition(.opacity)
-                    } else if main, style.isTerminal {
-                        TerminalPlayer(style: style, song: song, model: model)
                     } else if main {
                         mainBlock()
                     } else {
@@ -343,7 +341,7 @@ private struct PortraitPlayer: View {
                 // A pick owns the screen: the transport is hidden for as long as it is on, and a
                 // scroll that would reveal it is refused (see the panel's lower-half tap), so
                 // nothing brings the player back under somebody choosing lines.
-                // A terminal layout has its own controls on its main page.
+                // A design line has its own controls on its main page.
                 if (deckShown || deckMounted) && !(style.drawsOwnPage && main) {
                     PlayerDeck(song: song, model: model, spread: spread, compact: deckCompact && main,
                                transportOnGlass: style.deckOnGlass && main)
@@ -404,15 +402,6 @@ private struct PortraitPlayer: View {
             ZStack {
                 artworkOverlay(slots, main: main, hero: hero)
                 videoButtons(slots, main: main)
-            }
-        }
-        // A terminal layout switches to lyrics and the queue like a screen changing: the regular
-        // player's slide and flying artwork would show through between its own two pages. The design
-        // lines glide like the regular player, their cover flying up into the header.
-        .transaction(value: model.panes.pane) { transaction in
-            if style.isTerminal {
-                transaction.animation = nil
-                transaction.disablesAnimations = true
             }
         }
         .fullScreenCover(isPresented: $videoFullscreen) { FullscreenVideoView() }
@@ -617,13 +606,13 @@ private struct PortraitPlayer: View {
     /// fade, and the stats on its foot. The banner is the sleeve's stand-in on the main pane.
     private func artworkOverlay(_ slots: [ArtworkSlot], main: Bool, hero: Bool) -> some View {
         let surface: ArtworkSurface = main ? .card : .thumb
-        // A terminal layout draws its own cover; this one only flies it to and from the mini player.
-        let terminal = main && style.drawsOwnPage
+        // A design line draws its own cover; this one only flies it to and from the mini player.
+        let ownPage = main && style.drawsOwnPage
         return GeometryReader { proxy in
             if let slot = slots.last(where: { $0.surface == surface }) {
-                let rect = main && !terminal && musicVideoId != nil ? videoRect(proxy[slot.bounds]) : proxy[slot.bounds]
+                let rect = main && !ownPage && musicVideoId != nil ? videoRect(proxy[slot.bounds]) : proxy[slot.bounds]
                 let image = artworkImage
-                let pose = main && !hero && !terminal ? ArtworkPose(
+                let pose = main && !hero && !ownPage ? ArtworkPose(
                     scale: PlayerArtworkPose.portraitScale(isPlaying: player.playWhenReady) * style.sleeveScale,
                     offset: CGSize(width: PlayerSkipSwipe.artworkOffset(translation: model.swipeTranslation) + style.sleeveShift(side: rect.width).width,
                                    height: -model.queuePull * 36 + style.sleeveShift(side: rect.height).height)
@@ -634,19 +623,19 @@ private struct PortraitPlayer: View {
                     if !(main && hero), !(main && style.line != nil) {
                         PlayerSleeve(
                             image: image,
-                            canvas: main && !terminal ? model.canvas.canvas : nil,
+                            canvas: main && !ownPage ? model.canvas.canvas : nil,
                             isPlaying: player.isPlaying,
                             pausedForTransition: router.nowPlaying.isMoving || model.paneMoving,
                             onCanvasRendered: { model.canvas.rendered = $0 },
                             onCanvasFrame: canvasFrameHandler(main: true),
                             // One picture at a time: full screen has its own.
-                            videoId: main && !terminal && !videoFullscreen ? musicVideoId : nil
+                            videoId: main && !ownPage && !videoFullscreen ? musicVideoId : nil
                         )
                         // A video keeps the plain card: a round or tilted sleeve would crop it.
-                        .modifier(SleeveStyling(style: main && !terminal && musicVideoId == nil ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
-                        .docked(open: rect, shape: ArtworkShape(corner: terminal ? 0 : main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
-                                                                castsShadow: !terminal && image != nil), pose: pose)
-                        .opacity(terminal && !router.nowPlaying.isMoving ? 0 : 1)
+                        .modifier(SleeveStyling(style: main && !ownPage && musicVideoId == nil ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
+                        .docked(open: rect, shape: ArtworkShape(corner: ownPage ? 0 : main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
+                                                                castsShadow: !ownPage && image != nil), pose: pose)
+                        .opacity(ownPage && !router.nowPlaying.isMoving ? 0 : 1)
                         .animation(reduceAnimation ? nil : .spring(response: 0.55, dampingFraction: 0.62), value: player.playWhenReady)
                         .transition(.opacity)
                     }

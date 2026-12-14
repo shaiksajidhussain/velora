@@ -283,7 +283,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
     // Immersive Fullscreen, Typography OLED: the stored values are unchanged) and added three.
     case cinematic, classic, vinyl, glass, essentialOLED, fullBleed, typographyFirst, hiFiStudio, lyricsFirst, queueFocus,
          orbitGlass, portraitCinema, softTouch,
-         processMonitor, scope, manPage, mediaWindow,
          dotTurntable, brutalSlab
 
     static let `default` = PlayerStyle.cinematic
@@ -321,10 +320,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "Orbit Glass"
         case .portraitCinema: "Portrait Cinema"
         case .softTouch: "Soft Touch"
-        case .processMonitor: "Process Monitor"
-        case .scope: "Scope"
-        case .manPage: "Man Page"
-        case .mediaWindow: "Media Window"
         }
     }
 
@@ -344,10 +339,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "A round cover in a glass ring of progress, the next and last songs either side."
         case .portraitCinema: "A tall poster of the cover, a round play key and the current lyric beneath."
         case .softTouch: "Sculpted, soft-shadowed surfaces in pastel or your theme's colours."
-        case .processMonitor: "The song as a running process: meters, key commands and the queue as a list."
-        case .scope: "An amber oscilloscope panel with a still pattern for each song and big keys."
-        case .manPage: "The song written as a manual page: name, details, lyrics and see also."
-        case .mediaWindow: "A 1980s media player window with the queue in a second window."
         }
     }
 
@@ -367,10 +358,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "circle.circle"
         case .portraitCinema: "rectangle.portrait"
         case .softTouch: "hand.point.up.left"
-        case .processMonitor: "terminal"
-        case .scope: "waveform.path"
-        case .manPage: "doc.plaintext"
-        case .mediaWindow: "macwindow.on.rectangle"
         }
     }
 }

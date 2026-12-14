@@ -104,7 +104,7 @@ private struct LinePlate: View {
     }
 }
 
-/// A cover: a greyscale disc in Dot Matrix, a bordered block in Neo Brutalism.
+/// A cover: a disc in Dot Matrix, a bordered block in Neo Brutalism.
 private struct WidgetLineCover: View {
     let style: WidgetStyle
     var image: UIImage?
@@ -122,7 +122,7 @@ private struct WidgetLineCover: View {
         .frame(width: side, height: side)
         Group {
             if style.isDot {
-                picture.grayscale(1).clipShape(Circle())
+                picture.clipShape(Circle())
                     .overlay(Circle().fill(style.accentColor).frame(width: side * 0.1, height: side * 0.1))
             } else if style.isBrutal {
                 picture.clipped().overlay(Rectangle().strokeBorder(style.ink, lineWidth: 2.5))

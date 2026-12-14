@@ -151,32 +151,18 @@ struct MiniPlayer: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .offset(x: dragOffset * 0.35)
 
-            // Dot Matrix's bar has both skips around a ringed play key.
-            if style == .discPill, !inline {
-                Button {
-                    Haptics.shared.play(.skipNext)
-                    player.previous()
-                } label: {
-                    Image(systemName: "backward.end.fill")
-                        .font(.system(size: 18, weight: .semibold))
-                        .frame(width: 32, height: 40)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(player.controlsLocked)
-                .opacity(player.controlsLocked ? 0.3 : 1)
-                .accessibilityLabel("Previous")
-                .accessibilityIdentifier("miniPlayer.previous")
-            }
+            // Dot Matrix's bar shows a level meter and one ringed play key; a swipe skips.
+            if style == .discPill, !inline { DotBarLevels(color: appearanceTheme.accentColor) }
 
             playPauseButton
                 .overlay {
                     if style == .discPill {
-                        Circle().strokeBorder(Color.primary, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, 5]))
+                        Circle().strokeBorder(Color.primary, lineWidth: 1.5)
+                            .frame(width: 42, height: 42)
                             .allowsHitTesting(false)
                     }
                 }
-            if !inline {
+            if !inline, style != .discPill {
             Button {
                 Haptics.shared.play(.skipNext)
                 player.next()
@@ -247,6 +233,8 @@ struct MiniPlayer: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("miniPlayer")
         .accessibilityAction(named: Text(L10n.nowPlaying)) { router.nowPlaying.open() }
+        .accessibilityAction(named: Text(L10n.widgetNext)) { if !player.controlsLocked { player.next() } }
+        .accessibilityAction(named: Text("Previous")) { if !player.controlsLocked { player.previous() } }
     }
 
     @ViewBuilder
@@ -376,9 +364,31 @@ private struct MiniLineSurface: ViewModifier {
             content.lineSurface(line, radius: line == .dot ? 32 : nil,
                                 // Solid: the page scrolls under this bar, and must not show through its words.
                                 fill: theme.elevatedColor)
+                .overlay {
+                    if line == .dot { Capsule().strokeBorder(Color.primary.opacity(0.7), lineWidth: 1.2).allowsHitTesting(false) }
+                }
         } else {
             content
         }
+    }
+}
+
+/// Dot Matrix's still level meter, red through the middle.
+private struct DotBarLevels: View {
+    var color: Color
+
+    var body: some View {
+        Canvas { context, size in
+            let heights: [CGFloat] = [3, 8, 6, 14, 22, 30, 24, 12, 16, 5]
+            for (index, height) in heights.enumerated() {
+                let bar = CGRect(x: CGFloat(index) * 5, y: (size.height - height) / 2, width: 2.2, height: height)
+                context.fill(Path(roundedRect: bar, cornerRadius: 1.1),
+                             with: .color((3...7).contains(index) ? color : .primary))
+            }
+        }
+        .frame(width: 48, height: 30)
+        .padding(.trailing, 4)
+        .accessibilityHidden(true)
     }
 }
 
