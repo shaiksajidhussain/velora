@@ -476,7 +476,10 @@ final class WidgetSnapshotObserver: PlaybackEventObserver {
         guard let player, var snapshot = Self.snapshot(of: player, playing: isPlaying) else { return }
         snapshot.artworkFileName = lastWritten?.artworkFileName
         snapshot.save(to: defaults)
+        // A song can begin while still buffering, and only a progress tick then says it is playing.
+        let changedVisibly = lastWritten.map { !$0.sameFace(as: snapshot) } ?? true
         lastWritten = snapshot
+        if changedVisibly { reload() }
     }
 
     func playback(didChangeLike status: LikeStatus, song: Song) {

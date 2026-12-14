@@ -77,8 +77,11 @@ struct WidgetCoverBackdrop: View {
                     LinearGradient(
                         stops: [
                             .init(color: .clear, location: 0),
-                            .init(color: .clear, location: max(0, bandStart - 0.12)),
-                            .init(color: .black.opacity(0.45), location: 1),
+                            // The title sits just above the buttons: dark enough there for white
+                            // text even on a white cover.
+                            .init(color: .clear, location: max(0, bandStart - 0.35)),
+                            .init(color: .black.opacity(0.55), location: bandStart),
+                            .init(color: .black.opacity(0.75), location: 1),
                         ],
                         startPoint: .top,
                         endPoint: .bottom

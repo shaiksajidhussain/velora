@@ -81,7 +81,7 @@ final class ClientCatalogWalkTests: XCTestCase {
     }
 
     /// No network, or one that stopped answering, fails every client the same way, each after a
-    /// request timeout of its own (10 s): asking all of them stretched a failed resolve to a minute
+    /// request timeout of its own (6 s): asking all of them stretched a failed resolve to a minute
     /// or more on Wi-Fi without internet. No network ends the walk at once; a timeout ends
     /// it once the next client times out too (one slow host shouldn't cost the others); an
     /// unknown host, which can be one blocked name, never does.

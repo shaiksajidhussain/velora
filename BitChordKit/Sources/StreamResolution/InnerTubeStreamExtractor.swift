@@ -64,7 +64,7 @@ actor InnerTubeStreamExtractor {
     /// Refusals in a row, across different tracks, before a client sits the walk out.
     static let benchAfterFailures = 3
     static let maxRemembered = 64
-    static let requestTimeout: TimeInterval = 10
+    static let requestTimeout: TimeInterval = 6
 
     init(
         session: URLSession, catalog: [StreamClientProfile], visitorData: StreamVisitorDataStore,
@@ -118,6 +118,9 @@ actor InnerTubeStreamExtractor {
                 if Self.isOffline(error) { break }
                 if (error as? URLError)?.code == .timedOut {
                     timeouts += 1
+                    // A connection that died while the app was away keeps timing out until it is
+                    // dropped; the next request, or the next try at this song, opens a new one.
+                    await session.flush()
                     if timeouts >= 2 { break }
                 }
                 index += 1

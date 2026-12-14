@@ -291,10 +291,9 @@ struct SongActionsSheet: View {
     }
 }
 
-/// The share sheet gets both items, with the picture first. Apps such as Snapchat can use the
-/// story-sized artwork while still attaching the playable link; chat apps that prefer links can
-/// keep using the URL. A plain `ShareLink` supplied only the URL, which is why Snapchat showed a
-/// generic YouTube preview instead of a VELORA visual.
+/// What the share sheet hands over: the story-sized picture and the playable link. Chat apps get
+/// both. Snapchat, given both, sends only the link and drops the picture, so it gets the picture
+/// alone and the link goes to the clipboard, ready for Snapchat's own link button.
 struct SongSharePayload: Identifiable {
     let id = UUID()
     let image: UIImage
@@ -306,15 +305,36 @@ private struct SongShareActivity: UIViewControllerRepresentable {
     let payload: SongSharePayload
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [payload.image, payload.url], applicationActivities: nil)
+        UIActivityViewController(activityItems: [payload.image, SongShareLink(url: payload.url)],
+                                 applicationActivities: nil)
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
+/// The link as a share item that steps aside for Snapchat.
+final class SongShareLink: NSObject, UIActivityItemSource {
+    let url: URL
+    private let copy: (URL) -> Void
+
+    init(url: URL, copy: @escaping (URL) -> Void = { UIPasteboard.general.url = $0 }) {
+        self.url = url
+        self.copy = copy
+    }
+
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { url }
+
+    func activityViewController(_ controller: UIActivityViewController,
+                                itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+        // Snapchat's bundle identifiers start with its maker's old name, Toyopa.
+        guard activityType?.rawValue.hasPrefix("com.toyopagroup.") == true else { return url }
+        copy(url)
+        return nil
+    }
+}
+
 /// Draws a real image rather than asking the receiving app to invent a link preview. The 9:16
-/// canvas fits Snapchat and Stories: the cover fills a soft blurred backdrop, while a crisp card
-/// keeps the song readable in a chat preview too.
+/// canvas fills a Story edge to edge: the cover's own colours behind, the cover and its names on top.
 enum SongShareCard {
     static let size = CGSize(width: 1080, height: 1920)
 
@@ -338,58 +358,78 @@ enum SongShareCard {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
+        let colours = palette(artwork)
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
-            let canvas = CGRect(origin: .zero, size: size)
-            UIColor(red: 0.035, green: 0.025, blue: 0.055, alpha: 1).setFill()
-            context.fill(canvas)
+            drawBackdrop(colours, in: context.cgContext)
 
-            if let artwork {
-                let backdrop = blurred(artwork) ?? artwork
-                backdrop.draw(in: aspectFillRect(image: backdrop, bounds: canvas))
-                UIColor.black.withAlphaComponent(0.34).setFill()
-                context.fill(canvas)
-            }
-
-            let card = CGRect(x: 120, y: 430, width: 840, height: 1000)
-            let cardPath = UIBezierPath(roundedRect: card, cornerRadius: 52)
-            UIColor.white.withAlphaComponent(0.94).setFill()
-            cardPath.fill()
-
-            let artRect = CGRect(x: card.minX + 60, y: card.minY + 60, width: 720, height: 720)
+            let art = CGRect(x: 130, y: 390, width: 820, height: 820)
+            let artPath = UIBezierPath(roundedRect: art, cornerRadius: 36)
             context.cgContext.saveGState()
-            UIBezierPath(roundedRect: artRect, cornerRadius: 30).addClip()
+            context.cgContext.setShadow(offset: CGSize(width: 0, height: 30), blur: 80,
+                                        color: UIColor.black.withAlphaComponent(0.45).cgColor)
+            colours[0].setFill()
+            artPath.fill()
+            context.cgContext.restoreGState()
+
+            context.cgContext.saveGState()
+            artPath.addClip()
             if let artwork {
-                artwork.draw(in: aspectFillRect(image: artwork, bounds: artRect))
-            } else {
-                UIColor(red: 0.16, green: 0.08, blue: 0.24, alpha: 1).setFill()
-                context.fill(artRect)
+                artwork.draw(in: aspectFillRect(image: artwork, bounds: art))
             }
             context.cgContext.restoreGState()
 
-            drawText(song.title, in: CGRect(x: card.minX + 60, y: card.minY + 824, width: 720, height: 72),
-                     font: .systemFont(ofSize: 52, weight: .bold), color: .black)
-            drawText(song.artist, in: CGRect(x: card.minX + 60, y: card.minY + 900, width: 720, height: 48),
-                     font: .systemFont(ofSize: 34, weight: .medium), color: .darkGray)
-
-            drawText("VELORA", in: CGRect(x: 120, y: 1490, width: 840, height: 70),
-                     font: .systemFont(ofSize: 42, weight: .bold), color: .white, alignment: .center)
-            drawText("Your Music. Your Style. Your Rules.", in: CGRect(x: 120, y: 1558, width: 840, height: 52),
-                     font: .systemFont(ofSize: 29, weight: .medium), color: UIColor.white.withAlphaComponent(0.82), alignment: .center)
-
-            let link = CGRect(x: 275, y: 1670, width: 530, height: 88)
-            UIColor.black.withAlphaComponent(0.55).setFill()
-            UIBezierPath(roundedRect: link, cornerRadius: 44).fill()
-            drawText("▶  music.youtube.com", in: link.insetBy(dx: 24, dy: 21),
-                     font: .systemFont(ofSize: 28, weight: .semibold), color: .white, alignment: .center)
+            drawText(song.title, in: CGRect(x: 130, y: 1270, width: 820, height: 76),
+                     font: .systemFont(ofSize: 56, weight: .bold), color: .white, alignment: .center)
+            drawText(song.artist, in: CGRect(x: 130, y: 1354, width: 820, height: 52),
+                     font: .systemFont(ofSize: 38, weight: .medium),
+                     color: UIColor.white.withAlphaComponent(0.75), alignment: .center)
+            drawText("▶  VELORA", in: CGRect(x: 130, y: 1500, width: 820, height: 56),
+                     font: .systemFont(ofSize: 38, weight: .heavy), color: .white, alignment: .center)
         }
     }
 
-    private static func blurred(_ image: UIImage) -> UIImage? {
-        guard let input = CIImage(image: image) else { return nil }
-        let output = input.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: ["inputRadius": 48])
-        let context = CIContext(options: [.useSoftwareRenderer: false])
-        guard let cg = context.createCGImage(output, from: input.extent) else { return nil }
-        return UIImage(cgImage: cg)
+    /// Four colours from the four quarters of the cover, pushed to be rich enough to read as colour
+    /// and dark enough to carry white text.
+    static func palette(_ artwork: UIImage?) -> [UIColor] {
+        let fallback = [(0.75, 0.55, 0.38), (0.83, 0.65, 0.45), (0.68, 0.60, 0.30), (0.90, 0.50, 0.35)]
+            .map { UIColor(hue: $0.0, saturation: $0.1, brightness: $0.2, alpha: 1) }
+        guard let cg = artwork?.cgImage else { return fallback }
+        var pixels = [UInt8](repeating: 0, count: 16)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: 2, height: 2, bitsPerComponent: 8,
+                                          bytesPerRow: 8, space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(cg, in: CGRect(x: 0, y: 0, width: 2, height: 2))
+            return true
+        }
+        guard drawn else { return fallback }
+        return (0..<4).map { index in
+            let colour = UIColor(red: CGFloat(pixels[index * 4]) / 255, green: CGFloat(pixels[index * 4 + 1]) / 255,
+                                 blue: CGFloat(pixels[index * 4 + 2]) / 255, alpha: 1)
+            var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+            colour.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+            // A grey cover stays grey: saturating near-grey would invent a colour.
+            return UIColor(hue: hue, saturation: saturation < 0.12 ? saturation : min(1, saturation * 1.35),
+                           brightness: min(0.68, max(0.24, brightness)), alpha: 1)
+        }
+    }
+
+    /// Soft pools of those colours over one another, edge to edge.
+    private static func drawBackdrop(_ colours: [UIColor], in context: CGContext) {
+        colours[2].setFill()
+        context.fill(CGRect(origin: .zero, size: size))
+        let pools: [(UIColor, CGPoint)] = [
+            (colours[0], CGPoint(x: 0, y: 150)), (colours[1], CGPoint(x: size.width, y: 560)),
+            (colours[3], CGPoint(x: 90, y: 1500)), (colours[0], CGPoint(x: size.width, y: size.height))
+        ]
+        for (colour, centre) in pools {
+            let fade = [colour.cgColor, colour.withAlphaComponent(0).cgColor] as CFArray
+            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: fade, locations: [0, 1])
+            else { continue }
+            context.drawRadialGradient(gradient, startCenter: centre, startRadius: 0,
+                                       endCenter: centre, endRadius: 1150, options: [])
+        }
     }
 
     private static func aspectFillRect(image: UIImage, bounds: CGRect) -> CGRect {

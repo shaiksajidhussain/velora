@@ -522,7 +522,15 @@ final class AppModel {
         player.flushPersistence()
     }
 
+    private var leftForBackground = false
+
     func scenePhaseChanged(_ phase: ScenePhase) {
+        // Connections left open while the app was away may be dead without saying so.
+        if phase == .background { leftForBackground = true }
+        if phase == .active, leftForBackground {
+            leftForBackground = false
+            Task { await BitChordHTTP.session.flush() }
+        }
         isInForeground = phase == .active
         if phase == .active {
             // Activation diagnostics. One cheap line per activation so a user's pasted log can answer:

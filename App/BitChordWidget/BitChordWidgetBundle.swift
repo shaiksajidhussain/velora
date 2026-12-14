@@ -15,6 +15,7 @@ struct BitChordWidgetBundle: WidgetBundle {
         PulseWidget()
         LockToggleWidget()
         LockNowPlayingWidget()
+        LockExtrasBundle().body
         if #available(iOS 18.0, *) { PlaybackControl() }
     }
 }
@@ -24,7 +25,7 @@ struct NowPlayingSquareWidget: Widget {
     static let kind = "com.music.bitchord.widget.square"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
+        AppIntentConfiguration(kind: Self.kind, intent: WidgetLookIntent.self, provider: LookNowPlayingProvider()) { entry in
             CompactWidgetView(snapshot: entry.snapshot, art: entry.art, style: entry.style)
         }
         .configurationDisplayName(SharedStrings.widgetSquareLabel)
@@ -40,7 +41,7 @@ struct NowPlayingWideWidget: Widget {
     static let kind = "com.music.bitchord.widget.wide"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
+        AppIntentConfiguration(kind: Self.kind, intent: WidgetLookIntent.self, provider: LookNowPlayingProvider()) { entry in
             WideWidgetView(snapshot: entry.snapshot, art: entry.art, style: entry.style)
         }
         .configurationDisplayName(SharedStrings.widgetWideLabel)
@@ -55,7 +56,7 @@ struct NowPlayingPillWidget: Widget {
     static let kind = "com.music.bitchord.widget.pill"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
+        AppIntentConfiguration(kind: Self.kind, intent: WidgetLookIntent.self, provider: LookNowPlayingProvider()) { entry in
             PillWidgetView(snapshot: entry.snapshot, art: entry.art, style: entry.style)
         }
         .configurationDisplayName(SharedStrings.widgetPillLabel)
@@ -67,7 +68,8 @@ struct NowPlayingPillWidget: Widget {
 
 struct LibraryWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "com.music.bitchord.widget.library", provider: LibraryProvider()) { entry in
+        AppIntentConfiguration(kind: "com.music.bitchord.widget.library", intent: WidgetLookIntent.self,
+                               provider: LookLibraryProvider()) { entry in
             LibraryWidgetFamily(entry: entry)
         }
         .configurationDisplayName(SharedStrings.widgetLibraryLabel)
@@ -88,7 +90,8 @@ private struct LibraryWidgetFamily: View {
 
 struct PulseWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "com.music.bitchord.widget.pulse", provider: LibraryProvider()) { entry in
+        AppIntentConfiguration(kind: "com.music.bitchord.widget.pulse", intent: WidgetLookIntent.self,
+                               provider: LookLibraryProvider()) { entry in
             PulseWidgetFamily(entry: entry)
         }
         .configurationDisplayName(SharedStrings.widgetPulseLabel)

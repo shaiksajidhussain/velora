@@ -209,6 +209,15 @@ struct LineWidgetGallery: View {
                     Group {
                         LockToggleView(snapshot: snapshot).frame(width: 72, height: 72).clipShape(Circle())
                         LockNowPlayingView(snapshot: snapshot).frame(width: 172, height: 76)
+                        LockCatView(snapshot: snapshot, taps: 0).frame(width: 172, height: 76)
+                        LockCatView(snapshot: snapshot, taps: 1).frame(width: 172, height: 76)
+                        LockCatView(snapshot: nil, taps: 2).frame(width: 172, height: 76)
+                        HStack(spacing: 14) {
+                            LockCatButtonView(snapshot: snapshot).frame(width: 72, height: 72).clipShape(Circle())
+                            LockCatButtonView(snapshot: nil).frame(width: 72, height: 72).clipShape(Circle())
+                            LockActionView(action: .next, snapshot: snapshot).frame(width: 72, height: 72).clipShape(Circle())
+                            LockActionView(action: .like, snapshot: snapshot).frame(width: 72, height: 72).clipShape(Circle())
+                        }
                     }
                     .foregroundStyle(.white)
                     LineNowPlayingView(size: .wide, style: style, snapshot: snapshot, art: art, canvas: .inline).frame(width: 338, height: 158)

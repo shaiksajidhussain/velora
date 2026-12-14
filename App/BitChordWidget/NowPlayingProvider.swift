@@ -32,7 +32,7 @@ struct NowPlayingProvider: TimelineProvider {
         completion(Timeline(entries: [current()], policy: .never))
     }
 
-    private func current() -> NowPlayingEntry {
+    func current() -> NowPlayingEntry {
         let snapshot = NowPlayingSnapshot.load()
         return NowPlayingEntry(date: .now, snapshot: snapshot, art: WidgetArt.load(for: snapshot))
     }
@@ -43,18 +43,4 @@ struct LibraryEntry: TimelineEntry {
     var date: Date
     var library: WidgetLibrary = WidgetStore.library
     var style: WidgetStyle = WidgetStore.style
-}
-
-struct LibraryProvider: TimelineProvider {
-    func placeholder(in context: Context) -> LibraryEntry { LibraryEntry(date: .now) }
-
-    func getSnapshot(in context: Context, completion: @escaping (LibraryEntry) -> Void) {
-        completion(LibraryEntry(date: .now))
-    }
-
-    /// The app reloads on a change; the one thing that changes without it is the month turning over.
-    func getTimeline(in context: Context, completion: @escaping (Timeline<LibraryEntry>) -> Void) {
-        let nextMonth = Calendar.current.dateInterval(of: .month, for: .now)?.end
-        completion(Timeline(entries: [LibraryEntry(date: .now)], policy: nextMonth.map { .after($0) } ?? .never))
-    }
 }
