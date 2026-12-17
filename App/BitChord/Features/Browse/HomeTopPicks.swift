@@ -373,7 +373,6 @@ struct TopPickForm: Equatable {
         return switch style {
         case .nativeElegance: TopPickForm()
         case .dailyFeed: below(164, 12, spacing: 14)
-        case .signature: on(168, 40, ratio: 0.75)
         case .cinematic: on(248, 14, ratio: 248.0 / 148)
         case .mosaicFlow: on(168, 6, ratio: 0.8, spacing: 4)
         case .editorialStudio: below(132, 2, ratio: 132.0 / 172)
@@ -385,16 +384,15 @@ struct TopPickForm: Equatable {
         case .topPicks: below(150, 8)
         case .quickPicks: below(104, 6)
         case .shortcutGrid: below(164, 10, spacing: 14)
-        case .moodGradient: below(184, 22, spacing: 14)
         case .storyRings: on(150, 18, ratio: 150.0 / 220)
         case .neonNight: below(148, 12, spacing: 16)
         case .dailyMixTiles: on(156, 14, ratio: 156.0 / 196)
         case .magazineCover: below(210, 2, ratio: 1.4, spacing: 18)
         case .vinylWall: below(140, 3, spacing: 14)
         case .minimalMono: below(128, 0, spacing: 16)
-        case .spotlight, .chapters, .typeset, .glassGallery: below(132, 14)
+        case .spotlight: below(132, 14)
         case .matrixTerminal, .amberCRT, .cyberTerminal, .unixMinimal, .retroSystem, .dosClassic,
-             .monthlyPulse, .soundIndex, .glassConsole, .hello, .softPress, .afterglow, .offset, .daylight, .orbit, .strata,
+             .monthlyPulse, .soundIndex, .glassConsole, .hello, .softPress, .afterglow, .offset, .daylight, .orbit,
              .dotWidgets, .brutalPoster: below(132, 14)
         case .galleryWall: below(132, 2, ratio: 132.0 / 160, spacing: 18)
         case .recordCrate: below(132, 3)

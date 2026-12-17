@@ -2,16 +2,16 @@ import BitChordCore
 import Replay
 import SwiftUI
 
-// Ten Home layouts, each with an opening of its own and a way of drawing the shelves under it.
+// Nine Home layouts, each with an opening of its own and a way of drawing the shelves under it.
 // They draw the feed HomeScreen loads, with the same open and menu actions. Three of them
 // (Monthly Pulse, Daylight, Orbit) also read this device's listening history, and fall back to the
 // feed while there is none. Nothing moves by itself, and nothing blurs while scrolling: the only
 // blur is one small cover behind Afterglow, which never changes under the finger.
 
 extension HomeStyle {
-    /// The ten layouts drawn by this file.
+    /// The nine layouts drawn by this file.
     static let concepts: [HomeStyle] = [.monthlyPulse, .soundIndex, .glassConsole, .hello, .softPress,
-                                        .afterglow, .offset, .daylight, .orbit, .strata]
+                                        .afterglow, .offset, .daylight, .orbit]
 
     var isConcept: Bool { Self.concepts.contains(self) }
 
@@ -26,7 +26,6 @@ extension HomeStyle {
         case .afterglow: 0x2AA7B5
         case .daylight: 0xC25C6A
         case .orbit: 0x3F4C96
-        case .strata: 0x2F8F6B
         default: 0x000000
         }
         return RGB(hex: hex).color
@@ -70,8 +69,6 @@ struct ConceptBackdrop: View {
                         LinearGradient(colors: DaylightSky.now.map { $0.opacity(0.7) } + [.clear], startPoint: .top, endPoint: .bottom)
                     case .orbit:
                         glow(tint.opacity(0.6), x: 0.46, y: 0.3, radius: w)
-                    case .strata:
-                        glow(tint.opacity(0.35), x: 0.5, y: 0, radius: w)
                     default:
                         EmptyView()
                     }
@@ -278,16 +275,11 @@ struct ConceptShelfRow: View {
     private var pageWidth: CGFloat { BrowseMetrics.pageWidth(width) - 24 }
 
     var body: some View {
-        if style == .strata {
-            StrataSheet(title: ShelfLocalization.title(shelf.title), items: shelf.items, depth: index,
-                        onOpen: onOpen, onMenu: onMenu)
-        } else {
-            VStack(alignment: .leading, spacing: 0) {
-                ConceptShelfHeader(style: style, shelf: shelf)
-                content
-            }
-            .padding(.bottom, BrowseMetrics.shelfBottom)
+        VStack(alignment: .leading, spacing: 0) {
+            ConceptShelfHeader(style: style, shelf: shelf)
+            content
         }
+        .padding(.bottom, BrowseMetrics.shelfBottom)
     }
 
     @ViewBuilder
@@ -499,42 +491,6 @@ private struct RankedCards: View {
     }
 }
 
-/// Strata's shelf: a sheet laid over the one above it.
-private struct StrataSheet: View {
-    let title: String
-    let items: [ShelfItem]
-    let depth: Int
-    let onOpen: (ShelfItem) -> Void
-    var onMenu: ((ShelfItem) -> Void)?
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        // Four shades, repeating; all close enough to the canvas that the theme's text stays legible.
-        let mixes = colorScheme == .dark ? [0.52, 0.4, 0.28, 0.16] : [0.12, 0.2, 0.29, 0.37]
-        let base = HomeStyle.strata.canvas
-        let shape = UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34, style: .continuous)
-        VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(text: title).padding(.top, 12)
-            ConceptRun(items: items) { _, item in
-                VStack(alignment: .leading, spacing: 7) {
-                    ConceptCover(url: item.thumbnailUrl, corner: 18).frame(width: 124, height: 104)
-                    Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
-                }
-                .frame(width: 124)
-                .conceptCard(item, onOpen: onOpen, onMenu: onMenu)
-            }
-        }
-        .padding(.bottom, 44)
-        .background {
-            shape.fill(base.blended(with: HomeStyle.strata.conceptTint, mixes[abs(depth) % mixes.count]))
-                .shadow(color: .black.opacity(0.28), radius: 12, y: -6)
-        }
-        .overlay(shape.stroke(Color.primary.opacity(0.14), lineWidth: 0.6))
-        // The next sheet slides over this one's foot.
-        .padding(.bottom, -24)
-    }
-}
-
 /// Soft Press's surface: raised off the page, or pressed into it.
 private struct SoftSurface: ViewModifier {
     let radius: CGFloat
@@ -640,11 +596,8 @@ struct ConceptHomeHero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             opening
-            if style != .strata, let rest = remainder {
+            if let rest = remainder {
                 ConceptShelfRow(style: style, shelf: rest, index: 0, width: width, onOpen: onOpen, onMenu: onMenu)
-            } else if style == .strata {
-                StrataSheet(title: ShelfLocalization.title(shelf.title), items: shelf.items, depth: 0,
-                            onOpen: onOpen, onMenu: onMenu)
             }
         }
         .task(id: style) {
@@ -681,13 +634,6 @@ struct ConceptHomeHero: View {
         case .offset: offset
         case .daylight: daylight
         case .orbit: orbit
-        case .strata:
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Layers of now").font(.system(size: 30, weight: .bold)).accessibilityAddTraits(.isHeader)
-                Text("Every shelf a sheet, one over the next.").font(.subheadline).foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, BrowseMetrics.gutter)
-            .padding(.vertical, 16)
         default: EmptyView()
         }
     }

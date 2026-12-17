@@ -4,10 +4,10 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // 36 designed themes plus the studio slot, 53 Home and 15 player layouts.
+        // 36 designed themes plus the studio slot, 47 Home and 15 player layouts.
         XCTAssertEqual(ThemeID.builtIn.count, 36)
         XCTAssertEqual(ThemeID.allCases.count, 37)
-        XCTAssertEqual(HomeStyle.allCases.count, 53)
+        XCTAssertEqual(HomeStyle.allCases.count, 47)
         XCTAssertEqual(PlayerStyle.allCases.count, 15)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)
@@ -95,7 +95,6 @@ final class AppearanceThemeTests: XCTestCase {
         for style in HomeStyle.allCases where style != .cinematic && style != .mosaicFlow && style != .neonNight && !style.isTerminal {
             XCTAssertNil(style.scheme, "\(style)")
         }
-        XCTAssertNil(HomeStyle.signature.scheme)
         XCTAssertNil(HomeStyle.nativeElegance.scheme)
         XCTAssertEqual(LibraryAppearance.auroraGlass.scheme, .dark)
         XCTAssertNil(LibraryAppearance.standard.scheme)
@@ -169,9 +168,12 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(HomeStyle.default, .monthlyPulse, "Monthly Pulse opens a new install")
         XCTAssertEqual(PlayerStyle.default, .cinematic)
         XCTAssertEqual(Array(ThemeID.allCases.prefix(10)), [.system, .light, .dark, .oled, .adaptive, .custom, .amethyst, .crimson, .ocean, .emerald])
-        XCTAssertEqual(Array(HomeStyle.allCases.prefix(17)), [.coverflow] + HomeStyle.terminals + HomeStyle.concepts)
-        XCTAssertEqual(Array(HomeStyle.allCases.dropFirst(17).prefix(3)), [.radioDial, .polaroidWall, .nativeElegance])
-        XCTAssertEqual(HomeStyle.allCases.last, .signature)
+        XCTAssertEqual(Array(HomeStyle.allCases.prefix(16)), [.coverflow] + HomeStyle.terminals + HomeStyle.concepts)
+        XCTAssertEqual(Array(HomeStyle.allCases.dropFirst(16).prefix(3)), [.radioDial, .polaroidWall, .nativeElegance])
+        XCTAssertEqual(HomeStyle.allCases.last, .brutalPoster)
+        for retired in ["signature", "typeset", "strata", "moodGradient", "chapters", "glassGallery"] {
+            XCTAssertEqual(HomeStyle(stored: retired), .default, "\(retired) opens on the default layout")
+        }
         XCTAssertEqual(Array(PlayerStyle.allCases.prefix(3)), [.cinematic, .classic, .vinyl])
         XCTAssertEqual(Array(LibraryAppearance.allCases.prefix(3)), [.standard, .auroraGlass, .mosaicFlow])
     }

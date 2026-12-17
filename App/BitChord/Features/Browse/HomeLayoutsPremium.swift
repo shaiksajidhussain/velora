@@ -2,20 +2,17 @@ import BitChordCore
 import InnerTube
 import SwiftUI
 
-// The four premium Home layouts. Like the others they draw the feed HomeScreen loads, in its order,
+// The premium Home layout. Like the others they draw the feed HomeScreen loads, in its order,
 // with the same open and menu actions, and follow the theme. Each changes how Home is moved
 // through, not only how it looks; nothing here moves by itself.
 //
 // - Spotlight: one shelf at a time. Tabs switch shelves; the covers page under a light on a stage.
-// - Chapters: every shelf a numbered chapter, and the page settles on a chapter's opening.
-// - Typeset: titles set large like a type specimen; the covers are small plates beside them.
-// - Glass Gallery: every shelf on a glass slab tinted by its own cover, two rows deep.
 
 extension HomeStyle {
-    /// The four premium layouts, drawn by this file.
+    /// The premium layout, drawn by this file.
     var isPremium: Bool {
         switch self {
-        case .spotlight, .chapters, .typeset, .glassGallery: true
+        case .spotlight: true
         default: false
         }
     }
@@ -23,8 +20,8 @@ extension HomeStyle {
     /// Spotlight draws the whole feed itself: its tabs need every shelf.
     var drawsWholeFeed: Bool { self == .spotlight }
 
-    /// Chapters settles the page on each shelf's opening.
-    var snapsToShelves: Bool { self == .chapters }
+    /// No layout settles the page on a shelf's opening any more; every one scrolls freely.
+    var snapsToShelves: Bool { false }
 }
 
 private extension View {
@@ -45,7 +42,7 @@ private struct Plate: View {
     }
 }
 
-/// The settling the page does under Chapters; free scrolling everywhere else.
+/// The settling the page can do; free scrolling everywhere.
 struct HomeScrollBehavior: ScrollTargetBehavior {
     let snaps: Bool
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
@@ -67,28 +64,6 @@ struct PremiumShelfHeader: View {
         let subtitle = shelf.subtitle.isEmpty ? nil : ShelfLocalization.subtitle(shelf.subtitle)
         Group {
             switch style {
-            case .chapters:
-                HStack(alignment: .lastTextBaseline, spacing: 14) {
-                    Text(String(format: "%02d", index + 1))
-                        .font(.system(size: 72, weight: .thin, design: .serif)).fontDesign(.serif)
-                        .foregroundStyle(theme.accentColor)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Eyebrow("Chapter \(index + 1)", color: .secondary)
-                        Text(title).displayFont(26, weight: .semibold).lineLimit(2).accessibilityAddTraits(.isHeader)
-                    }
-                }
-            case .typeset:
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
-                        Text(String(format: "%02d", index + 1)).font(.caption.monospaced().weight(.bold)).foregroundStyle(theme.accentColor)
-                        Rectangle().fill(Color.primary.opacity(0.4)).frame(height: 0.75)
-                        if let subtitle { Text(subtitle.uppercased()).font(.caption2.weight(.semibold)).tracking(1.2).foregroundStyle(.secondary).lineLimit(1) }
-                    }
-                    .accessibilityHidden(true)
-                    Text(title).font(.system(size: 34, weight: .black).width(.condensed)).fontWidth(.condensed).lineLimit(2).minimumScaleFactor(0.7)
-                        .accessibilityAddTraits(.isHeader)
-                }
             default:
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
@@ -118,9 +93,6 @@ struct PremiumShelfRow: View {
     var body: some View {
         Group {
             switch style {
-            case .chapters: ChapterBlock(shelf: shelf, index: index, width: width, lead: false, onOpen: onOpen, onMenu: onMenu)
-            case .typeset: TypesetBlock(shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
-            case .glassGallery: GlassSlab(shelf: shelf, index: index, width: width, tall: false, onOpen: onOpen, onMenu: onMenu)
             default:
                 // Spotlight draws the whole feed itself; a lone shelf (Recents) is a plain row.
                 VStack(alignment: .leading, spacing: 0) {
@@ -130,170 +102,6 @@ struct PremiumShelfRow: View {
             }
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
-    }
-}
-
-/// Chapters: the chapter's opening (number, title), its lead release wide, three more beneath.
-private struct ChapterBlock: View {
-    let shelf: HomeShelf
-    let index: Int
-    let width: CGFloat
-    let lead: Bool
-    let onOpen: (ShelfItem) -> Void
-    var onMenu: ((ShelfItem) -> Void)?
-    @Environment(\.appearanceTheme) private var theme
-
-    private var inner: CGFloat { width - BrowseMetrics.gutter * 2 }
-
-    var body: some View {
-        let items = shelf.items
-        VStack(alignment: .leading, spacing: 14) {
-            Rectangle().fill(Color.primary.opacity(0.18)).frame(height: 0.75).padding(.horizontal, BrowseMetrics.gutter)
-            PremiumShelfHeader(style: .chapters, shelf: shelf, index: index)
-            if let first = items.first {
-                let h = lead ? inner : inner * 0.6
-                VStack(alignment: .leading, spacing: 8) {
-                    Plate(url: first.thumbnailUrl, pixels: ArtworkSize.header)
-                        .frame(width: inner, height: h)
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    Text(first.title).displayFont(lead ? 24 : 20, weight: .semibold).lineLimit(2)
-                    let sub = ShelfLocalization.cardSubtitle(first.subtitle)
-                    if !sub.isEmpty { Text(sub).font(.subheadline).italic().foregroundStyle(.secondary).lineLimit(1) }
-                }
-                .padding(.horizontal, BrowseMetrics.gutter)
-                .contentShape(Rectangle())
-                .premiumCard(first, id: lead ? "heroCard" : "shelfCard", onOpen: onOpen, onMenu: onMenu)
-            }
-            let rest = Array(items.dropFirst().prefix(3))
-            if !rest.isEmpty {
-                let side = (inner - 20) / 3
-                HStack(alignment: .top, spacing: 10) {
-                    ForEach(Array(rest.enumerated()), id: \.offset) { position, item in
-                        VStack(alignment: .leading, spacing: 5) {
-                            Plate(url: item.thumbnailUrl).frame(width: side, height: side)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            Text("\(index + 1).\(position + 2)").font(.caption2.monospaced()).foregroundStyle(theme.accentColor)
-                            Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
-                        }
-                        .frame(width: side, alignment: .leading)
-                        .premiumCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
-                    }
-                }
-                .padding(.horizontal, BrowseMetrics.gutter)
-            }
-        }
-    }
-}
-
-/// Typeset: large set titles, each with its number and a small cover plate at the end of the line.
-private struct TypesetBlock: View {
-    let shelf: HomeShelf
-    let index: Int
-    let width: CGFloat
-    let onOpen: (ShelfItem) -> Void
-    var onMenu: ((ShelfItem) -> Void)?
-    @Environment(\.appearanceTheme) private var theme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PremiumShelfHeader(style: .typeset, shelf: shelf, index: index)
-            ForEach(Array(shelf.items.prefix(6).enumerated()), id: \.offset) { position, item in
-                HStack(alignment: .center, spacing: 12) {
-                    Text(String(format: "%02d", position + 1))
-                        .font(.caption.monospaced().weight(.semibold)).foregroundStyle(.secondary)
-                        .frame(width: 22, alignment: .leading)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(item.title)
-                            .font(.system(size: position == 0 ? 30 : 24, weight: position == 0 ? .heavy : .semibold, design: index.isMultiple(of: 2) ? .serif : .default))
-                            .fontDesign(index.isMultiple(of: 2) ? .serif : nil)
-                            .lineLimit(2).minimumScaleFactor(0.75)
-                        let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                        if !sub.isEmpty { Text(sub).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
-                    }
-                    Spacer(minLength: 8)
-                    Plate(url: item.thumbnailUrl, pixels: ArtworkSize.row).frame(width: 46, height: 46)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                }
-                .padding(.vertical, 10)
-                .padding(.horizontal, BrowseMetrics.gutter)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(Color.primary.opacity(0.12)).frame(height: 0.5).padding(.horizontal, BrowseMetrics.gutter)
-                }
-                .contentShape(Rectangle())
-                .premiumCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
-            }
-        }
-    }
-}
-
-/// Glass Gallery: a slab of glass over the shelf's first cover (a small, soft copy: no blur pass
-/// runs while scrolling), the shelf in two rows that slide sideways.
-private struct GlassSlab: View {
-    let shelf: HomeShelf
-    let index: Int
-    let width: CGFloat
-    let tall: Bool
-    let onOpen: (ShelfItem) -> Void
-    var onMenu: ((ShelfItem) -> Void)?
-
-    private var inner: CGFloat { width - BrowseMetrics.gutter * 2 }
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
-        let side: CGFloat = tall ? 118 : 96
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(ShelfLocalization.title(shelf.title)).font(tall ? .title2.weight(.bold) : .title3.weight(.bold))
-                    .foregroundStyle(.white).lineLimit(1).accessibilityAddTraits(.isHeader)
-                Spacer()
-                Text("\(shelf.items.count)").font(.caption.weight(.bold).monospacedDigit()).foregroundStyle(.white.opacity(0.85))
-                    .padding(.horizontal, 9).padding(.vertical, 4)
-                    .background(.white.opacity(0.18), in: Capsule())
-                    .accessibilityLabel("\(shelf.items.count) items")
-            }
-            .padding(.horizontal, 18)
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHGrid(rows: [GridItem(.fixed(side + 34), spacing: 12), GridItem(.fixed(side + 34), spacing: 12)], spacing: 12) {
-                    ForEach(Array(shelf.items.enumerated()), id: \.offset) { position, item in
-                        VStack(alignment: .leading, spacing: 5) {
-                            Plate(url: item.thumbnailUrl).frame(width: side, height: side)
-                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.25), lineWidth: 0.6))
-                            Text(item.title).font(.caption.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
-                        }
-                        .frame(width: side, alignment: .leading)
-                        .premiumCard(item, id: tall ? "heroCard" : "shelfCard", onOpen: onOpen, onMenu: onMenu)
-                        .prefetchingCovers(after: position, in: shelf.items, ahead: 8, pixels: ArtworkSize.card) { [$0.thumbnailUrl] }
-                    }
-                }
-                .padding(.horizontal, 18)
-            }
-        }
-        .padding(.vertical, 18)
-        .background {
-            // The shelf's own covers behind the glass, blurred: you see the pictures through the
-            // slab. Small copies, still: the blur is drawn once and only moves with the page.
-            ZStack {
-                HStack(spacing: 0) {
-                    ForEach(Array(shelf.items.prefix(4).enumerated()), id: \.offset) { _, item in
-                        Color.clear
-                            .overlay { ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.row, cornerRadius: 0) }
-                            .clipped()
-                    }
-                }
-                .scaleEffect(1.25)
-                .saturation(1.25)
-                .blur(radius: 22, opaque: true)
-                Color.black.opacity(0.3)
-            }
-            .clipShape(shape)
-        }
-        .glassSurface(in: shape)
-        .overlay(shape.strokeBorder(.white.opacity(0.22), lineWidth: 0.8))
-        .clipShape(shape)
-        .padding(.horizontal, BrowseMetrics.gutter)
-        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -312,9 +120,6 @@ struct PremiumHomeHero: View {
     var body: some View {
         Group {
             switch style {
-            case .chapters: ChapterBlock(shelf: shelf, index: 0, width: width, lead: true, onOpen: onOpen, onMenu: onMenu)
-            case .typeset: poster
-            case .glassGallery: GlassSlab(shelf: shelf, index: 0, width: width, tall: true, onOpen: onOpen, onMenu: onMenu)
             default:
                 VStack(alignment: .leading, spacing: 0) {
                     PremiumShelfHeader(style: style, shelf: shelf, index: 0)
@@ -323,37 +128,6 @@ struct PremiumHomeHero: View {
             }
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
-    }
-
-    /// Typeset's opening: the lead title set as a poster, the cover a plate under it, then the shelf.
-    private var poster: some View {
-        let first = shelf.items[0]
-        return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
-                Eyebrow(ShelfLocalization.title(shelf.title), color: theme.accentColor)
-                Text(first.title)
-                    .font(.system(size: 54, weight: .black, design: .serif)).fontDesign(.serif)
-                    .lineLimit(3).minimumScaleFactor(0.5)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .bottom, spacing: 12) {
-                    Plate(url: first.thumbnailUrl, pixels: ArtworkSize.header).frame(width: inner * 0.36, height: inner * 0.36)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    VStack(alignment: .leading, spacing: 4) {
-                        let sub = ShelfLocalization.cardSubtitle(first.subtitle)
-                        if !sub.isEmpty { Text(sub).font(.title3.italic()).foregroundStyle(.secondary).lineLimit(2) }
-                        Label("Play", systemImage: "play.fill").font(.subheadline.weight(.bold)).foregroundStyle(theme.accentColor)
-                    }
-                }
-            }
-            .padding(.horizontal, BrowseMetrics.gutter)
-            .padding(.bottom, 16)
-            .contentShape(Rectangle())
-            .premiumCard(first, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-            if shelf.items.count > 1 {
-                TypesetBlock(shelf: HomeShelf(title: shelf.title, items: Array(shelf.items.dropFirst()), subtitle: shelf.subtitle),
-                             index: 0, width: width, onOpen: onOpen, onMenu: onMenu)
-            }
-        }
     }
 }
 

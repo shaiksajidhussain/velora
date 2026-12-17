@@ -136,14 +136,14 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .dotPack, .brutalPack: line?.home ?? .default
         case .essential: .compactDaily
-        case .oled: .signature
+        case .oled: .default
         case .editorial: .editorialStudio
         case .cinema: .coverStories
         case .studio: .modularBento
         case .liquid: .coverflow
         case .soft: .artistFirst
         case .aurora, .chrome: .coverflow
-        case .blush: .signature
+        case .blush: .default
         case .lavender: .nativeElegance
         case .coast: .mosaicFlow
         case .nordic: .compactDaily

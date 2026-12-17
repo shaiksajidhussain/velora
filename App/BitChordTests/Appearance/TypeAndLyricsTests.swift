@@ -131,9 +131,9 @@ final class TypeAndLyricsTests: XCTestCase {
         }
     }
 
-    func testTheEightExpressiveLayoutsAreTheirOwnFamilyAndStored() {
-        let four: [HomeStyle] = [.shortcutGrid, .moodGradient, .storyRings, .neonNight, .dailyMixTiles, .magazineCover, .vinylWall, .minimalMono]
-        XCTAssertEqual(four.map(\.rawValue), ["shortcutGrid", "moodGradient", "storyRings", "neonNight", "dailyMixTiles", "magazineCover", "vinylWall", "minimalMono"], "the stored names Android reads")
+    func testTheSevenExpressiveLayoutsAreTheirOwnFamilyAndStored() {
+        let four: [HomeStyle] = [.shortcutGrid, .storyRings, .neonNight, .dailyMixTiles, .magazineCover, .vinylWall, .minimalMono]
+        XCTAssertEqual(four.map(\.rawValue), ["shortcutGrid", "storyRings", "neonNight", "dailyMixTiles", "magazineCover", "vinylWall", "minimalMono"], "the stored names Android reads")
         for style in four {
             XCTAssertTrue(style.isAesthetic)
             XCTAssertFalse(style.isStreaming || style.isPremium || style.isObject || style.isStudio)
@@ -143,14 +143,14 @@ final class TypeAndLyricsTests: XCTestCase {
     }
 
     func testNewHomeLayoutsAreGroupedAndStored() {
-        for style in [HomeStyle.spotlight, .chapters, .typeset, .glassGallery] {
+        for style in [HomeStyle.spotlight] {
             XCTAssertTrue(style.isPremium)
             XCTAssertFalse(style.isObject || style.isStudio)
             XCTAssertEqual(HomeStyle(stored: style.rawValue), style)
             XCTAssertFalse(style.summary.isEmpty)
         }
         XCTAssertTrue(HomeStyle.spotlight.drawsWholeFeed)
-        XCTAssertTrue(HomeStyle.chapters.snapsToShelves)
+        XCTAssertFalse(HomeStyle.spotlight.snapsToShelves)
         XCTAssertFalse(HomeStyle.cardDeck.snapsToShelves)
         for style in [HomeStyle.topPicks, .quickPicks] {
             XCTAssertTrue(style.isStreaming)

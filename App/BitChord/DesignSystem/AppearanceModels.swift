@@ -70,14 +70,13 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     // The gallery's order (stored values are the raw names, so reordering moves nothing anyone chose).
     case coverflow, matrixTerminal, amberCRT, cyberTerminal, unixMinimal, retroSystem, dosClassic,
-         monthlyPulse, soundIndex, glassConsole, hello, softPress, afterglow, offset, daylight, orbit, strata,
+         monthlyPulse, soundIndex, glassConsole, hello, softPress, afterglow, offset, daylight, orbit,
          radioDial, polaroidWall, nativeElegance, dailyFeed, cinematic, compactDaily, ticketStubs,
-         topPicks, quickPicks, shortcutGrid, moodGradient, storyRings, neonNight, dailyMixTiles, magazineCover, vinylWall, minimalMono, mosaicFlow, editorialStudio, coverStories,
+         topPicks, quickPicks, shortcutGrid, storyRings, neonNight, dailyMixTiles, magazineCover, vinylWall, minimalMono, mosaicFlow, editorialStudio, coverStories,
          modularBento, artistFirst, galleryWall, recordCrate, cardDeck,
          timeline, mixtape, filmStrip, bookshelf,
-         spotlight, chapters, typeset, glassGallery,
-         dotWidgets, brutalPoster,
-         signature
+         spotlight,
+         dotWidgets, brutalPoster
 
     /// Monthly Pulse: the Home of anyone who hasn't picked a layout.
     static let `default` = HomeStyle.monthlyPulse
@@ -90,6 +89,8 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case nil: self = .default
         case "modernLuxury", "editorialBento": self = .editorialStudio
         case "livingCinema": self = .coverStories
+        // Retired later: these now open on the default layout.
+        case "signature", "typeset", "strata", "moodGradient", "chapters", "glassGallery": self = .default
         case "spatialGlass": self = .coverflow
         case let raw?: self = HomeStyle(rawValue: raw) ?? .default
         }
@@ -104,7 +105,6 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .unixMinimal: "Unix Minimal"
         case .retroSystem: "Retro System"
         case .dosClassic: "DOS Classic"
-        case .signature: "VELORA Signature"
         case .dailyFeed: "Daily Feed"
         case .nativeElegance: "Native Elegance"
         case .cinematic: "Cinematic"
@@ -126,13 +126,9 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .bookshelf: "Bookshelf"
         case .ticketStubs: "Ticket Stubs"
         case .spotlight: "Spotlight"
-        case .chapters: "Chapters"
-        case .typeset: "Typeset"
-        case .glassGallery: "Glass Gallery"
         case .topPicks: "Top Picks"
         case .quickPicks: "Quick Picks"
         case .shortcutGrid: "Shortcut Grid"
-        case .moodGradient: "Mood Gradient"
         case .storyRings: "Story Rings"
         case .neonNight: "Neon Night"
         case .dailyMixTiles: "Daily Mix Tiles"
@@ -148,7 +144,6 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .offset: "Offset"
         case .daylight: "Daylight"
         case .orbit: "Orbit"
-        case .strata: "Strata"
         }
     }
 
@@ -156,7 +151,6 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .dotWidgets: "A dot wordmark, a mix in focus, quick tiles and recent plays."
         case .brutalPoster: "A loud poster of lopsided blocks with hard shadows."
-        case .signature: "VELORA's own: arched artwork and a warm glow, in your theme's colours."
         case .nativeElegance: "System-native: calm cards and clear hierarchy."
         case .dailyFeed: "Nine tiles to a page up top, songs four to a column with Play all, wide videos and large mixes."
         case .cinematic: "A full-bleed hero and wide landscape cards, like opening titles."
@@ -178,13 +172,9 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .bookshelf: "Spines standing on a shelf, one cover facing out; pull any title from the row."
         case .ticketStubs: "Each release on a ticket: the cover, Admit One and a numbered stub to tear."
         case .spotlight: "One shelf at a time on a stage: switch shelves from the tabs, swipe the covers under the light."
-        case .chapters: "Home as a book: every shelf a numbered chapter, and the page settles on each as you scroll."
-        case .typeset: "Words first: titles set large like a type specimen, the cover a small plate beside them."
-        case .glassGallery: "Each shelf on a slab of glass over its own blurred covers, in two rows you slide through."
         case .topPicks: "Tall picture cards for your top picks, then rows of square covers with the title under each."
         case .quickPicks: "Songs four to a column you swipe through, collections in a two-row grid, a label over every heading."
         case .shortcutGrid: "Filter chips over eight shortcut tiles two to a row, then big square cards on every shelf."
-        case .moodGradient: "Every shelf on a band of colour from its first cover, with large rounded cards and bold titles."
         case .storyRings: "Round covers in glowing rings along the top, then tall picture cards you swipe through."
         case .neonNight: "Near-black, covers outlined in neon glow, monospace labels and a softly pulsing dot."
         case .dailyMixTiles: "Big colour-blocked tiles, each with a large number and its cover inset at a tilt, two to a row."
@@ -206,14 +196,12 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .offset: "Covers of different sizes set off the grid, with room to breathe."
         case .daylight: "The sky of this hour, when you usually listen, and what to play right now."
         case .orbit: "Your artists as circles, each as big as the time you give them."
-        case .strata: "Every shelf a coloured sheet, laid over the one above."
         }
     }
 
     var symbol: String {
         switch self {
         case .dotWidgets, .brutalPoster: line?.symbol ?? "square"
-        case .signature: "sun.horizon"
         case .nativeElegance: "leaf"
         case .dailyFeed: "square.grid.3x3.fill"
         case .cinematic: "film"
@@ -235,13 +223,9 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .bookshelf: "books.vertical"
         case .ticketStubs: "ticket"
         case .spotlight: "light.overhead.right"
-        case .chapters: "book.pages"
-        case .typeset: "textformat.alt"
-        case .glassGallery: "square.on.square.intersection.dashed"
         case .topPicks: "rectangle.portrait.on.rectangle.portrait"
         case .quickPicks: "list.bullet.rectangle"
         case .shortcutGrid: "square.grid.2x2.fill"
-        case .moodGradient: "paintpalette"
         case .storyRings: "circle.dashed.inset.filled"
         case .neonNight: "moon.stars"
         case .dailyMixTiles: "square.grid.2x2"
@@ -263,7 +247,6 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .offset: "rectangle.3.offgrid"
         case .daylight: "sun.max"
         case .orbit: "circle.hexagongrid"
-        case .strata: "square.3.layers.3d"
         }
     }
 

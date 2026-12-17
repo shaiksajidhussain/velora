@@ -8,7 +8,6 @@ import Theming
 //
 // - Shortcut Grid: chips that filter the opening, eight compact shortcut tiles two to a row, then
 //   big square cards on every shelf.
-// - Mood Gradient: every shelf on a band of colour taken from its first cover, large rounded cards.
 // - Story Rings: round covers in glowing rings, then tall picture cards you swipe through.
 // - Neon Night: near-black, covers framed in neon outlines, monospace labels and a pulsing dot.
 // - Daily Mix Tiles: big colour-blocked tiles, the cover inset and a large number, two to a row.
@@ -20,7 +19,7 @@ extension HomeStyle {
     /// The four expressive layouts, drawn by this file.
     var isAesthetic: Bool {
         switch self {
-        case .shortcutGrid, .moodGradient, .storyRings, .neonNight, .dailyMixTiles, .magazineCover, .vinylWall, .minimalMono: true
+        case .shortcutGrid, .storyRings, .neonNight, .dailyMixTiles, .magazineCover, .vinylWall, .minimalMono: true
         default: false
         }
     }
@@ -91,8 +90,6 @@ struct AestheticShelfHeader: View {
                         .lineLimit(1)
                         .shadow(color: style.accent(in: theme).opacity(0.45), radius: 6)
                 }
-            case .moodGradient:
-                Text(title).font(.system(size: 26, weight: .heavy)).lineLimit(2)
             case .magazineCover:
                 VStack(alignment: .leading, spacing: 2) {
                     Text("FEATURE · \(index + 1)").font(.system(size: 11, weight: .bold)).tracking(2).foregroundStyle(.secondary)
@@ -130,16 +127,11 @@ struct AestheticShelfRow: View {
     var headed = true
 
     var body: some View {
-        switch style {
-        case .moodGradient:
-            MoodBand(shelf: shelf, index: index, width: width, lead: false, onOpen: onOpen, onMenu: onMenu)
-        default:
-            VStack(alignment: .leading, spacing: 0) {
-                if headed { AestheticShelfHeader(style: style, shelf: shelf, index: index) }
-                cards
-            }
-            .padding(.bottom, BrowseMetrics.shelfBottom)
+        VStack(alignment: .leading, spacing: 0) {
+            if headed { AestheticShelfHeader(style: style, shelf: shelf, index: index) }
+            cards
         }
+        .padding(.bottom, BrowseMetrics.shelfBottom)
     }
 
     @ViewBuilder
@@ -293,51 +285,6 @@ private struct ShortcutGridHero: View {
     }
 }
 
-// MARK: - Mood Gradient
-
-/// A shelf on a band of its first cover's colour, fading into the page.
-private struct MoodBand: View {
-    let shelf: HomeShelf
-    let index: Int
-    let width: CGFloat
-    let lead: Bool
-    let onOpen: (ShelfItem) -> Void
-    var onMenu: ((ShelfItem) -> Void)?
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        ArtworkPaletteReader(artwork: shelf.items.first?.thumbnailUrl) { palette in
-            VStack(alignment: .leading, spacing: 0) {
-                AestheticShelfHeader(style: .moodGradient, shelf: shelf, index: index)
-                    .padding(.top, 10)
-                let side: CGFloat = lead ? min(width * 0.7, 280) : 184
-                AestheticRun(items: shelf.items, spacing: 14, paged: lead) { _, item in
-                    VStack(alignment: .leading, spacing: 8) {
-                        FillCover(url: item.thumbnailUrl, pixels: lead ? ArtworkSize.header : ArtworkSize.card)
-                            .frame(width: side, height: side)
-                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                            .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
-                        Text(item.title).font(lead ? .headline.weight(.bold) : .subheadline.weight(.bold)).lineLimit(1)
-                        let sub = cardSubtitle(item)
-                        if !sub.isEmpty { Text(sub).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
-                    }
-                    .frame(width: side, alignment: .leading)
-                    .aestheticCard(item, id: lead ? "heroCard" : "shelfCard", onOpen: onOpen, onMenu: onMenu)
-                }
-                .padding(.bottom, 18)
-            }
-            .background {
-                LinearGradient(colors: [RGB(palette.accent).color.opacity(scheme == .dark ? 0.55 : 0.32), .clear],
-                               startPoint: .top, endPoint: .bottom)
-                    .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                    .padding(.horizontal, 6)
-                    .accessibilityHidden(true)
-            }
-        }
-        .padding(.bottom, BrowseMetrics.shelfBottom - 8)
-    }
-}
-
 // MARK: - Story Rings
 
 /// A ring of colour around a round cover, in the theme's accent turning through the hue wheel.
@@ -467,8 +414,6 @@ struct AestheticHomeHero: View {
         switch style {
         case .shortcutGrid:
             ShortcutGridHero(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
-        case .moodGradient:
-            MoodBand(shelf: shelf, index: 0, width: width, lead: true, onOpen: onOpen, onMenu: onMenu)
         case .storyRings:
             storyRings
         case .dailyMixTiles:

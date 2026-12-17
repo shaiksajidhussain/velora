@@ -81,9 +81,6 @@ struct HomeStyleBackdrop: View {
                     ArtworkPaletteReader(artwork: heroArt) { palette in
                         LinearGradient(colors: [RGB(palette.background).scaled(0.9).color, style.canvas], startPoint: .top, endPoint: .center)
                     }
-                case .signature:
-                    RadialGradient(colors: [style.accent(in: theme).opacity(colorScheme == .dark ? 0.42 : 0.5), .clear],
-                                   center: UnitPoint(x: 0.5, y: 0.02), startRadius: 0, endRadius: 460)
                 case .neonNight:
                     RadialGradient(colors: [style.accent(in: theme).opacity(colorScheme == .dark ? 0.28 : 0.2), .clear],
                                    center: UnitPoint(x: 0.85, y: 0), startRadius: 0, endRadius: 420)
@@ -227,13 +224,6 @@ struct StyledShelfCard: View {
                 TileCaption(item: item)
             }
             .frame(width: w, alignment: .leading)
-        case .signature:
-            VStack(alignment: .leading, spacing: 10) {
-                ArtTile(item: item, width: w, height: w,
-                        shape: UnevenRoundedRectangle(topLeadingRadius: w / 2, bottomLeadingRadius: 14, bottomTrailingRadius: 14, topTrailingRadius: w / 2, style: .continuous))
-                TileCaption(item: item)
-            }
-            .frame(width: w, alignment: .leading)
         case .mosaicFlow:
             let tall = position % 3 == 0
             ArtTile(item: item, width: tall ? 168 : 132, height: tall ? 210 : 132, shape: RoundedRectangle(cornerRadius: 6, style: .continuous),
@@ -323,8 +313,6 @@ struct StyledHomeHero: View {
             TerminalHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isConcept {
             ConceptHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
-        } else if style == .signature {
-            signatureHero
         } else if style.isDailyFeed {
             DailyFeedHero(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isStudio {
@@ -348,30 +336,6 @@ struct StyledHomeHero: View {
             }
             .padding(.bottom, 4)
         }
-    }
-
-    /// Signature: the original hero row's size, each card an arch lit by the theme's glow.
-    private var signatureHero: some View {
-        let cardWidth = BrowseMetrics.heroCardWidth(width)
-        let height = cardWidth / BrowseMetrics.heroCardRatio
-        return VStack(alignment: .leading, spacing: 0) {
-            BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle)
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: BrowseMetrics.cardSpacing) {
-                    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                        tile(item, cardWidth, height,
-                             UnevenRoundedRectangle(topLeadingRadius: cardWidth / 2, bottomLeadingRadius: 18, bottomTrailingRadius: 18,
-                                                    topTrailingRadius: cardWidth / 2, style: .continuous))
-                            .shadow(color: theme.accentColor.opacity(0.35), radius: 18, y: 8)
-                            .prefetchingCovers(after: index, in: items, ahead: 2, pixels: ArtworkSize.header) { [$0.thumbnailUrl] }
-                    }
-                }
-                .padding(.horizontal, BrowseMetrics.gutter)
-                .padding(.vertical, 4)
-            }
-            .scrollClipDisabled()
-        }
-        .padding(.bottom, BrowseMetrics.shelfBottom)
     }
 
     private var heroCount: Int {
@@ -399,13 +363,6 @@ struct StyledHomeHero: View {
         case .cinematic:
             tile(first, width, width * 1.1, Rectangle(), font: .system(size: 34, weight: .heavy))
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0.75), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-        case .signature:
-            VStack(spacing: 12) {
-                tile(first, inner * 0.82, inner * 0.98,
-                     UnevenRoundedRectangle(topLeadingRadius: inner * 0.41, bottomLeadingRadius: 22, bottomTrailingRadius: 22, topTrailingRadius: inner * 0.41, style: .continuous))
-                    .shadow(color: style.accent.opacity(0.5), radius: 30, y: 10)
-            }
-            .frame(maxWidth: .infinity)
         case .mosaicFlow:
             let unit = (width - 8) / 3
             VStack(spacing: 4) {

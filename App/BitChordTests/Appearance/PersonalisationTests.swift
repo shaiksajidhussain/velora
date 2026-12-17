@@ -63,7 +63,7 @@ final class PersonalisationTests: XCTestCase {
 
     func testExportAndImportRoundTripWithFreshIdentities() throws {
         let theme = CustomTheme.templates[2]
-        var pack = CustomPack(name: "Night", theme: "studio", customTheme: theme.id, background: "pureBlack", home: "signature",
+        var pack = CustomPack(name: "Night", theme: "studio", customTheme: theme.id, background: "pureBlack", home: "monthlyPulse",
                               library: "index", player: "orbitGlass", progress: ProgressOptions(), controls: "glass",
                               density: "compact", miniPlayer: "capsule", artwork: "automatic", glass: "reduced")
         pack.progress.style = .wave

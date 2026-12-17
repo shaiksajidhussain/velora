@@ -17,7 +17,7 @@ extension XCTestCase {
     /// The default look, pinned in the launch-argument domain (not saved): these checks measure the
     /// original player and screens, and a look left saved on the simulator must not change them.
     static let defaultAppearance = [
-        "-appearance.theme", "system", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "signature",
+        "-appearance.theme", "system", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "monthlyPulse",
         "-appearance.playerStyle", "cinematic", "-appearance.libraryAppearance", "standard", "-appearance.glassIntensity", "standard",
         // Phase 5's choices, at their defaults.
         "-appearance.miniPlayerStyle", "liquidGlass", "-appearance.controlStyle", "classic", "-appearance.controlDensity", "automatic",

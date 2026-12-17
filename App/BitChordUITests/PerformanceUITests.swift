@@ -35,7 +35,7 @@ final class PerformanceUITests: XCTestCase {
     }
 
     func testHomeScrollSignatureStatic() {
-        scrollHome(["-appearance.theme", "midnightInk", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "signature"])
+        scrollHome(["-appearance.theme", "midnightInk", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "monthlyPulse"])
     }
 
     func testHomeScrollCoverflow() {
@@ -74,7 +74,7 @@ final class PerformanceUITests: XCTestCase {
     /// Phase 4 memory: physical memory across repeated navigation (Home scroll, every tab, the
     /// player opened and closed). Each iteration is five rounds; a leak shows as a steady rise.
     func testNavigationMemoryGrowth() {
-        let app = launch(["-appearance.theme", "system", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "signature"])
+        let app = launch(["-appearance.theme", "system", "-appearance.background", "themeCanvas", "-appearance.homeStyle", "monthlyPulse"])
         let tabs = app.tabBars.firstMatch.buttons
         let mini = app.descendants(matching: .any).matching(identifier: "miniPlayer").firstMatch
         let options = XCTMeasureOptions()
