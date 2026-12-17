@@ -24,6 +24,7 @@ final class AppearanceStore {
         static let adaptiveBackgrounds = "appearance.adaptiveBackgrounds"
         static let layoutColors = "appearance.layoutColors"
         static let background = "appearance.background"
+        static let backgroundCustomColors = "appearance.backgroundCustomColors"
         static let backgroundBrightness = "appearance.backgroundBrightness"
         static let backgroundIntensity = "appearance.backgroundIntensity"
         static let experience = "appearance.experience"
@@ -80,6 +81,9 @@ final class AppearanceStore {
     var layoutColors: Bool { didSet { save(layoutColors, Key.layoutColors) } }
     /// The background behind every tab (AppearanceEngine).
     var background: AppBackground { didSet { save(background.rawValue, Key.background) } }
+    /// Colours the person set for a background ("Customise on your own"), by the background's raw
+    /// value. A background without an entry uses its own colours.
+    var customBackgroundColors: [String: [UInt32]] { didSet { saveJSON(customBackgroundColors, Key.backgroundCustomColors) } }
     /// Brightness and intensity of the background's colour.
     var backgroundTuning: BackgroundTuning {
         didSet {
@@ -185,6 +189,7 @@ final class AppearanceStore {
             return (try? JSONDecoder().decode(T.self, from: data)) ?? fallback
         }
         progress = json(Key.progress, ProgressOptions()).sanitised()
+        customBackgroundColors = json(Key.backgroundCustomColors, [String: [UInt32]]())
         controlStyle = read(Key.controlStyle, ControlStyle.default)
         controlDensity = read(Key.controlDensity, ControlDensity.automatic)
         artworkPresentation = read(Key.artworkPresentation, ArtworkPresentation.automatic)
@@ -237,6 +242,7 @@ final class AppearanceStore {
         layoutColors = false
         background = .themeCanvas
         backgroundTuning = BackgroundTuning()
+        customBackgroundColors = [:]
         experience = nil
         playerBackdropIntensity = 0.85
         resetPlayerLayouts()
@@ -265,6 +271,7 @@ final class AppearanceStore {
     func resetBackgrounds() {
         background = .themeCanvas
         backgroundTuning = BackgroundTuning()
+        customBackgroundColors = [:]
     }
 
     func resetPlayerLayouts() {

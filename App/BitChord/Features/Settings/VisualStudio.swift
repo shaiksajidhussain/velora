@@ -247,6 +247,7 @@ struct BackgroundGalleryScreen: View {
     @State private var choosingPhoto = false
     @State private var picked: PhotosPickerItem?
     @State private var photoFailed = false
+    @State private var customising = false
 
     var body: some View {
         ScrollView {
@@ -255,6 +256,17 @@ struct BackgroundGalleryScreen: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, Space.inset)
                 .padding(.top, 8)
+            // Above the grid, for whichever background is chosen: its colours, to change on your own.
+            if appearance.background.isCustomisable {
+                Button { customising = true } label: {
+                    Label("Customise \(appearance.background.title) on your own", systemImage: "paintpalette")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .padding(.horizontal, Space.inset)
+                .padding(.top, 12)
+                .accessibilityIdentifier("backgrounds.customise")
+            }
             LazyVGrid(columns: galleryColumns, spacing: 18) {
                 ForEach(AppBackground.allCases) { background in
                     GalleryTile(title: background.title, summary: background.summary, selected: appearance.background == background) {
@@ -291,6 +303,7 @@ struct BackgroundGalleryScreen: View {
             .disabled(!appearance.background.isGlobal || appearance.background == .pureBlack)
         }
         .photosPicker(isPresented: $choosingPhoto, selection: $picked, matching: .images)
+        .sheet(isPresented: $customising) { BackgroundColorEditor(background: appearance.background) }
         .onChange(of: picked) { _, item in
             guard let item else { return }
             Task {

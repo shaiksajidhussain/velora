@@ -45,9 +45,11 @@ extension AppBackground {
 
 struct DarkArtBackdrop: View {
     let background: AppBackground
+    /// The person's own colours, in the order of ``AppBackground/artColors``.
+    var colors: [UInt32]?
 
     var body: some View {
-        let colors = background.artColors.map { RGB(hex: $0).color }
+        let colors = (self.colors ?? background.artColors).map { RGB(hex: $0).color }
         let layers = Array(colors.dropFirst())
         switch background {
         case .violetHaze, .twilightBlur: HazeStill(colors: layers)

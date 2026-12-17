@@ -170,6 +170,45 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
 
     var isGlow: Bool { glowHex != nil || self == .artworkGlow }
 
+    /// The soft gradients' three light pastels.
+    var softHex: [UInt32] {
+        switch self {
+        case .softBlush: [0xFFD6C9, 0xFBC4D4, 0xFFE9D6]
+        case .softLavender: [0xDCD3FF, 0xC9D4FF, 0xF1DDFF]
+        case .softMint: [0xC8F2E0, 0xBFE9F0, 0xE6F9D8]
+        default: [0xC9E4FF, 0xFAD4E4, 0xE1E8FF]
+        }
+    }
+
+    /// The colours "Customise on your own" lets the person change, in the order the editor lists
+    /// them. Empty when the background has no colours of its own (Theme Default, Pure Black, the
+    /// ones that follow the cover, My Photo and the two line patterns). `accent` stands in for the
+    /// theme's colour, which Silk and the liquid backgrounds are built from.
+    func editableColors(accent: UInt32) -> [UInt32] {
+        if let glow = glowHex { return [glow] }
+        if isDarkArt { return artColors }
+        switch self {
+        case .softBlush, .softLavender, .softMint, .softSky: return softHex
+        case .silk: return [accent, 0xE9D5FF, 0xFBCFE8]
+        case .liquidMetal, .liquid: return [accent]
+        default: return []
+        }
+    }
+
+    /// Whether there is anything to customise.
+    var isCustomisable: Bool { !editableColors(accent: 0).isEmpty }
+
+    /// What the editor calls each of ``editableColors(accent:)``.
+    var colorLabels: [String] {
+        if glowHex != nil { return ["Light"] }
+        if isDarkArt { return ["Base"] + (1..<max(artColors.count, 1)).map { "Colour \($0)" } }
+        switch self {
+        case .softBlush, .softLavender, .softMint, .softSky, .silk: return ["Colour 1", "Colour 2", "Colour 3"]
+        case .liquidMetal, .liquid: return ["Tint"]
+        default: return []
+        }
+    }
+
     /// Whether the background replaces the pages' own canvas (the pages turn clear over it).
     var isGlobal: Bool { self != .themeCanvas }
 
@@ -213,13 +252,19 @@ struct BackgroundCanvas: View {
     let dark: Bool
     var artwork: String?
 
+    /// The person's own colours for this background, when they have set them (Customise on your own).
+    private var custom: [UInt32]? {
+        let stored = AppearanceStore.shared.customBackgroundColors[background.rawValue]
+        return stored?.count == background.editableColors(accent: 0).count ? stored : nil
+    }
+
     /// The Brightness setting as a glow takes it.
     private var glowLift: Double { (tuning.brightness - 1) * 0.22 }
 
     var body: some View {
         ZStack {
             if background.isDarkArt {
-                RGB(hex: background.artColors[0]).color
+                RGB(hex: (custom ?? background.artColors)[0]).color
             } else {
                 background == .pureBlack || background == .myPhoto || background.isGlow ? Color.black : canvas
             }
@@ -227,7 +272,7 @@ struct BackgroundCanvas: View {
             case .themeCanvas, .pureBlack:
                 EmptyView()
             case .crimsonGlow, .violetGlow, .oceanGlow, .emeraldGlow, .amberGlow:
-                CornerGlow(color: RGB(hex: background.glowHex ?? 0).color)
+                CornerGlow(color: RGB(hex: custom?.first ?? background.glowHex ?? 0).color)
                     .brightness(glowLift)
                     .opacity(0.25 + 0.75 * tuning.intensity)
             case .artworkGlow:
@@ -238,13 +283,13 @@ struct BackgroundCanvas: View {
                 .brightness(glowLift)
                 .opacity(0.25 + 0.75 * tuning.intensity)
             case .silk:
-                SilkStill(colors: [accent, RGB(hex: 0xE9D5FF).color, RGB(hex: 0xFBCFE8).color], dark: dark)
+                SilkStill(colors: custom.map { $0.map { RGB(hex: $0).color } } ?? [accent, RGB(hex: 0xE9D5FF).color, RGB(hex: 0xFBCFE8).color], dark: dark)
                     .opacity(layerOpacity)
             case .liquidMetal:
-                MetalStill(tint: accent, dark: dark)
+                MetalStill(tint: custom?.first.map { RGB(hex: $0).color } ?? accent, dark: dark)
                     .opacity(layerOpacity)
             case .liquid:
-                LiquidStill(tint: accent, dark: dark)
+                LiquidStill(tint: custom?.first.map { RGB(hex: $0).color } ?? accent, dark: dark)
                     .opacity(layerOpacity)
             case .softBlush, .softLavender, .softMint, .softSky:
                 SoftGradient(colors: softColors, dark: dark)
@@ -275,7 +320,7 @@ struct BackgroundCanvas: View {
                  .midnight, .deepPurple, .sunset, .forest, .starfield, .waves, .grain,
                  .bokeh, .contour, .retroGrid, .vinylRings, .constellation, .sakura, .honeycomb, .rain:
                 // Over its own base, so these are always at their dark strength.
-                DarkArtBackdrop(background: background)
+                DarkArtBackdrop(background: background, colors: custom)
                     .opacity(0.25 + 0.75 * tuning.intensity)
             case .dotField, .gridPaper:
                 if let line = background.line {
@@ -295,12 +340,7 @@ struct BackgroundCanvas: View {
 
     /// The soft gradients' three colours (light pastels; dimmed over a dark canvas by SoftGradient).
     private var softColors: [Color] {
-        let hex: [UInt32] = switch background {
-        case .softBlush: [0xFFD6C9, 0xFBC4D4, 0xFFE9D6]
-        case .softLavender: [0xDCD3FF, 0xC9D4FF, 0xF1DDFF]
-        case .softMint: [0xC8F2E0, 0xBFE9F0, 0xE6F9D8]
-        default: [0xC9E4FF, 0xFAD4E4, 0xE1E8FF]
-        }
+        let hex = custom ?? background.softHex
         // Over a dark canvas the same pastels, deepened, so light text stays legible.
         return hex.map { dark ? RGB(hex: $0).scaled(0.3).color : RGB(hex: $0).color }
     }
