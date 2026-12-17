@@ -132,13 +132,13 @@ final class AppearanceThemeTests: XCTestCase {
     func testGlobalBackgroundPersistsAndReplacesTheCanvas() {
         let defaults = scratchDefaults()
         let store = AppearanceStore(defaults: defaults)
-        XCTAssertEqual(store.background, .crimsonGlow)
+        XCTAssertEqual(store.background, .themeCanvas)
         XCTAssertFalse(AppBackground.themeCanvas.isGlobal)
         store.background = .silk
         XCTAssertEqual(AppearanceStore(defaults: defaults).background, .silk)
         XCTAssertTrue(AppBackground.silk.isGlobal)
         store.reset()
-        XCTAssertEqual(AppearanceStore(defaults: defaults).background, .crimsonGlow)
+        XCTAssertEqual(AppearanceStore(defaults: defaults).background, .themeCanvas)
     }
 
     /// Tokens follow the glass setting: richer glass, a more translucent card and stronger tint.
@@ -240,7 +240,7 @@ final class AppearanceThemeTests: XCTestCase {
             XCTAssertEqual(AppearanceStore(defaults: defaults).background, expected, stored)
             XCTAssertEqual(defaults.string(forKey: AppearanceStore.Key.background), expected.rawValue, "\(stored) rewritten")
         }
-        XCTAssertEqual(AppBackground(stored: nil), .crimsonGlow)
+        XCTAssertEqual(AppBackground(stored: nil), .themeCanvas)
     }
 
     /// Phase 4 migration: the retired settings (visual preset, render quality, Living Cover,

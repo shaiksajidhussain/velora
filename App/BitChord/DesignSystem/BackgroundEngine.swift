@@ -22,12 +22,9 @@ enum AppBackground: String, CaseIterable, Identifiable, Sendable {
 
     /// Reads a stored value, moving the retired backgrounds (Phase 3's moving ones) to their still
     /// counterpart or to Theme Default.
-    /// What a fresh install, and Reset, start on: Crimson Glow, which goes with the Monthly Pulse Home.
-    static let defaultBackground = AppBackground.crimsonGlow
-
     init(stored raw: String?) {
         switch raw {
-        case nil: self = .defaultBackground
+        case nil: self = .themeCanvas
         case "silkMotion": self = .silk
         case "artworkFusion": self = .artworkAdaptive
         case let raw?: self = AppBackground(rawValue: raw) ?? .themeCanvas

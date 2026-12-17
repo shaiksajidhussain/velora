@@ -38,20 +38,6 @@ public enum YouTubeBrowserCookies {
         DebugLog.d("InnerTube", "restored \(cookies.count) browser cookies for the selected account")
     }
 
-    /// Everything else a Google or YouTube page keeps in the browser besides cookies (local storage,
-    /// caches, IndexedDB): it can carry the previous login over, so a fresh sign-in clears it too.
-    public static func clearGoogleSiteData(in dataStore: WKWebsiteDataStore) async {
-        let types = WKWebsiteDataStore.allWebsiteDataTypes().subtracting([WKWebsiteDataTypeCookies])
-        let records = await dataStore.dataRecords(ofTypes: types)
-        let ours = records.filter { record in
-            let name = record.displayName.lowercased()
-            return name.contains("google") || name.contains("youtube") || name.contains("gstatic")
-        }
-        guard !ours.isEmpty else { return }
-        await dataStore.removeData(ofTypes: types, for: ours)
-        DebugLog.d("InnerTube", "cleared site data for \(ours.count) Google or YouTube sites")
-    }
-
     /// The default data store's jar (the one the login screen uses).
     public static var defaultStore: WKHTTPCookieStore { WKWebsiteDataStore.default().httpCookieStore }
 }
@@ -105,7 +91,6 @@ public final class YouTubeLoginWebController: NSObject, WKNavigationDelegate {
         switch mode {
         case .signIn:
             await YouTubeBrowserCookies.clearGoogleCookies(in: store)
-            await YouTubeBrowserCookies.clearGoogleSiteData(in: webView.configuration.websiteDataStore)
         case .switchChannel:
             if let initialCookie { await YouTubeBrowserCookies.installGoogleCookies(initialCookie, in: store) }
         }

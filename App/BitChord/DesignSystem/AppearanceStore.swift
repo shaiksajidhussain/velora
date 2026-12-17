@@ -235,7 +235,7 @@ final class AppearanceStore {
         livingLyrics = true
         adaptiveBackgrounds = true
         layoutColors = false
-        background = .defaultBackground
+        background = .themeCanvas
         backgroundTuning = BackgroundTuning()
         experience = nil
         playerBackdropIntensity = 0.85
@@ -263,7 +263,7 @@ final class AppearanceStore {
     }
 
     func resetBackgrounds() {
-        background = .defaultBackground
+        background = .themeCanvas
         backgroundTuning = BackgroundTuning()
     }
 
