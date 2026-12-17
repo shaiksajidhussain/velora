@@ -346,7 +346,9 @@ private func pickerOrder<Item: Equatable>(_ all: [Item], first: Item, line: (Ite
 
 extension HomeStyle {
     static var pickerOrder: [HomeStyle] {
-        BitChord.pickerOrder(allCases.filter { !$0.isTerminal }, first: .default, line: \.line)
+        // The newest layouts sit at the top, right under the default.
+        let order = BitChord.pickerOrder(allCases.filter { !$0.isTerminal && !$0.isShowcase }, first: .default, line: \.line)
+        return [order[0]] + showcase + order.dropFirst()
     }
 }
 

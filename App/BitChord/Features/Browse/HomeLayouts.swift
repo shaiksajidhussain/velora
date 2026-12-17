@@ -123,6 +123,8 @@ struct StyledShelfHeader: View {
             LineShelfHeader(line: style.line ?? .dot, shelf: shelf)
         case _ where style.isTerminal:
             TerminalShelfHeader(style: style, shelf: shelf)
+        case _ where style.isShowcase:
+            ShowcaseShelfHeader(style: style, shelf: shelf)
         case _ where style.isConcept:
             ConceptShelfHeader(style: style, shelf: shelf)
         case _ where style.isStudio:
@@ -255,6 +257,8 @@ struct StyledShelfRow: View {
             LineShelfRow(line: line, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isTerminal {
             TerminalShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isShowcase {
+            ShowcaseShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isConcept {
             ConceptShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isDailyFeed {
@@ -311,6 +315,8 @@ struct StyledHomeHero: View {
             LineHomeHero(line: line, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isTerminal {
             TerminalHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isShowcase {
+            ShowcaseHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isConcept {
             ConceptHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isDailyFeed {

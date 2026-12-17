@@ -71,7 +71,7 @@ struct HomeScreen: View {
                                 .accessibilityIdentifier("home.offlineBackup")
                         case .success(let shelves):
                             // The concept and terminal layouts open with something of their own.
-                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil {
+                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isShowcase, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil, appearance.homeStyle != .compactDaily {
                                 TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
                                             width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                             }
@@ -271,10 +271,24 @@ struct HomeScreen: View {
             .accessibilityIdentifier("home.studio.\(placed.entry.section.rawValue)")
     }
 
+
+    /// The shelves in the order they are drawn, each with its place in the feed. Compact Daily
+    /// draws Recents above its opening shortcuts; the opening keeps its place in the feed.
+    private func displayOrder(_ shelves: [HomeShelf]) -> [(position: Int, index: Int, shelf: HomeShelf)] {
+        var entries = shelves.enumerated().map { (position: $0.offset, index: $0.offset, shelf: $0.element) }
+        if appearance.homeStyle == .compactDaily, mood.selected == nil, entries.count > 1, Self.isRecents(entries[1].shelf) {
+            entries.swapAt(0, 1)
+            entries[0].position = 0
+            entries[1].position = 1
+        }
+        return entries
+    }
+
     private func feedList(_ shelves: [HomeShelf], width: CGFloat) -> some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             // Keyed by position and title, like HomeScreen.kt's `shelf.title + index`.
-            ForEach(Array(shelves.enumerated()), id: \.element.feedKey) { index, shelf in
+            ForEach(displayOrder(shelves), id: \.shelf.feedKey) { entry in
+                let index = entry.index, shelf = entry.shelf
                 shelfView(index: index, shelf: shelf, width: width)
                     .onAppear {
                         onScreen.insert(shelf.feedKey)
@@ -285,6 +299,11 @@ struct HomeScreen: View {
                     }
                     .onDisappear { onScreen.remove(shelf.feedKey) }
                     .prefetchingShelfCovers(after: index, in: shelves)
+                // Compact Daily: Recents, then Top Picks, then the shortcuts (Albums & singles).
+                if entry.position == 0, appearance.homeStyle == .compactDaily, model.accounts.isSignedIn, !topPicks.picks.isEmpty, mood.selected == nil {
+                    TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
+                                width: width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
+                }
             }
             if feed.loadingMore {
                 ShelfCardsSkeleton()

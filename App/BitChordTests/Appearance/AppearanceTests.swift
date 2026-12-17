@@ -4,10 +4,10 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // 36 designed themes plus the studio slot, 47 Home and 15 player layouts.
+        // 36 designed themes plus the studio slot, 48 Home and 15 player layouts.
         XCTAssertEqual(ThemeID.builtIn.count, 36)
         XCTAssertEqual(ThemeID.allCases.count, 37)
-        XCTAssertEqual(HomeStyle.allCases.count, 47)
+        XCTAssertEqual(HomeStyle.allCases.count, 48)
         XCTAssertEqual(PlayerStyle.allCases.count, 15)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)
@@ -170,7 +170,7 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(Array(ThemeID.allCases.prefix(10)), [.system, .light, .dark, .oled, .adaptive, .custom, .amethyst, .crimson, .ocean, .emerald])
         XCTAssertEqual(Array(HomeStyle.allCases.prefix(16)), [.coverflow] + HomeStyle.terminals + HomeStyle.concepts)
         XCTAssertEqual(Array(HomeStyle.allCases.dropFirst(16).prefix(3)), [.radioDial, .polaroidWall, .nativeElegance])
-        XCTAssertEqual(HomeStyle.allCases.last, .brutalPoster)
+        XCTAssertEqual(HomeStyle.allCases.last, .flowDeck)
         for retired in ["signature", "typeset", "strata", "moodGradient", "chapters", "glassGallery"] {
             XCTAssertEqual(HomeStyle(stored: retired), .default, "\(retired) opens on the default layout")
         }
