@@ -77,9 +77,11 @@ public enum WebSessionCaptureFailure: Error, Hashable, Sendable {
 public enum YouTubeWebLogin {
     public static let musicOrigin = "https://music.youtube.com"
 
-    /// Google's own sign-in page, sending the listener to YouTube Music afterwards.
+    /// Google's own sign-in page, sending the listener to YouTube Music afterwards. `prompt=select_account`
+    /// makes Google show its account chooser rather than continue as whoever is already signed in
+    /// (`passive=true` did the opposite, which is why a second account could not be added).
     public static let loginURL = URL(string:
-        "https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&passive=true&continue=https%3A%2F%2Fmusic.youtube.com%2F"
+        "https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&prompt=select_account&continue=https%3A%2F%2Fmusic.youtube.com%2F"
     )!
 
     public static let musicURL = URL(string: "https://music.youtube.com/")!
@@ -122,6 +124,10 @@ public enum YouTubeWebLogin {
     public static let googleOrigins = [
         "https://music.youtube.com", "https://www.youtube.com", "https://youtube.com",
         "https://accounts.google.com", "https://www.google.com", "https://google.com",
+        // Google's single-sign-on hops. Left behind, they sign the next login straight back into the
+        // previous account, so "Add account" returned the first account again.
+        "https://accounts.youtube.com", "https://m.youtube.com", "https://myaccount.google.com",
+        "https://consent.google.com", "https://consent.youtube.com",
     ]
 
     /// Origins a saved account's cookie snapshot is installed on before opening the channel picker.
