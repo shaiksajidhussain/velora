@@ -4,11 +4,11 @@ import XCTest
 
 final class AppearanceThemeTests: XCTestCase {
     func testEveryThemeResolvesAndCounts() {
-        // 36 designed themes plus the studio slot, 49 Home and 15 player layouts.
+        // 36 designed themes plus the studio slot, 49 Home and 16 player layouts.
         XCTAssertEqual(ThemeID.builtIn.count, 36)
         XCTAssertEqual(ThemeID.allCases.count, 37)
         XCTAssertEqual(HomeStyle.allCases.count, 49)
-        XCTAssertEqual(PlayerStyle.allCases.count, 15)
+        XCTAssertEqual(PlayerStyle.allCases.count, 16)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)
         XCTAssertEqual(MiniPlayerStyle.allCases.count, 10)

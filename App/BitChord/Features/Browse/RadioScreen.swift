@@ -70,7 +70,23 @@ final class RadioModel {
     }
 
     private(set) var state: State = .loading
+    /// Zenith's New tab, folded in: the new releases and the charts, below the mixes.
+    private(set) var newShelves: [HomeShelf] = []
     private var listener: String?
+
+    /// Loads the new-release and chart shelves once; they need no account.
+    func loadNew(_ repository: YTMusicRepository, force: Bool = false) async {
+        guard force || newShelves.isEmpty else { return }
+        var found: [HomeShelf] = []
+        var titles: Set<String> = []
+        for browseId in YTMusicRepository.homeSupplementBrowseIds {
+            guard let shelves = try? await repository.homeSupplement(browseId: browseId) else { continue }
+            for shelf in shelves where !shelf.items.isEmpty && titles.insert(shelf.title.lowercased()).inserted {
+                found.append(shelf)
+            }
+        }
+        if !found.isEmpty { newShelves = found }
+    }
 
     /// Loads once per listener; `force` (pull to refresh) loads again.
     func load(_ repository: YTMusicRepository, listener: String?, force: Bool = false) async {
@@ -111,6 +127,7 @@ struct RadioScreen: View {
                         content(sections)
                     }
                 }
+                newSection
             }
             .padding(.bottom, 16)
         }
@@ -118,15 +135,44 @@ struct RadioScreen: View {
         .navigationTitle("Radio")
         .navigationBarTitleDisplayMode(.large)
         .task(id: model.accounts.listenerKey) { await load() }
+        .task {
+            let (radio, repository) = (radio, model.repository)
+            await Task { await radio.loadNew(repository) }.value
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.radio")
+    }
+
+    /// Zenith's New tab: new albums and singles, charts and the rest, as cover rows.
+    @ViewBuilder
+    private var newSection: some View {
+        if !radio.newShelves.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                BrowseSectionHeader(title: "New")
+                ForEach(radio.newShelves, id: \.title) { shelf in
+                    if shelf.isVideoShelf {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ShowcaseShelfHeader(style: .zenith, shelf: shelf)
+                            VideoCardsRow(items: shelf.items, onOpen: open, onMenu: menu)
+                        }
+                        .padding(.bottom, BrowseMetrics.shelfBottom)
+                    } else {
+                        ZenithShelfRow(style: .zenith, shelf: shelf, index: 1, width: UIScreen.main.bounds.width, onOpen: open, onMenu: menu)
+                    }
+                }
+            }
+            .padding(.top, 6)
+        }
     }
 
     private func load(force: Bool = false) async {
         guard model.accounts.isSignedIn else { return }
         let (radio, repository, listener) = (radio, model.repository, model.accounts.listenerKey)
         // Unstructured, so leaving the tab mid-load can't strand the spinner.
-        await Task { await radio.load(repository, listener: listener, force: force) }.value
+        await Task {
+            await radio.load(repository, listener: listener, force: force)
+            if force { await radio.loadNew(repository, force: true) }
+        }.value
     }
 
     @ViewBuilder
@@ -186,37 +232,30 @@ struct RadioScreen: View {
     }
 }
 
-/// A named mix as a station: its cover blurred down to colour, the VELORA mark in the middle and
-/// its name along the foot.
+/// A named mix as a station: the same glowing, drifting blob as a Zenith mix card, its name over it.
 private struct StationTile: View {
     let item: ShelfItem
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        Color(.secondarySystemFill)
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        ZenithFluid(title: item.title)
             .aspectRatio(1, contentMode: .fit)
-            .overlay {
-                // Loaded tiny, so stretching it already loses every edge.
-                ArtworkImage(item.thumbnailUrl, pixels: 48, cornerRadius: 0)
-                    .scaleEffect(1.5)
-                    .blur(radius: 18)
-            }
-            .overlay(Color.black.opacity(0.18))
+            .overlay(LinearGradient(colors: [.clear, .black.opacity(0.28)], startPoint: .center, endPoint: .bottom))
             .overlay {
                 VStack(spacing: 0) {
-                    HStack(spacing: 0) {
-                        Capsule().frame(width: 9, height: 3)
-                        Circle().strokeBorder(lineWidth: 3.5).frame(width: 30, height: 30)
-                        Capsule().frame(width: 9, height: 3)
-                    }
-                    .frame(maxHeight: .infinity)
+                    Text("Music").font(.system(size: 10, weight: .semibold)).opacity(0.9)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(8)
+                    Spacer(minLength: 0)
                     Text(item.title)
-                        .font(.caption.weight(.semibold))
-                        .lineLimit(1)
-                        .padding(.horizontal, 8)
-                        .padding(.bottom, 9)
+                        .font(.system(size: 15, weight: .bold))
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 8).padding(.bottom, 9)
                 }
                 .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
             }
             .clipShape(shape)
             .contentShape(shape)

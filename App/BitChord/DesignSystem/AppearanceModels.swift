@@ -272,7 +272,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
     // Phase 5 upgraded four in place under new names (Vinyl Studio, Floating Glass Dock,
     // Immersive Fullscreen, Typography OLED: the stored values are unchanged) and added three.
     case cinematic, classic, vinyl, glass, essentialOLED, fullBleed, typographyFirst, hiFiStudio, lyricsFirst, queueFocus,
-         orbitGlass, portraitCinema, softTouch,
+         orbitGlass, portraitCinema, softTouch, zenith,
          dotTurntable, brutalSlab
 
     static let `default` = PlayerStyle.cinematic
@@ -310,6 +310,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "Orbit Glass"
         case .portraitCinema: "Portrait Cinema"
         case .softTouch: "Soft Touch"
+        case .zenith: "Zenith"
         }
     }
 
@@ -329,6 +330,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "A round cover in a glass ring of progress, the next and last songs either side."
         case .portraitCinema: "A tall poster of the cover, a round play key and the current lyric beneath."
         case .softTouch: "Sculpted, soft-shadowed surfaces in pastel or your theme's colours."
+        case .zenith: "A large rounded cover floating over the artwork's own glowing colour mesh, in the style of Zenith."
         }
     }
 
@@ -348,6 +350,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "circle.circle"
         case .portraitCinema: "rectangle.portrait"
         case .softTouch: "hand.point.up.left"
+        case .zenith: "sparkles"
         }
     }
 }

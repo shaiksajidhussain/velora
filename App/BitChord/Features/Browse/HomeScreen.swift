@@ -119,6 +119,10 @@ struct HomeScreen: View {
             #if DEBUG
             if BrowseDebugLaunch.take("explore") != nil || BrowseDebugLaunch.target == "moodGenre" {
                 model.router.select(.explore)
+            } else if BrowseDebugLaunch.take("radio") != nil {
+                // After the restored tab has settled.
+                try? await Task.sleep(for: .seconds(8))
+                model.router.select(.radio)
             } else if let query = BrowseDebugLaunch.take("search:") {
                 model.router.select(.search)
                 model.router.pendingSearch = AppRouter.PendingSearch(query: query, play: false)

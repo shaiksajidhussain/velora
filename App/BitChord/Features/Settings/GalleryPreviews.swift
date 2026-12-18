@@ -773,6 +773,12 @@ struct PlayerLayoutPreview: View {
                         .frame(width: slot + 8)
                     }
                     .frame(width: slot, height: slot)
+                case .zenith:
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(LinearGradient(colors: [.pink.opacity(0.9), .purple.opacity(0.8), .indigo.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: side + 6, height: side + 6)
+                        .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
+                        .frame(width: slot, height: slot)
                 case .softTouch:
                     Circle().fill(.white.opacity(0.06)).frame(width: side + 16, height: side + 16)
                         .shadow(color: .black.opacity(0.45), radius: 8, x: 5, y: 5)
