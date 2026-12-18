@@ -156,25 +156,15 @@ struct ZenithFluid: View {
     }
 }
 
-// MARK: - Edge blur
+// MARK: - Edge fade
 
 extension View {
-    /// Glass at the screen's side edges: cards sliding off the page melt into a frosted blur
-    /// instead of being cut off hard.
-    func zenithEdgeBlur(width: CGFloat = 26) -> some View {
-        overlay(alignment: .leading) { edge(leading: true, width: width) }
-            .overlay(alignment: .trailing) { edge(leading: false, width: width) }
-    }
-
-    private func edge(leading: Bool, width: CGFloat) -> some View {
-        Rectangle()
-            .fill(.ultraThinMaterial)
-            .frame(width: width)
-            .mask(LinearGradient(colors: [.black, .black.opacity(0)],
-                                 startPoint: leading ? .leading : .trailing,
-                                 endPoint: leading ? .trailing : .leading))
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+    /// Cards sliding off the page's side edges fade out into the background instead of being cut
+    /// off hard. A plain alpha fade: a frosted layer over the row showed as a pale band.
+    func zenithEdgeBlur() -> some View {
+        mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.07),
+                                    .init(color: .black, location: 0.93), .init(color: .clear, location: 1)],
+                            startPoint: .leading, endPoint: .trailing))
     }
 }
 
