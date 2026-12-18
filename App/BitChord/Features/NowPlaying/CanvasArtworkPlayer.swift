@@ -208,7 +208,13 @@ struct PlayerCanvasView: View {
             poster = PlayerCanvasPosters.cached(for: canvas)
             if poster == nil { await showPoster() }
             guard !Task.isCancelled else { return }
-            let fetched = await PlayerCanvasClips.cache.fetchClip(for: canvas, session: BitChordHTTP.session)
+            var fetched = await PlayerCanvasClips.cache.fetchClip(for: canvas, session: BitChordHTTP.session)
+            // Apple's HLS loops by seeking back to zero, which hitches at every loop and streams
+            // it again. Joined into one local MP4 (as the lock screen's copy is) it loops from
+            // disk with no seam; the stream stays the way out if that takes too long or can't be.
+            if !fetched.isFileURL, fetched.pathExtension.lowercased() == "m3u8" {
+                if let local = await Self.localClip(for: canvas) { fetched = local }
+            }
             // A cancelled fetch still answers (with the remote URL); the next clip's task owns `source`.
             guard !Task.isCancelled else { return }
             source = fetched
@@ -216,6 +222,20 @@ struct PlayerCanvasView: View {
             if poster == nil { await showPoster() }
         }
         .onDisappear { onRenderedChange(false) }
+    }
+
+    /// The clip as a local file, or nil if it isn't ready within a few seconds.
+    private static func localClip(for canvas: CanvasArtwork) async -> URL? {
+        await withTaskGroup(of: URL?.self) { group in
+            group.addTask { await PlayerCanvasClips.cache.fetchLocalClip(for: canvas, session: BitChordHTTP.session) }
+            group.addTask {
+                try? await Task.sleep(for: .seconds(6))
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
     }
 
     private func showPoster() async {
