@@ -150,8 +150,12 @@ final class PlayerController {
     /// picture is asked for, unless "Prefer music-only version" has been turned off.
     var showsPicture: Bool {
         guard let song = currentSong, song.isVideo else { return false }
-        return !settings.preferMusicOnly || song.videoId == pictureVideoId
+        return !settings.preferMusicOnly || prefersVideo || song.videoId == pictureVideoId
     }
+
+    /// The Zenith player plays a music video as the picture by default, as Zenith does: the
+    /// music-only conversion leaves it alone while that style is on.
+    var prefersVideo: Bool { AppearanceStore.shared.playerStyle == .zenith }
 
     /// Watches the video that is already playing; the music-only preference then leaves it alone.
     func showPicture() {
@@ -596,7 +600,7 @@ final class PlayerController {
     }
 
     /// What Android's LaunchedEffect is keyed on: the playing song's videoId and the setting.
-    private var musicOnlyKey: String { "\(currentSong?.videoId ?? "")|\(settings.preferMusicOnly)" }
+    private var musicOnlyKey: String { "\(currentSong?.videoId ?? "")|\(settings.preferMusicOnly)|\(prefersVideo)" }
 
     /// An automatic conversion was refused because a transition was under way; it runs again when
     /// the transition ends.
@@ -640,7 +644,7 @@ final class PlayerController {
     /// this track plays, so the engine preloads the songs themselves and an advance (or a quick
     /// skip) starts as fast as any other track — not the video, a pause, a search and a switch.
     private func convertUpcomingToMusicOnly() {
-        guard settings.preferMusicOnly, !isInParty else { return }
+        guard settings.preferMusicOnly, !prefersVideo, !isInParty else { return }
         let state = queue.state
         guard state.currentIndex + 1 < state.songs.count else { return }
         let ahead = (state.currentIndex + 1)..<min(state.currentIndex + 1 + Self.musicOnlyLookahead, state.songs.count)
@@ -675,7 +679,7 @@ final class PlayerController {
         // (MainActivity's `if (keepVideoId != player.song?.videoId) keepVideoId = null`).
         if let kept = keepVideoId, kept != currentSong?.videoId { keepVideoId = nil }
         if let watched = pictureVideoId, watched != currentSong?.videoId { pictureVideoId = nil }
-        guard settings.preferMusicOnly, let song = currentSong, song.isVideo, song.videoId != keepVideoId else { return }
+        guard settings.preferMusicOnly, !prefersVideo, let song = currentSong, song.isVideo, song.videoId != keepVideoId else { return }
         Task { await switchVersion(automatic: true) }
     }
 
