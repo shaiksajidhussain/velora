@@ -109,7 +109,7 @@ struct ZenithFluid: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animated || reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animated || reduceMotion)) { context in
             let t = context.date.timeIntervalSinceReferenceDate * 1.1 + seed * 60
             if #available(iOS 18.0, *) {
                 mesh(t)
@@ -117,6 +117,9 @@ struct ZenithFluid: View {
                 blobs(t)
             }
         }
+        // One flattened layer per blob, so the edge fade and scrolling don't re-composite a live
+        // mesh every frame.
+        .drawingGroup()
     }
 
     @available(iOS 18.0, *)

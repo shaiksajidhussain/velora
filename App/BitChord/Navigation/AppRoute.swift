@@ -96,6 +96,8 @@ enum AppRoute: Hashable {
     case smartCollection(String)
     /// "Show all" on a library shelf.
     case libraryShowAll(browseId: String, title: String)
+    /// A Top Pick (station, mood, radio) opened as a page of its tracks.
+    case pickPage(PickPageSeed)
 
     /// The Downloads folder's page: `.folder(.downloads)`, spelled the way every caller already does.
     static var downloads: AppRoute { .folder(.downloads) }

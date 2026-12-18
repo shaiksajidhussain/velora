@@ -482,6 +482,8 @@ struct RouteDestination: View {
             ReplayScreen()
         case .libraryShowAll(let browseId, let title):
             LibraryShowAllScreen(browseId: browseId, title: title)
+        case .pickPage(let seed):
+            PickPageScreen(seed: seed)
         }
     }
 }

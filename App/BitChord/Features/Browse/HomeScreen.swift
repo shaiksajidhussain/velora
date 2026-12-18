@@ -123,6 +123,12 @@ struct HomeScreen: View {
                 // After the restored tab has settled.
                 try? await Task.sleep(for: .seconds(8))
                 model.router.select(.radio)
+            } else if BrowseDebugLaunch.take("pickpage") != nil {
+                try? await Task.sleep(for: .seconds(6))
+                model.router.nowPlaying.close()
+                if let seed = PickPageSeed(TopPick(id: "station", kind: .station, eyebrow: "Made for You"), title: "Shaik Sajid Hussain's Station") {
+                    model.router.open(.pickPage(seed))
+                }
             } else if let query = BrowseDebugLaunch.take("play:") {
                 model.router.select(.search)
                 model.router.pendingSearch = AppRouter.PendingSearch(query: query, play: true)
@@ -424,8 +430,13 @@ struct HomeScreen: View {
                      shelfTitle: "Top Picks for You")
             return
         }
-        // Zenith opens a mix on its page, as Zenith does; stations have none and play.
+        // Zenith opens a mix on its page, as Zenith does; stations and moods open a page of their
+        // tracks.
         if appearance.homeStyle == .zenith {
+            if let seed = PickPageSeed(pick, title: title) {
+                model.router.open(.pickPage(seed))
+                return
+            }
             switch pick.kind {
             case .mix(let browseId, _), .discovery(let browseId?, _, _):
                 openItem(ShelfItem(title: title, subtitle: "", thumbnailUrl: pick.image, videoId: nil, browseId: browseId),
