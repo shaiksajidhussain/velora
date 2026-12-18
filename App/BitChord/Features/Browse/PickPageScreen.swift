@@ -2,6 +2,9 @@ import BitChordCore
 import PlaybackQueue
 import SwiftUI
 
+/// Songs a featured-artist pick already holds, for its page.
+enum PickPageSongs { nonisolated(unsafe) static var table: [String: [Song]] = [:] }
+
 /// What a Top Pick page is made from. Hashable so it can ride in an ``AppRoute``.
 struct PickPageSeed: Hashable {
     /// "station", "mood:<case name>", "radio:<videoId>" or "discovery:<videoId>|<artist>".
@@ -17,6 +20,10 @@ struct PickPageSeed: Hashable {
             token = "mood:\(mood)"
         case .artistAndSimilar(let seed):
             token = "radio:\(seed)"
+        case .featuredArtist(let browseId, let songs):
+            // The songs ride in a side table: a route has to stay small and Hashable.
+            PickPageSongs.table[pick.id] = songs
+            token = "artist:\(pick.id)|\(browseId ?? "")"
         case .discovery(nil, let seed, let artist):
             token = "discovery:\(seed ?? "")|\(artist ?? "")"
         default:
@@ -35,6 +42,13 @@ struct PickPageSeed: Hashable {
         }
         if token.hasPrefix("radio:") {
             return TopPick(id: token, kind: .artistAndSimilar(seed: String(token.dropFirst(6))), eyebrow: eyebrow, title: title)
+        }
+        if token.hasPrefix("artist:") {
+            let parts = token.dropFirst(7).split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+            let id = parts.first ?? ""
+            let browseId = parts.count > 1 && !parts[1].isEmpty ? parts[1] : nil
+            return TopPick(id: id, kind: .featuredArtist(songsBrowseId: browseId, songs: PickPageSongs.table[id] ?? []),
+                           eyebrow: eyebrow, title: title)
         }
         if token.hasPrefix("discovery:") {
             let parts = token.dropFirst(10).split(separator: "|", omittingEmptySubsequences: false).map(String.init)
