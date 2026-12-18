@@ -471,8 +471,11 @@ private struct PortraitPlayer: View {
         musicVideoId == nil && model.hero.isHero(
             // Cinematic is the original player and keeps the Full-bleed setting; the other layouts
             // decide for themselves.
+            // Zenith keeps its rounded sleeve until a looping clip paints, then blows it out to
+            // the full-bleed banner, as Zenith does.
             fullBleedArtwork: style.fullBleed(presentation: presentation,
-                                              cinematicSetting: NowPlayingDebug.flag("nowPlayingFullBleed", or: settings.fullBleedArtwork)),
+                                              cinematicSetting: NowPlayingDebug.flag("nowPlayingFullBleed", or: settings.fullBleedArtwork))
+                || (style == .zenith && style.allowsFullBleed && model.canvas.rendered),
             fillsWindow: NowPlayingLayout.fillsWindow(width: size.width),
             // The mini player's cover counts: the banner draws it until the player's own arrives.
             // A fresh player waiting on its own took a pull's first frame for a sleeve, flew the
