@@ -126,6 +126,9 @@ struct HomeScreen: View {
             } else if let query = BrowseDebugLaunch.take("play:") {
                 model.router.select(.search)
                 model.router.pendingSearch = AppRouter.PendingSearch(query: query, play: true)
+                // Then the full player, so a screenshot shows it.
+                try? await Task.sleep(for: .seconds(15))
+                model.router.nowPlaying.open()
             } else if let query = BrowseDebugLaunch.take("search:") {
                 model.router.select(.search)
                 model.router.pendingSearch = AppRouter.PendingSearch(query: query, play: false)
