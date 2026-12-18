@@ -414,6 +414,16 @@ struct HomeScreen: View {
                      shelfTitle: "Top Picks for You")
             return
         }
+        // Zenith opens a mix on its page, as Zenith does; stations have none and play.
+        if appearance.homeStyle == .zenith {
+            switch pick.kind {
+            case .mix(let browseId, _), .discovery(let browseId?, _, _):
+                openItem(ShelfItem(title: title, subtitle: "", thumbnailUrl: pick.image, videoId: nil, browseId: browseId),
+                         shelfTitle: "Top Picks for You")
+                return
+            default: break
+            }
+        }
         guard startingPick == nil, let player else { return }
         startingPick = pick.id
         let repository = model.repository

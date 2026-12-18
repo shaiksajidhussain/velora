@@ -109,8 +109,8 @@ struct ZenithFluid: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15, paused: !animated || reduceMotion)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate * 0.28 + seed * 60
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animated || reduceMotion)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate * 1.1 + seed * 60
             if #available(iOS 18.0, *) {
                 mesh(t)
             } else {
@@ -125,9 +125,9 @@ struct ZenithFluid: View {
         return MeshGradient(
             width: 3, height: 3,
             points: [
-                [0, 0], [0.5 + drift(seed * 5, 0.12), 0], [1, 0],
-                [0, 0.5 + drift(seed * 7 + 1, 0.12)], [0.5 + drift(2, 0.18), 0.5 + drift(4, 0.18)], [1, 0.5 + drift(seed * 3 + 3, 0.12)],
-                [0, 1], [0.5 + drift(seed * 9 + 5, 0.12), 1], [1, 1],
+                [0, 0], [0.5 + drift(seed * 5, 0.22), 0], [1, 0],
+                [0, 0.5 + drift(seed * 7 + 1, 0.22)], [0.5 + drift(2 + seed * 4, 0.3), 0.5 + drift(4 + seed * 2, 0.3)], [1, 0.5 + drift(seed * 3 + 3, 0.22)],
+                [0, 1], [0.5 + drift(seed * 9 + 5, 0.22), 1], [1, 1],
             ],
             colors: [palette[2], palette[1], palette[3],
                      palette[4], palette[0], palette[2],
@@ -147,8 +147,8 @@ struct ZenithFluid: View {
                         .fill(palette[(i + 1) % palette.count])
                         .frame(width: w * 0.9, height: w * 0.9)
                         .blur(radius: w * 0.22)
-                        .position(x: w * (0.5 + 0.35 * sin(t * (0.7 + 0.2 * k) + k * 1.7)),
-                                  y: h * (0.5 + 0.35 * cos(t * (0.6 + 0.15 * k) + k * 2.3)))
+                        .position(x: w * (0.5 + 0.35 * sin(t * (0.9 + 0.3 * k) + k * 1.7)),
+                                  y: h * (0.5 + 0.35 * cos(t * (0.8 + 0.25 * k) + k * 2.3)))
                 }
             }
             .clipped()
