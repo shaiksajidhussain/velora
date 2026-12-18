@@ -156,6 +156,28 @@ struct ZenithFluid: View {
     }
 }
 
+// MARK: - Edge blur
+
+extension View {
+    /// Glass at the screen's side edges: cards sliding off the page melt into a frosted blur
+    /// instead of being cut off hard.
+    func zenithEdgeBlur(width: CGFloat = 26) -> some View {
+        overlay(alignment: .leading) { edge(leading: true, width: width) }
+            .overlay(alignment: .trailing) { edge(leading: false, width: width) }
+    }
+
+    private func edge(leading: Bool, width: CGFloat) -> some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .frame(width: width)
+            .mask(LinearGradient(colors: [.black, .black.opacity(0)],
+                                 startPoint: leading ? .leading : .trailing,
+                                 endPoint: leading ? .trailing : .leading))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Taps
 
 private extension View {
@@ -285,7 +307,9 @@ struct ZenithShelfRow: View {
 
     private var isMix: Bool {
         let t = shelf.title.lowercased()
-        return t.contains("mix") || t.contains("made for") || t.contains("for you") || t.contains("daily")
+        // Only real mixes get the glowing blobs; "Albums for you" and the like keep their covers.
+        if t.contains("album") || t.contains("single") || t.contains("video") || t.contains("playlist") { return false }
+        return t.contains("mix") || t.contains("made for") || t.contains("daily") || t.contains("discover")
     }
 
     var body: some View {
@@ -313,6 +337,7 @@ struct ZenithShelfRow: View {
             .padding(.horizontal, BrowseMetrics.gutter)
         }
         .scrollClipDisabled()
+        .zenithEdgeBlur()
     }
 
     /// A cover, with its name and artist under it.
@@ -416,5 +441,13 @@ struct ZenithHomeHero: View {
         } else {
             ZenithShelfRow(style: style, shelf: shelf, index: 0, width: width, onOpen: onOpen, onMenu: onMenu)
         }
+    }
+}
+
+/// Applies the Zenith edge blur only when asked.
+struct ZenithEdgeBlur: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on { content.zenithEdgeBlur() } else { content }
     }
 }

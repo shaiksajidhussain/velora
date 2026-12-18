@@ -441,6 +441,7 @@ struct TopPicksRow: View {
                 .padding(.horizontal, BrowseMetrics.gutter)
             }
             .scrollClipDisabled()
+            .modifier(ZenithEdgeBlur(on: style == .zenith))
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
         .accessibilityElement(children: .contain)
