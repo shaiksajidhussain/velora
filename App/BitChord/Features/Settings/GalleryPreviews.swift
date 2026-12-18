@@ -181,6 +181,11 @@ struct HomeLayoutPreview: View {
             Capsule().fill(Color.primary.opacity(0.1)).frame(width: w, height: 14)
             HStack(spacing: 5) { ForEach(0..<2, id: \.self) { _ in art((w - 5) / 2, w * 0.62, RoundedRectangle(cornerRadius: 10)) } }
             VStack(spacing: 4) { ForEach(0..<2, id: \.self) { _ in HStack(spacing: 4) { art(w * 0.14, w * 0.14, RoundedRectangle(cornerRadius: 4)); line(w * 0.5, 4) }.frame(width: w, alignment: .leading) } }
+        case .zenith:
+            RoundedRectangle(cornerRadius: 10).fill(LinearGradient(colors: [.pink, .purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: w, height: w * 0.8)
+            HStack(spacing: 4) { ForEach(0..<2, id: \.self) { _ in art((w - 4) / 2, (w - 4) / 2, RoundedRectangle(cornerRadius: 5)) } }
+            line(w * 0.6, 4)
         case .orbit:
             title("Your orbit")
             ZStack {

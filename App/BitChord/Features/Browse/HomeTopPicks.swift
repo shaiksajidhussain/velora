@@ -392,6 +392,7 @@ struct TopPickForm: Equatable {
         case .minimalMono: below(128, 0, spacing: 16)
         case .spotlight: below(132, 14)
         case .flowDeck: below(150, 22)
+        case .zenith: TopPickForm(width: nil, ratio: 0.75, corner: 20, spacing: 14)
         case .matrixTerminal, .amberCRT, .cyberTerminal, .unixMinimal, .retroSystem, .dosClassic,
              .monthlyPulse, .soundIndex, .glassConsole, .hello, .softPress, .afterglow, .offset, .daylight, .orbit,
              .dotWidgets, .brutalPoster: below(132, 14)
@@ -481,6 +482,9 @@ struct TopPicksRow: View {
 
     @ViewBuilder
     private func card(_ pick: TopPick, title: String) -> some View {
+        if style == .zenith {
+            ZenithPickCard(pick: pick, title: title, width: cardWidth, busy: busy == pick.id)
+        } else {
         let picture = clip(
             art(pick)
                 .frame(width: cardWidth, height: cardHeight)
@@ -508,6 +512,7 @@ struct TopPicksRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
             }
+        }
         }
     }
 

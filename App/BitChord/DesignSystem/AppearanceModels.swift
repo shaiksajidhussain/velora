@@ -77,7 +77,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
          timeline, mixtape, filmStrip, bookshelf,
          spotlight,
          dotWidgets, brutalPoster,
-         flowDeck
+         flowDeck, zenith
 
     /// Monthly Pulse: the Home of anyone who hasn't picked a layout.
     static let `default` = HomeStyle.monthlyPulse
@@ -146,6 +146,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .daylight: "Daylight"
         case .orbit: "Orbit"
         case .flowDeck: "Flow"
+        case .zenith: "Zenith"
         }
     }
 
@@ -199,6 +200,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .daylight: "The sky of this hour, when you usually listen, and what to play right now."
         case .orbit: "Your artists as circles, each as big as the time you give them."
         case .flowDeck: "A big headline and search with a Radio chip, portrait cards with a Play pill, a Daily Mix panel and song rows."
+        case .zenith: "Glowing blob cards for your mixes and Top Picks, plain cover cards, and song rows in pages."
         }
     }
 
@@ -251,6 +253,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .daylight: "sun.max"
         case .orbit: "circle.hexagongrid"
         case .flowDeck: "waveform"
+        case .zenith: "circle.hexagongrid.fill"
         }
     }
 
