@@ -123,6 +123,9 @@ struct HomeScreen: View {
                 // After the restored tab has settled.
                 try? await Task.sleep(for: .seconds(8))
                 model.router.select(.radio)
+            } else if let query = BrowseDebugLaunch.take("play:") {
+                model.router.select(.search)
+                model.router.pendingSearch = AppRouter.PendingSearch(query: query, play: true)
             } else if let query = BrowseDebugLaunch.take("search:") {
                 model.router.select(.search)
                 model.router.pendingSearch = AppRouter.PendingSearch(query: query, play: false)
