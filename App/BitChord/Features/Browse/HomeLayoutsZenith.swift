@@ -89,6 +89,11 @@ enum ZenithPalette {
 // MARK: - Fluid art
 
 /// The glowing blob backdrop: a mesh of the mix's colours whose inner points drift slowly.
+enum ZenithDebug {
+    /// `-zenithStill`: the blobs hold still, to tell what their motion costs.
+    static let still = ProcessInfo.processInfo.arguments.contains("-zenithStill")
+}
+
 struct ZenithFluid: View {
     let palette: [Color]
     var seed: Double = 0
@@ -109,7 +114,7 @@ struct ZenithFluid: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animated || reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animated || reduceMotion || ZenithDebug.still)) { context in
             let t = context.date.timeIntervalSinceReferenceDate * 1.1 + seed * 60
             if #available(iOS 18.0, *) {
                 mesh(t)

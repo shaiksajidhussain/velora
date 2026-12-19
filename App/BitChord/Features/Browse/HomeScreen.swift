@@ -123,6 +123,18 @@ struct HomeScreen: View {
                 // After the restored tab has settled.
                 try? await Task.sleep(for: .seconds(8))
                 model.router.select(.radio)
+            } else if let raw = BrowseDebugLaunch.take("pick:"), let index = Int(raw) {
+                // Opens the Nth Top Picks card once they are in; "n" prints how many there are.
+                try? await Task.sleep(for: .seconds(6))
+                model.router.nowPlaying.close()
+                model.router.select(.home)
+                for _ in 0..<40 where topPicks.picks.count <= index { try? await Task.sleep(for: .seconds(1)) }
+                let summary = topPicks.picks.enumerated().map { "\($0.offset): \($0.element.eyebrow) | \($0.element.title) | \($0.element.kind)" }.joined(separator: "\n")
+                try? summary.write(toFile: "/private/tmp/claude-501/s/321236703283/scratchpad/picks.txt", atomically: true, encoding: .utf8)
+                guard index < topPicks.picks.count else { return }
+                let pick = topPicks.picks[index]
+                let name = model.accounts.activeProfile?.name
+                openPick(pick, title: pick.title.isEmpty ? TopPicks.stationTitle(name) : pick.title)
             } else if BrowseDebugLaunch.take("pickpage") != nil {
                 try? await Task.sleep(for: .seconds(6))
                 model.router.nowPlaying.close()
