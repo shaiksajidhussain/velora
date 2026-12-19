@@ -70,7 +70,7 @@ final class RadioModel {
     }
 
     private(set) var state: State = .loading
-    /// Zenith's New tab, folded in: the new releases and the charts, below the mixes.
+    /// Prism's New tab, folded in: the new releases and the charts, below the mixes.
     private(set) var newShelves: [HomeShelf] = []
     private var listener: String?
 
@@ -143,7 +143,7 @@ struct RadioScreen: View {
         .accessibilityIdentifier("screen.radio")
     }
 
-    /// Zenith's New tab: new albums and singles, charts and the rest, as cover rows.
+    /// Prism's New tab: new albums and singles, charts and the rest, as cover rows.
     @ViewBuilder
     private var newSection: some View {
         if !radio.newShelves.isEmpty {
@@ -152,12 +152,12 @@ struct RadioScreen: View {
                 ForEach(radio.newShelves, id: \.title) { shelf in
                     if shelf.isVideoShelf {
                         VStack(alignment: .leading, spacing: 0) {
-                            ShowcaseShelfHeader(style: .zenith, shelf: shelf)
+                            ShowcaseShelfHeader(style: .prism, shelf: shelf)
                             VideoCardsRow(items: shelf.items, onOpen: open, onMenu: menu)
                         }
                         .padding(.bottom, BrowseMetrics.shelfBottom)
                     } else {
-                        ZenithShelfRow(style: .zenith, shelf: shelf, index: 1, width: UIScreen.main.bounds.width, onOpen: open, onMenu: menu)
+                        PrismShelfRow(style: .prism, shelf: shelf, index: 1, width: UIScreen.main.bounds.width, onOpen: open, onMenu: menu)
                     }
                 }
             }
@@ -232,13 +232,13 @@ struct RadioScreen: View {
     }
 }
 
-/// A named mix as a station: the same glowing, drifting blob as a Zenith mix card, its name over it.
+/// A named mix as a station: the same glowing, drifting blob as a Prism mix card, its name over it.
 private struct StationTile: View {
     let item: ShelfItem
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-        ZenithFluid(title: item.title)
+        PrismFluid(title: item.title)
             .aspectRatio(1, contentMode: .fit)
             .overlay(LinearGradient(colors: [.clear, .black.opacity(0.28)], startPoint: .center, endPoint: .bottom))
             .overlay {

@@ -60,7 +60,7 @@ struct PickPageSeed: Hashable {
     }
 }
 
-/// A station or mood opened as a page, as Zenith does: its glowing blob over the title, Play and
+/// A station or mood opened as a page, as Prism does: its glowing blob over the title, Play and
 /// Shuffle, then the tracks it would play.
 struct PickPageScreen: View {
     let seed: PickPageSeed
@@ -91,7 +91,7 @@ struct PickPageScreen: View {
     private var header: some View {
         VStack(spacing: 14) {
             ZStack {
-                ZenithFluid(title: seed.title)
+                PrismFluid(title: seed.title)
                 Text(seed.title)
                     .font(.system(size: 30, weight: .bold))
                     .multilineTextAlignment(.center)

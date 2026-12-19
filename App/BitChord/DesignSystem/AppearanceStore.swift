@@ -29,6 +29,7 @@ final class AppearanceStore {
         static let backgroundIntensity = "appearance.backgroundIntensity"
         static let experience = "appearance.experience"
         static let playerBackdropIntensity = "appearance.playerBackdropIntensity"
+        static let liquidity = "appearance.liquidity"
         // Phase 5.
         static let progress = "appearance.progress"
         static let controlStyle = "appearance.controlStyle"
@@ -96,6 +97,11 @@ final class AppearanceStore {
     /// How strongly the artwork's colours fill Now Playing (0.3…1). Lower is calmer and darker.
     var playerBackdropIntensity: Double { didSet { save(playerBackdropIntensity, Key.playerBackdropIntensity) } }
     static let playerBackdropRange: ClosedRange<Double> = 0.3...1
+    /// How liquid the app's liquid looks are (0…1): the glowing blob cards and pages, the liquid
+    /// backgrounds and the glass sheen. Low is calm and nearly still; high is wavy and glossy.
+    var liquidity: Double { didSet { save(liquidity, Key.liquidity) } }
+    static let liquidityRange: ClosedRange<Double> = 0...1
+    static let liquidityDefault = 0.5
 
     // MARK: Phase 5
 
@@ -181,6 +187,7 @@ final class AppearanceStore {
             intensity: number(Key.backgroundIntensity, 0.7, BackgroundTuning.intensityRange))
         experience = defaults.string(forKey: Key.experience).flatMap(ExperiencePack.init(rawValue:))
         playerBackdropIntensity = number(Key.playerBackdropIntensity, 0.85, Self.playerBackdropRange)
+        liquidity = number(Key.liquidity, Self.liquidityDefault, Self.liquidityRange)
         // Phase 5: each read on its own, so one unreadable value never resets the others.
         func json<T: Decodable>(_ key: String, _ fallback: T) -> T {
             // A launch argument like '{"style":"wave"}' arrives parsed as a property-list dictionary.
@@ -245,6 +252,7 @@ final class AppearanceStore {
         customBackgroundColors = [:]
         experience = nil
         playerBackdropIntensity = 0.85
+        liquidity = Self.liquidityDefault
         resetPlayerLayouts()
         resetProgress()
         resetControls()
@@ -277,6 +285,7 @@ final class AppearanceStore {
     func resetPlayerLayouts() {
         playerStyle = .default
         playerBackdropIntensity = 0.85
+        liquidity = Self.liquidityDefault
         vinylTurns = true
     }
 

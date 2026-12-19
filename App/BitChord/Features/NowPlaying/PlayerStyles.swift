@@ -23,7 +23,7 @@ extension PlayerStyle {
         case .essentialOLED, .typographyFirst: 2
         case .hiFiStudio: 4
         case .glass: 26
-        case .zenith: 22
+        case .prism: 22
         case .lyricsFirst, .queueFocus: 14
         default: 8
         }
@@ -41,7 +41,7 @@ extension PlayerStyle {
         // Orbit Glass leaves room for its ring and the neighbours either side.
         case .orbitGlass: 0.62
         case .softTouch: 0.74
-        case .zenith: 0.9
+        case .prism: 0.9
         default: 1
         }
     }

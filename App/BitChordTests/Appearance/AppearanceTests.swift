@@ -170,7 +170,7 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(Array(ThemeID.allCases.prefix(10)), [.system, .light, .dark, .oled, .adaptive, .custom, .amethyst, .crimson, .ocean, .emerald])
         XCTAssertEqual(Array(HomeStyle.allCases.prefix(16)), [.coverflow] + HomeStyle.terminals + HomeStyle.concepts)
         XCTAssertEqual(Array(HomeStyle.allCases.dropFirst(16).prefix(3)), [.radioDial, .polaroidWall, .nativeElegance])
-        XCTAssertEqual(HomeStyle.allCases.last, .zenith)
+        XCTAssertEqual(HomeStyle.allCases.last, .prism)
         for retired in ["signature", "typeset", "strata", "moodGradient", "chapters", "glassGallery"] {
             XCTAssertEqual(HomeStyle(stored: retired), .default, "\(retired) opens on the default layout")
         }

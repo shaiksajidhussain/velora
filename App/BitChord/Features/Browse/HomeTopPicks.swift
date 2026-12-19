@@ -392,7 +392,7 @@ struct TopPickForm: Equatable {
         case .minimalMono: below(128, 0, spacing: 16)
         case .spotlight: below(132, 14)
         case .flowDeck: below(150, 22)
-        case .zenith: TopPickForm(width: nil, ratio: 0.75, corner: 20, spacing: 14)
+        case .prism: TopPickForm(width: nil, ratio: 0.75, corner: 20, spacing: 14)
         case .matrixTerminal, .amberCRT, .cyberTerminal, .unixMinimal, .retroSystem, .dosClassic,
              .monthlyPulse, .soundIndex, .glassConsole, .hello, .softPress, .afterglow, .offset, .daylight, .orbit,
              .dotWidgets, .brutalPoster: below(132, 14)
@@ -441,7 +441,7 @@ struct TopPicksRow: View {
                 .padding(.horizontal, BrowseMetrics.gutter)
             }
             .scrollClipDisabled()
-            .modifier(ZenithEdgeBlur(on: style == .zenith))
+            .modifier(PrismEdgeBlur(on: style == .prism))
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
         .accessibilityElement(children: .contain)
@@ -483,8 +483,8 @@ struct TopPicksRow: View {
 
     @ViewBuilder
     private func card(_ pick: TopPick, title: String) -> some View {
-        if style == .zenith {
-            ZenithPickCard(pick: pick, title: title, width: cardWidth, busy: busy == pick.id)
+        if style == .prism {
+            PrismPickCard(pick: pick, title: title, width: cardWidth, busy: busy == pick.id)
         } else {
         let picture = clip(
             art(pick)

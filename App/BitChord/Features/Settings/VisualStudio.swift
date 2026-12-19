@@ -69,6 +69,7 @@ struct VisualStudioScreen: View {
             Section {
                 slider("Brightness", value: $appearance.backgroundTuning.brightness, range: BackgroundTuning.brightnessRange, id: "studio.brightness") { "\(Int(($0 * 100).rounded()))%" }
                 slider("Intensity", value: $appearance.backgroundTuning.intensity, range: BackgroundTuning.intensityRange, id: "studio.intensity") { "\(Int(($0 * 100).rounded()))%" }
+                slider("Liquidity", value: $appearance.liquidity, range: AppearanceStore.liquidityRange, id: "studio.liquidity") { "\(Int(($0 * 100).rounded()))%" }
                 Button("Reset background tuning") { withAnimation { appearance.backgroundTuning = BackgroundTuning() } }
                     .disabled(appearance.backgroundTuning == BackgroundTuning())
             } header: {
@@ -293,6 +294,7 @@ struct BackgroundGalleryScreen: View {
                 }
                 tuningSlider("Intensity", value: $appearance.backgroundTuning.intensity, range: BackgroundTuning.intensityRange, id: "backgrounds.intensity")
                 tuningSlider("Brightness", value: $appearance.backgroundTuning.brightness, range: BackgroundTuning.brightnessRange, id: "backgrounds.brightness")
+                tuningSlider("Liquidity", value: $appearance.liquidity, range: AppearanceStore.liquidityRange, id: "backgrounds.liquidity")
                 Button("Reset") { withAnimation { appearance.backgroundTuning = BackgroundTuning() } }
                     .disabled(appearance.backgroundTuning == BackgroundTuning())
             }

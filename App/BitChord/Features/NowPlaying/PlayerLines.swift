@@ -139,6 +139,11 @@ struct LinePlayer: View {
             Button {
                 withAnimation(NowPlayingMotion.collapse) { model.panes.openQueue() }
             } label: { Label("Queue", systemImage: "list.bullet").frame(minHeight: 44) }
+            // Listen together, from the player: the player closes and the Jam page opens.
+            Button {
+                app.router.nowPlaying.close()
+                app.router.open(.listenTogether)
+            } label: { Label("Jam", systemImage: AppSymbol.listenTogether).frame(minHeight: 44) }
         }
         .font(.footnote.weight(.semibold))
         .buttonStyle(.plain)

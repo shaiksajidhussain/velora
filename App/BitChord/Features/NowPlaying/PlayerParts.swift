@@ -273,7 +273,7 @@ struct PlayerDeck: View {
     var compact = false
     /// The glass layouts float the transport on a Liquid Glass capsule.
     var transportOnGlass = false
-    /// Zenith's resting look: only the lyric line and progress stay, the rest steps aside.
+    /// Prism's resting look: only the lyric line and progress stay, the rest steps aside.
     var resting = false
 
     @Environment(PlayerController.self) private var player

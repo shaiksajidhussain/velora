@@ -65,6 +65,17 @@ struct PlayerAppearanceSheet: View {
                                 }
                                 .accessibilityIdentifier("playerAppearance.intensity")
                             }
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Liquidity").font(.subheadline.weight(.semibold))
+                                Slider(value: $appearance.liquidity, in: AppearanceStore.liquidityRange) {
+                                    Text("Liquidity")
+                                } minimumValueLabel: {
+                                    Image(systemName: "drop").font(.caption)
+                                } maximumValueLabel: {
+                                    Image(systemName: "drop.fill").font(.caption)
+                                }
+                                .accessibilityIdentifier("playerAppearance.liquidity")
+                            }
                         }
                         .padding(.horizontal, Space.inset)
                         if appearance.playerStyle == .vinyl {

@@ -1,18 +1,18 @@
 import BitChordCore
 import SwiftUI
 
-// The Zenith Home (github.com/rezapranata089-bit/Zenith, GPL-3.0, like this app): glowing fluid
+// The Prism Home (github.com/rezapranata089-bit/Prism, GPL-3.0, like this app): glowing fluid
 // blob cards for the mixes and Top Picks, a 3:4 portrait Top Picks card with its label above, plain
 // cover cards, and song rows in pages of four with a "⋮" on each. The feed is HomeScreen's own, in
 // its order, with the same open and menu actions.
 
 extension HomeStyle {
-    var isZenith: Bool { self == .zenith }
+    var isPrism: Bool { self == .prism }
 }
 
 extension Color {
     /// This colour moved a share of the way to another, in sRGB.
-    func zenithBlend(with other: Color, _ amount: Double) -> Color {
+    func prismBlend(with other: Color, _ amount: Double) -> Color {
         var a: (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0), b = a
         UIColor(self).getRed(&a.0, green: &a.1, blue: &a.2, alpha: &a.3)
         UIColor(other).getRed(&b.0, green: &b.1, blue: &b.2, alpha: &b.3)
@@ -23,8 +23,8 @@ extension Color {
 
 // MARK: - Palettes
 
-/// Per-mix colours, after Zenith's MixCoverShelf: each kind of mix has its own hue.
-enum ZenithPalette {
+/// Per-mix colours, after Prism's MixCoverShelf: each kind of mix has its own hue.
+enum PrismPalette {
     private static func hex(_ values: [UInt32]) -> [Color] {
         values.map { Color(red: Double(($0 >> 16) & 0xFF) / 255, green: Double(($0 >> 8) & 0xFF) / 255, blue: Double($0 & 0xFF) / 255) }
     }
@@ -54,13 +54,13 @@ enum ZenithPalette {
     /// Two colours (a mood) grown into five.
     static func base(from pair: [Color]) -> [Color] {
         let a = pair.first ?? .blue, b = pair.last ?? a
-        return [a, b, b.zenithBlend(with: .white, 0.4), a.zenithBlend(with: .black, 0.15), b.zenithBlend(with: .black, 0.2)]
+        return [a, b, b.prismBlend(with: .white, 0.4), a.prismBlend(with: .black, 0.15), b.prismBlend(with: .black, 0.2)]
     }
 
     /// Dark and light steps, so the blobs have a shadow and a highlight rather than one flat colour.
     static func contrast(_ base: [Color]) -> [Color] {
         func at(_ i: Int) -> Color { base[i % base.count] }
-        return [at(3).zenithBlend(with: .black, 0.62), at(1), at(2).zenithBlend(with: .white, 0.45), at(0), at(0).zenithBlend(with: .black, 0.35)]
+        return [at(3).prismBlend(with: .black, 0.62), at(1), at(2).prismBlend(with: .white, 0.45), at(0), at(0).prismBlend(with: .black, 0.35)]
     }
 
     /// 0...1, steady for a title, so every card drifts differently but a mix always looks the same.
@@ -89,33 +89,34 @@ enum ZenithPalette {
 // MARK: - Fluid art
 
 /// The glowing blob backdrop: a mesh of the mix's colours whose inner points drift slowly.
-enum ZenithDebug {
-    /// `-zenithStill`: the blobs hold still, to tell what their motion costs.
-    static let still = ProcessInfo.processInfo.arguments.contains("-zenithStill")
+enum PrismDebug {
+    /// `-prismStill`: the blobs hold still, to tell what their motion costs.
+    static let still = ProcessInfo.processInfo.arguments.contains("-prismStill")
 }
 
-struct ZenithFluid: View {
+struct PrismFluid: View {
     let palette: [Color]
     var seed: Double = 0
     var animated = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var liquidity: Double { AppearanceStore.shared.liquidity }
 
     init(title: String, animated: Bool = true) {
-        palette = ZenithPalette.contrast(ZenithPalette.base(for: title))
-        seed = ZenithPalette.seed(title)
+        palette = PrismPalette.contrast(PrismPalette.base(for: title))
+        seed = PrismPalette.seed(title)
         self.animated = animated
     }
 
     init(pair: [Color], key: String, animated: Bool = true) {
-        palette = ZenithPalette.contrast(ZenithPalette.base(from: pair))
-        seed = ZenithPalette.seed(key)
+        palette = PrismPalette.contrast(PrismPalette.base(from: pair))
+        seed = PrismPalette.seed(key)
         self.animated = animated
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animated || reduceMotion || ZenithDebug.still)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate * 1.1 + seed * 60
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animated || reduceMotion || PrismDebug.still)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate * (0.45 + 1.3 * liquidity) + seed * 60
             if #available(iOS 18.0, *) {
                 mesh(t)
             } else {
@@ -129,7 +130,8 @@ struct ZenithFluid: View {
 
     @available(iOS 18.0, *)
     private func mesh(_ t: Double) -> some View {
-        let drift = { (phase: Double, amount: Double) -> Float in Float(sin(t + phase) * amount) }
+        let reach = 0.3 + 1.4 * liquidity
+        let drift = { (phase: Double, amount: Double) -> Float in Float(sin(t + phase) * amount * reach) }
         return MeshGradient(
             width: 3, height: 3,
             points: [
@@ -155,8 +157,8 @@ struct ZenithFluid: View {
                         .fill(palette[(i + 1) % palette.count])
                         .frame(width: w * 0.9, height: w * 0.9)
                         .blur(radius: w * 0.22)
-                        .position(x: w * (0.5 + 0.35 * sin(t * (0.9 + 0.3 * k) + k * 1.7)),
-                                  y: h * (0.5 + 0.35 * cos(t * (0.8 + 0.25 * k) + k * 2.3)))
+                        .position(x: w * (0.5 + (0.12 + 0.3 * liquidity) * sin(t * (0.9 + 0.3 * k) + k * 1.7)),
+                                  y: h * (0.5 + (0.12 + 0.3 * liquidity) * cos(t * (0.8 + 0.25 * k) + k * 2.3)))
                 }
             }
             .clipped()
@@ -169,7 +171,7 @@ struct ZenithFluid: View {
 extension View {
     /// Cards sliding off the page's side edges fade out into the background instead of being cut
     /// off hard. A plain alpha fade: a frosted layer over the row showed as a pale band.
-    func zenithEdgeBlur() -> some View {
+    func prismEdgeBlur() -> some View {
         mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.07),
                                     .init(color: .black, location: 0.93), .init(color: .clear, location: 1)],
                             startPoint: .leading, endPoint: .trailing))
@@ -179,7 +181,7 @@ extension View {
 // MARK: - Taps
 
 private extension View {
-    func zenithTap(_ item: ShelfItem, id: String = "shelfCard", onOpen: @escaping (ShelfItem) -> Void,
+    func prismTap(_ item: ShelfItem, id: String = "shelfCard", onOpen: @escaping (ShelfItem) -> Void,
                    onMenu: ((ShelfItem) -> Void)?) -> some View {
         cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
             .accessibilityElement(children: .combine)
@@ -190,10 +192,10 @@ private extension View {
 
 // MARK: - Top Picks card
 
-/// A Top Picks card as Zenith draws it: the label above, then a 3:4 card. Stations, moods and
+/// A Top Picks card as Prism draws it: the label above, then a 3:4 card. Stations, moods and
 /// mixes are fluid blobs with the name big in the middle and a line at the foot; releases and
 /// artists show their picture with its lower edge running on, out of focus, behind the caption.
-struct ZenithPickCard: View {
+struct PrismPickCard: View {
     let pick: TopPick
     let title: String
     let width: CGFloat
@@ -218,20 +220,20 @@ struct ZenithPickCard: View {
     @ViewBuilder private var card: some View {
         switch pick.kind {
         case .station:
-            blob(ZenithFluid(title: "Made for you Station"), name: title)
+            blob(PrismFluid(title: "Made for you Station"), name: title)
         case .discovery:
-            blob(ZenithFluid(title: "Discover Mix"), name: title)
+            blob(PrismFluid(title: "Discover Mix"), name: title)
         case .mood(let mood):
-            blob(ZenithFluid(pair: mood.colors, key: title), name: title)
+            blob(PrismFluid(pair: mood.colors, key: title), name: title)
         case .mix:
-            blob(ZenithFluid(title: title), name: title)
+            blob(PrismFluid(title: title), name: title)
         default:
             photo
         }
     }
 
-    private func blob(_ fluid: ZenithFluid, name: String) -> some View {
-        let parts = ZenithPalette.split(name)
+    private func blob(_ fluid: PrismFluid, name: String) -> some View {
+        let parts = PrismPalette.split(name)
         return ZStack {
             fluid
             LinearGradient(stops: [.init(color: .clear, location: 0.6), .init(color: .black.opacity(0.16), location: 0.78),
@@ -295,7 +297,7 @@ struct ZenithPickCard: View {
 
 // MARK: - Shelves
 
-struct ZenithShelfRow: View {
+struct PrismShelfRow: View {
     let style: HomeStyle
     let shelf: HomeShelf
     let index: Int
@@ -335,7 +337,7 @@ struct ZenithShelfRow: View {
             .padding(.horizontal, BrowseMetrics.gutter)
         }
         .scrollClipDisabled()
-        .zenithEdgeBlur()
+        .prismEdgeBlur()
     }
 
     /// A cover, with its name and artist under it.
@@ -352,14 +354,14 @@ struct ZenithShelfRow: View {
             }
         }
         .frame(width: 150, alignment: .leading)
-        .zenithTap(item, onOpen: onOpen, onMenu: onMenu)
+        .prismTap(item, onOpen: onOpen, onMenu: onMenu)
     }
 
     /// A mix: the glowing blob with its name, and the name and artists below.
     private func blobTile(_ item: ShelfItem) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .topLeading) {
-                ZenithFluid(title: item.title)
+                PrismFluid(title: item.title)
                 LinearGradient(colors: [.clear, .black.opacity(0.22)], startPoint: .center, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Music").font(.system(size: 12, weight: .semibold)).opacity(0.9)
@@ -378,7 +380,7 @@ struct ZenithShelfRow: View {
             }
         }
         .frame(width: 150, alignment: .leading)
-        .zenithTap(item, onOpen: onOpen, onMenu: onMenu)
+        .prismTap(item, onOpen: onOpen, onMenu: onMenu)
     }
 
     /// Songs: four to a page, a hairline between rows, a "⋮" on each; the next page peeks in.
@@ -420,13 +422,13 @@ struct ZenithShelfRow: View {
         .padding(.vertical, 8)
         .overlay(alignment: .bottom) { if divider { Divider().opacity(0.5).padding(.leading, 60) } }
         .contentShape(Rectangle())
-        .zenithTap(item, onOpen: onOpen, onMenu: onMenu)
+        .prismTap(item, onOpen: onOpen, onMenu: onMenu)
     }
 }
 
 // MARK: - Hero
 
-struct ZenithHomeHero: View {
+struct PrismHomeHero: View {
     let style: HomeStyle
     let shelf: HomeShelf
     let width: CGFloat
@@ -437,15 +439,15 @@ struct ZenithHomeHero: View {
         if shelf.items.isEmpty {
             EmptyView()
         } else {
-            ZenithShelfRow(style: style, shelf: shelf, index: 0, width: width, onOpen: onOpen, onMenu: onMenu)
+            PrismShelfRow(style: style, shelf: shelf, index: 0, width: width, onOpen: onOpen, onMenu: onMenu)
         }
     }
 }
 
-/// Applies the Zenith edge blur only when asked.
-struct ZenithEdgeBlur: ViewModifier {
+/// Applies the Prism edge blur only when asked.
+struct PrismEdgeBlur: ViewModifier {
     let on: Bool
     func body(content: Content) -> some View {
-        if on { content.zenithEdgeBlur() } else { content }
+        if on { content.prismEdgeBlur() } else { content }
     }
 }

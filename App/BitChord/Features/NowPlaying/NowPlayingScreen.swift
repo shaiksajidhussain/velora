@@ -247,9 +247,9 @@ private struct PortraitPlayer: View {
 
     @State private var sleeveFrame: CGRect = .zero
     @State private var videoFullscreen = false
-    /// Zenith's resting look: after a while on a playing clip the big controls step aside and the
+    /// Prism's resting look: after a while on a playing clip the big controls step aside and the
     /// clip fills the screen under the title, lyric line and progress. A touch brings them back.
-    @State private var zenithRest = false
+    @State private var prismRest = false
     @State private var restTouches = 0
     @State private var clipSeen = false
     /// The player layout (presentation only: shape, backdrop and surfaces around the same player).
@@ -284,7 +284,7 @@ private struct PortraitPlayer: View {
         let main = model.panes.pane == .main
         let moving = router.nowPlaying.isMoving
         let hero = router.nowPlaying.isBanner(live: heroMode)
-        let restingNow = zenithRest && main && hero
+        let restingNow = prismRest && main && hero
         // Idle: the clip runs on down behind the title, so the dark blur under it fades away.
         let bannerHeight = sleeveFrame == .zero ? 0
             : restingNow ? size.height * 0.94 : sleeveFrame.maxY + NowPlayingLayout.artTitleGap / 2
@@ -352,7 +352,7 @@ private struct PortraitPlayer: View {
                 // A design line has its own controls on its main page.
                 if (deckShown || deckMounted) && !(style.drawsOwnPage && main) {
                     PlayerDeck(song: song, model: model, spread: spread, compact: deckCompact && main,
-                               transportOnGlass: style.deckOnGlass && main, resting: zenithRest && main)
+                               transportOnGlass: style.deckOnGlass && main, resting: prismRest && main)
                         // Soft Touch sculpts its keys unless another key style was chosen.
                         .environment(\.playerControlStyle, style == .softTouch && appearance.controlStyle == .classic ? .softTouch : appearance.controlStyle)
                         .environment(\.colorScheme, paneScheme(main: main))
@@ -388,19 +388,19 @@ private struct PortraitPlayer: View {
             .allowsHitTesting(!immersive)
             .animation(.easeInOut(duration: 0.3), value: immersive)
             .simultaneousGesture(TapGesture().onEnded {
-                if zenithRest { withAnimation(.easeInOut(duration: 0.35)) { zenithRest = false } }
+                if prismRest { withAnimation(.easeInOut(duration: 0.35)) { prismRest = false } }
                 restTouches += 1
             })
             .onChange(of: model.canvas.rendered) { _, on in if on { clipSeen = true } }
             .onChange(of: player.currentSong?.videoId) { _, _ in
                 clipSeen = model.canvas.rendered
-                zenithRest = false
+                prismRest = false
             }
             .task(id: "\(style == .cinematic && clipSeen)|\(restTouches)") {
-                guard style == .cinematic, clipSeen else { zenithRest = false; return }
+                guard style == .cinematic, clipSeen else { prismRest = false; return }
                 try? await Task.sleep(for: .seconds(4))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeInOut(duration: 0.6)) { zenithRest = true }
+                withAnimation(.easeInOut(duration: 0.6)) { prismRest = true }
             }
             .dockFade()
             .zIndex(2)
@@ -494,11 +494,11 @@ private struct PortraitPlayer: View {
         musicVideoId == nil && model.hero.isHero(
             // Cinematic is the original player and keeps the Full-bleed setting; the other layouts
             // decide for themselves.
-            // Zenith keeps its rounded sleeve until a looping clip paints, then blows it out to
-            // the full-bleed banner, as Zenith does.
+            // Prism keeps its rounded sleeve until a looping clip paints, then blows it out to
+            // the full-bleed banner, as Prism does.
             fullBleedArtwork: style.fullBleed(presentation: presentation,
                                               cinematicSetting: NowPlayingDebug.flag("nowPlayingFullBleed", or: settings.fullBleedArtwork))
-                || (style == .zenith && style.allowsFullBleed && model.canvas.rendered),
+                || (style == .prism && style.allowsFullBleed && model.canvas.rendered),
             fillsWindow: NowPlayingLayout.fillsWindow(width: size.width),
             // The mini player's cover counts: the banner draws it until the player's own arrives.
             // A fresh player waiting on its own took a pull's first frame for a sleeve, flew the
@@ -601,8 +601,8 @@ private struct PortraitPlayer: View {
                 PlayerCredits(song: song, model: model)
                     .matchedGeometryEffect(id: "credits", in: namespace)
                     // Idle: the title and artist settle down beside the lyric line.
-                    .offset(y: zenithRest ? 120 : 0)
-                    .animation(.easeInOut(duration: 0.6), value: zenithRest)
+                    .offset(y: prismRest ? 120 : 0)
+                    .animation(.easeInOut(duration: 0.6), value: prismRest)
                 Spacer(minLength: 0)
             }
             .frame(width: geo.size.width, height: geo.size.height)

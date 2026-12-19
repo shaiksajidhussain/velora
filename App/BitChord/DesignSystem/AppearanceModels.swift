@@ -77,7 +77,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
          timeline, mixtape, filmStrip, bookshelf,
          spotlight,
          dotWidgets, brutalPoster,
-         flowDeck, zenith
+         flowDeck, prism
 
     /// Monthly Pulse: the Home of anyone who hasn't picked a layout.
     static let `default` = HomeStyle.monthlyPulse
@@ -146,7 +146,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .daylight: "Daylight"
         case .orbit: "Orbit"
         case .flowDeck: "Flow"
-        case .zenith: "Zenith"
+        case .prism: "Prism"
         }
     }
 
@@ -200,7 +200,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .daylight: "The sky of this hour, when you usually listen, and what to play right now."
         case .orbit: "Your artists as circles, each as big as the time you give them."
         case .flowDeck: "A big headline and search with a Radio chip, portrait cards with a Play pill, a Daily Mix panel and song rows."
-        case .zenith: "Glowing blob cards for your mixes and Top Picks, plain cover cards, and song rows in pages."
+        case .prism: "Glowing blob cards for your mixes and Top Picks, plain cover cards, and song rows in pages."
         }
     }
 
@@ -253,7 +253,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .daylight: "sun.max"
         case .orbit: "circle.hexagongrid"
         case .flowDeck: "waveform"
-        case .zenith: "circle.hexagongrid.fill"
+        case .prism: "circle.hexagongrid.fill"
         }
     }
 
@@ -272,7 +272,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
     // Phase 5 upgraded four in place under new names (Vinyl Studio, Floating Glass Dock,
     // Immersive Fullscreen, Typography OLED: the stored values are unchanged) and added three.
     case cinematic, classic, vinyl, glass, essentialOLED, fullBleed, typographyFirst, hiFiStudio, lyricsFirst, queueFocus,
-         orbitGlass, portraitCinema, softTouch, zenith,
+         orbitGlass, portraitCinema, softTouch, prism,
          dotTurntable, brutalSlab
 
     static let `default` = PlayerStyle.cinematic
@@ -310,7 +310,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "Orbit Glass"
         case .portraitCinema: "Portrait Cinema"
         case .softTouch: "Soft Touch"
-        case .zenith: "Zenith"
+        case .prism: "Prism"
         }
     }
 
@@ -330,7 +330,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "A round cover in a glass ring of progress, the next and last songs either side."
         case .portraitCinema: "A tall poster of the cover, a round play key and the current lyric beneath."
         case .softTouch: "Sculpted, soft-shadowed surfaces in pastel or your theme's colours."
-        case .zenith: "A large rounded cover floating over the artwork's own glowing colour mesh, in the style of Zenith."
+        case .prism: "A large rounded cover floating over the artwork's own glowing colour mesh."
         }
     }
 
@@ -350,7 +350,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "circle.circle"
         case .portraitCinema: "rectangle.portrait"
         case .softTouch: "hand.point.up.left"
-        case .zenith: "sparkles"
+        case .prism: "sparkles"
         }
     }
 }

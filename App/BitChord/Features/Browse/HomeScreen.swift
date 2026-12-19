@@ -448,9 +448,9 @@ struct HomeScreen: View {
                      shelfTitle: "Top Picks for You")
             return
         }
-        // Zenith opens a mix on its page, as Zenith does; stations and moods open a page of their
+        // Prism opens a mix on its page, as Prism does; stations and moods open a page of their
         // tracks.
-        if appearance.homeStyle == .zenith {
+        if appearance.homeStyle == .prism {
             if let seed = PickPageSeed(pick, title: title) {
                 model.router.open(.pickPage(seed))
                 return

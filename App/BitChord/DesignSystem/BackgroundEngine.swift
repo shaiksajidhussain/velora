@@ -460,7 +460,7 @@ private struct LiquidStill: View {
                                                center: gloss, startRadius: 0, endRadius: radius * 0.22))
             }
         }
-        .blur(radius: 28)
+        .blur(radius: 52 - 48 * AppearanceStore.shared.liquidity)
         .drawingGroup()
     }
 }
@@ -507,7 +507,9 @@ struct LiquidSheen<S: Shape>: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
-        content.overlay {
+        // The Liquidity setting scales the gloss: half is the original look.
+        let strength = strength * (0.2 + 1.6 * AppearanceStore.shared.liquidity)
+        return content.overlay {
             GeometryReader { proxy in
                 let w = proxy.size.width, h = proxy.size.height
                 let light = colorScheme == .dark ? 0.32 : 0.55
