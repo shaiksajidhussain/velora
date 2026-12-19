@@ -104,6 +104,14 @@ private struct AppTopBarItems: ViewModifier {
         case nil: EmptyView()
         }
         if placement.showsAppearance {
+            Button {
+                router.open(.listenTogether)
+            } label: {
+                Image(systemName: AppSymbol.listenTogether)
+            }
+            .accessibilityLabel("Jam session")
+            .accessibilityIdentifier("topBar.jam")
+            .modifier(TerminalToolbarBox(kit: terminal))
             AppearanceButton()
                 .modifier(TerminalToolbarBox(kit: terminal))
         }

@@ -22,6 +22,7 @@ struct SongActionsSheet: View {
 
     @Environment(AppModel.self) private var model
     @Environment(PlayerController.self) private var player
+    @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var pickingSleepTimer = false
     @State private var links: Song?
@@ -85,6 +86,7 @@ struct SongActionsSheet: View {
         SheetDivider(color: palette.dividerColor)
 
         versionRows(palette: palette)
+        canvasRow(palette: palette)
 
         if store.service.isSignedIn && !isOffline {
             let status = player.likeStatus(of: song)
@@ -197,6 +199,21 @@ struct SongActionsSheet: View {
                 player.notice = QueueNotice(message: L10n.logCopiedLineCount(lines), symbol: nil)
                 close()
             }
+        }
+    }
+
+    /// From the player: stop (or bring back) the looping animated cover. The same switch as
+    /// Settings → Animated cover art.
+    @ViewBuilder
+    private func canvasRow(palette: ArtworkPalette) -> some View {
+        if fromPlayer {
+            let on = settings.animatedCanvas
+            SheetActionRow(symbol: on ? "stop.circle" : "play.square.stack",
+                           label: on ? "Stop animated cover" : "Play animated cover", accent: palette.accentColor) {
+                settings.animatedCanvas.toggle()
+                close()
+            }
+            SheetDivider(color: palette.dividerColor, vertical: 6)
         }
     }
 

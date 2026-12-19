@@ -566,7 +566,8 @@ private struct HomeBrandMark: View {
                 DotLevels(color: theme.accentColor)
             } else {
                 VeloraLogo(size: compact ? 22 : 26)
-                Wordmark(size: compact ? 11 : 14)
+                // Beside the Replay pill the bar is full (Jam, palette, photo): the mark alone.
+                if !compact { Wordmark(size: 14) }
             }
         }
         .fixedSize()
