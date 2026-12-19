@@ -387,6 +387,10 @@ struct HomeScreen: View {
             // The layout's hero leads every layout; Recents follows it (HomeLeadOrder).
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
                 .environment(\.homeLikedShelf, feed.liked)
+                .environment(\.homePulsePicks, appearance.homeStyle == .monthlyPulse && model.accounts.isSignedIn && !topPicks.picks.isEmpty && mood.selected == nil
+                    ? AnyView(TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
+                                          width: width, style: .prism, busy: startingPick, onTap: openPick))
+                    : nil)
                 .environment(\.homeRecentShelf, mood.selected == nil ? feed.state.value?.first(where: Self.isRecents) : nil)
                 .environment(\.homeMixShelf, mood.selected == nil ? feed.state.value?.dropFirst().first(where: HomeLeadOrder.isDailyMixes) : nil)
         } else if appearance.homeStyle == .nativeElegance {
