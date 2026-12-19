@@ -107,12 +107,15 @@ private struct AppTopBarItems: ViewModifier {
             Button {
                 router.open(.listenTogether)
             } label: {
-                Image(systemName: AppSymbol.listenTogether)
+                Image(systemName: AppSymbol.listenTogether).font(.system(size: 13))
             }
+            .frame(width: 24)
             .accessibilityLabel("Jam session")
             .accessibilityIdentifier("topBar.jam")
             .modifier(TerminalToolbarBox(kit: terminal))
             AppearanceButton()
+                .font(.system(size: 13))
+                .frame(width: 24)
                 .modifier(TerminalToolbarBox(kit: terminal))
         }
         TopBarDownloadButton()
@@ -158,7 +161,7 @@ struct TopBarAccountButton: View {
     var body: some View {
         let identity = AccountIdentity(model.accounts)
         AccountAvatar(url: identity.signedIn ? identity.account?.thumbnailUrl : nil, size: Self.avatarSize)
-            .frame(width: 44, height: 44)
+            .frame(width: 30, height: 44)
             .contentShape(Rectangle())
             .offset(y: nudge)
             .onTapGesture { tap(signedIn: identity.signedIn) }

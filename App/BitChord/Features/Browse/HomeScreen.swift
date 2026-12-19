@@ -123,6 +123,12 @@ struct HomeScreen: View {
                 // After the restored tab has settled.
                 try? await Task.sleep(for: .seconds(8))
                 model.router.select(.radio)
+            } else if BrowseDebugLaunch.take("home") != nil {
+                // Back to Home's own page, whatever the restored state left on top.
+                try? await Task.sleep(for: .seconds(4))
+                model.router.nowPlaying.close()
+                model.router.select(.home)
+                model.router.popToRoot()
             } else if let raw = BrowseDebugLaunch.take("pick:"), let index = Int(raw) {
                 // Opens the Nth Top Picks card once they are in; "n" prints how many there are.
                 try? await Task.sleep(for: .seconds(6))
@@ -202,7 +208,7 @@ struct HomeScreen: View {
 
     /// The wordmark, with the year's Replay beside it through December (as on Android).
     private var brand: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 5) {
             // Tighter beside the pill, or the bar folds the palette and photo into a "…" menu.
             HomeBrandMark(compact: ReplayYearPill.year(on: .now) != nil)
                 .contentShape(Rectangle())
@@ -565,9 +571,8 @@ private struct HomeBrandMark: View {
                     .frame(width: (compact ? 15 : 20) * CGFloat(Brand.name.count * 6 - 1) / 7, height: compact ? 15 : 20)
                 DotLevels(color: theme.accentColor)
             } else {
-                VeloraLogo(size: compact ? 22 : 26)
-                // Beside the Replay pill the bar is full (Jam, palette, photo): the mark alone.
-                if !compact { Wordmark(size: 14) }
+                VeloraLogo(size: compact ? 20 : 26)
+                Wordmark(size: compact ? 9.5 : 14)
             }
         }
         .fixedSize()
