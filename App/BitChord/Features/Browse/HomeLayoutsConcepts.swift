@@ -1,4 +1,5 @@
 import BitChordCore
+import InnerTube
 import Replay
 import SwiftUI
 
@@ -592,6 +593,16 @@ struct ConceptHomeHero: View {
         model.accounts.activeProfile?.name.split(separator: " ").first.map(String.init)
     }
     private var hour: Int { Calendar.current.component(.hour, from: .now) }
+    @Environment(AppSettings.self) private var settings
+
+    /// The Library's cards for Monthly Pulse: the account's playlists (pinned first), then its other shelves.
+    private var libraryItems: [ShelfItem] {
+        guard case .success(let page) = CollectionsStore.shared(for: model).library else { return [] }
+        let playlists = YTMusicRepository.playlistsShelfTitle
+        let lead = page.shelves.first { $0.title == playlists }?.pinnedFirst(settings.pinnedPlaylists).items ?? []
+        let rest = page.shelves.filter { $0.title != playlists }.flatMap(\.items)
+        return Array((lead + rest).filter { $0.browseId != nil }.prefix(14))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -601,6 +612,7 @@ struct ConceptHomeHero: View {
             }
         }
         .task(id: style) {
+            if style == .monthlyPulse { await CollectionsStore.shared(for: model).loadLibraryIfNeeded() }
             guard [.monthlyPulse, .daylight, .orbit].contains(style) else { return }
             let stats = model.replayStats
             month = await Task.detached(priority: .userInitiated) { stats.summary(for: .thisMonth) }.value
@@ -657,7 +669,15 @@ struct ConceptHomeHero: View {
             .padding(.bottom, 20)
             .contentShape(Rectangle())
             .onTapGesture { model.router.open(.replay) }
-            if let liked, !liked.items.isEmpty {
+            if !libraryItems.isEmpty {
+                // The listener's own Library — playlists first (pinned ones leading, Liked Music
+                // among them), then albums and the rest — where the liked songs used to sit.
+                SectionTitle(text: "Your library")
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.router.selectedTab = .library }
+                RankedCards(items: libraryItems, numbered: false, onOpen: onOpen, onMenu: onMenu)
+                    .padding(.bottom, BrowseMetrics.shelfBottom)
+            } else if let liked, !liked.items.isEmpty {
                 SectionTitle(text: "Your liked songs")
                 RankedCards(items: liked.items, numbered: false, onOpen: onOpen, onMenu: onMenu)
                     .padding(.bottom, BrowseMetrics.shelfBottom)
@@ -734,7 +754,7 @@ struct ConceptHomeHero: View {
                 }
                 .frame(width: 196, height: 196)
                 HStack(spacing: 0) {
-                    consoleKey("square.stack", "Library") { model.router.select(.library) }
+                    consoleKey("square.stack", "Library") { model.router.selectedTab = .library }
                     consoleKey("safari", "Explore") { model.router.select(.explore) }
                     consoleKey("magnifyingglass", "Search") { model.router.select(.search) }
                     consoleKey("clock", "History") { model.router.open(.history) }
@@ -804,7 +824,7 @@ struct ConceptHomeHero: View {
                     .frame(width: 56, height: 56)
                 Spacer()
                 RoundKey(symbol: "magnifyingglass", label: "Search") { model.router.select(.search) }
-                RoundKey(symbol: "heart", label: "Library") { model.router.select(.library) }
+                RoundKey(symbol: "heart", label: "Library") { model.router.selectedTab = .library }
             }
             Group {
                 if let name {

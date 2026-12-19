@@ -599,6 +599,7 @@ private struct PortraitPlayer: View {
                 sleeve(side: side)
                 Spacer().frame(height: NowPlayingLayout.artTitleGap)
                 PlayerCredits(song: song, model: model)
+                    .songChangeBlur(song.videoId, radius: 10, rise: 10)
                     .matchedGeometryEffect(id: "credits", in: namespace)
                     // Idle: the title and artist settle down beside the lyric line.
                     .offset(y: prismRest ? 120 : 0)
@@ -662,6 +663,7 @@ private struct PortraitPlayer: View {
                         )
                         // A video keeps the plain card: a round or tilted sleeve would crop it.
                         .modifier(SleeveStyling(style: main && !ownPage && musicVideoId == nil ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
+                        .songChangeBlur(song.videoId)
                         .docked(open: rect, shape: ArtworkShape(corner: ownPage ? 0 : main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
                                                                 castsShadow: !ownPage && image != nil), pose: pose)
                         .opacity(ownPage && !router.nowPlaying.isMoving ? 0 : 1)

@@ -332,7 +332,7 @@ public final class AppSettings {
 
     /// Whether ``animatedCanvas`` may stream on a metered connection. Off by default: a clip loops
     /// for the whole track and every loop re-fetches it, which is how a reported 8 GB day happened.
-    public var canvasOverCellular: Bool = false {
+    public var canvasOverCellular: Bool = true {
         didSet { write(.canvasOverCellular, canvasOverCellular) }
     }
 
@@ -935,7 +935,7 @@ public final class AppSettings {
         lastPlayerScreen = readEnum(.lastPlayerScreen, default: .main)
 
         animatedCanvas = readBool(.animatedCanvas, default: true)
-        canvasOverCellular = readBool(.canvasOverCellular, default: false)
+        canvasOverCellular = readBool(.canvasOverCellular, default: true)
         spotifyCanvasAutoHide = readBool(.spotifyCanvasAutoHide, default: true)
         prioritizeSpotifyCanvas = readBool(.prioritizeSpotifyCanvas, default: false)
 

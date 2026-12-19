@@ -60,7 +60,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertFalse(s.legacyMeshGradient)
         XCTAssertEqual(s.lastPlayerScreen, .main)
         XCTAssertTrue(s.animatedCanvas)
-        XCTAssertFalse(s.canvasOverCellular)
+        XCTAssertTrue(s.canvasOverCellular)
         XCTAssertTrue(s.spotifyCanvasAutoHide)
         XCTAssertFalse(s.prioritizeSpotifyCanvas)
         XCTAssertEqual(s.directSourceStream, .off)
@@ -156,7 +156,7 @@ final class AppSettingsTests: XCTestCase {
         s.legacyMeshGradient = true
         s.lastPlayerScreen = .lyrics
         s.animatedCanvas = false
-        s.canvasOverCellular = true
+        s.canvasOverCellular = false
         s.spotifyCanvasAutoHide = false
         s.prioritizeSpotifyCanvas = true
         s.directSourceStream = .queueOnly
@@ -250,7 +250,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertTrue(r.legacyMeshGradient)
         XCTAssertEqual(r.lastPlayerScreen, .lyrics)
         XCTAssertFalse(r.animatedCanvas)
-        XCTAssertTrue(r.canvasOverCellular)
+        XCTAssertFalse(r.canvasOverCellular)
         XCTAssertFalse(r.spotifyCanvasAutoHide)
         XCTAssertTrue(r.prioritizeSpotifyCanvas)
         XCTAssertEqual(r.directSourceStream, .queueOnly)

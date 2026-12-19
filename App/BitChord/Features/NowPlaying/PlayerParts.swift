@@ -434,3 +434,43 @@ enum NowPlayingMotion {
     static let collapseDuration = 0.42
     static let collapse = Animation.timingCurve(0.4, 0, 0.2, 1, duration: collapseDuration)
 }
+
+// MARK: - Song change
+
+/// Motion blur on a change of song: the new cover and title arrive soft, drifting up a few points,
+/// and sharpen into place over about half a second (the feel of Mochy's player). Nothing runs on
+/// the first appearance, only when `key` changes, and Reduce Motion leaves the swap instant.
+struct SongChangeBlur: ViewModifier {
+    let key: String?
+    var radius: CGFloat = 18
+    var rise: CGFloat = 14
+    var scale: CGFloat = 1.03
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var settled = true
+
+    func body(content: Content) -> some View {
+        content
+            .blur(radius: settled ? 0 : radius)
+            .opacity(settled ? 1 : 0.15)
+            .scaleEffect(settled ? 1 : scale)
+            .offset(y: settled ? 0 : rise)
+            .onChange(of: key) { _, _ in
+                guard !reduceMotion else { return }
+                var instant = Transaction(animation: nil)
+                instant.disablesAnimations = true
+                withTransaction(instant) { settled = false }
+                // One frame later, so the soft state is drawn before it eases away.
+                DispatchQueue.main.async {
+                    withAnimation(.smooth(duration: 0.55)) { settled = true }
+                }
+            }
+    }
+}
+
+extension View {
+    /// Blurs the view in whenever `key` (the playing song's id) changes.
+    func songChangeBlur(_ key: String?, radius: CGFloat = 18, rise: CGFloat = 14) -> some View {
+        modifier(SongChangeBlur(key: key, radius: radius, rise: rise))
+    }
+}
