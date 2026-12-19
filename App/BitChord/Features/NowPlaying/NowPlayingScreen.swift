@@ -284,7 +284,10 @@ private struct PortraitPlayer: View {
         let main = model.panes.pane == .main
         let moving = router.nowPlaying.isMoving
         let hero = router.nowPlaying.isBanner(live: heroMode)
-        let bannerHeight = sleeveFrame == .zero ? 0 : sleeveFrame.maxY + NowPlayingLayout.artTitleGap / 2
+        let restingNow = zenithRest && main && hero
+        // Idle: the clip runs on down behind the title, so the dark blur under it fades away.
+        let bannerHeight = sleeveFrame == .zero ? 0
+            : restingNow ? size.height * 0.94 : sleeveFrame.maxY + NowPlayingLayout.artTitleGap / 2
         let spread = self.spread
         let deckShown = model.panes.deckShown(picking: lyricsShare?.picking ?? false)
         // Immersive: only the artwork, until a tap (never under VoiceOver, which needs the controls).
@@ -597,6 +600,9 @@ private struct PortraitPlayer: View {
                 Spacer().frame(height: NowPlayingLayout.artTitleGap)
                 PlayerCredits(song: song, model: model)
                     .matchedGeometryEffect(id: "credits", in: namespace)
+                    // Idle: the title and artist settle down beside the lyric line.
+                    .offset(y: zenithRest ? 120 : 0)
+                    .animation(.easeInOut(duration: 0.6), value: zenithRest)
                 Spacer(minLength: 0)
             }
             .frame(width: geo.size.width, height: geo.size.height)
