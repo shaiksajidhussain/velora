@@ -180,7 +180,7 @@ extension View {
 
 // MARK: - Taps
 
-private extension View {
+extension View {
     func prismTap(_ item: ShelfItem, id: String = "shelfCard", onOpen: @escaping (ShelfItem) -> Void,
                    onMenu: ((ShelfItem) -> Void)?) -> some View {
         cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)

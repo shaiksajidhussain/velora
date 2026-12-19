@@ -186,6 +186,11 @@ struct HomeLayoutPreview: View {
                 .frame(width: w, height: w * 0.8)
             HStack(spacing: 4) { ForEach(0..<2, id: \.self) { _ in art((w - 4) / 2, (w - 4) / 2, RoundedRectangle(cornerRadius: 5)) } }
             line(w * 0.6, 4)
+        case .reel:
+            RoundedRectangle(cornerRadius: 10).fill(LinearGradient(colors: [.orange, .pink, .indigo], startPoint: .top, endPoint: .bottomTrailing))
+                .frame(width: w, height: w * 1.05)
+            HStack(spacing: 4) { ForEach(0..<3, id: \.self) { _ in art((w - 8) / 3, (w - 8) / 3, RoundedRectangle(cornerRadius: 7)) } }
+            line(w * 0.5, 4)
         case .orbit:
             title("Your orbit")
             ZStack {
@@ -779,7 +784,12 @@ struct PlayerLayoutPreview: View {
                         .frame(width: side + 6, height: side + 6)
                         .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
                         .frame(width: slot, height: slot)
-                case .softTouch:
+case .arc:
+                    ArcCoverShape()
+                        .fill(LinearGradient(colors: [.teal, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: side + 6, height: side + 6)
+                        .frame(width: slot, height: slot)
+                                case .softTouch:
                     Circle().fill(.white.opacity(0.06)).frame(width: side + 16, height: side + 16)
                         .shadow(color: .black.opacity(0.45), radius: 8, x: 5, y: 5)
                         .shadow(color: .white.opacity(0.08), radius: 6, x: -4, y: -4)

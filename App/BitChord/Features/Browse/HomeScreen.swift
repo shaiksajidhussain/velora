@@ -71,7 +71,7 @@ struct HomeScreen: View {
                                 .accessibilityIdentifier("home.offlineBackup")
                         case .success(let shelves):
                             // The concept and terminal layouts open with something of their own.
-                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isShowcase, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil, appearance.homeStyle != .compactDaily {
+                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isShowcase, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil, appearance.homeStyle != .compactDaily, !appearance.homeStyle.isReel {
                                 TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
                                             width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                             }
@@ -387,6 +387,7 @@ struct HomeScreen: View {
             // The layout's hero leads every layout; Recents follows it (HomeLeadOrder).
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
                 .environment(\.homeLikedShelf, feed.liked)
+                .environment(\.homeReelHero, appearance.homeStyle.isReel && mood.selected == nil ? reelHero : nil)
                 .environment(\.homePulsePicks, appearance.homeStyle == .monthlyPulse && model.accounts.isSignedIn && !topPicks.picks.isEmpty && mood.selected == nil
                     ? AnyView(TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
                                           width: width, style: .prism, busy: startingPick, onTap: openPick))
@@ -397,7 +398,28 @@ struct HomeScreen: View {
             HomeShelfRow(shelf: shelf, onOpen: open, onMenu: openMenu)
         } else {
             StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
+                .reelAppear("shelf.\(shelf.feedKey)")
         }
+    }
+
+    /// Reel's hero: the song that's playing (when one is), then each Top Pick.
+    private var reelHero: AnyView? {
+        var entries: [ReelEntry] = []
+        if let song = player?.currentSong {
+            let playing = player?.playWhenReady ?? false
+            entries.append(ReelEntry(id: "now", eyebrow: "Continue", title: song.title, subtitle: song.artist,
+                                     image: song.thumbnailUrl, action: playing ? "Pause" : "Play",
+                                     onTap: { player?.togglePlayPause() }))
+        }
+        if model.accounts.isSignedIn {
+            for pick in topPicks.picks.prefix(6) {
+                let title = pick.title.isEmpty ? TopPicks.stationTitle(model.accounts.activeProfile?.name) : pick.title
+                entries.append(ReelEntry(id: pick.id, eyebrow: pick.eyebrow, title: title, subtitle: "", image: pick.image,
+                                         action: "Play", onTap: { openPick(pick, title: title) }))
+            }
+        }
+        guard !entries.isEmpty else { return nil }
+        return AnyView(ReelHero(entries: entries, width: UIScreen.main.bounds.width))
     }
 
     private static func isRecents(_ shelf: HomeShelf) -> Bool {

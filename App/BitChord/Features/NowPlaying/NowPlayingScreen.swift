@@ -335,6 +335,12 @@ private struct PortraitPlayer: View {
                             .contentShape(Rectangle())
                             .gesture(artworkDrag)
                             .transition(.opacity)
+                    } else if main, style == .arc {
+                        ArcPlayer(song: song, image: artworkImage, model: model)
+                            .padding(.horizontal, -NowPlayingLayout.gutter)
+                            .contentShape(Rectangle())
+                            .gesture(artworkDrag)
+                            .transition(.opacity)
                     } else if main {
                         mainBlock()
                     } else {

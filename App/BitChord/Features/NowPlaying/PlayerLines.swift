@@ -9,7 +9,7 @@ extension PlayerStyle {
     var line: DesignLine? { DesignLine.allCases.first { $0.player == self } }
 
     /// The layout has its own cover and controls on its main page.
-    var drawsOwnPage: Bool { line != nil }
+    var drawsOwnPage: Bool { line != nil || self == .arc }
 }
 
 /// A line player's page in the theme's own colours. The top stays dark for the white status bar and

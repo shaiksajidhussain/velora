@@ -77,7 +77,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
          timeline, mixtape, filmStrip, bookshelf,
          spotlight,
          dotWidgets, brutalPoster,
-         flowDeck, prism
+         flowDeck, prism, reel
 
     /// Monthly Pulse: the Home of anyone who hasn't picked a layout.
     static let `default` = HomeStyle.monthlyPulse
@@ -147,6 +147,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbit: "Orbit"
         case .flowDeck: "Flow"
         case .prism: "Prism"
+        case .reel: "Reel"
         }
     }
 
@@ -201,6 +202,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbit: "Your artists as circles, each as big as the time you give them."
         case .flowDeck: "A big headline and search with a Radio chip, portrait cards with a Play pill, a Daily Mix panel and song rows."
         case .prism: "Glowing blob cards for your mixes and Top Picks, plain cover cards, and song rows in pages."
+        case .reel: "A tall hero that wipes from your now playing to each Top Pick, with rounded shelves beneath."
         }
     }
 
@@ -254,6 +256,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbit: "circle.hexagongrid"
         case .flowDeck: "waveform"
         case .prism: "circle.hexagongrid.fill"
+        case .reel: "film.stack"
         }
     }
 
@@ -272,7 +275,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
     // Phase 5 upgraded four in place under new names (Vinyl Studio, Floating Glass Dock,
     // Immersive Fullscreen, Typography OLED: the stored values are unchanged) and added three.
     case cinematic, classic, vinyl, glass, essentialOLED, fullBleed, typographyFirst, hiFiStudio, lyricsFirst, queueFocus,
-         orbitGlass, portraitCinema, softTouch, prism,
+         orbitGlass, portraitCinema, softTouch, prism, arc,
          dotTurntable, brutalSlab
 
     static let `default` = PlayerStyle.cinematic
@@ -311,6 +314,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .portraitCinema: "Portrait Cinema"
         case .softTouch: "Soft Touch"
         case .prism: "Prism"
+        case .arc: "Arc"
         }
     }
 
@@ -331,6 +335,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .portraitCinema: "A tall poster of the cover, a round play key and the current lyric beneath."
         case .softTouch: "Sculpted, soft-shadowed surfaces in pastel or your theme's colours."
         case .prism: "A large rounded cover floating over the artwork's own glowing colour mesh."
+        case .arc: "A cover cut by a curve, the seek line riding its edge, synced lyrics in the middle and pill keys on the right."
         }
     }
 
@@ -351,6 +356,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .portraitCinema: "rectangle.portrait"
         case .softTouch: "hand.point.up.left"
         case .prism: "sparkles"
+        case .arc: "arrow.triangle.turn.up.right.diamond"
         }
     }
 }

@@ -115,6 +115,7 @@ extension PlayerStyle {
         case .orbitGlass: "a round cover inside its ring"
         case .softTouch: "a round, sculpted cover"
         case .glass, .fullBleed, .portraitCinema: "the cover filling the screen"
+        case .arc: "a cover cut by a curve"
         default: nil
         }
     }

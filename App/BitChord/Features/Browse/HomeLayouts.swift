@@ -123,7 +123,7 @@ struct StyledShelfHeader: View {
             LineShelfHeader(line: style.line ?? .dot, shelf: shelf)
         case _ where style.isTerminal:
             TerminalShelfHeader(style: style, shelf: shelf)
-        case _ where style.isShowcase || style.isPrism:
+        case _ where style.isShowcase || style.isPrism || style.isReel:
             ShowcaseShelfHeader(style: style, shelf: shelf)
         case _ where style.isConcept:
             ConceptShelfHeader(style: style, shelf: shelf)
@@ -257,6 +257,8 @@ struct StyledShelfRow: View {
             LineShelfRow(line: line, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isTerminal {
             TerminalShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isReel {
+            ReelShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isPrism {
             PrismShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isShowcase {
@@ -317,6 +319,8 @@ struct StyledHomeHero: View {
             LineHomeHero(line: line, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isTerminal {
             TerminalHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+        } else if style.isReel {
+            ReelHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isPrism {
             PrismHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isShowcase {

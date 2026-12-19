@@ -136,6 +136,7 @@ struct MiniPlayer: View {
                         .keepsTitleFace(fonts)
                         .lineLimit(1)
                         .accessibilityIdentifier("miniPlayer.title")
+                        .songChangeBlur(song.videoId, radius: 8, rise: 4)
                     if song.isExplicit == true {
                         Image(systemName: AppSymbol.explicit).font(.caption2).foregroundStyle(.secondary)
                     }
