@@ -289,6 +289,7 @@ struct StyledShelfRow: View {
                 LazyHStack(alignment: style == .mosaicFlow ? .bottom : .top, spacing: style == .mosaicFlow ? 4 : BrowseMetrics.cardSpacing) {
                     ForEach(Array(shelf.items.enumerated()), id: \.offset) { position, item in
                         StyledShelfCard(style: style, item: item, position: position)
+                            .cardEdgeBlur()
                             .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
                             .prefetchingCovers(after: position, in: shelf.items, ahead: 6, pixels: ArtworkSize.card) { [$0.thumbnailUrl] }
                     }

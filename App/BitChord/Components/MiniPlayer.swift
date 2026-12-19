@@ -128,6 +128,7 @@ struct MiniPlayer: View {
                 .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
                     router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: corner), on: tab)
                 }
+                .songChangeBlur(song.videoId, radius: 6, rise: 0)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Text(style == .promptLine ? "> " + song.title : song.title)

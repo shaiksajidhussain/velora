@@ -53,6 +53,7 @@ struct SongRow: View {
         }
         .padding(.horizontal, AppTheme.gutter)
         .padding(.vertical, 6)
+        .rowEdgeBlur()
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
         .onLongPressGesture(minimumDuration: 0.4) {

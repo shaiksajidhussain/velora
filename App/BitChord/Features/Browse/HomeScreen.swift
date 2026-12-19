@@ -37,7 +37,8 @@ struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if appearance.homeStyle.line == .dot, !appearance.homeStudio.enabled {
                         DotHomeChips(moods: mood.moods, selected: mood.selected) { mood.toggle($0, catalog: model.repository) }
-                    } else if !mood.moods.isEmpty {
+                    } else if !mood.moods.isEmpty, !(appearance.homeStyle.isReel && mood.selected == nil) {
+                        // Reel puts them under its hero.
                         HomeMoodChips(moods: mood.moods, selected: mood.selected) {
                             mood.toggle($0, catalog: model.repository)
                         }
@@ -102,6 +103,7 @@ struct HomeScreen: View {
         // Layouts follow the theme; only with Layout colours on do Cinematic and Mosaic Flow pin their own.
         .tint(appearance.homeStyle.followsTheme ? nil : appearance.homeStyle.accent)
         .modifier(HiddenBarTitle())
+        .modifier(ReelBarClear(on: appearance.homeStyle.isReel && mood.selected == nil))
         .animation(Motion.expand, value: appearance.homeStyle)
         // VELORA's mark in the bar's leading slot; the palette (all appearance galleries) sits
         // with the account photo on the trailing side. Search is its own tab, so no second button.
@@ -388,6 +390,9 @@ struct HomeScreen: View {
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
                 .environment(\.homeLikedShelf, feed.liked)
                 .environment(\.homeReelHero, appearance.homeStyle.isReel && mood.selected == nil ? reelHero : nil)
+                .environment(\.homeReelChips, appearance.homeStyle.isReel && mood.selected == nil && !mood.moods.isEmpty
+                    ? AnyView(HomeMoodChips(moods: mood.moods, selected: mood.selected) { mood.toggle($0, catalog: model.repository) })
+                    : nil)
                 .environment(\.homePulsePicks, appearance.homeStyle == .monthlyPulse && model.accounts.isSignedIn && !topPicks.picks.isEmpty && mood.selected == nil
                     ? AnyView(TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
                                           width: width, style: .prism, busy: startingPick, onTap: openPick))
@@ -476,7 +481,7 @@ struct HomeScreen: View {
         }
         // Prism opens a mix on its page, as Prism does; stations and moods open a page of their
         // tracks.
-        if appearance.homeStyle == .prism {
+        if appearance.homeStyle == .prism || appearance.homeStyle == .reel {
             if let seed = PickPageSeed(pick, title: title) {
                 model.router.open(.pickPage(seed))
                 return

@@ -69,7 +69,7 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 /// its own structure: artwork sizes, hierarchy, type, section arrangement and density.
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     // The gallery's order (stored values are the raw names, so reordering moves nothing anyone chose).
-    case coverflow, matrixTerminal, amberCRT, cyberTerminal, unixMinimal, retroSystem, dosClassic,
+    case coverflow, reel, matrixTerminal, amberCRT, cyberTerminal, unixMinimal, retroSystem, dosClassic,
          monthlyPulse, soundIndex, glassConsole, hello, softPress, afterglow, offset, daylight, orbit,
          radioDial, polaroidWall, nativeElegance, dailyFeed, cinematic, compactDaily, ticketStubs,
          topPicks, quickPicks, shortcutGrid, storyRings, neonNight, dailyMixTiles, magazineCover, vinylWall, minimalMono, mosaicFlow, editorialStudio, coverStories,
@@ -77,7 +77,7 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
          timeline, mixtape, filmStrip, bookshelf,
          spotlight,
          dotWidgets, brutalPoster,
-         flowDeck, prism, reel
+         flowDeck, prism
 
     /// Monthly Pulse: the Home of anyone who hasn't picked a layout.
     static let `default` = HomeStyle.monthlyPulse

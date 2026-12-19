@@ -129,6 +129,7 @@ struct ShelfCarousel: View {
     private func card(_ item: ShelfItem) -> some View {
         let isArtist = item.browseId.map { BrowseType.of(browseId: $0) == .artist } ?? false
         return ShelfCard(title: item.title, subtitle: item.subtitle, artwork: item.thumbnailUrl, isCircular: isArtist)
+            .cardEdgeBlur()
             .contentShape(Rectangle())
             .onTapGesture { tap(item) }
             .onLongPressGesture(minimumDuration: 0.4) {

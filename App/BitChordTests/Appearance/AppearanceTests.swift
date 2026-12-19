@@ -168,9 +168,9 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(HomeStyle.default, .monthlyPulse, "Monthly Pulse opens a new install")
         XCTAssertEqual(PlayerStyle.default, .cinematic)
         XCTAssertEqual(Array(ThemeID.allCases.prefix(10)), [.system, .light, .dark, .oled, .adaptive, .custom, .amethyst, .crimson, .ocean, .emerald])
-        XCTAssertEqual(Array(HomeStyle.allCases.prefix(16)), [.coverflow] + HomeStyle.terminals + HomeStyle.concepts)
-        XCTAssertEqual(Array(HomeStyle.allCases.dropFirst(16).prefix(3)), [.radioDial, .polaroidWall, .nativeElegance])
-        XCTAssertEqual(HomeStyle.allCases.last, .reel)
+        XCTAssertEqual(Array(HomeStyle.allCases.prefix(17)), [.coverflow, .reel] + HomeStyle.terminals + HomeStyle.concepts)
+        XCTAssertEqual(Array(HomeStyle.allCases.dropFirst(17).prefix(3)), [.radioDial, .polaroidWall, .nativeElegance])
+        XCTAssertEqual(HomeStyle.allCases.last, .prism)
         for retired in ["signature", "typeset", "strata", "moodGradient", "chapters", "glassGallery"] {
             XCTAssertEqual(HomeStyle(stored: retired), .default, "\(retired) opens on the default layout")
         }

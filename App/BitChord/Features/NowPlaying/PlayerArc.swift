@@ -1,4 +1,5 @@
 import BitChordCore
+import Lyrics
 import SwiftUI
 
 // Arc: a big cover cut by a curve, the seek line running along the cut a little way below it, the
@@ -163,13 +164,10 @@ struct ArcPlayer: View {
     }
 
     private func lyrics(w: CGFloat, coverH: CGFloat, top: CGFloat, height: CGFloat) -> some View {
-        let start = coverH - top + 70
-        return LyricsPanel()
-            .frame(width: max(w - 96, 0), height: max(height - start - 190, 0))
-            .offset(x: 12, y: start)
-            .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
-                                         .init(color: .black, location: 0.85), .init(color: .clear, location: 1)],
-                                 startPoint: .top, endPoint: .bottom))
+        let start = coverH - top + 64
+        return ArcLyricLines(lines: model.lyrics.lines ?? [], looking: !model.lyrics.isChecked)
+            .frame(width: max(w - 110, 0), height: max(height - start - 170, 0), alignment: .leading)
+            .offset(x: 24, y: start)
     }
 
     private func footer(height: CGFloat) -> some View {
@@ -240,5 +238,46 @@ struct ArcPressStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.92 : 1)
             .blur(radius: configuration.isPressed ? 1.2 : 0)
             .animation(.spring(response: 0.28, dampingFraction: 0.72), value: configuration.isPressed)
+    }
+}
+
+/// The lines around the one being sung: the last, this one big, then the next two. Tapping a line
+/// jumps to it. Dimmer and softer the further from the sung line.
+private struct ArcLyricLines: View {
+    let lines: [LyricLine]
+    let looking: Bool
+
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let player = app.player
+        let position = Int(max(player.position, 0) * 1_000)
+        let synced = lines.contains { $0.timeMs > 0 }
+        let active = synced ? (lines.lastIndex { $0.timeMs <= position } ?? -1) : 0
+        let window = Array(max(active, 0)...max(min(active + 2, lines.count - 1), 0))
+        VStack(alignment: .leading, spacing: 14) {
+            if lines.isEmpty {
+                Text(looking ? "Finding lyrics…" : "No lyrics for this song")
+                    .font(.subheadline).foregroundStyle(.white.opacity(0.5))
+            } else {
+                ForEach(window, id: \.self) { i in
+                    let distance = i - max(active, 0)
+                    Text(lines[i].text)
+                        .font(.system(size: distance == 0 ? 34 : 28, weight: .bold))
+                        .lineLimit(distance == 0 ? 3 : 2)
+                        .minimumScaleFactor(0.8)
+                        .foregroundStyle(.white.opacity(distance == 0 ? 1 : 0.42))
+                        .shadow(color: .white.opacity(distance == 0 ? 0.45 : 0), radius: 10)
+                        .blur(radius: CGFloat(distance) * 1.4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture { if synced { player.seek(to: Double(lines[i].timeMs) / 1_000) } }
+                        .transition(.opacity.combined(with: .offset(y: 14)).combined(with: .scale(scale: 0.96, anchor: .leading)))
+                }
+            }
+        }
+        .animation(.smooth(duration: 0.4), value: active)
+        .frame(maxHeight: .infinity, alignment: .center)
+        .accessibilityIdentifier("nowPlaying.arc.lyrics")
     }
 }

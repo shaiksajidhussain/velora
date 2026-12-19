@@ -203,6 +203,7 @@ struct TabStack: View {
                 .appTopBar(TopBarPlacement(tab: tab, route: nil, path: router.path(for: tab)))
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
+                        .arrivalBlur()
                         .modifier(BottomRoom(height: accessoryHeight))
                         .toolbar(classicBar ? .hidden : .automatic, for: .tabBar)
                         .themedCanvas()
@@ -213,6 +214,8 @@ struct TabStack: View {
         // Only with Layout colours on: the Home or Library layout's designed scheme, navigation bar
         // included; pages pushed from it keep the window's. Off (the default) pins nothing.
         .modifier(LayoutScheme(scheme: layoutScheme))
+        // Switching to a tab blurs it in, as a song change does the cover.
+        .songChangeBlur(router.selectedTab == tab ? "on" : "off", radius: 10, rise: 0)
         // The global background, behind the stack (the tab view's own container is opaque and cannot
         // be cleared on iOS). Still, so every tab's copy is the same picture.
         .background {

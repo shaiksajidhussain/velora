@@ -13,6 +13,8 @@ extension HomeStyle {
 extension EnvironmentValues {
     /// Reel's hero, built by the Home screen (it owns the picks and the player).
     @Entry var homeReelHero: AnyView?
+    /// The mood chips, which Reel sets under its hero.
+    @Entry var homeReelChips: AnyView?
 }
 
 // MARK: - Blur in
@@ -58,6 +60,8 @@ struct ReelEntry: Identifiable {
 struct ReelWipe: Shape {
     var left: CGFloat
     var bow: CGFloat
+    /// Wiping in from the left (the previous card): the window is everything left of `left`.
+    var fromLeft = false
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { .init(left, bow) }
@@ -66,6 +70,14 @@ struct ReelWipe: Shape {
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
+        if fromLeft {
+            path.move(to: .zero)
+            path.addLine(to: CGPoint(x: left, y: 0))
+            path.addQuadCurve(to: CGPoint(x: left, y: rect.height), control: CGPoint(x: left + bow * 2, y: rect.height / 2))
+            path.addLine(to: CGPoint(x: 0, y: rect.height))
+            path.closeSubpath()
+            return path
+        }
         path.move(to: CGPoint(x: rect.width, y: 0))
         path.addLine(to: CGPoint(x: left, y: 0))
         path.addQuadCurve(to: CGPoint(x: left, y: rect.height), control: CGPoint(x: left - bow * 2, y: rect.height / 2))
@@ -78,40 +90,66 @@ struct ReelWipe: Shape {
 struct ReelHero: View {
     let entries: [ReelEntry]
     let width: CGFloat
+    /// Runs up under the bar to the top of the screen (the Reel layout's Home); off, it sits in the page as a rounded card.
+    var bleeds = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var current = 0
     @State private var progress: CGFloat = 0
     @State private var dragging = false
     @State private var entered = false
+    /// The bar above the page: the hero runs up under it, so it's this much taller.
+    private var topInset: CGFloat {
+        let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.keyWindow
+        return bleeds ? (window?.safeAreaInsets.top ?? 59) + 54 : 0
+    }
 
     private static let turn = Animation.timingCurve(0.32, 0, 0.15, 1, duration: 1.15)
 
     var body: some View {
         let count = entries.count
-        let pageW = max(width - BrowseMetrics.gutter * 2, 1)
-        let height = min(pageW * 1.18, 500)
-        let here = entries[current % count]
-        let next = entries[(current + 1) % count]
-        ZStack(alignment: .bottomLeading) {
-            slide(here, textBlur: 18 * progress, shift: -progress * pageW * 0.12)
-                .blur(radius: 22 * progress)
+        let pageW = max(width, 1)
+        let height = min(pageW * 1.5, 640) + topInset
+        let index = ((current % count) + count) % count
+        let here = entries[index]
+        let forward = progress >= 0
+        let other = entries[(index + (forward ? 1 : count - 1)) % count]
+        let p = abs(progress)
+        let size = CGSize(width: pageW, height: height)
+        let edge = forward ? 1 - p : p
+        let core = ZStack(alignment: .bottomLeading) {
+            slide(here, size: size, textBlur: 18 * p, shift: -progress * pageW * 0.12)
             if count > 1 {
-                slide(next, textBlur: 18 * (1 - progress), shift: 0)
-                    .scaleEffect(1.06 - 0.06 * progress)
-                    .clipShape(ReelWipe(left: (1 - progress) * pageW, bow: min(progress * 8, (1 - progress) * 8) * 11))
+                slide(other, size: size, textBlur: 18 * (1 - p), shift: 0)
+                    .scaleEffect(1.06 - 0.06 * p)
+                    // The seam curves only under a finger; a turn on its own is a straight wipe.
+                    .clipShape(ReelWipe(left: edge * pageW, bow: dragging ? min(p * 8, (1 - p) * 8) * 11 : 0, fromLeft: !forward))
+                    .animation(.easeOut(duration: 0.26), value: dragging)
+            }
+        }
+        .frame(width: pageW, height: height)
+        ZStack(alignment: .bottomLeading) {
+            core
+            // Only the seam goes soft: a blurred copy of the turn, kept to a band along the wipe's edge.
+            if count > 1, p > 0.001 {
+                core
+                    .blur(radius: 16)
+                    .mask(LinearGradient(stops: Self.seamStops(edge), startPoint: .leading, endPoint: .trailing))
+                    .allowsHitTesting(false)
             }
             pill(here)
                 .padding(18)
-            if count > 1 { dots(count).frame(maxWidth: .infinity, alignment: .trailing).padding(22) }
+            if count > 1 { dots(count, index: index).frame(maxWidth: .infinity, alignment: .trailing).padding(22) }
         }
         .frame(width: pageW, height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+        // The hero reaches up under the bar to the top of the screen.
+        .padding(.top, -topInset)
+        // Edge to edge, like the Android hero: only the foot is rounded.
+        .clipShape(UnevenRoundedRectangle(topLeadingRadius: bleeds ? 0 : 28, bottomLeadingRadius: bleeds ? 32 : 28, bottomTrailingRadius: bleeds ? 32 : 28, topTrailingRadius: bleeds ? 0 : 28, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { here.onTap() }
         .gesture(count > 1 ? drag(pageW) : nil)
         .task(id: current) { await autoAdvance() }
-        .padding(.horizontal, BrowseMetrics.gutter)
         // Past the hero: it drifts at a third of the scroll and goes soft.
         .visualEffect { content, proxy in
             let y = proxy.frame(in: .scrollView).minY
@@ -130,13 +168,30 @@ struct ReelHero: View {
         .accessibilityIdentifier("home.reelHero")
     }
 
-    private func slide(_ entry: ReelEntry, textBlur: CGFloat, shift: CGFloat) -> some View {
+    /// A soft band centred on the wipe's edge, as wide as 22% of the card.
+    private static func seamStops(_ edge: CGFloat) -> [Gradient.Stop] {
+        let half: CGFloat = 0.11
+        let lo = min(max(edge - half, 0), 1), mid = min(max(edge, 0), 1), hi = min(max(edge + half, 0), 1)
+        return [.init(color: .clear, location: 0), .init(color: .clear, location: lo),
+                .init(color: .black, location: mid), .init(color: .clear, location: hi), .init(color: .clear, location: 1)]
+    }
+
+    private func slide(_ entry: ReelEntry, size: CGSize, textBlur: CGFloat, shift: CGFloat) -> some View {
         ZStack(alignment: .bottomLeading) {
             Color(white: 0.1)
-            ArtworkImage(entry.image, pixels: ArtworkSize.header, cornerRadius: 0)
-                .scaledToFill()
-                .scaleEffect(1.15)
-                .offset(x: shift)
+            // Stations and moods have no picture: their glowing colour fills the card instead.
+            Group {
+                if entry.image != nil {
+                    ArtworkImage(entry.image, pixels: ArtworkSize.header, cornerRadius: 0).scaledToFill()
+                } else {
+                    PrismFluid(title: entry.title)
+                }
+            }
+            .frame(width: size.width, height: size.height)
+            .clipped()
+            .scaleEffect(1.15)
+            .offset(x: shift)
+            .overlay { bands(entry, size: size, shift: shift) }
             LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.eyebrow.uppercased()).font(.caption.weight(.bold)).tracking(1.4).opacity(0.8)
@@ -148,9 +203,33 @@ struct ReelHero: View {
             .padding(.horizontal, 22).padding(.bottom, 14)
             .blur(radius: textBlur)
             .offset(y: textBlur * 1.6)
+            .frame(width: size.width, alignment: .leading)
             .opacity(1 - Double(textBlur) / 30)
         }
+        .frame(width: size.width, height: size.height, alignment: .bottomLeading)
         .clipped()
+    }
+
+    /// Mochy's progressive blur: the art drawn again out of focus, strongest behind the bar at the top and
+    /// behind the title and button at the foot, fading to sharp toward the middle.
+    private func bands(_ entry: ReelEntry, size: CGSize, shift: CGFloat) -> some View {
+        let art = Group {
+            if entry.image != nil {
+                ArtworkImage(entry.image, pixels: ArtworkSize.header, cornerRadius: 0).scaledToFill()
+            } else {
+                PrismFluid(title: entry.title)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .clipped()
+        .blur(radius: 26)
+        return ZStack {
+            art.mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.1),
+                                            .init(color: .clear, location: 0.3)], startPoint: .top, endPoint: .bottom))
+            art.mask(LinearGradient(stops: [.init(color: .clear, location: 0.58), .init(color: .black.opacity(0.8), location: 0.82),
+                                            .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom))
+        }
+        .allowsHitTesting(false)
     }
 
     private func pill(_ entry: ReelEntry) -> some View {
@@ -159,15 +238,15 @@ struct ReelHero: View {
             .padding(.horizontal, 20).frame(height: 40)
             .background(Capsule().fill(.white.opacity(0.78)))
             .offset(x: progress * 14)
-            .opacity(1 - Double(progress) * 0.6)
+            .opacity(1 - Double(abs(progress)) * 0.6)
             .accessibilityHidden(true)
     }
 
-    private func dots(_ count: Int) -> some View {
+    private func dots(_ count: Int, index: Int) -> some View {
         HStack(spacing: 5) {
             ForEach(0..<count, id: \.self) { i in
-                Capsule().fill(.white.opacity(i == current % count ? 0.95 : 0.4))
-                    .frame(width: i == current % count ? 16 : 6, height: 6)
+                Capsule().fill(.white.opacity(i == index ? 0.95 : 0.4))
+                    .frame(width: i == index ? 16 : 6, height: 6)
             }
         }
         .animation(.smooth(duration: 0.3), value: current)
@@ -182,22 +261,24 @@ struct ReelHero: View {
             .onChanged { value in
                 guard abs(value.translation.width) > abs(value.translation.height) else { return }
                 dragging = true
-                progress = min(max(-value.translation.width / pageW, 0), 1)
+                progress = min(max(-value.translation.width / pageW, -1), 1)
             }
             .onEnded { value in
-                let advance = progress > 0.3 || -value.predictedEndTranslation.width > pageW * 0.6
+                let predicted = -value.predictedEndTranslation.width / pageW
+                let go = abs(progress) > 0.3 || abs(predicted) > 0.6
                 dragging = false
-                if advance { Task { await turn() } } else { withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { progress = 0 } }
+                if go { Task { await turn(forward: progress == 0 ? predicted > 0 : progress > 0) } }
+                else { withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { progress = 0 } }
             }
     }
 
-    private func turn() async {
-        withAnimation(Self.turn) { progress = 1 }
+    private func turn(forward: Bool = true) async {
+        withAnimation(Self.turn) { progress = forward ? 1 : -1 }
         try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 1150))
         var instant = Transaction(animation: nil)
         instant.disablesAnimations = true
         withTransaction(instant) {
-            current += 1
+            current += forward ? 1 : -1
             progress = 0
         }
     }
@@ -322,13 +403,48 @@ struct ReelHomeHero: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     @Environment(\.homeReelHero) private var hero
+    @Environment(\.homeReelChips) private var chips
+
+    /// In a custom Home the layout has no Top Picks to lead with, so the section's own items turn the hero.
+    @ViewBuilder
+    private var shelfHero: some View {
+        let entries = shelf.items.filter { $0.thumbnailUrl != nil }.prefix(6).enumerated().map { position, item in
+            ReelEntry(id: "\(position).\(item.title)", eyebrow: ShelfLocalization.title(shelf.title), title: item.title,
+                      subtitle: ShelfLocalization.cardSubtitle(item.subtitle), image: item.thumbnailUrl,
+                      action: "Open", onTap: { onOpen(item) })
+        }
+        if !entries.isEmpty {
+            ReelHero(entries: Array(entries), width: max(width - BrowseMetrics.gutter * 2, 1), bleeds: false)
+                .padding(.horizontal, BrowseMetrics.gutter)
+                .padding(.bottom, 16)
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            hero
+            if let hero { hero } else { shelfHero }
+            chips
             if !shelf.items.isEmpty {
                 ReelShelfRow(style: style, shelf: shelf, index: 0, width: width, onOpen: onOpen, onMenu: onMenu)
             }
+        }
+    }
+}
+
+/// Reel's hero runs up under the bar, so the bar gives up its own background.
+struct ReelBarClear: ViewModifier {
+    let on: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .ignoresSafeArea(.container, edges: on ? .top : [])
+                .toolbarBackgroundVisibility(on ? .hidden : .automatic, for: .navigationBar)
+                .scrollEdgeEffectHidden(on, for: .top)
+        } else if #available(iOS 18.0, *) {
+            content.toolbarBackgroundVisibility(on ? .hidden : .automatic, for: .navigationBar)
+        } else {
+            content
         }
     }
 }
