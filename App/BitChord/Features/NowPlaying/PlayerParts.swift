@@ -273,6 +273,8 @@ struct PlayerDeck: View {
     var compact = false
     /// The glass layouts float the transport on a Liquid Glass capsule.
     var transportOnGlass = false
+    /// Zenith's resting look: only the lyric line and progress stay, the rest steps aside.
+    var resting = false
 
     @Environment(PlayerController.self) private var player
     @Environment(AppModel.self) private var app
@@ -289,21 +291,24 @@ struct PlayerDeck: View {
                 }
             }
             PlayerScrubberView(scrub: model.scrub, loading: player.isSwappingVersion, badge: PlayerQuality.badge(player: player, app: app))
-            Spacer().frame(height: (compact ? 0 : 8) + spread / 2)
-            PlayerTransport(compact: compact)
-                .modifier(FloatingTransport(on: transportOnGlass))
-            Spacer().frame(height: (compact ? 0 : 12) + spread / 2)
-            if settings.hideVolumeBar {
-                // The slot keeps its footprint: a display preference shouldn't move the controls.
-                Color.clear.frame(height: 32)
-            } else {
-                PlayerVolumeRow { model.volumeDragging = $0 }
-            }
-            if showsActions {
-                Spacer().frame(height: 6)
-                PlayerActions(song: song, model: model)
+            if !resting {
+                Spacer().frame(height: (compact ? 0 : 8) + spread / 2)
+                PlayerTransport(compact: compact)
+                    .modifier(FloatingTransport(on: transportOnGlass))
+                Spacer().frame(height: (compact ? 0 : 12) + spread / 2)
+                if settings.hideVolumeBar {
+                    // The slot keeps its footprint: a display preference shouldn't move the controls.
+                    Color.clear.frame(height: 32)
+                } else {
+                    PlayerVolumeRow { model.volumeDragging = $0 }
+                }
+                if showsActions {
+                    Spacer().frame(height: 6)
+                    PlayerActions(song: song, model: model)
+                }
             }
         }
+        .animation(.easeInOut(duration: 0.5), value: resting)
     }
 }
 

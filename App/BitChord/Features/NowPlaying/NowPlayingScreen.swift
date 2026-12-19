@@ -247,6 +247,11 @@ private struct PortraitPlayer: View {
 
     @State private var sleeveFrame: CGRect = .zero
     @State private var videoFullscreen = false
+    /// Zenith's resting look: after a while on a playing clip the big controls step aside and the
+    /// clip fills the screen under the title, lyric line and progress. A touch brings them back.
+    @State private var zenithRest = false
+    @State private var restTouches = 0
+    @State private var clipSeen = false
     /// The player layout (presentation only: shape, backdrop and surfaces around the same player).
     private var appearance: AppearanceStore { .shared }
     private var style: PlayerStyle { appearance.playerStyle }
@@ -344,7 +349,7 @@ private struct PortraitPlayer: View {
                 // A design line has its own controls on its main page.
                 if (deckShown || deckMounted) && !(style.drawsOwnPage && main) {
                     PlayerDeck(song: song, model: model, spread: spread, compact: deckCompact && main,
-                               transportOnGlass: style.deckOnGlass && main)
+                               transportOnGlass: style.deckOnGlass && main, resting: zenithRest && main)
                         // Soft Touch sculpts its keys unless another key style was chosen.
                         .environment(\.playerControlStyle, style == .softTouch && appearance.controlStyle == .classic ? .softTouch : appearance.controlStyle)
                         .environment(\.colorScheme, paneScheme(main: main))
@@ -379,6 +384,21 @@ private struct PortraitPlayer: View {
             .opacity(immersive ? 0 : 1)
             .allowsHitTesting(!immersive)
             .animation(.easeInOut(duration: 0.3), value: immersive)
+            .simultaneousGesture(TapGesture().onEnded {
+                if zenithRest { withAnimation(.easeInOut(duration: 0.35)) { zenithRest = false } }
+                restTouches += 1
+            })
+            .onChange(of: model.canvas.rendered) { _, on in if on { clipSeen = true } }
+            .onChange(of: player.currentSong?.videoId) { _, _ in
+                clipSeen = model.canvas.rendered
+                zenithRest = false
+            }
+            .task(id: "\(style == .cinematic && clipSeen)|\(restTouches)") {
+                guard style == .cinematic, clipSeen else { zenithRest = false; return }
+                try? await Task.sleep(for: .seconds(4))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeInOut(duration: 0.6)) { zenithRest = true }
+            }
             .dockFade()
             .zIndex(2)
             if immersive {
