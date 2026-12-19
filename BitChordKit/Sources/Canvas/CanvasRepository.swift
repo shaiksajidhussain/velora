@@ -71,6 +71,7 @@ public actor CanvasRepository {
     private let tidal: TidalCanvas
     private let community: CommunityCanvas
     private let spotify: SpotifyCanvas
+    private let boidu: BoiduCanvas
 
     private var cache: [String: Entry] = [:]
     private var recency: [String] = []
@@ -96,6 +97,7 @@ public actor CanvasRepository {
         apple = AppleMusicCanvas(session: session, storefront: storefront, tokens: appleTokens)
         tidal = TidalCanvas(session: session, countryCode: countryCode)
         community = CommunityCanvas(session: session)
+        boidu = BoiduCanvas(session: session)
         spotify = SpotifyCanvas(
             session: session,
             tokens: tokens ?? CanvasSpotifyTokenStore(session: session))
@@ -112,6 +114,7 @@ public actor CanvasRepository {
         self.tidal = tidal
         self.community = community
         self.spotify = spotify
+        self.boidu = BoiduCanvas()
     }
 
     /// The canvas for `song`, or nil when there isn't one. Never throws.
@@ -142,12 +145,14 @@ public actor CanvasRepository {
                     { await self.apple.search(title: title, artist: artist, album: album) },
                     { await self.tidal.search(title: title, artist: artist, album: album) },
                     { await self.community.search(title: title, artist: artist, album: album) },
+                    { await self.boidu.search(title: title, artist: artist, album: album) },
                     accept: { $0.matches(title: title, artist: artist, album: album) })
             } else {
                 await self.firstHit(
                     { await self.apple.search(title: title, artist: artist, album: album) },
                     { await self.tidal.search(title: title, artist: artist, album: album) },
                     { await self.community.search(title: title, artist: artist, album: album) },
+                    { await self.boidu.search(title: title, artist: artist, album: album) },
                     { await self.spotify.search(title: title, artist: artist, album: album) },
                     accept: { $0.matches(title: title, artist: artist, album: album) })
             }
