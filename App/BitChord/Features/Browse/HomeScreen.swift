@@ -266,6 +266,7 @@ struct HomeScreen: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(shelves.enumerated()), id: \.element.feedKey) { index, shelf in
                         shelfView(index: index, shelf: shelf, width: width)
+                            .homeReveal("mood.\(shelf.feedKey)", on: !(index == 0 && appearance.homeStyle.isReel))
                             .prefetchingShelfCovers(after: index, in: shelves)
                     }
                 }
@@ -285,6 +286,7 @@ struct HomeScreen: View {
                 ForEach(arranged.rest, id: \.feedKey) { shelf in
                     HomeStudioSection(entry: more, shelf: shelf, width: width,
                                       onOpen: { item in openItem(item, shelfTitle: shelf.title) }, onMenu: openMenu)
+                        .homeReveal("studio.more.\(shelf.feedKey)")
                         .onAppear {
                             onScreen.insert(shelf.feedKey)
                             loadMoreIfNearEnd()
@@ -304,6 +306,7 @@ struct HomeScreen: View {
     private func placedSection(_ placed: HomeStudioArrangement.Placed, width: CGFloat) -> some View {
         HomeStudioSection(entry: placed.entry, shelf: placed.shelf, width: width,
                           onOpen: { item in openItem(item, shelfTitle: placed.shelf.title) }, onMenu: openMenu)
+            .homeReveal("studio.\(placed.entry.section.rawValue)")
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("home.studio.\(placed.entry.section.rawValue)")
     }
@@ -327,6 +330,7 @@ struct HomeScreen: View {
             ForEach(displayOrder(shelves), id: \.shelf.feedKey) { entry in
                 let index = entry.index, shelf = entry.shelf
                 shelfView(index: index, shelf: shelf, width: width)
+                    .homeReveal("shelf.\(shelf.feedKey)", on: !(index == 0 && appearance.homeStyle.isReel && mood.selected == nil))
                     .onAppear {
                         onScreen.insert(shelf.feedKey)
                         // Re-checked for every shelf that comes into view rather than on the edge
@@ -400,9 +404,9 @@ struct HomeScreen: View {
                     : nil)
                 .environment(\.homeRecentShelf, mood.selected == nil ? feed.state.value?.first(where: Self.isRecents) : nil)
                 .environment(\.homeMixShelf, mood.selected == nil ? feed.state.value?.dropFirst().first(where: HomeLeadOrder.isDailyMixes) : nil)
+                .modifier(HeroLeavesSoftly(on: !appearance.homeStyle.isReel))
         } else {
             StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
-                .reelAppear("shelf.\(shelf.feedKey)")
         }
     }
 

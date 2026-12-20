@@ -27,7 +27,7 @@ struct ReelAppear: ViewModifier {
     private static var seen = Set<String>()
 
     func body(content: Content) -> some View {
-        let done = shown || Self.seen.contains(key) || reduceMotion
+        let done = shown || Self.seen.contains(key) || reduceMotion || PowerState.shared.reduced
         content
             .blur(radius: done ? 0 : 14)
             .opacity(done ? 1 : 0)
