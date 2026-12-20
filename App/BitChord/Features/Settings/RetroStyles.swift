@@ -4,7 +4,7 @@ import SwiftUI
 /// the Home and Library layouts, the mini player and the theme together, with the standard player; every part can
 /// still be changed on its own afterwards.
 enum RetroStyle: String, CaseIterable, Identifiable, Sendable {
-    case matrix, amber, cyber, unix, retro, dos
+    case matrix, unix, retro
 
     var id: String { rawValue }
 
@@ -13,11 +13,8 @@ enum RetroStyle: String, CaseIterable, Identifiable, Sendable {
     var home: HomeStyle {
         switch self {
         case .matrix: .matrixTerminal
-        case .amber: .amberCRT
-        case .cyber: .cyberTerminal
         case .unix: .unixMinimal
         case .retro: .retroSystem
-        case .dos: .dosClassic
         }
     }
 
@@ -26,7 +23,7 @@ enum RetroStyle: String, CaseIterable, Identifiable, Sendable {
 
     var library: LibraryAppearance {
         switch self {
-        case .matrix, .amber, .cyber, .dos: .directoryTree
+        case .matrix: .directoryTree
         case .unix: .sortableTable
         case .retro: .desktopFolders
         }
@@ -35,11 +32,8 @@ enum RetroStyle: String, CaseIterable, Identifiable, Sendable {
     var theme: ThemeID {
         switch self {
         case .matrix: .terminalGreen
-        case .amber: .terminalAmber
-        case .cyber: .terminalCyan
         case .unix: .terminalPaper
         case .retro: .terminalBeige
-        case .dos: .terminalDOS
         }
     }
 

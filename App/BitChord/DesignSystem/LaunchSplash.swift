@@ -90,16 +90,16 @@ struct LaunchSplash: View {
         if reduceMotion {
             glow = true; ring = 1; sweep = true; wordmark = true; tagline = true
             try? await Task.sleep(for: .milliseconds(500))
-            withAnimation(.easeOut(duration: 0.25)) { leaving = true }
+            withAnimation(Motion.ease) { leaving = true }
             try? await Task.sleep(for: .milliseconds(260))
             visible = false
             return
         }
         withAnimation(.easeOut(duration: 0.5)) { glow = true }
         withAnimation(.easeInOut(duration: 0.45)) { ring = 1 }
-        withAnimation(.easeOut(duration: 0.35).delay(0.28)) { sweep = true }
-        withAnimation(.easeOut(duration: 0.3).delay(0.42)) { wordmark = true }
-        withAnimation(.easeOut(duration: 0.3).delay(0.58)) { tagline = true }
+        withAnimation(Motion.emphasized.delay(0.28)) { sweep = true }
+        withAnimation(Motion.ease.delay(0.42)) { wordmark = true }
+        withAnimation(Motion.ease.delay(0.58)) { tagline = true }
         try? await Task.sleep(for: .milliseconds(920))
         withAnimation(.easeIn(duration: 0.26)) { leaving = true }
         try? await Task.sleep(for: .milliseconds(280))

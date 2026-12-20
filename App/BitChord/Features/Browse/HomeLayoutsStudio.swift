@@ -17,7 +17,7 @@ extension HomeStyle {
     /// The six Phase 4 layouts, drawn by this file.
     var isStudio: Bool {
         switch self {
-        case .editorialStudio, .coverStories, .compactDaily, .modularBento, .artistFirst, .coverflow: true
+        case .editorialStudio, .compactDaily, .modularBento, .artistFirst, .coverflow: true
         default: false
         }
     }
@@ -113,13 +113,6 @@ struct StudioShelfHeader: View {
                     if let subtitle { Eyebrow(subtitle, color: theme.accentColor) }
                     Text(title).displayFont(24, weight: .semibold).accessibilityAddTraits(.isHeader)
                 }
-            case .coverStories:
-                HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.title2.weight(.heavy)).accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Text("\(shelf.items.count)").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
-                        .accessibilityLabel("\(shelf.items.count) items")
-                }
             case .compactDaily:
                 Text(title).font(.headline).accessibilityAddTraits(.isHeader)
             case .modularBento:
@@ -183,8 +176,6 @@ struct StudioShelfRow: View {
                     EditorialList(items: page, start: start + 1, inset: 0, onOpen: onOpen, onMenu: onMenu)
                 }
             } else { portraits }
-        case .coverStories:
-            StoryCarousel(items: shelf.items, shelfTitle: ShelfLocalization.title(shelf.title), width: width, onOpen: onOpen, onMenu: onMenu)
         case .compactDaily:
             SidewaysPages(items: shelf.items, perPage: 4, pageWidth: BrowseMetrics.pageWidth(width), spacing: BrowseMetrics.gutter * 2) { _, page in
                 CompactRows(items: page, inset: 0, onOpen: onOpen, onMenu: onMenu)
@@ -469,7 +460,6 @@ struct StudioHomeHero: View {
         Group {
             switch style {
             case .editorialStudio: editorial
-            case .coverStories: stories
             case .compactDaily: shortcuts
             case .modularBento: bento
             case .artistFirst: artists

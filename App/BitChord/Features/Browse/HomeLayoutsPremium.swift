@@ -162,7 +162,7 @@ struct SpotlightHome: View {
                 grid(shelf)
             }
         }
-        .animation(motion == .off ? nil : .snappy(duration: 0.3), value: selected)
+        .animation(motion == .off ? nil : Motion.ease, value: selected)
         .onChange(of: selected) { _, now in
             centred = 0
             if now >= shelves.count - 3 { onNearEnd() }

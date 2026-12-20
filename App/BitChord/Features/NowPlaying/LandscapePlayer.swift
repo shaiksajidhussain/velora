@@ -65,7 +65,7 @@ struct LandscapePlayer: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
-                .animation(.easeInOut(duration: 0.22), value: model.panes.pane)
+                .animation(Motion.ease, value: model.panes.pane)
             }
             .frame(maxWidth: Self.maxWidth)
             .padding(.top, 24)
@@ -115,7 +115,7 @@ struct LandscapePlayer: View {
             if !now { router.nowPlaying.abandonHold(settlingOpen: true) }
         }
         .onChange(of: swiping) { _, now in
-            if !now { withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { model.swipeTranslation = 0 } }
+            if !now { withAnimation(Motion.lively) { model.swipeTranslation = 0 } }
         }
     }
 
@@ -130,7 +130,7 @@ struct LandscapePlayer: View {
             .artworkSlot(.landscape)
             .contentShape(Rectangle())
             .onTapGesture {
-                if panelOpen { withAnimation(.easeInOut(duration: 0.22)) { model.panes.showMain() } }
+                if panelOpen { withAnimation(Motion.ease) { model.panes.showMain() } }
             }
             .gesture(
                 DragGesture(minimumDistance: 12, coordinateSpace: .global)
@@ -152,7 +152,7 @@ struct LandscapePlayer: View {
                         case .none:
                             break
                         }
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { model.swipeTranslation = 0 }
+                        withAnimation(Motion.lively) { model.swipeTranslation = 0 }
                     }
             )
             .accessibilityIdentifier("nowPlaying.landscapeArtwork")

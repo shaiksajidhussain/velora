@@ -237,7 +237,7 @@ struct ArcPressStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.92 : 1)
             .blur(radius: configuration.isPressed ? 1.2 : 0)
-            .animation(.spring(response: 0.28, dampingFraction: 0.72), value: configuration.isPressed)
+            .animation(Motion.lively, value: configuration.isPressed)
     }
 }
 
@@ -276,7 +276,7 @@ private struct ArcLyricLines: View {
                 }
             }
         }
-        .animation(.smooth(duration: 0.4), value: active)
+        .animation(Motion.emphasized, value: active)
         .frame(maxHeight: .infinity, alignment: .center)
         .accessibilityIdentifier("nowPlaying.arc.lyrics")
     }

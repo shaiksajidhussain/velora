@@ -79,13 +79,13 @@ struct LocalMusicView: View {
             .padding(.bottom, 4)
             LocalTabRow(selection: state.tab) { tab in
                 if tab != state.tab { Haptics.shared.play(.select) }
-                withAnimation(.snappy(duration: 0.3)) { state.select(tab) }
+                withAnimation(Motion.ease) { state.select(tab) }
             }
             content(listing)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
         }
-        .animation(.snappy(duration: 0.25), value: state.isSelecting)
+        .animation(Motion.ease, value: state.isSelecting)
         .background(Color(.systemBackground))
         #if DEBUG
         .task(id: songs.count) { applyDebugTargets(listing) }
@@ -98,7 +98,7 @@ struct LocalMusicView: View {
             if state.isSelecting || state.inDrillDown {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        withAnimation(.snappy(duration: 0.3)) { _ = state.back() }
+                        withAnimation(Motion.ease) { _ = state.back() }
                     } label: {
                         Image(systemName: "chevron.backward")
                             .fontWeight(.semibold)
@@ -155,7 +155,7 @@ struct LocalMusicView: View {
             Button {
                 Haptics.shared.play(.select)
                 let next: LibraryViewType = viewType == .grid ? .list : .grid
-                withAnimation(.snappy(duration: 0.3)) {
+                withAnimation(Motion.ease) {
                     if state.isDownloads { settings.downloadedMusicViewType = next } else { settings.localMusicViewType = next }
                 }
             } label: {
@@ -396,7 +396,7 @@ struct LocalMusicView: View {
         ScrollView {
             VStack(spacing: 0) {
                 DrillDownHeader(drill: drill,
-                                onBack: { withAnimation(.snappy(duration: 0.3)) { state.leaveDrillDown() } },
+                                onBack: { withAnimation(Motion.ease) { state.leaveDrillDown() } },
                                 onMore: { openMenu(drill.label, drill.songs) })
                 DrillDownActions(onShuffle: { shuffle(drill.songs) }, onPlay: { play(drill.songs, at: 0) })
                 if isGrid {
@@ -470,21 +470,21 @@ struct LocalMusicView: View {
     }
 
     private func hold(_ song: Song, fromDrillDown: Bool) {
-        let selected = withAnimation(.snappy(duration: 0.25)) { state.hold(song, fromDrillDown: fromDrillDown) }
+        let selected = withAnimation(Motion.ease) { state.hold(song, fromDrillDown: fromDrillDown) }
         if !selected { router.present(.songActions(song)) }
     }
 
     private func tap(_ album: LocalAlbumGroup) {
-        withAnimation(.snappy(duration: 0.3)) { state.tap(album) }
+        withAnimation(Motion.ease) { state.tap(album) }
     }
 
     private func hold(_ album: LocalAlbumGroup) {
-        let selected = withAnimation(.snappy(duration: 0.25)) { state.hold(album) }
+        let selected = withAnimation(Motion.ease) { state.hold(album) }
         if !selected { openMenu(album.title, album.songs) }
     }
 
     private func open(_ artist: LocalArtistGroup) {
-        withAnimation(.snappy(duration: 0.3)) { state.open(artist) }
+        withAnimation(Motion.ease) { state.open(artist) }
     }
 
     private func play(_ list: [Song], at index: Int) {

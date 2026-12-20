@@ -126,7 +126,7 @@ struct RootTabView: View {
 
     private var tabsWithBar: some View {
         tabs.overlay(alignment: .bottom) {
-            if !LiquidBar.isActive(liquidBar) { ClassicTabBar() }
+            if !LiquidBar.isActive(liquidBar) { ClassicTabBar().chromeSqueeze() }
         }
     }
 
@@ -190,6 +190,8 @@ struct TabStack: View {
     @AppStorage(LiquidBar.key) private var liquidBar = false
     /// How tall the mini player, notice and tab bar are together, for pages to keep clear.
     @State private var accessoryHeight: CGFloat = 0
+    /// Cards and the pages that open from them share this, so a page zooms out of its card.
+    @Namespace private var zoomSpace
 
     /// Without the Liquid Glass bar, the tabs are our own pill, coloured like the mini player.
     private var classicBar: Bool { !LiquidBar.isActive(liquidBar) }
@@ -203,19 +205,20 @@ struct TabStack: View {
                 .appTopBar(TopBarPlacement(tab: tab, route: nil, path: router.path(for: tab)))
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
-                        .arrivalBlur()
                         .modifier(BottomRoom(height: accessoryHeight))
                         .toolbar(classicBar ? .hidden : .automatic, for: .tabBar)
                         .themedCanvas()
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: router.path(for: tab)))
                         .modifier(LayoutScheme(scheme: layoutScheme == nil ? nil : windowScheme))
+                        .modifier(ZoomArrival(id: route.zoomSourceID, space: zoomSpace))
                 }
         }
+        .environment(\.zoomSpace, zoomSpace)
         // Only with Layout colours on: the Home or Library layout's designed scheme, navigation bar
         // included; pages pushed from it keep the window's. Off (the default) pins nothing.
         .modifier(LayoutScheme(scheme: layoutScheme))
         // Switching to a tab blurs it in, as a song change does the cover.
-        .songChangeBlur(router.selectedTab == tab ? "on" : "off", radius: 10, rise: 0)
+        .songChangeBlur(router.selectedTab == tab ? "on" : "off", radius: 26, rise: 0, scale: 1.05, duration: 0.34)
         // The global background, behind the stack (the tab view's own container is opaque and cannot
         // be cleared on iOS). Still, so every tab's copy is the same picture.
         .background {
@@ -285,11 +288,12 @@ private struct BottomAccessory: View {
                     .task(id: notice.id) {
                         try? await Task.sleep(for: .seconds(2.5))
                         guard player.notice?.id == notice.id else { return }
-                        withAnimation(.easeOut(duration: 0.25)) { player.notice = nil }
+                        withAnimation(Motion.ease) { player.notice = nil }
                     }
             }
             if showsMiniPlayer {
                 MiniPlayer(tab: tab)
+                    .chromeSqueeze()
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             if classicBar {
@@ -303,8 +307,8 @@ private struct BottomAccessory: View {
         .background {
             if let terminal { terminal.screen.ignoresSafeArea(edges: .bottom) }
         }
-        .animation(.spring(duration: 0.3), value: player.notice?.id)
-        .animation(.spring(duration: 0.3), value: player.currentSong == nil)
+        .animation(Motion.settle, value: player.notice?.id)
+        .animation(Motion.settle, value: player.currentSong == nil)
     }
 }
 
@@ -316,7 +320,7 @@ private struct ClassicTabBar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Android's `GlassSpring`: damping 0.72, stiffness 320.
-    private var glide: Animation? { reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.72) }
+    private var glide: Animation? { reduceMotion ? nil : Motion.lively }
 
     /// Follows the router a beat behind, so it can glide while the page itself changes at once.
     @State private var highlight: AppTab?
@@ -500,6 +504,9 @@ struct SheetDestination: View {
         case .songActions(let song):
             SongActionsSheet(song: song)
                 .presentationDetents([.medium, .large])
+        case .watchOnYouTube(let videoId, let title, let start):
+            YouTubeWatchSheet(videoId: videoId, title: title, startSeconds: start)
+                .presentationDetents([.large])
         case .browseActions(let item):
             BrowseActionsSheet(item: item)
                 .presentationDetents([.medium, .large])

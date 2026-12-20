@@ -248,9 +248,12 @@ struct SongActionsSheet: View {
                 SheetActionRow(symbol: watching ? AppSymbol.musicNote : "video",
                                label: watching ? L10n.convertToAudio : L10n.convertToVideo, accent: palette.accentColor) {
                     close()
-                    // A video already playing as sound only just gets its picture.
+                    // A video already playing as sound only just gets its picture; a track whose own picture
+                    // was being watched just goes back to its cover.
                     if !watching, song.isVideo {
                         player.showPicture()
+                    } else if watching, !song.isVideo {
+                        player.hidePicture()
                     } else {
                         Task { await player.switchVersion() }
                     }

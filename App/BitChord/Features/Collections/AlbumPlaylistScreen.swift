@@ -54,6 +54,7 @@ struct AlbumPlaylistScreen: View {
             // Named outside the scroll view: named on it, the space scrolls with the content and the
             // header's reading never moves.
             .coordinateSpace(name: "detail")
+            .feedsChromeFold()
             .background(ArtworkWash(palette: palette))
             .environment(\.colorScheme, palette.background.luminance < 0.5 ? .dark : .light)
         }
@@ -118,6 +119,8 @@ struct AlbumPlaylistScreen: View {
                         }
                     }
                 }
+                // The placeholders give way to the tracks in one soft crossfade, not row by row.
+                .animation(Motion.emphasized, value: page.songs.isLoading)
                 }
                 .padding(.bottom, detailBottomInset(bottomInset: bottomInset, isPlaying: player.currentSong != nil))
             }
@@ -133,7 +136,7 @@ struct AlbumPlaylistScreen: View {
                 // top bar's padding).
                 let viewport = size.height + topInset
                 let anchor = UnitPoint(x: 0.5, y: viewport > 0 ? min(0.5, (topInset + 8) / viewport) : 0)
-                withAnimation(.easeInOut(duration: 0.3)) { reader.scrollTo("search", anchor: anchor) }
+                withAnimation(Motion.ease) { reader.scrollTo("search", anchor: anchor) }
             }
         }
     }
@@ -181,7 +184,7 @@ struct AlbumPlaylistScreen: View {
         .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("detail")).minY }) { minY in
             guard artHeight > 0 else { return }
             let now = -minY > artHeight - 40
-            if now != bar.scrolled { withAnimation(.easeInOut(duration: 0.2)) { bar.scrolled = now } }
+            if now != bar.scrolled { withAnimation(Motion.fade) { bar.scrolled = now } }
         }
     }
 
@@ -189,7 +192,7 @@ struct AlbumPlaylistScreen: View {
     private func creditLine(_ credit: String, artist: Song?, palette: ArtworkPalette) -> some View {
         let text = Text(credit)
             .font(CollectionsType.title)
-            .foregroundStyle(palette.accentColor)
+            .foregroundStyle(palette.accent.mixed(with: .white, fraction: 0.5).color)
             .lineLimit(1)
         if let artist, let id = artist.artistId, !id.isEmpty {
             Button {
@@ -241,7 +244,7 @@ struct AlbumPlaylistScreen: View {
                            downloadedTint: Color?) -> some View {
         switch page.songs {
         case .loading:
-            ForEach(0..<8, id: \.self) { _ in SongRowSkeleton() }
+            ForEach(0..<8, id: \.self) { _ in SongRowSkeleton().transition(.identity) }
         case .error(let message):
             MessageState(message: message, textColor: palette.onBackgroundVariantColor)
         case .success(let all):
@@ -265,6 +268,7 @@ struct AlbumPlaylistScreen: View {
                 } onMore: {
                     openSongMenu(song, page: page)
                 }
+                .transition(.opacity)
                 // An album's rows are numbered and draw no cover.
                 .prefetchingCovers(after: position, in: numbered ? [] : queue) {
                     [$0.withFallbackArtwork(page.thumbnailUrl).thumbnailUrl]

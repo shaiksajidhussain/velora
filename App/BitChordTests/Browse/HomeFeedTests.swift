@@ -505,7 +505,7 @@ extension HomeFeedTests {
         // layout's shelf heights: pin the layout this was measured with (the logic is the same in all).
         let appearance = AppearanceStore.shared
         let style = appearance.homeStyle
-        appearance.homeStyle = .nativeElegance
+        appearance.homeStyle = .compactDaily
         defer { appearance.homeStyle = style }
         let app = makeBrowseTestApp()
         await host(HomeScreen(), app: app, timeout: 5) { Self.continuationRequests() > 0 }

@@ -312,7 +312,7 @@ struct ReplayPeriodPicker: View {
         }
         .padding(3)
         .background(ink.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .animation(.easeInOut(duration: 0.16), value: selected)
+        .animation(Motion.quick, value: selected)
     }
 }
 

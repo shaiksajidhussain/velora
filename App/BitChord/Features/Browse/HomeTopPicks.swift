@@ -220,16 +220,16 @@ enum TopPicks {
             async let liked = try? repository.browseSongs(browseId: YTMusicRepository.likedMusicBrowseId).songs
             return stationSongs(history: await history ?? [], liked: await liked ?? [])
         case .mood(let mood):
-            return await moodSongs(mood, from: repository)
+            return withoutRepeats(await moodSongs(mood, from: repository))
         case .latestRelease:
             return []
         case .artistAndSimilar(let seed):
-            return (try? await repository.radio(videoId: seed)) ?? []
+            return withoutRepeats((try? await repository.radio(videoId: seed)) ?? [])
         case .featuredArtist(let browseId, let songs):
             if let browseId, let all = try? await repository.browseSongs(browseId: browseId).songs, !all.isEmpty {
-                return all.shuffled()
+                return withoutRepeats(all.shuffled())
             }
-            return songs.shuffled()
+            return withoutRepeats(songs.shuffled())
         case .mix(let browseId, let shuffled):
             let songs = (try? await repository.browseSongs(browseId: browseId).songs) ?? []
             return shuffled ? songs.shuffled() : songs
@@ -243,8 +243,36 @@ enum TopPicks {
             } else {
                 candidates = []
             }
-            return discovered(candidates, heard: await history ?? [], artist: artist)
+            return withoutRepeats(discovered(candidates, heard: await history ?? [], artist: artist))
         }
+    }
+
+    /// YouTube Music lists a song twice when it has an album track and a video upload: another
+    /// video id, the same title, an artist in common (in any order), a length a few seconds apart.
+    /// Keeps the first of each. A different title ("Tu Mil Jaaye" and "Tu Mil Jaaye (From "KING")")
+    /// is a different song.
+    static func withoutRepeats(_ songs: [Song]) -> [Song] {
+        func plain(_ text: String) -> String {
+            String(text.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) })
+        }
+        struct Seen { var title: String; var artists: Set<String>; var seconds: Int? }
+        var kept: [Seen] = []
+        var result: [Song] = []
+        for song in songs {
+            let artists = Set(song.artist.split(whereSeparator: { ",&·".contains($0) }).map { plain(String($0)) }.filter { !$0.isEmpty })
+            let millis = song.durationMillis
+            let this = Seen(title: plain(song.title), artists: artists, seconds: millis > 0 ? millis / 1000 : nil)
+            let twin = kept.contains { other in
+                guard other.title == this.title else { return false }
+                guard other.artists.isEmpty || this.artists.isEmpty || !other.artists.isDisjoint(with: this.artists) else { return false }
+                guard let a = other.seconds, let b = this.seconds else { return true }
+                return abs(a - b) <= 5
+            }
+            if twin { continue }
+            kept.append(this)
+            result.append(song)
+        }
+        return result
     }
 
     /// What the listener hasn't played yet (and, for an artist's radio, not that artist), shuffled;
@@ -314,6 +342,8 @@ final class TopPicksModel {
 /// What the listener chose for the row's cards; by default it follows the Home layout.
 enum TopPicksLook: String, CaseIterable, Identifiable {
     case auto, squares, tall, circles, wide
+    /// The picks as Reel's full-width hero, swiped through.
+    case reel
 
     static let key = "appearance.topPicksLook"
     var id: String { rawValue }
@@ -325,6 +355,7 @@ enum TopPicksLook: String, CaseIterable, Identifiable {
         case .tall: "Tall cards"
         case .circles: "Circles"
         case .wide: "Wide cards"
+        case .reel: "Reel (full screen)"
         }
     }
 
@@ -335,6 +366,7 @@ enum TopPicksLook: String, CaseIterable, Identifiable {
         case .tall: "rectangle.portrait.fill"
         case .circles: "circle.fill"
         case .wide: "rectangle.fill"
+        case .reel: "rectangle.portrait.fill"
         }
     }
 }
@@ -367,46 +399,23 @@ struct TopPickForm: Equatable {
         case .tall: return TopPickForm()
         case .circles: return TopPickForm(width: 136, ratio: 1, circle: true, captionBelow: true, spacing: 14)
         case .wide: return on(min(page - 80, 320), 18, ratio: 1.65)
-        case .auto: break
+        case .auto, .reel: break
         }
         // Each layout's card, as in the Android app (topPickForm).
         return switch style {
-        case .nativeElegance: TopPickForm()
         case .dailyFeed: below(164, 12, spacing: 14)
-        case .cinematic: on(248, 14, ratio: 248.0 / 148)
-        case .mosaicFlow: on(168, 6, ratio: 0.8, spacing: 4)
         case .editorialStudio: below(132, 2, ratio: 132.0 / 172)
-        case .coverStories: on(page - 60, 24, ratio: 1 / 1.15)
         case .compactDaily: below(112, 8, spacing: 10)
         case .modularBento: on(156, 18, ratio: 1, spacing: 8)
         case .artistFirst: TopPickForm(width: 120, ratio: 1, circle: true, captionBelow: true, spacing: 16)
         case .coverflow: below(112, 10, spacing: 10)
-        case .topPicks: below(150, 8)
-        case .quickPicks: below(104, 6)
-        case .shortcutGrid: below(164, 10, spacing: 14)
         case .storyRings: on(150, 18, ratio: 150.0 / 220)
-        case .neonNight: below(148, 12, spacing: 16)
-        case .dailyMixTiles: on(156, 14, ratio: 156.0 / 196)
-        case .magazineCover: below(210, 2, ratio: 1.4, spacing: 18)
-        case .vinylWall: below(140, 3, spacing: 14)
-        case .minimalMono: below(128, 0, spacing: 16)
         case .spotlight: below(132, 14)
-        case .flowDeck: below(150, 22)
         case .prism: TopPickForm(width: nil, ratio: 0.75, corner: 20, spacing: 14)
         case .reel: below(132, 22, spacing: 14)
-        case .matrixTerminal, .amberCRT, .cyberTerminal, .unixMinimal, .retroSystem, .dosClassic,
-             .monthlyPulse, .soundIndex, .glassConsole, .hello, .softPress, .afterglow, .offset, .daylight, .orbit,
+        case .matrixTerminal, .unixMinimal, .retroSystem, .monthlyPulse, .glassConsole, .softPress, .daylight,
              .dotWidgets, .brutalPoster: below(132, 14)
-        case .galleryWall: below(132, 2, ratio: 132.0 / 160, spacing: 18)
-        case .recordCrate: below(132, 3)
-        case .cardDeck: on((page - 40) * 0.84, 22, ratio: 1 / 0.6)
         case .polaroidWall: below(132, 2, spacing: 16)
-        case .radioDial: below(108, 14)
-        case .mixtape: on(176, 9, ratio: 1 / 0.64, spacing: 16)
-        case .filmStrip: below(140, 2, ratio: 140.0 / 132, spacing: 8)
-        case .bookshelf: below(128, 3, ratio: 128.0 / 172, spacing: 10)
-        case .ticketStubs: below(112, 8)
-        case .timeline: below(124, 12)
         }
     }
 }
@@ -431,6 +440,10 @@ struct TopPicksRow: View {
         VStack(alignment: .leading, spacing: 0) {
             StyledShelfHeader(style: style, shelf: HomeShelf(title: "Top Picks for You", items: []), index: 0)
                 .overlay(alignment: .trailing) { lookMenu }
+            if look == .reel {
+                // The whole width, tall, swiped through: Reel's hero for these picks.
+                ReelHero(entries: ReelEntry.pickEntries(picks, name: name, onTap: onTap), width: width, bleeds: false)
+            } else {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: form.spacing) {
                     ForEach(picks) { pick in
@@ -443,6 +456,7 @@ struct TopPicksRow: View {
             }
             .scrollClipDisabled()
             .modifier(PrismEdgeBlur(on: style == .prism))
+            }
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
         .accessibilityElement(children: .contain)

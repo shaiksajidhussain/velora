@@ -11,7 +11,28 @@ enum Space {
     static let heroCorner: CGFloat = 28
 }
 
+/// One motion language for the whole app. The numbers follow what Mochy's Compose source uses most:
+/// a fast-out-slow-in curve (cubic 0.4, 0, 0.2, 1) over 160-320 ms for fades and moves, and springs with
+/// damping 0.7-0.9 at a stiffness near 420-520 (about a 0.28-0.31 s response) for anything that follows a finger.
+/// Reach for these instead of writing a one-off curve, so every screen settles the same way.
 enum Motion {
+    /// Material's standard curve, the one most of Mochy's fades and moves ride on.
+    static func standard(_ duration: Double) -> Animation { .timingCurve(0.4, 0, 0.2, 1, duration: duration) }
+    /// Tiny state changes: press feedback, icon swaps, a toggle.
+    static let quick = standard(0.16)
+    /// Fades and small moves.
+    static let fade = standard(0.2)
+    /// Most content changes: a row appearing, a bar fading, a label swapping.
+    static let ease = standard(0.26)
+    /// Larger moves: panels, sheets' inner content, a header changing.
+    static let emphasized = standard(0.32)
+    /// Full-screen scale changes.
+    static let slow = standard(0.42)
+    /// Settles a gesture-driven change: damping 0.8, stiffness about 420.
+    static let settle = Animation.spring(response: 0.31, dampingFraction: 0.8)
+    /// A touch livelier for things that are pressed or flicked: damping 0.7, stiffness 500.
+    static let lively = Animation.spring(response: 0.28, dampingFraction: 0.72)
+
     static let expand = Animation.spring(duration: 0.55, bounce: 0.12)
     static let snappy = Animation.spring(duration: 0.32, bounce: 0.18)
     static let palette = Animation.easeInOut(duration: 0.9)

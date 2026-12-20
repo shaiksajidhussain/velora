@@ -10,7 +10,7 @@ import SwiftUI
 enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
     case essential, oled, editorial, cinema, studio, liquid, soft,
          aurora, blush, lavender, coast, nordic, chrome, stage,
-         monthlyPulse, soundIndex, daylight,
+         monthlyPulse, daylight,
          dotPack, brutalPack
 
     var id: String { rawValue }
@@ -19,7 +19,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
     static let recommended = ExperiencePack.essential
 
     /// Packs built around one Home design and its own light; they sit beside Essential.
-    static let homePacks: [ExperiencePack] = [.monthlyPulse, .soundIndex, .daylight]
+    static let homePacks: [ExperiencePack] = [.monthlyPulse, .daylight]
 
     static let linePacks: [ExperiencePack] = [.dotPack, .brutalPack]
     var line: DesignLine? { Self.linePacks.firstIndex(of: self).map { DesignLine.allCases[$0] } }
@@ -42,7 +42,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .chrome: "Chrome"
         case .stage: "Stage"
         case .monthlyPulse: "Monthly Pulse"
-        case .soundIndex: "Sound Index"
         case .daylight: "Daylight"
         }
     }
@@ -65,7 +64,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .chrome: "Polished steel and glass, covers in orbit."
         case .stage: "Deep crimson and the cover's own colours, like a concert hall."
         case .monthlyPulse: "Your month up front in a deep red light, the cover edge to edge in the player."
-        case .soundIndex: "Big headlines in a warm orange light, and a player led by type."
         case .daylight: "The sky of this hour behind your music, with soft rounded controls."
         }
     }
@@ -88,7 +86,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .chrome: "circle.hexagongrid"
         case .stage: "music.mic"
         case .monthlyPulse: "waveform.path.ecg"
-        case .soundIndex: "textformat.size"
         case .daylight: "sun.horizon"
         }
     }
@@ -111,7 +108,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .chrome: .titanium
         case .stage: .crimson
         case .monthlyPulse: .dark
-        case .soundIndex: .terminalPaper
         case .daylight: .adaptive
         }
     }
@@ -119,7 +115,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
     var background: AppBackground {
         switch self {
         case .dotPack, .brutalPack: line?.background ?? .themeCanvas
-        case .essential, .editorial, .soft, .monthlyPulse, .soundIndex, .daylight: .themeCanvas
+        case .essential, .editorial, .soft, .monthlyPulse, .daylight: .themeCanvas
         case .oled: .pureBlack
         case .cinema, .stage: .artworkAdaptive
         case .studio, .chrome: .liquidMetal
@@ -138,18 +134,17 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .essential: .compactDaily
         case .oled: .default
         case .editorial: .editorialStudio
-        case .cinema: .coverStories
+        case .cinema: .spotlight
         case .studio: .modularBento
         case .liquid: .coverflow
         case .soft: .artistFirst
         case .aurora, .chrome: .coverflow
         case .blush: .default
-        case .lavender: .nativeElegance
-        case .coast: .mosaicFlow
+        case .lavender: .default
+        case .coast: .daylight
         case .nordic: .compactDaily
-        case .stage: .cinematic
+        case .stage: .editorialStudio
         case .monthlyPulse: .monthlyPulse
-        case .soundIndex: .soundIndex
         case .daylight: .daylight
         }
     }
@@ -171,7 +166,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .nordic: .queueFocus
         case .chrome: .orbitGlass
         case .monthlyPulse: .fullBleed
-        case .soundIndex: .typographyFirst
         case .daylight: .softTouch
         }
     }
@@ -189,7 +183,6 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .nordic: .index
         case .chrome: .liquidGlass
         case .monthlyPulse: .posterWall
-        case .soundIndex: .index
         case .daylight: .mosaicFlow
         }
     }
@@ -199,7 +192,7 @@ enum ExperiencePack: String, CaseIterable, Identifiable, Sendable {
         case .dotPack, .brutalPack: .reduced
         case .essential, .oled, .cinema, .nordic, .stage: .reduced
         case .liquid, .aurora, .chrome: .rich
-        case .editorial, .studio, .soft, .blush, .lavender, .coast, .monthlyPulse, .soundIndex, .daylight: .standard
+        case .editorial, .studio, .soft, .blush, .lavender, .coast, .monthlyPulse, .daylight: .standard
         }
     }
 

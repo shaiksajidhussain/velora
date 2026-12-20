@@ -2,18 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>UILaunchScreen</key>
-	<dict>
-		<key>UIColorName</key>
-		<string>LaunchBackground</string>
-	</dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.music.bitchord.analysis</string>
 		<string>com.velora.music.update-check</string>
 	</array>
-	<key>VELORA_UPDATE_API</key>
-	<string>$(VELORA_UPDATE_API)</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleURLTypes</key>
@@ -50,6 +43,17 @@
 	<array>
 		<string>INPlayMediaIntent</string>
 	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Inter24pt-Regular.ttf</string>
+		<string>Inter24pt-Medium.ttf</string>
+		<string>Inter24pt-SemiBold.ttf</string>
+		<string>Inter24pt-Bold.ttf</string>
+		<string>Inter24pt-ExtraBold.ttf</string>
+		<string>Roboto-Variable.ttf</string>
+		<string>PlusJakartaSans-Variable.ttf</string>
+		<string>GoogleSans-Variable.ttf</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -75,5 +79,12 @@
 		<string>fetch</string>
 		<string>processing</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>VELORA_UPDATE_API</key>
+	<string>$(VELORA_UPDATE_API)</string>
 </dict>
 </plist>

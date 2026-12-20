@@ -124,7 +124,7 @@ struct ArtistScreen: View {
         .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("artist")).minY }) { minY in
             guard artHeight > 0 else { return }
             let now = -minY > artHeight - 40
-            if now != scrolled { withAnimation(.easeInOut(duration: 0.2)) { scrolled = now } }
+            if now != scrolled { withAnimation(Motion.fade) { scrolled = now } }
         }
     }
 

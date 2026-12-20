@@ -61,7 +61,7 @@ struct LyricsOffsetSheet: View {
                     .font(.system(.title, design: .default, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .contentTransition(.numericText(value: Double(control.offsetMs)))
-                    .animation(.snappy, value: control.offsetMs)
+                    .animation(Motion.fade, value: control.offsetMs)
                     .accessibilityIdentifier("lyricsOffset.readout")
                 HStack(spacing: 8) {
                     OffsetStepButton(label: "−", accessibility: L10n.decreaseLyricsOffset, enabled: control.canDecrease) {

@@ -317,8 +317,8 @@ struct PlayerTransportRow: View {
         }
         .buttonStyle(PlayerGlyphButtonStyle())
         .foregroundStyle(Color.primary)
-        .animation(.easeOut(duration: 0.2), value: previousEnabled)
-        .animation(.easeOut(duration: 0.2), value: nextEnabled)
+        .animation(Motion.fade, value: previousEnabled)
+        .animation(Motion.fade, value: nextEnabled)
     }
 }
 
@@ -483,7 +483,7 @@ struct PlayerCircleGlyph: View {
             .background(Circle().fill(Color.primary.opacity(active ? 0.34 : 0.18)))
             .frame(width: 44, height: 44)
             .contentShape(Circle())
-            .animation(.easeOut(duration: 0.18), value: active)
+            .animation(Motion.fade, value: active)
     }
 }
 
@@ -548,7 +548,7 @@ struct PlayerActionRow: View {
                     outputPill.transition(.opacity.combined(with: .scale(scale: 0.96)))
                 }
             }
-            .animation(.spring(response: 0.3, dampingFraction: 0.82), value: panes.queueOpen)
+            .animation(Motion.settle, value: panes.queueOpen)
             Spacer(minLength: 8)
             BottomGlyph(symbol: AppSymbol.queue, highlighted: panes.queueOpen, label: L10n.upNext) {
                 Haptics.shared.play(panes.queueOpen ? .tap : .expand)
@@ -636,7 +636,7 @@ private struct BottomGlyph: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityAddTraits(highlighted ? .isSelected : [])
-        .animation(.easeOut(duration: 0.2), value: highlighted)
+        .animation(Motion.fade, value: highlighted)
     }
 }
 
@@ -685,7 +685,7 @@ private struct PillSegment: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityAddTraits(highlighted ? .isSelected : [])
-        .animation(.easeOut(duration: 0.2), value: highlighted)
+        .animation(Motion.fade, value: highlighted)
     }
 }
 

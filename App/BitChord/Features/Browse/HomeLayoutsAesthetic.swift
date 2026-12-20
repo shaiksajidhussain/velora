@@ -19,7 +19,7 @@ extension HomeStyle {
     /// The four expressive layouts, drawn by this file.
     var isAesthetic: Bool {
         switch self {
-        case .shortcutGrid, .storyRings, .neonNight, .dailyMixTiles, .magazineCover, .vinylWall, .minimalMono: true
+        case .storyRings: true
         default: false
         }
     }
@@ -80,28 +80,6 @@ struct AestheticShelfHeader: View {
         let title = ShelfLocalization.title(shelf.title)
         Group {
             switch style {
-            case .neonNight:
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(String(format: "// %02d", index + 1))
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(style.accent(in: theme))
-                    Text(title.uppercased())
-                        .font(.system(size: 17, weight: .bold, design: .monospaced))
-                        .lineLimit(1)
-                        .shadow(color: style.accent(in: theme).opacity(0.45), radius: 6)
-                }
-            case .magazineCover:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("FEATURE · \(index + 1)").font(.system(size: 11, weight: .bold)).tracking(2).foregroundStyle(.secondary)
-                    Text(title).font(.system(size: 28, weight: .bold, design: .serif)).lineLimit(2)
-                }
-            case .minimalMono:
-                VStack(alignment: .leading, spacing: 8) {
-                    Rectangle().fill(Color.primary.opacity(0.25)).frame(height: 0.5)
-                    Text(title.lowercased()).font(.system(size: 24, weight: .light)).lineLimit(1)
-                }
-            case .dailyMixTiles:
-                Text(title).font(.system(size: 22, weight: .heavy)).lineLimit(1)
             default:
                 Text(title).font(.system(size: 22, weight: .bold)).lineLimit(1)
             }
@@ -146,45 +124,6 @@ struct AestheticShelfRow: View {
                         .aestheticCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
                 }
             }
-        case .neonNight:
-            AestheticRun(items: shelf.items, spacing: 16) { _, item in
-                NeonCard(item: item, side: 148)
-                    .aestheticCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
-            }
-        case .dailyMixTiles:
-            AestheticRun(items: shelf.items, spacing: 12) { position, item in
-                MixTile(item: item, number: position + 1, width: 156, height: 196)
-                    .aestheticCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
-            }
-        case .magazineCover:
-            AestheticRun(items: shelf.items, spacing: 18) { _, item in
-                VStack(alignment: .leading, spacing: 6) {
-                    FillCover(url: item.thumbnailUrl).frame(width: 210, height: 150).clipped()
-                    Text(item.title).font(.system(size: 17, weight: .semibold, design: .serif)).lineLimit(2)
-                    let sub = cardSubtitle(item)
-                    if !sub.isEmpty { Text("By \(sub)").font(.system(size: 13, design: .serif)).italic().foregroundStyle(.secondary).lineLimit(1) }
-                }
-                .frame(width: 210, alignment: .leading)
-                .aestheticCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
-            }
-        case .vinylWall:
-            AestheticRun(items: shelf.items, spacing: 14) { _, item in
-                VStack(alignment: .leading, spacing: 6) {
-                    VinylSleeve(item: item, side: 140)
-                    Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                }
-                .frame(width: 140, alignment: .leading)
-                .aestheticCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
-            }
-        case .minimalMono:
-            AestheticRun(items: shelf.items, spacing: 16) { _, item in
-                VStack(alignment: .leading, spacing: 8) {
-                    FillCover(url: item.thumbnailUrl).frame(width: 128, height: 128).grayscale(1)
-                    Text(item.title.lowercased()).font(.system(size: 14, weight: .light)).lineLimit(2)
-                }
-                .frame(width: 128, alignment: .leading)
-                .aestheticCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
-            }
         default: // Shortcut Grid: big square cards.
             AestheticRun(items: shelf.items, spacing: 14) { _, item in
                 VStack(alignment: .leading, spacing: 7) {
@@ -198,90 +137,6 @@ struct AestheticShelfRow: View {
                 .aestheticCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
             }
         }
-    }
-}
-
-// MARK: - Shortcut Grid
-
-/// The opening: filter chips over eight shortcut tiles, two to a row, then the rest as big squares.
-private struct ShortcutGridHero: View {
-    let shelf: HomeShelf
-    let width: CGFloat
-    let onOpen: (ShelfItem) -> Void
-    var onMenu: ((ShelfItem) -> Void)?
-
-    enum Filter: String, CaseIterable, Identifiable {
-        case all = "All", songs = "Songs", collections = "Albums & playlists"
-        var id: String { rawValue }
-        func keeps(_ item: ShelfItem) -> Bool {
-            switch self {
-            case .all: true
-            case .songs: item.videoId != nil
-            case .collections: item.videoId == nil
-            }
-        }
-    }
-
-    @State private var filter = Filter.all
-    @Environment(\.appearanceTheme) private var theme
-
-    private var shown: [ShelfItem] {
-        let kept = shelf.items.filter(filter.keeps)
-        return kept.isEmpty ? shelf.items : kept
-    }
-
-    var body: some View {
-        let inner = width - BrowseMetrics.gutter * 2
-        let tileWidth = (inner - 8) / 2
-        let tiles = Array(shown.prefix(8))
-        let rest = Array(shown.dropFirst(8))
-        VStack(alignment: .leading, spacing: 12) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(Filter.allCases) { option in
-                        let on = option == filter
-                        Button { withAnimation(.snappy) { filter = option } } label: {
-                            Text(option.rawValue)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 14)
-                                .frame(height: 34)
-                                .foregroundStyle(on ? Color.white : Color.primary)
-                                .background(Capsule().fill(on ? theme.accentColor : Color.primary.opacity(0.08)))
-                                .contentShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(on ? .isSelected : [])
-                        .accessibilityIdentifier("shortcutGrid.filter.\(option)")
-                    }
-                }
-                .padding(.horizontal, BrowseMetrics.gutter)
-            }
-            Text(ShelfLocalization.title(shelf.title)).font(.system(size: 22, weight: .bold))
-                .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, BrowseMetrics.gutter)
-            LazyVGrid(columns: [GridItem(.fixed(tileWidth), spacing: 8), GridItem(.fixed(tileWidth), spacing: 8)], spacing: 8) {
-                ForEach(Array(tiles.enumerated()), id: \.offset) { _, item in
-                    HStack(spacing: 10) {
-                        FillCover(url: item.thumbnailUrl, pixels: ArtworkSize.row).frame(width: 56, height: 56)
-                        Text(item.title).font(.footnote.weight(.bold)).lineLimit(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding(.trailing, 8)
-                    .frame(width: tileWidth, height: 56)
-                    .background(Color.primary.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                    .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-                }
-            }
-            .padding(.horizontal, BrowseMetrics.gutter)
-            if !rest.isEmpty {
-                AestheticShelfRow(style: .shortcutGrid, shelf: HomeShelf(title: "", items: rest), index: 0, width: width,
-                                  onOpen: onOpen, onMenu: onMenu, headed: false)
-            }
-        }
-        .padding(.bottom, BrowseMetrics.shelfBottom)
-        .sensoryFeedback(.selection, trigger: filter)
     }
 }
 
@@ -353,51 +208,6 @@ private struct StoryCard: View {
     }
 }
 
-// MARK: - Neon Night
-
-/// A cover framed in a neon outline with a soft glow.
-private struct NeonCard: View {
-    let item: ShelfItem
-    let side: CGFloat
-    var pixels = ArtworkSize.card
-    @Environment(\.appearanceTheme) private var theme
-
-    var body: some View {
-        let glow = HomeStyle.neonNight.accent(in: theme)
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        VStack(alignment: .leading, spacing: 8) {
-            FillCover(url: item.thumbnailUrl, pixels: pixels)
-                .frame(width: side, height: side)
-                .clipShape(shape)
-                .overlay(shape.strokeBorder(glow, lineWidth: 1.5))
-                .shadow(color: glow.opacity(0.55), radius: 10)
-            Text(item.title.uppercased())
-                .font(.system(size: 12, weight: .bold, design: .monospaced))
-                .lineLimit(1)
-            let sub = cardSubtitle(item)
-            if !sub.isEmpty {
-                Text(sub).font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1)
-            }
-        }
-        .frame(width: side, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-}
-
-/// The small dot that pulses beside Neon Night's opening heading (still with Reduce Motion).
-private struct NeonPulse: View {
-    let color: Color
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        Circle().fill(color).frame(width: 9, height: 9)
-            .phaseAnimator(reduceMotion || PowerState.shared.reduced ? [false] : [false, true]) { dot, bright in
-                dot.shadow(color: color, radius: bright ? 8 : 2).opacity(bright ? 1 : 0.55)
-            } animation: { _ in .easeInOut(duration: 1.1) }
-            .accessibilityHidden(true)
-    }
-}
-
 // MARK: - Heroes
 
 struct AestheticHomeHero: View {
@@ -412,20 +222,10 @@ struct AestheticHomeHero: View {
 
     var body: some View {
         switch style {
-        case .shortcutGrid:
-            ShortcutGridHero(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         case .storyRings:
             storyRings
-        case .dailyMixTiles:
-            dailyMix
-        case .magazineCover:
-            magazine
-        case .vinylWall:
-            vinylWall
-        case .minimalMono:
-            minimalMono
         default:
-            neonNight
+            storyRings
         }
     }
 
@@ -440,32 +240,6 @@ struct AestheticHomeHero: View {
                 StoryCard(item: item, width: cardWidth, height: cardWidth * 1.5, pixels: ArtworkSize.header)
                     .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
                     .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
-            }
-        }
-        .padding(.bottom, BrowseMetrics.shelfBottom)
-    }
-
-    /// The whole shelf as big neon-framed covers you swipe through one at a time, a pulsing dot and
-    /// the shelf's name above them.
-    private var neonNight: some View {
-        let glow = style.accent(in: theme)
-        let side = inner * 0.84
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                NeonPulse(color: glow)
-                Text("NOW · \(ShelfLocalization.title(shelf.title).uppercased())")
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
-                    .lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            .padding(.horizontal, BrowseMetrics.gutter)
-            AestheticRun(items: shelf.items, spacing: 16, paged: true) { position, item in
-                VStack(alignment: .leading, spacing: 6) {
-                    NeonCard(item: item, side: side, pixels: ArtworkSize.header)
-                    Text(String(format: "%02d / %02d", position + 1, shelf.items.count))
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(glow)
-                }
-                .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
             }
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)

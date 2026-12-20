@@ -85,7 +85,7 @@ struct AccountProfileSelector: View {
                 SelectorAction(symbol: "plus", label: L10n.addAccount, action: onAddAccount)
                     .accessibilityIdentifier("profiles.addAccount")
                 SelectorAction(symbol: "person.2.badge.gearshape", label: L10n.manageAccounts) {
-                    withAnimation(.easeInOut(duration: 0.2)) { managing.toggle() }
+                    withAnimation(Motion.fade) { managing.toggle() }
                 }
                 .accessibilityIdentifier("profiles.manage")
                 SelectorAction(symbol: AppSymbol.settings, label: L10n.settings, action: onOpenSettings)

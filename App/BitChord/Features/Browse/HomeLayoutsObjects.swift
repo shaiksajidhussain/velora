@@ -21,8 +21,7 @@ extension HomeStyle {
     /// The six object layouts, drawn by this file.
     var isObject: Bool {
         switch self {
-        case .galleryWall, .recordCrate, .cardDeck, .polaroidWall, .radioDial, .timeline,
-             .mixtape, .filmStrip, .bookshelf, .ticketStubs: true
+        case .polaroidWall: true
         default: false
         }
     }
@@ -469,53 +468,10 @@ struct ObjectShelfHeader: View {
         let subtitle = shelf.subtitle.isEmpty ? nil : ShelfLocalization.subtitle(shelf.subtitle)
         Group {
             switch style {
-            case .galleryWall:
-                VStack(alignment: .leading, spacing: 4) {
-                    Eyebrow("Room \(index + 1)", color: theme.accentColor)
-                    Text(title).displayFont(22, weight: .semibold).accessibilityAddTraits(.isHeader)
-                    if let subtitle { Text(subtitle).font(.caption).italic().foregroundStyle(.secondary) }
-                }
-            case .recordCrate:
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(String(format: "LP %02d", index + 1)).font(.caption.monospaced().weight(.bold)).foregroundStyle(theme.accentColor)
-                        .accessibilityHidden(true)
-                    Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-                }
-            case .cardDeck:
-                HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Text("\(shelf.items.count) cards").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        .padding(.horizontal, 10).padding(.vertical, 4)
-                        .background(Color.primary.opacity(0.08), in: Capsule())
-                }
             case .polaroidWall:
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(handwritten(24, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
                     if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
-                }
-            case .radioDial:
-                Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-            case .mixtape:
-                VStack(alignment: .leading, spacing: 2) {
-                    Eyebrow(index.isMultiple(of: 2) ? "Side A" : "Side B", color: theme.accentColor)
-                    Text(title).font(.title3.weight(.heavy)).accessibilityAddTraits(.isHeader)
-                }
-            case .filmStrip:
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(String(format: "REEL %02d", index + 1)).font(.caption.monospaced().weight(.bold)).foregroundStyle(FilmFrame.amber)
-                        .accessibilityHidden(true)
-                    Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-                }
-            case .bookshelf:
-                VStack(alignment: .leading, spacing: 2) {
-                    Eyebrow("Shelf \(index + 1)", color: theme.accentColor)
-                    Text(title).displayFont(21, weight: .semibold).accessibilityAddTraits(.isHeader)
-                }
-            case .ticketStubs:
-                VStack(alignment: .leading, spacing: 2) {
-                    Eyebrow("Set \(index + 1)", color: theme.accentColor)
-                    Text(title).font(.title3.weight(.heavy)).accessibilityAddTraits(.isHeader)
                 }
             default: // Timeline: a stop on the rail.
                 VStack(alignment: .leading, spacing: 2) {
@@ -586,8 +542,7 @@ struct ObjectShelfRow: View {
             ObjectRun(style: style, items: shelf.items, width: width, onOpen: onOpen, onMenu: onMenu)
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
-        .background(alignment: .leading) { if style == .timeline { Rail() } }
-    }
+            }
 }
 
 /// The sideways run of a shelf in an object layout (also the rest of a hero's shelf).
@@ -603,72 +558,10 @@ private struct ObjectRun: View {
 
     var body: some View {
         switch style {
-        case .galleryWall:
-            sideways(spacing: 18, alignment: .top) { position, item in
-                let size = [CGSize(width: 124, height: 156), CGSize(width: 140, height: 140), CGSize(width: 176, height: 128)][position % 3]
-                FramedPiece(item: item, width: size.width, height: size.height)
-            }
-        case .recordCrate:
-            sideways(spacing: 14) { _, item in
-                VStack(alignment: .leading, spacing: 8) {
-                    Sleeve(item: item, side: 118)
-                    Caption(item: item, width: 118)
-                }
-            }
-        case .cardDeck:
-            DeckStage(items: items, cardWidth: inner * 0.84, cardHeight: inner * 0.6, width: width, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
         case .polaroidWall:
             sideways(spacing: 16) { position, item in
                 Polaroid(item: item, width: 138, tilt: Polaroid.tilt(position))
                     .padding(.vertical, 10)
-            }
-        case .radioDial:
-            sideways(spacing: 12) { position, item in
-                VStack(alignment: .leading, spacing: 8) {
-                    ObjectCover(url: item.thumbnailUrl).frame(width: 108, height: 108)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(alignment: .topLeading) {
-                            Text("\(position + 1)").font(.caption.monospaced().weight(.bold)).foregroundStyle(.white)
-                                .frame(minWidth: 22, minHeight: 22)
-                                .background(theme.accentColor, in: Capsule())
-                                .padding(6)
-                                .accessibilityHidden(true)
-                        }
-                    Caption(item: item, width: 108)
-                }
-            }
-        case .mixtape:
-            sideways(spacing: 16) { _, item in
-                VStack(alignment: .leading, spacing: 8) {
-                    Cassette(item: item, width: 176)
-                    Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        .frame(width: 176, alignment: .leading)
-                }
-            }
-        case .filmStrip:
-            sideways(spacing: 0) { position, item in
-                VStack(alignment: .leading, spacing: 8) {
-                    FilmFrame(item: item, width: 148, height: 132, number: position + 1)
-                    Caption(item: item, width: 140).padding(.leading, 6)
-                }
-            }
-        case .bookshelf:
-            VStack(spacing: 0) {
-                sideways(spacing: 3, alignment: .bottom) { position, item in
-                    if position % 4 == 0 {
-                        ObjectCover(url: item.thumbnailUrl).frame(width: 128, height: 172)
-                            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-                            .shadow(color: .black.opacity(0.35), radius: 4, x: 3)
-                            .padding(.horizontal, 6)
-                    } else {
-                        Spine(item: item, height: 172, position: position)
-                    }
-                }
-                ShelfBoard()
-            }
-        case .ticketStubs:
-            sideways(spacing: 14) { position, item in
-                Ticket(item: item, width: 286, number: position + 1)
             }
         default: // Timeline
             sideways(spacing: 12, leading: BrowseMetrics.gutter + ObjectMetrics.railInset) { _, item in
@@ -718,15 +611,7 @@ struct ObjectHomeHero: View {
     var body: some View {
         Group {
             switch style {
-            case .galleryWall: gallery
-            case .recordCrate: crate
-            case .cardDeck: deck
             case .polaroidWall: polaroids
-            case .radioDial: dial
-            case .mixtape: tape
-            case .filmStrip: film
-            case .bookshelf: books
-            case .ticketStubs: tickets
             default: timeline
             }
         }

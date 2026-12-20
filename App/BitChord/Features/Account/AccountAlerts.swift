@@ -88,7 +88,7 @@ struct FrostedAlertCard<Content: View>: View {
                 .accessibilityAddTraits(.isModal)
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 0.2)) { shown = true }
+            withAnimation(Motion.fade) { shown = true }
         }
         .accessibilityAction(.escape) { if dismissible { onDismiss() } }
     }

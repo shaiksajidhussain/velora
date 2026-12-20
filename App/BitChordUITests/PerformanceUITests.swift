@@ -50,6 +50,21 @@ final class PerformanceUITests: XCTestCase {
         scrollHome(["-appearance.theme", "espresso", "-appearance.background", "artworkAdaptive", "-appearance.homeStyle", "coverStories"])
     }
 
+    /// An album or playlist page: the stretching, softening header and the track list scrolling under it.
+    func testDetailPageScroll() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-appearance.homeStyle", "monthlyPulse", "-redesignOpen", "playlist"]
+        app.launch()
+        sleep(20) // the feed, then the page opening from its first card
+        let scroll = app.scrollViews.firstMatch
+        measure(metrics: [XCTOSSignpostMetric.scrollingAndDecelerationMetric, XCTCPUMetric(application: app)], options: Self.options) {
+            scroll.swipeUp(velocity: .fast)
+            scroll.swipeUp(velocity: .slow)
+            scroll.swipeDown(velocity: .fast)
+            scroll.swipeDown(velocity: .slow)
+        }
+    }
+
     func testLibraryScrollLiquidGlass() {
         let app = launch(["-appearance.theme", "midnightInk", "-appearance.background", "silk", "-appearance.libraryAppearance", "liquidGlass"])
         app.tabBars.firstMatch.buttons["Library"].tap()

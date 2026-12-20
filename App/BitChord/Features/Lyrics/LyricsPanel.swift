@@ -882,7 +882,7 @@ private struct LyricRow: View {
     private var subTransition: AnyTransition {
         reduceMotion ? .identity : .asymmetric(
             insertion: .opacity.combined(with: .offset(y: -12)),
-            removal: .opacity.animation(.easeOut(duration: 0.26))
+            removal: .opacity.animation(Motion.ease)
         )
     }
 
@@ -1179,7 +1179,7 @@ struct LyricsTranslationDisc: View {
                 }
             }
             .frame(width: 34, height: 34)
-            .animation(.easeOut(duration: 0.2), value: active)
+            .animation(Motion.fade, value: active)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
         }

@@ -256,7 +256,7 @@ struct DownloadBatchIndicator: View {
                             .trim(from: 0, to: max(state.fraction, 0.02))
                             .stroke(tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                             .rotationEffect(.degrees(-90))
-                            .animation(.easeInOut(duration: 0.3), value: state.fraction)
+                            .animation(Motion.ease, value: state.fraction)
                     }
                     Image(systemName: DownloadBatchIndicator.symbol(for: state))
                         .font(.system(size: state.busy ? 11 : 17, weight: .semibold))

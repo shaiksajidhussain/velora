@@ -72,7 +72,7 @@ struct EqualizerScreen: View {
             // `.disabled` stops the built-in controls, not the pad's, faders' and balance's own drag gestures.
             .allowsHitTesting(enabled)
             .opacity(enabled ? 1 : 0.38)
-            .animation(.easeInOut(duration: 0.22), value: enabled)
+            .animation(Motion.ease, value: enabled)
         }
         .settingsGroupList()
         .navigationTitle(L10n.equalizer)
@@ -179,8 +179,8 @@ private struct TonePad: View {
                     .overlay(Circle().strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5))
                     .shadow(color: .black.opacity(0.18), radius: 3, y: 1.5)
                     .position(puckCenter(in: size))
-                    .animation(.spring(response: 0.18, dampingFraction: 0.75), value: x)
-                    .animation(.spring(response: 0.18, dampingFraction: 0.75), value: y)
+                    .animation(Motion.lively, value: x)
+                    .animation(Motion.lively, value: y)
             }
             .contentShape(Rectangle())
             .gesture(

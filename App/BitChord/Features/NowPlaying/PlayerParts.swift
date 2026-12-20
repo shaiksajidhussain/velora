@@ -152,7 +152,7 @@ struct PlayerCredits: View {
             }
             .id("\(song.title)\u{1F}\(song.artist)")
             .transition(.opacity)
-            .animation(.easeInOut(duration: 0.3), value: "\(song.title)\u{1F}\(song.artist)")
+            .animation(Motion.ease, value: "\(song.title)\u{1F}\(song.artist)")
             if app.accounts.isSignedIn && song.localUri == nil {
                 let liked = player.likeStatus(of: song) == .like
                 Button {
@@ -445,6 +445,7 @@ struct SongChangeBlur: ViewModifier {
     var radius: CGFloat = 18
     var rise: CGFloat = 14
     var scale: CGFloat = 1.03
+    var duration: Double = 0.55
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var settled = true
@@ -462,7 +463,7 @@ struct SongChangeBlur: ViewModifier {
                 withTransaction(instant) { settled = false }
                 // One frame later, so the soft state is drawn before it eases away.
                 DispatchQueue.main.async {
-                    withAnimation(.smooth(duration: 0.55)) { settled = true }
+                    withAnimation(.smooth(duration: duration)) { settled = true }
                 }
             }
     }
@@ -470,7 +471,7 @@ struct SongChangeBlur: ViewModifier {
 
 extension View {
     /// Blurs the view in whenever `key` (the playing song's id) changes.
-    func songChangeBlur(_ key: String?, radius: CGFloat = 18, rise: CGFloat = 14) -> some View {
-        modifier(SongChangeBlur(key: key, radius: radius, rise: rise))
+    func songChangeBlur(_ key: String?, radius: CGFloat = 18, rise: CGFloat = 14, scale: CGFloat = 1.03, duration: Double = 0.55) -> some View {
+        modifier(SongChangeBlur(key: key, radius: radius, rise: rise, scale: scale, duration: duration))
     }
 }

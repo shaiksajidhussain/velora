@@ -13,15 +13,15 @@ struct HomeStudioSection: View {
     var body: some View {
         switch entry.style.raw {
         case "cinematicHero":
-            StyledHomeHero(style: .cinematic, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+            StyledHomeHero(style: .editorialStudio, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         case "mosaic":
-            StyledHomeHero(style: .mosaicFlow, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
+            StyledHomeHero(style: .modularBento, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         case "bento":
             StyledHomeHero(style: .modularBento, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         case "portraits":
             StyledShelfRow(style: .artistFirst, shelf: shelf, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)
         case "compactGrid":
-            StyledShelfRow(style: .quickPicks, shelf: shelf, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)
+            StyledShelfRow(style: .compactDaily, shelf: shelf, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)
         default:
             if let layout = entry.style.layout {
                 // Any Home layout: its big opening or its plain shelf rows, as the listener chose.

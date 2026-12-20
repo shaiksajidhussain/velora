@@ -186,7 +186,7 @@ struct PlayerSleeve: View {
             .overlay {
                 if let videoId { MusicVideoLayer(videoId: videoId) }
             }
-            .animation(.easeOut(duration: 0.25), value: image == nil)
+            .animation(Motion.ease, value: image == nil)
     }
 }
 
@@ -227,7 +227,7 @@ struct PlayerHeroBanner: View {
                     .dockClipFade()
                 }
             }
-            .animation(.easeOut(duration: 0.3), value: image == nil)
+            .animation(Motion.ease, value: image == nil)
     }
 }
 

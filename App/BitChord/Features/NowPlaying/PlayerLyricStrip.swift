@@ -115,7 +115,7 @@ private struct LyricStripPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(Color.primary.opacity(configuration.isPressed ? 0.1 : 0))
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .animation(Motion.quick, value: configuration.isPressed)
     }
 }
 

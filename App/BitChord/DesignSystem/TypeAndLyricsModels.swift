@@ -11,6 +11,8 @@ import UIKit
 /// The type families every font slot offers. All are built into iOS: nothing is downloaded.
 enum FontFamily: String, CaseIterable, Identifiable, Sendable, Codable {
     case modern, minimal, rounded, editorial, serif, futuristic, mono
+    /// Bundled with the app (SIL Open Font License; Resources/Fonts).
+    case inter, roboto, googleSans, jakarta
 
     var id: String { rawValue }
 
@@ -25,6 +27,10 @@ enum FontFamily: String, CaseIterable, Identifiable, Sendable, Codable {
         case .serif: "Serif"
         case .futuristic: "Futuristic"
         case .mono: "Mono"
+        case .inter: "Inter"
+        case .roboto: "Roboto"
+        case .googleSans: "Google Sans"
+        case .jakarta: "Jakarta"
         }
     }
 
@@ -38,6 +44,10 @@ enum FontFamily: String, CaseIterable, Identifiable, Sendable, Codable {
         case .serif: "New York"
         case .futuristic: "Futura"
         case .mono: "SF Mono"
+        case .inter: "Inter"
+        case .roboto: "Roboto"
+        case .googleSans: "Google Sans"
+        case .jakarta: "Plus Jakarta Sans"
         }
     }
 
@@ -60,8 +70,68 @@ enum FontFamily: String, CaseIterable, Identifiable, Sendable, Codable {
         }
     }
 
+    /// The PostScript name of a variable bundled family's file (its weight is an axis).
+    var variableName: String? {
+        switch self {
+        case .roboto: "Roboto-Regular"
+        case .googleSans: "GoogleSans-Regular"
+        case .jakarta: "PlusJakartaSans-Regular"
+        default: nil
+        }
+    }
+
+    /// The weights the variable file covers.
+    var weightRange: ClosedRange<CGFloat> {
+        switch self {
+        case .googleSans: 400...700
+        case .jakarta: 200...800
+        default: 100...900
+        }
+    }
+
+    /// Inter's static file for a weight (the 100…900 scale).
+    static func interName(axis: CGFloat) -> String {
+        switch axis {
+        case 800...: "Inter24pt-ExtraBold"
+        case 650..<800: "Inter24pt-Bold"
+        case 550..<650: "Inter24pt-SemiBold"
+        case 450..<550: "Inter24pt-Medium"
+        default: "Inter24pt-Regular"
+        }
+    }
+
+    /// UIKit's weight on the 100…900 scale a variable font's axis uses.
+    static func axis(_ weight: UIFont.Weight) -> CGFloat {
+        let w = weight.rawValue
+        switch w {
+        case ..<(-0.7): return 100
+        case ..<(-0.5): return 200
+        case ..<(-0.2): return 300
+        case ..<0.1: return 400
+        case ..<0.27: return 500
+        case ..<0.35: return 600
+        case ..<0.48: return 700
+        case ..<0.6: return 800
+        default: return 900
+        }
+    }
+
+    /// A bundled family at a size and weight (the weight set on the variable axis, within what the file has).
+    private func bundledUIFont(size: CGFloat, weight: UIFont.Weight) -> UIFont? {
+        let value = Self.axis(weight)
+        if self == .inter { return UIFont(name: Self.interName(axis: value), size: size) }
+        guard let name = variableName else { return nil }
+        let clamped = min(max(value, weightRange.lowerBound), weightRange.upperBound)
+        let descriptor = UIFontDescriptor(fontAttributes: [
+            .name: name,
+            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [NSNumber(value: 2003265652): clamped], // 'wght'
+        ])
+        return UIFont(descriptor: descriptor, size: size)
+    }
+
     /// The face at a size and weight. A named family takes the nearest weight it has.
     func uiFont(size: CGFloat, weight: UIFont.Weight) -> UIFont {
+        if let bundled = bundledUIFont(size: size, weight: weight) { return bundled }
         if let familyName {
             let descriptor = UIFontDescriptor(fontAttributes: [
                 .family: familyName,

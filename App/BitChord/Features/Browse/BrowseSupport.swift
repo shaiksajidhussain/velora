@@ -117,17 +117,17 @@ enum BrowseMetrics {
 /// the reader's text size (Theme.kt's sizes are the default-size equivalents).
 enum BrowseFont {
     /// `headlineMedium`: section headings.
-    static let headline = Font.title2.weight(.bold)
+    static var headline: Font { Font.inter(22, .bold, relativeTo: .title2) }
     /// `titleLarge`: hero card and top-result titles.
-    static let titleLarge = Font.title3.weight(.bold)
+    static var titleLarge: Font { Font.inter(20, .bold, relativeTo: .title3) }
     /// `titleMedium`: row and card titles.
-    static let title = Font.body.weight(.semibold)
+    static var title: Font { Font.inter(17, .semibold, relativeTo: .body) }
     /// `titleSmall`: the "Show all" link and search section titles.
-    static let titleSmall = Font.subheadline.weight(.semibold)
+    static var titleSmall: Font { Font.inter(15, .semibold, relativeTo: .subheadline) }
     /// `bodyMedium`: subtitles.
-    static let body = Font.subheadline
+    static var body: Font { Font.inter(15, .regular, relativeTo: .subheadline) }
     /// `labelLarge`: filter pills and the "Top result" label.
-    static let label = Font.subheadline.weight(.semibold)
+    static var label: Font { Font.inter(15, .semibold, relativeTo: .subheadline) }
 }
 
 extension ShelfItem {

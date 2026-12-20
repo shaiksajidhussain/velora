@@ -393,7 +393,7 @@ private struct CodeCell: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 52)
-        .animation(.easeInOut(duration: 0.15), value: active)
+        .animation(Motion.quick, value: active)
     }
 }
 

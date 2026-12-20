@@ -29,9 +29,6 @@ extension HomeStyle {
     var designAccent: Color {
         if isTerminal { return terminalAccent }
         return switch self {
-        case .cinematic: RGB(hex: 0xFFD6A0).color
-        case .mosaicFlow: RGB(hex: 0x4F7BFF).color
-        case .neonNight: RGB(hex: 0xFF2BD6).color
         default: .accentColor
         }
     }
@@ -46,9 +43,6 @@ extension HomeStyle {
     var designCanvas: Color {
         if isTerminal { return terminalCanvas }
         return switch self {
-        case .cinematic: RGB(hex: 0x07070A).color
-        case .mosaicFlow: RGB(hex: 0x050505).color
-        case .neonNight: RGB(hex: 0x05030A).color
         default: .clear
         }
     }
@@ -77,13 +71,6 @@ struct HomeStyleBackdrop: View {
             // Light themes take the artwork light at a lower strength, so dark text stays legible.
             Group {
                 switch style {
-                case .cinematic:
-                    ArtworkPaletteReader(artwork: heroArt) { palette in
-                        LinearGradient(colors: [RGB(palette.background).scaled(0.9).color, style.canvas], startPoint: .top, endPoint: .center)
-                    }
-                case .neonNight:
-                    RadialGradient(colors: [style.accent(in: theme).opacity(colorScheme == .dark ? 0.28 : 0.2), .clear],
-                                   center: UnitPoint(x: 0.85, y: 0), startRadius: 0, endRadius: 420)
                 default:
                     // The other layouts draw on the theme's canvas (or the global background) alone.
                     EmptyView()
@@ -133,8 +120,6 @@ struct StyledShelfHeader: View {
             ObjectShelfHeader(style: style, shelf: shelf, index: index)
         case _ where style.isPremium:
             PremiumShelfHeader(style: style, shelf: shelf, index: index)
-        case _ where style.isStreaming:
-            StreamingShelfHeader(style: style, shelf: shelf, index: index)
         case _ where style.isAesthetic:
             AestheticShelfHeader(style: style, shelf: shelf, index: index)
         default:
@@ -216,20 +201,6 @@ struct StyledShelfCard: View {
     private var card: some View {
         let w = BrowseMetrics.shelfCardWidth
         switch style {
-        case .cinematic:
-            ArtTile(item: item, width: 248, height: 148, shape: RoundedRectangle(cornerRadius: 14, style: .continuous),
-                    pixels: ArtworkSize.header, overlayCaption: true)
-        case .nativeElegance:
-            VStack(alignment: .leading, spacing: 10) {
-                ArtTile(item: item, width: w, height: w, shape: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .shadow(color: .black.opacity(0.12), radius: 10, y: 5)
-                TileCaption(item: item)
-            }
-            .frame(width: w, alignment: .leading)
-        case .mosaicFlow:
-            let tall = position % 3 == 0
-            ArtTile(item: item, width: tall ? 168 : 132, height: tall ? 210 : 132, shape: RoundedRectangle(cornerRadius: 6, style: .continuous),
-                    overlayCaption: true, titleFont: BrowseFont.titleSmall)
         default:
             VStack(alignment: .leading, spacing: 10) {
                 ArtTile(item: item, width: w, height: w, shape: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -273,8 +244,6 @@ struct StyledShelfRow: View {
             ObjectShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isPremium {
             PremiumShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
-        } else if style.isStreaming {
-            StreamingShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isAesthetic {
             AestheticShelfRow(style: style, shelf: shelf, index: index, width: width, onOpen: onOpen, onMenu: onMenu)
         } else {
@@ -286,7 +255,7 @@ struct StyledShelfRow: View {
         VStack(alignment: .leading, spacing: 0) {
             StyledShelfHeader(style: style, shelf: shelf, index: index)
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: style == .mosaicFlow ? .bottom : .top, spacing: style == .mosaicFlow ? 4 : BrowseMetrics.cardSpacing) {
+                LazyHStack(alignment: .top, spacing: BrowseMetrics.cardSpacing) {
                     ForEach(Array(shelf.items.enumerated()), id: \.offset) { position, item in
                         StyledShelfCard(style: style, item: item, position: position)
                             .cardEdgeBlur()
@@ -294,7 +263,7 @@ struct StyledShelfRow: View {
                             .prefetchingCovers(after: position, in: shelf.items, ahead: 6, pixels: ArtworkSize.card) { [$0.thumbnailUrl] }
                     }
                 }
-                .padding(.horizontal, style == .mosaicFlow ? 4 : BrowseMetrics.gutter)
+                .padding(.horizontal, BrowseMetrics.gutter)
             }
             .scrollClipDisabled()
         }
@@ -314,7 +283,7 @@ struct StyledHomeHero: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
-        if style == .nativeElegance || shelf.items.isEmpty {
+        if shelf.items.isEmpty {
             HeroShelf(shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if let line = style.line {
             LineHomeHero(line: line, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
@@ -336,8 +305,6 @@ struct StyledHomeHero: View {
             ObjectHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isPremium {
             PremiumHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
-        } else if style.isStreaming {
-            StreamingHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else if style.isAesthetic {
             AestheticHomeHero(style: style, shelf: shelf, width: width, onOpen: onOpen, onMenu: onMenu)
         } else {
@@ -355,7 +322,6 @@ struct StyledHomeHero: View {
 
     private var heroCount: Int {
         switch style {
-        case .mosaicFlow: 5
         default: 1
         }
     }
@@ -375,30 +341,17 @@ struct StyledHomeHero: View {
     private var hero: some View {
         let first = items[0]
         switch style {
-        case .cinematic:
-            tile(first, width, width * 1.1, Rectangle(), font: .system(size: 34, weight: .heavy))
-                .mask(LinearGradient(stops: [.init(color: .black, location: 0.75), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-        case .mosaicFlow:
-            let unit = (width - 8) / 3
-            VStack(spacing: 4) {
-                HStack(spacing: 4) {
-                    tile(first, unit * 2 + 4, unit * 2 + 4, Rectangle())
-                    VStack(spacing: 4) {
-                        ForEach(Array(items.dropFirst().prefix(2).enumerated()), id: \.offset) { _, item in
-                            tile(item, unit, unit, Rectangle(), font: BrowseFont.titleSmall)
-                        }
-                    }
-                }
-                HStack(spacing: 4) {
-                    ForEach(Array(items.dropFirst(3).prefix(2).enumerated()), id: \.offset) { _, item in
-                        tile(item, (width - 4) / 2, unit, Rectangle(), font: BrowseFont.titleSmall)
-                    }
-                }
-            }
-            .frame(width: width)
         default:
             EmptyView()
         }
     }
 }
 
+
+extension HomeShelf {
+    /// Whether the shelf is songs (things that play) rather than albums, playlists or artists.
+    var isMostlySongs: Bool {
+        guard !items.isEmpty else { return false }
+        return items.filter { $0.videoId != nil }.count * 2 > items.count
+    }
+}

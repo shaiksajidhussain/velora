@@ -96,7 +96,7 @@ private struct LinearProgress: View {
         }
         .environment(\.layoutDirection, .leftToRight)
         .frame(height: max(band + 18, 44) - 10)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: dragging)
+        .animation(Motion.lively, value: dragging)
     }
 
     /// The thumb rides the curve on Silk Curve.
@@ -287,6 +287,6 @@ private struct CircularProgress: View {
         }
         .frame(maxWidth: .infinity)
         .environment(\.layoutDirection, .leftToRight)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: dragging)
+        .animation(Motion.lively, value: dragging)
     }
 }

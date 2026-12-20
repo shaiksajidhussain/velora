@@ -84,6 +84,7 @@ struct HomeScreen: View {
             }
             // Chapters settles on each shelf's opening; every other layout scrolls freely.
             .scrollTargetBehavior(HomeScrollBehavior(snaps: appearance.homeStyle.snapsToShelves))
+            .feedsChromeFold()
             .refreshable {
                 if mood.selected != nil {
                     await mood.loadShelves(model.repository)
@@ -365,7 +366,7 @@ struct HomeScreen: View {
             if appearance.homeStyle.isTerminal || appearance.homeStyle.line != nil {
                 // The terminal layouts are lists already.
                 StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
-            } else if settings.homeRecentsViewType == .list || appearance.homeStyle == .nativeElegance {
+            } else if settings.homeRecentsViewType == .list {
                 // Columns of tracks (or Native Elegance's own cards): the original Recents.
                 RecentShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
             } else {
@@ -378,7 +379,7 @@ struct HomeScreen: View {
                             .padding(.top, 10)
                     }
             }
-        } else if shelf.isVideoShelf, appearance.homeStyle != .nativeElegance {
+        } else if shelf.isVideoShelf {
             // Videos keep their wide frame in every layout, under the layout's heading.
             VStack(alignment: .leading, spacing: 0) {
                 StyledShelfHeader(style: appearance.homeStyle, shelf: shelf, index: index)
@@ -399,8 +400,6 @@ struct HomeScreen: View {
                     : nil)
                 .environment(\.homeRecentShelf, mood.selected == nil ? feed.state.value?.first(where: Self.isRecents) : nil)
                 .environment(\.homeMixShelf, mood.selected == nil ? feed.state.value?.dropFirst().first(where: HomeLeadOrder.isDailyMixes) : nil)
-        } else if appearance.homeStyle == .nativeElegance {
-            HomeShelfRow(shelf: shelf, onOpen: open, onMenu: openMenu)
         } else {
             StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
                 .reelAppear("shelf.\(shelf.feedKey)")
@@ -417,11 +416,7 @@ struct HomeScreen: View {
                                      onTap: { player?.togglePlayPause() }))
         }
         if model.accounts.isSignedIn {
-            for pick in topPicks.picks.prefix(6) {
-                let title = pick.title.isEmpty ? TopPicks.stationTitle(model.accounts.activeProfile?.name) : pick.title
-                entries.append(ReelEntry(id: pick.id, eyebrow: pick.eyebrow, title: title, subtitle: "", image: pick.image,
-                                         action: "Play", onTap: { openPick(pick, title: title) }))
-            }
+            entries += ReelEntry.pickEntries(topPicks.picks, name: model.accounts.activeProfile?.name) { pick, title in openPick(pick, title: title) }
         }
         guard !entries.isEmpty else { return nil }
         return AnyView(ReelHero(entries: entries, width: UIScreen.main.bounds.width))
@@ -472,27 +467,25 @@ struct HomeScreen: View {
         await Task { await picks.load(repository, listener: listener, shelves: shelves, force: force) }.value
     }
 
-    /// A release opens its page; every other card plays.
+    /// A card opens its page (a release its album or single); only what has no page plays.
     private func openPick(_ pick: TopPick, title: String) {
         if case .latestRelease(let browseId) = pick.kind {
             openItem(ShelfItem(title: title, subtitle: "", thumbnailUrl: pick.image, videoId: nil, browseId: browseId),
                      shelfTitle: "Top Picks for You")
             return
         }
-        // Prism opens a mix on its page, as Prism does; stations and moods open a page of their
-        // tracks.
-        if appearance.homeStyle == .prism || appearance.homeStyle == .reel {
-            if let seed = PickPageSeed(pick, title: title) {
-                model.router.open(.pickPage(seed))
-                return
-            }
-            switch pick.kind {
-            case .mix(let browseId, _), .discovery(let browseId?, _, _):
-                openItem(ShelfItem(title: title, subtitle: "", thumbnailUrl: pick.image, videoId: nil, browseId: browseId),
-                         shelfTitle: "Top Picks for You")
-                return
-            default: break
-            }
+        // In every layout a card opens its list (Prism and Reel's behaviour): stations and moods a page of
+        // their tracks, a mix its own page.
+        if let seed = PickPageSeed(pick, title: title) {
+            model.router.open(.pickPage(seed))
+            return
+        }
+        switch pick.kind {
+        case .mix(let browseId, _), .discovery(let browseId?, _, _):
+            openItem(ShelfItem(title: title, subtitle: "", thumbnailUrl: pick.image, videoId: nil, browseId: browseId),
+                     shelfTitle: "Top Picks for You")
+            return
+        default: break
         }
         guard startingPick == nil, let player else { return }
         startingPick = pick.id
@@ -602,8 +595,8 @@ private struct HomeBrandMark: View {
                     .frame(width: (compact ? 15 : 20) * CGFloat(Brand.name.count * 6 - 1) / 7, height: compact ? 15 : 20)
                 DotLevels(color: theme.accentColor)
             } else {
+                // The logo alone (the name is in the accessibility label).
                 VeloraLogo(size: compact ? 20 : 26)
-                Wordmark(size: compact ? 9.5 : 14)
             }
         }
         .fixedSize()

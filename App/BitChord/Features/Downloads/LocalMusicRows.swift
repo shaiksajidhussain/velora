@@ -166,7 +166,7 @@ struct LocalSongRow: View {
         .padding(.horizontal, AppTheme.gutter)
         .padding(.vertical, 4)
         .background((isCurrent || selected) ? Color.accentColor.opacity(0.14) : .clear)
-        .animation(.easeOut(duration: 0.2), value: selected)
+        .animation(Motion.fade, value: selected)
         .modifier(TapAndHold(onTap: onTap, onHold: onHold))
         .modifier(SwipeToQueue(enabled: true, playNext: settings.swipeToPlayNext, action: onSwipe))
         .accessibilityElement(children: .combine)

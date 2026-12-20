@@ -81,21 +81,21 @@ final class HomeStudioTests: XCTestCase {
     func testChoosingALayoutPutsTheCustomHomeAway() {
         let store = AppearanceStore(defaults: UserDefaults(suiteName: "HomeStudioTests-\(UUID())")!)
         store.homeStudio.enabled = true
-        store.homeStyle = .cinematic
+        store.homeStyle = .modularBento
         XCTAssertFalse(store.homeStudio.enabled)
     }
 
     func testEveryHomeLayoutIsAStyleAndStoredByItsName() throws {
         XCTAssertEqual(HomeSectionStyle.layoutStyles.count, HomeStyle.allCases.count)
-        XCTAssertEqual(HomeSectionStyle.layout(.neonNight).layout, .neonNight)
-        XCTAssertEqual(HomeSectionStyle.layout(.vinylWall).raw, "vinylWall", "the name Android reads")
+        XCTAssertEqual(HomeSectionStyle.layout(.storyRings).layout, .storyRings)
+        XCTAssertEqual(HomeSectionStyle.layout(.polaroidWall).raw, "polaroidWall", "the name Android reads")
         XCTAssertNil(HomeSectionStyle.bento.layout, "the six studio styles aren't layouts")
         var config = HomeStudioConfig()
-        config.sections[0].style = .layout(.magazineCover)
+        config.sections[0].style = .layout(.spotlight)
         let data = try JSONEncoder().encode(config)
         let back = try JSONDecoder().decode(HomeStudioConfig.self, from: data)
-        XCTAssertEqual(back.sections[0].style, .layout(.magazineCover))
-        XCTAssertTrue(String(decoding: data, as: UTF8.self).contains("\"magazineCover\""))
+        XCTAssertEqual(back.sections[0].style, .layout(.spotlight))
+        XCTAssertTrue(String(decoding: data, as: UTF8.self).contains("\"spotlight\""))
     }
 
     func testMoreMusicIsTheRestOfTheFeedWhereItSits() {

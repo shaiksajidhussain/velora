@@ -8,7 +8,7 @@ import SwiftUI
 //   Daily Mix panel with a strip of covers, and song rows each with a round play button.
 
 extension HomeStyle {
-    static let showcase: [HomeStyle] = [.flowDeck]
+    static let showcase: [HomeStyle] = []
     var isShowcase: Bool { Self.showcase.contains(self) }
 }
 

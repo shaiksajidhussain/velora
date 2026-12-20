@@ -206,7 +206,7 @@ struct PartyServerEditor: View {
 
     private func close(_ toast: String?) {
         fieldFocused = false
-        withAnimation(.easeOut(duration: 0.18)) { shown = false }
+        withAnimation(Motion.fade) { shown = false }
         Task {
             try? await Task.sleep(for: .milliseconds(180))
             onDismiss(toast)

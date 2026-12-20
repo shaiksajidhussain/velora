@@ -713,7 +713,7 @@ private struct DockStats: ViewModifier {
         content
             .dockFade(cutsEdge: false)
             .opacity(shown ? 1 : 0)
-            .animation(.easeOut(duration: 0.2), value: shown)
+            .animation(Motion.fade, value: shown)
     }
 }
 
@@ -742,7 +742,7 @@ private struct Docked: ViewModifier {
                 .modifier(BannerDissolve(share: shape.dissolves ? placed.dissolve : nil))
                 .clipShape(RoundedRectangle(cornerRadius: placed.corner, style: .continuous))
                 .shadow(color: .black.opacity(0.35 * placed.shadow), radius: 14 * placed.shadow, y: 8 * placed.shadow)
-                .animation(.easeOut(duration: 0.25), value: shape.castsShadow)
+                .animation(Motion.ease, value: shape.castsShadow)
                 .scaleEffect(placed.scale)
                 .offset(placed.offset)
                 .position(x: rect.midX - origin.x, y: rect.midY - origin.y)

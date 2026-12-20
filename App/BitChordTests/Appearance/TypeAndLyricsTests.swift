@@ -131,12 +131,12 @@ final class TypeAndLyricsTests: XCTestCase {
         }
     }
 
-    func testTheSevenExpressiveLayoutsAreTheirOwnFamilyAndStored() {
-        let four: [HomeStyle] = [.shortcutGrid, .storyRings, .neonNight, .dailyMixTiles, .magazineCover, .vinylWall, .minimalMono]
-        XCTAssertEqual(four.map(\.rawValue), ["shortcutGrid", "storyRings", "neonNight", "dailyMixTiles", "magazineCover", "vinylWall", "minimalMono"], "the stored names Android reads")
+    func testTheExpressiveLayoutIsItsOwnFamilyAndStored() {
+        let four: [HomeStyle] = [.storyRings]
+        XCTAssertEqual(four.map(\.rawValue), ["storyRings"], "the stored names Android reads")
         for style in four {
             XCTAssertTrue(style.isAesthetic)
-            XCTAssertFalse(style.isStreaming || style.isPremium || style.isObject || style.isStudio)
+            XCTAssertFalse(style.isPremium || style.isObject || style.isStudio)
             XCTAssertEqual(HomeStyle(stored: style.rawValue), style)
         }
         XCTAssertEqual(HomeStyle.allCases.filter(\.isAesthetic), four)
@@ -151,12 +151,6 @@ final class TypeAndLyricsTests: XCTestCase {
         }
         XCTAssertTrue(HomeStyle.spotlight.drawsWholeFeed)
         XCTAssertFalse(HomeStyle.spotlight.snapsToShelves)
-        XCTAssertFalse(HomeStyle.cardDeck.snapsToShelves)
-        for style in [HomeStyle.topPicks, .quickPicks] {
-            XCTAssertTrue(style.isStreaming)
-            XCTAssertFalse(style.isPremium || style.isObject || style.isStudio)
-            XCTAssertEqual(HomeStyle(stored: style.rawValue), style)
-        }
     }
 
     /// Quick Picks lays songs out as row columns and everything else as covers.

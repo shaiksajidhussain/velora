@@ -44,7 +44,7 @@ struct SearchScreen: View {
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
                 }
-                .animation(.easeOut(duration: 0.2), value: fieldFocused || !search.query.isEmpty)
+                .animation(Motion.fade, value: fieldFocused || !search.query.isEmpty)
                 .padding(.horizontal, BrowseMetrics.gutter)
                 .padding(.bottom, 4)
                 if search.showsFilters {

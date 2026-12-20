@@ -54,6 +54,8 @@ struct ReelEntry: Identifiable {
     let image: String?
     let action: String
     let onTap: () -> Void
+    /// The artist a card is there for: its eyebrow then reads "Because you listen to <artist>", as in Mochy.
+    var because: String? = nil
 }
 
 /// The incoming card's window: its left edge sweeps across, bowed out in the middle while it moves.
@@ -132,7 +134,7 @@ struct ReelHero: View {
                     .scaleEffect(1.06 - 0.06 * p)
                     // The seam curves only under a finger; a turn on its own is a straight wipe.
                     .clipShape(ReelWipe(left: edge * pageW, bow: dragging ? min(p * 8, (1 - p) * 8) * 11 : 0))
-                    .animation(.easeOut(duration: 0.26), value: dragging)
+                    .animation(Motion.ease, value: dragging)
             }
         }
         .frame(width: pageW, height: height)
@@ -156,8 +158,8 @@ struct ReelHero: View {
         .frame(width: pageW, height: height)
         // The hero reaches up under the bar to the top of the screen.
         .padding(.top, -topInset)
-        // Edge to edge, like the Android hero: only the foot is rounded.
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: bleeds ? 0 : 28, bottomLeadingRadius: bleeds ? 32 : 28, bottomTrailingRadius: bleeds ? 32 : 28, topTrailingRadius: bleeds ? 0 : 28, style: .continuous))
+        // Edge to edge, like the Android hero: no card edge; the foot fades into the page.
+        .clipShape(UnevenRoundedRectangle(topLeadingRadius: bleeds ? 0 : 28, bottomLeadingRadius: bleeds ? 0 : 28, bottomTrailingRadius: bleeds ? 0 : 28, topTrailingRadius: bleeds ? 0 : 28, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { entry(nearest).onTap() }
         .task { await autoAdvance() }
@@ -209,25 +211,43 @@ struct ReelHero: View {
 
     private func slide(_ entry: ReelEntry, size: CGSize, textBlur: CGFloat, shift: CGFloat) -> some View {
         ZStack(alignment: .bottomLeading) {
+            ZStack(alignment: .bottomLeading) {
             Color(white: 0.1)
             // Stations and moods have no picture: their glowing colour fills the card instead.
-            Group {
+            ZStack(alignment: .top) {
                 if entry.image != nil {
+                    // Mochy keeps the whole cover in view (faces stay in the frame) and lets a soft copy of it fill the rest.
                     ArtworkImage(entry.image, pixels: ArtworkSize.header, cornerRadius: 0).scaledToFill()
+                        .frame(width: size.width, height: size.height).clipped()
+                        .blur(radius: 40).scaleEffect(1.3)
+                    ArtworkImage(entry.image, pixels: ArtworkSize.header, cornerRadius: 0).scaledToFill()
+                        .frame(width: size.width, height: size.width).clipped()
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.72), .init(color: .clear, location: 1)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .offset(y: topInset * 1.05)
                 } else {
-                    PrismFluid(title: entry.title)
+                    PrismFluid(title: entry.title).frame(width: size.width, height: size.height).clipped().scaleEffect(1.15)
                 }
             }
             .frame(width: size.width, height: size.height)
             .clipped()
-            .scaleEffect(1.15)
             .offset(x: shift)
             .overlay { bands(entry, size: size, shift: shift) }
             LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .center, endPoint: .bottom)
+            }
+            // Full-bleed, the art melts into the page at the foot (no card edge, as in Mochy); the text stays sharp.
+            .mask(LinearGradient(stops: bleeds ? [.init(color: .black, location: 0), .init(color: .black, location: 0.8), .init(color: .clear, location: 1)]
+                                                : [.init(color: .black, location: 0), .init(color: .black, location: 1)],
+                                 startPoint: .top, endPoint: .bottom))
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.eyebrow.uppercased()).font(.caption.weight(.bold)).tracking(1.4).opacity(0.8)
-                Text(entry.title).font(.system(size: 34, weight: .bold)).tracking(-0.8).lineLimit(2)
-                if !entry.subtitle.isEmpty { Text(entry.subtitle).font(.subheadline).opacity(0.75).lineLimit(1) }
+                if let artist = entry.because {
+                    (Text("Because you listen to ").foregroundStyle(.white.opacity(0.7)) + Text(artist).foregroundStyle(.white))
+                        .font(Font.inter(16, .semibold, relativeTo: .callout)).tracking(-0.4).lineLimit(1)
+                } else {
+                    Text(entry.eyebrow.uppercased()).font(Font.inter(12, .bold, relativeTo: .caption)).tracking(1.4).opacity(0.8)
+                }
+                Text(entry.title).font(Font.inter(34, .bold, relativeTo: .largeTitle)).tracking(-1.2).lineLimit(2)
+                if !entry.subtitle.isEmpty { Text(entry.subtitle).font(Font.inter(15, .regular, relativeTo: .subheadline)).opacity(0.75).lineLimit(1) }
                 Color.clear.frame(height: 52)
             }
             .foregroundStyle(.white)
@@ -255,8 +275,8 @@ struct ReelHero: View {
         .clipped()
         .blur(radius: 26)
         return ZStack {
-            art.mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.1),
-                                            .init(color: .clear, location: 0.3)], startPoint: .top, endPoint: .bottom))
+            art.mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.07),
+                                            .init(color: .clear, location: 0.2)], startPoint: .top, endPoint: .bottom))
             art.mask(LinearGradient(stops: [.init(color: .clear, location: 0.58), .init(color: .black.opacity(0.8), location: 0.82),
                                             .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom))
         }
@@ -265,7 +285,7 @@ struct ReelHero: View {
 
     private func pill(_ entry: ReelEntry, offset: CGFloat) -> some View {
         Label(entry.action, systemImage: entry.action == "Pause" ? "pause.fill" : "play.fill")
-            .font(.subheadline.weight(.bold)).foregroundStyle(.black)
+            .font(Font.inter(15, .bold, relativeTo: .subheadline)).foregroundStyle(.black)
             .padding(.horizontal, 20).frame(height: 40)
             .background(Capsule().fill(.white.opacity(0.78)))
             .offset(x: offset * 14)
@@ -280,7 +300,7 @@ struct ReelHero: View {
                     .frame(width: i == index ? 16 : 6, height: 6)
             }
         }
-        .animation(.smooth(duration: 0.3), value: index)
+        .animation(Motion.ease, value: index)
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.top, -8)
         .rotationEffect(.degrees(0))
@@ -453,6 +473,25 @@ struct ReelBarClear: ViewModifier {
             content.toolbarBackgroundVisibility(on ? .hidden : .automatic, for: .navigationBar)
         } else {
             content
+        }
+    }
+}
+
+extension ReelEntry {
+    /// The cards for a set of Top Picks (at most six): artist cards read "Because you listen to <artist>", over a
+    /// song of theirs when there is one. A tap opens the pick (`onTap`, with its title).
+    static func pickEntries(_ picks: [TopPick], name: String?, onTap: @escaping (TopPick, String) -> Void) -> [ReelEntry] {
+        picks.prefix(6).map { pick in
+            let title = pick.title.isEmpty ? TopPicks.stationTitle(name) : pick.title
+            var because: String?, shown = title
+            switch pick.kind {
+            case .featuredArtist(_, let songs): because = title; shown = songs.first?.title ?? title
+            case .artistAndSimilar: because = title.replacingOccurrences(of: " & Similar", with: "")
+            case .latestRelease: because = pick.eyebrow.hasPrefix("New from ") ? String(pick.eyebrow.dropFirst(9)) : nil
+            default: break
+            }
+            return ReelEntry(id: pick.id, eyebrow: pick.eyebrow, title: shown, subtitle: "", image: pick.image,
+                             action: "Play", onTap: { onTap(pick, title) }, because: because)
         }
     }
 }

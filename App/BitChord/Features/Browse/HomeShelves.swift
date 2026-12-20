@@ -307,6 +307,7 @@ extension View {
     /// Tap opens a card; holding it (Android's `combinedClickable` long click) opens its menu.
     func cardGestures(item: ShelfItem, onOpen: @escaping (ShelfItem) -> Void, onMenu: ((ShelfItem) -> Void)?) -> some View {
         self
+            .zoomSource(browseId: item.browseId)
             .contentShape(Rectangle())
             .onTapGesture { onOpen(item) }
             .onLongPressGesture(minimumDuration: 0.4) { onMenu?(item) }

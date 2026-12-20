@@ -56,6 +56,15 @@ extension View {
     func collectionsListBottomInset() -> some View { modifier(CollectionsListBottomInset()) }
 }
 
+extension ArtworkPalette {
+    /// The colour under the cover on a dark page: the sleeve's own colour, lifted out of near-black
+    /// so a gold cover gives a gold page and a red one a red page. Light pages keep their pale wash.
+    var vividWash: ThemeColor {
+        guard background.luminance < 0.5 else { return wash }
+        return accent.mixed(with: background, fraction: 0.5)
+    }
+}
+
 /// The page wash (ArtworkBackdrop.kt's ArtworkWash): the wash colour down to where the artwork
 /// stops, easing into the page background below, with two faint lobes of the accent and the
 /// elevated colour just under the sleeve.
@@ -65,10 +74,16 @@ struct ArtworkWash: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let wash = palette.wash
+            let wash = palette.vividWash
             let background = palette.background
             ZStack {
-                LinearGradient(stops: [
+                // A dark page keeps the cover's colour the whole way down, only deepening a little: no
+                // black band at the foot of the header. A light page eases into its own background.
+                LinearGradient(stops: palette.background.luminance < 0.5 ? [
+                    .init(color: wash.color, location: 0),
+                    .init(color: wash.color, location: 0.7),
+                    .init(color: wash.mixed(with: background, fraction: 0.5).color, location: 1),
+                ] : [
                     .init(color: wash.color, location: 0),
                     .init(color: wash.color, location: washFraction),
                     .init(color: wash.mixed(with: background, fraction: 0.12).color, location: washFraction + (1 - washFraction) * 0.35),
@@ -108,6 +123,7 @@ struct DetailArtworkHeaderBackground: View {
     /// page. Always running — there is no transport here to follow, and the page is only up while
     /// it is being read.
     var canvas: CanvasArtwork?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -120,33 +136,35 @@ struct DetailArtworkHeaderBackground: View {
                     }
                 }
                 .overlay {
+                    // Eases into the page's colour and ends on it exactly, so the cover has no edge.
                     LinearGradient(stops: [
-                        .init(color: .clear, location: 0.55),
-                        .init(color: palette.wash.withAlpha(isDrawn ? 1 : 0.88).color, location: 1),
+                        .init(color: palette.vividWash.withAlpha(0).color, location: 0.42),
+                        .init(color: palette.vividWash.withAlpha(0.45).color, location: 0.7),
+                        .init(color: palette.vividWash.withAlpha(0.85).color, location: 0.9),
+                        .init(color: palette.vividWash.color, location: 1),
                     ], startPoint: .top, endPoint: .bottom)
                 }
                 .clipped()
-            if !reduceBlur, !isDrawn {
-                // The merge band: centred on the artwork's foot, arriving from nothing and leaving
-                // to nothing so it has no edge of its own.
-                art
-                    .frame(height: artHeight)
-                    .blur(radius: 40, opaque: true)
-                    .overlay(palette.wash.withAlpha(0.35).color)
-                    .frame(height: 220, alignment: .bottom)
-                    .clipped()
-                    .mask(LinearGradient(stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .black, location: 0.5),
-                        .init(color: .clear, location: 1),
-                    ], startPoint: .top, endPoint: .bottom))
-                    // Blurred once into a bitmap, not on every scrolled frame.
-                    .drawingGroup()
-                    .offset(y: artHeight - 110)
-                    .allowsHitTesting(false)
-            }
         }
         .frame(height: artHeight + detailHeaderDrop, alignment: .top)
+        // The cover is driven from where the page has scrolled, read while drawing (never a state change):
+        // pulled down it stretches to keep filling the top; scrolled away it zooms a little, dims, softens
+        // and dissolves into the page, so the header leaves as one motion with the list.
+        .visualEffect { [reduceBlur, reduceMotion] content, proxy in
+            let minY = proxy.frame(in: .named("detail")).minY
+            let height = max(proxy.size.height, 1)
+            let pulled = minY > 0
+            let progress = pulled || reduceMotion ? 0 : min(max(-minY / height, 0), 1)
+            let fade = detailSmoothstep(0.2, 0.85, progress)
+            let soften = reduceBlur ? 0 : 18 * detailSmoothstep(0, 0.55, progress)
+            return content
+                .scaleEffect(pulled ? 1 + minY / height : 1 + 0.22 * progress,
+                             anchor: pulled ? .top : UnitPoint(x: 0.5, y: 0.35))
+                .brightness(-0.2 * progress)
+                .blur(radius: soften)
+                .opacity(1 - fade)
+                .offset(y: pulled ? -minY : -minY * 0.2)
+        }
         .accessibilityHidden(true)
     }
 
@@ -295,7 +313,7 @@ struct AboutSection: View {
     }
 
     private func toggle() {
-        withAnimation(.easeInOut(duration: 0.25)) { expanded.toggle() }
+        withAnimation(Motion.ease) { expanded.toggle() }
     }
 
     /// The text laid out twice, invisibly — whole and at three lines — to learn whether the
@@ -394,7 +412,7 @@ struct CollectionsSongRow: View {
         .modifier(SwipeToQueue(enabled: swipeToQueue, playNext: player.settings.swipeToPlayNext) {
             player.queueFromSwipe(song)
         })
-        .animation(.easeInOut(duration: 0.2), value: isCurrent)
+        .animation(Motion.fade, value: isCurrent)
         .modifier(SongRowAccessibility(song: song, isCurrent: isCurrent, onTap: onTap, onMore: onMore))
         .accessibilityAction(named: Text(player.settings.swipeToPlayNext ? L10n.playNext : L10n.addToQueue)) {
             player.queueFromSwipe(song)
@@ -600,4 +618,10 @@ extension View {
         frame(width: side, height: side)
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
+}
+
+/// 0 up to `from`, 1 from `to` on, an S-curve between: the easing the header's scroll-away shares.
+func detailSmoothstep(_ from: CGFloat, _ to: CGFloat, _ x: CGFloat) -> CGFloat {
+    let t = min(max((x - from) / (to - from), 0), 1)
+    return t * t * (3 - 2 * t)
 }

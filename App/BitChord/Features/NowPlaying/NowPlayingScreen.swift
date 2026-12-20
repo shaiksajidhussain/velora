@@ -384,7 +384,7 @@ private struct PortraitPlayer: View {
                         .animation(NowPlayingMotion.collapse, value: deckShown)
                         .transition(.asymmetric(
                             insertion: main ? AnyTransition.opacity.animation(.linear(duration: 0.7)) : .playerDeckSlide,
-                            removal: style.line != nil ? .opacity.animation(.easeOut(duration: 0.12)) : .identity
+                            removal: style.line != nil ? .opacity.animation(Motion.quick) : .identity
                         ))
                 }
             }
@@ -392,9 +392,9 @@ private struct PortraitPlayer: View {
             .padding(.bottom, max(insets.bottom, 12) + 4)
             .opacity(immersive ? 0 : 1)
             .allowsHitTesting(!immersive)
-            .animation(.easeInOut(duration: 0.3), value: immersive)
+            .animation(Motion.ease, value: immersive)
             .simultaneousGesture(TapGesture().onEnded {
-                if prismRest { withAnimation(.easeInOut(duration: 0.35)) { prismRest = false } }
+                if prismRest { withAnimation(Motion.emphasized) { prismRest = false } }
                 restTouches += 1
             })
             .onChange(of: model.canvas.rendered) { _, on in if on { clipSeen = true } }
@@ -500,11 +500,8 @@ private struct PortraitPlayer: View {
         musicVideoId == nil && model.hero.isHero(
             // Cinematic is the original player and keeps the Full-bleed setting; the other layouts
             // decide for themselves.
-            // Prism keeps its rounded sleeve until a looping clip paints, then blows it out to
-            // the full-bleed banner, as Prism does.
             fullBleedArtwork: style.fullBleed(presentation: presentation,
-                                              cinematicSetting: NowPlayingDebug.flag("nowPlayingFullBleed", or: settings.fullBleedArtwork))
-                || (style == .prism && style.allowsFullBleed && model.canvas.rendered),
+                                              cinematicSetting: NowPlayingDebug.flag("nowPlayingFullBleed", or: settings.fullBleedArtwork)),
             fillsWindow: NowPlayingLayout.fillsWindow(width: size.width),
             // The mini player's cover counts: the banner draws it until the player's own arrives.
             // A fresh player waiting on its own took a pull's first frame for a sleeve, flew the
@@ -564,7 +561,7 @@ private struct PortraitPlayer: View {
                     .padding(.horizontal, 10)
                     .padding(.bottom, max(insets.bottom - 6, 8))
                     .opacity(main ? 1 : 0)
-                    .animation(.easeInOut(duration: 0.36), value: main)
+                    .animation(Motion.emphasized, value: main)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -572,7 +569,7 @@ private struct PortraitPlayer: View {
             // one blurred copy of the cover instead. Kept mounted; only its opacity changes.
             PlayerArtworkBlurBackdrop(url: url, palettes: app.palettes)
                 .opacity(style.skipsMesh || (main && !style.standsOnBlur) ? 0 : 1)
-                .animation(.easeInOut(duration: 0.36), value: main)
+                .animation(Motion.emphasized, value: main)
         }
     }
 
@@ -590,7 +587,7 @@ private struct PortraitPlayer: View {
         return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
             .frame(height: insets.top + Self.topStrip)
             .allowsHitTesting(false)
-            .animation(.easeInOut(duration: 0.3), value: alpha)
+            .animation(Motion.ease, value: alpha)
     }
 
     private var reduceAnimation: Bool { reduceMotion || settings.reduceAnimation }
@@ -774,8 +771,8 @@ private struct PortraitPlayer: View {
             .transition(.asymmetric(
                 // In just behind the sleeve's collapse; out at once, so the closed lyrics don't
                 // linger over the artwork coming back (a 0.25 s wait both ways read as lag).
-                insertion: .opacity.animation(.easeOut(duration: 0.18).delay(0.1)),
-                removal: .opacity.animation(.easeOut(duration: 0.12))
+                insertion: .opacity.animation(Motion.fade.delay(0.1)),
+                removal: .opacity.animation(Motion.quick)
             ))
         }
     }
@@ -845,7 +842,7 @@ private struct PortraitPlayer: View {
     private func cancelArtworkDrag() {
         guard dragAxis != nil else { return }
         dragAxis = nil
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+        withAnimation(Motion.lively) {
             model.swipeTranslation = 0
             model.queuePull = 0
         }
@@ -869,7 +866,7 @@ private struct PortraitPlayer: View {
         case .none:
             break
         }
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { model.swipeTranslation = 0 }
+        withAnimation(Motion.lively) { model.swipeTranslation = 0 }
     }
 
     private func endVertical(_ value: DragGesture.Value) {
@@ -884,7 +881,7 @@ private struct PortraitPlayer: View {
             }
         case .none:
             router.nowPlaying.open(velocity: value.velocity.height)
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { model.queuePull = 0 }
+            withAnimation(Motion.settle) { model.queuePull = 0 }
         }
     }
 

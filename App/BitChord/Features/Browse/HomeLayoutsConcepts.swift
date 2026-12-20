@@ -10,8 +10,7 @@ import SwiftUI
 
 extension HomeStyle {
     /// The nine layouts drawn by this file.
-    static let concepts: [HomeStyle] = [.monthlyPulse, .soundIndex, .glassConsole, .hello, .softPress,
-                                        .afterglow, .offset, .daylight, .orbit]
+    static let concepts: [HomeStyle] = [.monthlyPulse, .glassConsole, .softPress, .daylight]
 
     var isConcept: Bool { Self.concepts.contains(self) }
 
@@ -19,13 +18,9 @@ extension HomeStyle {
     var conceptTint: Color {
         let hex: UInt32 = switch self {
         case .monthlyPulse: 0xB02E32
-        case .soundIndex: 0xFF7A1F
         case .glassConsole: 0xC8641F
-        case .hello: 0xA0378C
         case .softPress: 0x4C5BD4
-        case .afterglow: 0x2AA7B5
         case .daylight: 0xC25C6A
-        case .orbit: 0x3F4C96
         default: 0x000000
         }
         return RGB(hex: hex).color
@@ -53,22 +48,11 @@ struct ConceptBackdrop: View {
                         Rectangle().fill(SoftSurface.base(colorScheme))
                     case .monthlyPulse:
                         glow(tint.opacity(0.7), x: 1, y: 0, radius: w * 0.95)
-                    case .soundIndex:
-                        glow(tint.opacity(0.75), x: 1.05, y: 0.12, radius: w * 0.85)
-                        glow(tint.opacity(0.55), x: 0.8, y: 1.05, radius: w * 0.8)
                     case .glassConsole:
                         glow(tint.opacity(0.75), x: 0, y: 0.45, radius: w)
                         glow(tint.opacity(0.5), x: 1, y: 0.78, radius: w * 0.8)
-                    case .hello:
-                        glow(tint.opacity(0.65), x: 0.1, y: 0, radius: w * 0.8)
-                        glow(RGB(hex: 0xC0603F).color.opacity(0.45), x: 0.75, y: 0.02, radius: w * 0.55)
-                    case .afterglow:
-                        glow(tint.opacity(0.55), x: 0.2, y: 0.22, radius: w)
-                        glow(RGB(hex: 0x2D4D9C).color.opacity(0.5), x: 0.95, y: 0.5, radius: w * 0.9)
                     case .daylight:
                         LinearGradient(colors: DaylightSky.now.map { $0.opacity(0.7) } + [.clear], startPoint: .top, endPoint: .bottom)
-                    case .orbit:
-                        glow(tint.opacity(0.6), x: 0.46, y: 0.3, radius: w)
                     default:
                         EmptyView()
                     }
@@ -236,25 +220,8 @@ struct ConceptShelfHeader: View {
     var body: some View {
         let title = ShelfLocalization.title(shelf.title)
         switch style {
-        case .soundIndex:
-            VStack(alignment: .leading, spacing: 8) {
-                Rectangle().fill(style.accent(in: theme)).frame(width: 48, height: 2)
-                Text(title.uppercased()).font(.footnote.weight(.bold)).tracking(3.5).lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, BrowseMetrics.gutter)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
-        case .afterglow:
-            SectionTitle(text: title, font: .subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-        case .offset:
-            SectionTitle(text: title, font: .system(size: 26, weight: .heavy))
         case .daylight:
             SectionTitle(text: title, font: .title2.weight(.light))
-        case .hello:
-            SectionTitle(text: title, font: .title2.weight(.semibold))
         default:
             SectionTitle(text: title)
         }
@@ -291,14 +258,6 @@ struct ConceptShelfRow: View {
             } else {
                 RankedCards(items: shelf.items, onOpen: onOpen, onMenu: onMenu)
             }
-        case .soundIndex:
-            SidewaysPages(items: shelf.items, perPage: 3, pageWidth: pageWidth, spacing: 12) { _, page in
-                VStack(spacing: 10) {
-                    ForEach(Array(page.enumerated()), id: \.offset) { _, item in
-                        IndexRow(item: item).conceptCard(item, onOpen: onOpen, onMenu: onMenu)
-                    }
-                }
-            }
         case .glassConsole:
             ConceptRun(items: shelf.items) { _, item in
                 VStack(alignment: .leading, spacing: 10) {
@@ -309,14 +268,6 @@ struct ConceptShelfRow: View {
                 .frame(width: 156)
                 .pane(28)
                 .conceptCard(item, onOpen: onOpen, onMenu: onMenu)
-            }
-        case .hello:
-            SidewaysPages(items: shelf.items, perPage: 3, pageWidth: pageWidth, spacing: 12) { _, page in
-                VStack(spacing: 12) {
-                    ForEach(Array(page.enumerated()), id: \.offset) { _, item in
-                        PlayRow(item: item).conceptCard(item, onOpen: onOpen, onMenu: onMenu)
-                    }
-                }
             }
         case .softPress:
             ConceptRun(items: shelf.items, spacing: 18) { _, item in
@@ -333,28 +284,6 @@ struct ConceptShelfRow: View {
                 .conceptCard(item, onOpen: onOpen, onMenu: onMenu)
                 .padding(.vertical, 10)
             }
-        case .afterglow:
-            ConceptRun(items: shelf.items, spacing: 14) { _, item in
-                VStack(alignment: .leading, spacing: 8) {
-                    ConceptCover(url: item.thumbnailUrl, corner: 16).frame(width: 108, height: 108)
-                    Text(item.title).font(.caption.weight(.medium)).lineLimit(1)
-                }
-                .frame(width: 108)
-                .conceptCard(item, onOpen: onOpen, onMenu: onMenu)
-            }
-        case .offset:
-            // A large cover, then a small one dropped below the line, and so on.
-            ConceptRun(items: shelf.items, spacing: 18) { position, item in
-                let large = position.isMultiple(of: 2)
-                let side: CGFloat = large ? 190 : 118
-                VStack(alignment: .leading, spacing: 8) {
-                    ConceptCover(url: item.thumbnailUrl, corner: 4).frame(width: side, height: large ? 230 : side)
-                    ConceptText(item: item)
-                }
-                .frame(width: side)
-                .padding(.top, large ? 0 : 64)
-                .conceptCard(item, onOpen: onOpen, onMenu: onMenu)
-            }
         case .daylight:
             SidewaysPages(items: shelf.items, perPage: 3, pageWidth: pageWidth, spacing: 12) { _, page in
                 VStack(spacing: 10) {
@@ -362,16 +291,6 @@ struct ConceptShelfRow: View {
                         RoundRow(item: item).conceptCard(item, onOpen: onOpen, onMenu: onMenu)
                     }
                 }
-            }
-        case .orbit:
-            ConceptRun(items: shelf.items, spacing: 14, alignment: .center) { position, item in
-                let side: CGFloat = position.isMultiple(of: 2) ? 132 : 100
-                VStack(spacing: 8) {
-                    ConceptCover(url: item.thumbnailUrl, corner: side / 2).frame(width: side, height: side)
-                    Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
-                }
-                .frame(width: side)
-                .conceptCard(item, onOpen: onOpen, onMenu: onMenu)
             }
         default:
             EmptyView()
@@ -557,7 +476,7 @@ private struct HeroPager<Card: View>: View {
                             .frame(width: position == page ?? 0 ? 16 : 6, height: 6)
                     }
                 }
-                .animation(.snappy(duration: 0.2), value: page)
+                .animation(Motion.fade, value: page)
                 .accessibilityHidden(true)
             }
         }
@@ -604,7 +523,7 @@ struct ConceptHomeHero: View {
             }
         }
         .task(id: style) {
-            guard [.monthlyPulse, .daylight, .orbit].contains(style) else { return }
+            guard [.monthlyPulse, .daylight].contains(style) else { return }
             let stats = model.replayStats
             month = await Task.detached(priority: .userInitiated) { stats.summary(for: .thisMonth) }.value
         }
@@ -614,10 +533,8 @@ struct ConceptHomeHero: View {
     private var remainder: HomeShelf? {
         let shown = switch style {
         case .glassConsole: 3
-        case .hello, .daylight: picks.count
+        case .daylight: picks.count
         case .softPress: 1
-        case .afterglow: 6
-        case .offset: 4
         default: 0
         }
         let items = Array(shelf.items.dropFirst(shown))
@@ -629,14 +546,9 @@ struct ConceptHomeHero: View {
     private var opening: some View {
         switch style {
         case .monthlyPulse: pulse
-        case .soundIndex: soundIndex
         case .glassConsole: console
-        case .hello: hello
         case .softPress: softPress
-        case .afterglow: afterglow
-        case .offset: offset
         case .daylight: daylight
-        case .orbit: orbit
         default: EmptyView()
         }
     }

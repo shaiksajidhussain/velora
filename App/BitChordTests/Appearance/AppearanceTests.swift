@@ -7,15 +7,15 @@ final class AppearanceThemeTests: XCTestCase {
         // 36 designed themes plus the studio slot, 49 Home and 16 player layouts.
         XCTAssertEqual(ThemeID.builtIn.count, 36)
         XCTAssertEqual(ThemeID.allCases.count, 37)
-        XCTAssertEqual(HomeStyle.allCases.count, 50)
-        XCTAssertEqual(PlayerStyle.allCases.count, 17)
+        XCTAssertEqual(HomeStyle.allCases.count, 20)
+        XCTAssertEqual(PlayerStyle.allCases.count, 16)
         XCTAssertEqual(ProgressStyle.allCases.count, 9)
         XCTAssertEqual(ControlStyle.allCases.count, 6)
         XCTAssertEqual(MiniPlayerStyle.allCases.count, 10)
         XCTAssertEqual(CustomTheme.templates.count, 8)
         XCTAssertEqual(LibraryAppearance.allCases.count, 11)
         XCTAssertEqual(AppBackground.allCases.count, 41)
-        XCTAssertEqual(ExperiencePack.allCases.count, 19)
+        XCTAssertEqual(ExperiencePack.allCases.count, 18)
         for id in ThemeID.allCases {
             XCTAssertEqual(AppearanceTheme.resolve(id, systemIsDark: true).id, id)
         }
@@ -61,12 +61,12 @@ final class AppearanceThemeTests: XCTestCase {
         let store = AppearanceStore(defaults: defaults)
         store.theme = .ocean
         store.playerStyle = .vinyl
-        store.homeStyle = .mosaicFlow
+        store.homeStyle = .modularBento
         store.livingLyrics = false
         let reloaded = AppearanceStore(defaults: defaults)
         XCTAssertEqual(reloaded.theme, .ocean)
         XCTAssertEqual(reloaded.playerStyle, .vinyl)
-        XCTAssertEqual(reloaded.homeStyle, .mosaicFlow)
+        XCTAssertEqual(reloaded.homeStyle, .modularBento)
         XCTAssertFalse(reloaded.livingLyrics)
         reloaded.reset()
         XCTAssertEqual(AppearanceStore(defaults: defaults).theme, .system)
@@ -89,13 +89,9 @@ final class AppearanceThemeTests: XCTestCase {
         for style in HomeStyle.terminals { XCTAssertNotNil(style.scheme, "\(style)") }
         for layout in LibraryAppearance.allCases where layout.terminalLook == nil { XCTAssertNil(layout.scheme, "\(layout)") }
         store.layoutColors = true
-        XCTAssertEqual(HomeStyle.cinematic.scheme, .dark)
-        XCTAssertEqual(HomeStyle.mosaicFlow.scheme, .dark)
-        XCTAssertEqual(HomeStyle.neonNight.scheme, .dark)
-        for style in HomeStyle.allCases where style != .cinematic && style != .mosaicFlow && style != .neonNight && !style.isTerminal {
+        for style in HomeStyle.allCases where !style.isTerminal {
             XCTAssertNil(style.scheme, "\(style)")
         }
-        XCTAssertNil(HomeStyle.nativeElegance.scheme)
         XCTAssertEqual(LibraryAppearance.auroraGlass.scheme, .dark)
         XCTAssertNil(LibraryAppearance.standard.scheme)
     }
@@ -163,14 +159,21 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(Set(ExperiencePack.allCases.map(\.theme)).count, ExperiencePack.allCases.count)
     }
 
+    /// The Home layout gallery leads with Monthly Pulse, Reel, then Prism, each layout once.
+    func testTheHomeLayoutPickerLeadsWithPulseReelPrism() {
+        let order = HomeStyle.pickerOrder
+        XCTAssertEqual(Array(order.prefix(3)), [.monthlyPulse, .reel, .prism])
+        XCTAssertEqual(Set(order).count, order.count)
+    }
+
     /// The originals stay where they were, with their defaults.
     func testOriginalsArePreserved() {
         XCTAssertEqual(HomeStyle.default, .monthlyPulse, "Monthly Pulse opens a new install")
         XCTAssertEqual(PlayerStyle.default, .cinematic)
         XCTAssertEqual(Array(ThemeID.allCases.prefix(10)), [.system, .light, .dark, .oled, .adaptive, .custom, .amethyst, .crimson, .ocean, .emerald])
-        XCTAssertEqual(Array(HomeStyle.allCases.prefix(17)), [.coverflow, .reel] + HomeStyle.terminals + HomeStyle.concepts)
-        XCTAssertEqual(Array(HomeStyle.allCases.dropFirst(17).prefix(3)), [.radioDial, .polaroidWall, .nativeElegance])
-        XCTAssertEqual(HomeStyle.allCases.last, .prism)
+        XCTAssertEqual(Array(HomeStyle.allCases.prefix(10)), [.reel, .coverflow, .prism] + HomeStyle.terminals + HomeStyle.concepts)
+        XCTAssertEqual(HomeStyle.allCases.dropFirst(10).first, .polaroidWall)
+        XCTAssertEqual(HomeStyle.allCases.last, .brutalPoster)
         for retired in ["signature", "typeset", "strata", "moodGradient", "chapters", "glassGallery"] {
             XCTAssertEqual(HomeStyle(stored: retired), .default, "\(retired) opens on the default layout")
         }
@@ -292,7 +295,7 @@ final class AppearanceThemeTests: XCTestCase {
         ExperiencePack.cinema.apply(to: store)
         store.libraryAppearance = .index
         XCTAssertFalse(ExperiencePack.cinema.matches(store))
-        XCTAssertEqual(store.homeStyle, .coverStories)
+        XCTAssertEqual(store.homeStyle, .spotlight)
         XCTAssertEqual(store.playerStyle, .fullBleed)
         XCTAssertEqual(store.background, .artworkAdaptive)
         XCTAssertEqual(ExperiencePack.recommended, .essential)
@@ -334,8 +337,8 @@ final class AppearanceThemeTests: XCTestCase {
             ("nebulaGlass", .amethyst), ("liquidEmerald", .ocean), ("ocean", .ocean), ("nonsense", .system),
         ]
         let homes: [(String, HomeStyle)] = [
-            ("modernLuxury", .editorialStudio), ("editorialBento", .editorialStudio), ("livingCinema", .coverStories),
-            ("spatialGlass", .coverflow), ("futureGlass", .monthlyPulse), ("cinematic", .cinematic), ("nonsense", .monthlyPulse),
+            ("modernLuxury", .editorialStudio), ("editorialBento", .editorialStudio), ("livingCinema", .editorialStudio),
+            ("spatialGlass", .coverflow), ("futureGlass", .monthlyPulse), ("cinematic", .monthlyPulse), ("nonsense", .monthlyPulse),
         ]
         let players: [(String, PlayerStyle)] = [
             ("minimal", .essentialOLED), ("immersive", .fullBleed), ("livingCinema", .fullBleed), ("editorial", .typographyFirst),

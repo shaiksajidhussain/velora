@@ -286,7 +286,7 @@ struct MiniPlayer: View {
                 defer { axis = nil; slop = nil }
                 switch axis {
                 case .swipe:
-                    withAnimation(.spring(duration: 0.25)) { dragOffset = 0 }
+                    withAnimation(Motion.settle) { dragOffset = 0 }
                     perform(MiniPlayerSwipe.action(
                         forTranslation: value.translation.width,
                         verticalTranslation: value.translation.height,
@@ -309,7 +309,7 @@ struct MiniPlayer: View {
             withAnimation(PlayerDockMotion.liftSpringBack) { lift = 0 }
             router.nowPlaying.abandonHold()
         case .swipe:
-            withAnimation(.spring(duration: 0.25)) { dragOffset = 0 }
+            withAnimation(Motion.settle) { dragOffset = 0 }
         case .scroll:
             break
         }

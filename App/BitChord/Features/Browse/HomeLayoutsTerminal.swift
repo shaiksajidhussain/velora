@@ -6,16 +6,13 @@ import SwiftUI
 // sci-fi readout, plain text, desktop windows and a DOS file manager.
 
 extension HomeStyle {
-    static let terminals: [HomeStyle] = [.matrixTerminal, .amberCRT, .cyberTerminal, .unixMinimal, .retroSystem, .dosClassic]
+    static let terminals: [HomeStyle] = [.matrixTerminal, .unixMinimal, .retroSystem]
 
     var terminalLook: TerminalLook? {
         switch self {
         case .matrixTerminal: .matrix
-        case .amberCRT: .amber
-        case .cyberTerminal: .cyber
         case .unixMinimal: .unix
         case .retroSystem: .retro
-        case .dosClassic: .dos
         default: nil
         }
     }

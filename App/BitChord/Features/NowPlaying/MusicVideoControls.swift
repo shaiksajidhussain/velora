@@ -106,7 +106,7 @@ struct FullscreenVideoView: View {
                 .onTapGesture { controlsShown.toggle() }
             if controlsShown { controls }
         }
-        .animation(.easeInOut(duration: 0.2), value: controlsShown)
+        .animation(Motion.fade, value: controlsShown)
     }
 
     private var controls: some View {

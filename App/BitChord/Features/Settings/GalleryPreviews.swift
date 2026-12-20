@@ -61,7 +61,7 @@ struct HomeLayoutPreview: View {
         switch style {
         case .dotWidgets, .brutalPoster:
             if let line = style.line { LinePreview(line: line, page: .home, palette: palette, art: art).frame(height: w * 1.67) }
-        case .matrixTerminal, .amberCRT, .cyberTerminal, .unixMinimal, .retroSystem, .dosClassic:
+        case .matrixTerminal, .unixMinimal, .retroSystem:
             TerminalPreview(kit: TerminalKit.current(style.terminalLook ?? .matrix))
         case .monthlyPulse:
             line(w * 0.7, 7, 0.4)
@@ -74,19 +74,6 @@ struct HomeLayoutPreview: View {
             }
             ForEach(0..<3, id: \.self) { _ in
                 HStack(spacing: 5) { art(18, 18, RoundedRectangle(cornerRadius: 3)); line(w * 0.55, 4) }
-            }
-        case .soundIndex:
-            Text("SOUNDS").font(.system(size: 30, weight: .black).width(.compressed))
-            Capsule().fill(accent).frame(width: 28, height: 2)
-            ForEach(0..<4, id: \.self) { _ in
-                HStack(spacing: 6) {
-                    art(w * 0.26, w * 0.17, RoundedRectangle(cornerRadius: 4))
-                    VStack(alignment: .leading, spacing: 3) { line(w * 0.38, 4); line(w * 0.28, 3, 0.35) }
-                    Spacer(minLength: 0)
-                }
-                .padding(4)
-                .frame(width: w)
-                .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 7))
             }
         case .glassConsole:
             VStack(spacing: 8) {
@@ -102,22 +89,6 @@ struct HomeLayoutPreview: View {
             .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
             HStack(spacing: 6) {
                 ForEach(0..<2, id: \.self) { _ in art((w - 6) / 2, w * 0.3, RoundedRectangle(cornerRadius: 10)) }
-            }
-        case .hello:
-            title("Hey, Alex")
-            HStack(spacing: 4) {
-                Capsule().fill(accent).frame(width: w * 0.18, height: 12)
-                ForEach(0..<3, id: \.self) { _ in Capsule().fill(Color.primary.opacity(0.12)).frame(width: w * 0.22, height: 12) }
-            }
-            .frame(width: w, alignment: .leading)
-            .clipped()
-            art(w, w * 0.5, RoundedRectangle(cornerRadius: 12))
-            ForEach(0..<3, id: \.self) { _ in
-                HStack(spacing: 6) {
-                    art(22, 22, RoundedRectangle(cornerRadius: 6)); line(w * 0.45, 4); Spacer(minLength: 0)
-                    Circle().fill(Color.primary.opacity(0.14)).frame(width: 14, height: 14)
-                }
-                .frame(width: w)
             }
         case .softPress:
             title("Good evening")
@@ -138,24 +109,6 @@ struct HomeLayoutPreview: View {
                         .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 11))
                 }
             }
-        case .afterglow:
-            art(w * 0.66, w * 0.66, RoundedRectangle(cornerRadius: 10))
-                .shadow(color: accent.opacity(0.6), radius: 18)
-                .frame(width: w)
-                .padding(.top, 10)
-            VStack(spacing: 4) { line(w * 0.45, 7, 0.95); line(w * 0.3, 4, 0.4) }.frame(width: w)
-            Circle().fill(Color.primary).frame(width: 26, height: 26).frame(width: w)
-            HStack(spacing: 5) { ForEach(0..<5, id: \.self) { _ in art((w - 20) / 5, (w - 20) / 5, RoundedRectangle(cornerRadius: 4)) } }
-        case .offset:
-            title("Listen slowly.")
-            HStack(alignment: .top, spacing: 8) {
-                art(w * 0.6, w * 0.76)
-                art(w * 0.4 - 8, w * 0.4 - 8).padding(.top, 24)
-            }
-            HStack(alignment: .top, spacing: 8) {
-                art(w * 0.4 - 8, w * 0.4 - 8).padding(.top, 10)
-                art(w * 0.6, w * 0.6)
-            }
         case .daylight:
             title("Evening")
             HStack(alignment: .bottom, spacing: 2) {
@@ -175,12 +128,6 @@ struct HomeLayoutPreview: View {
             ForEach(0..<2, id: \.self) { _ in
                 HStack(spacing: 6) { art(20, 20, Circle()); line(w * 0.45, 4) }
             }
-        case .flowDeck:
-            line(w * 0.7, 8, 0.9)
-            line(w * 0.5, 8, 0.9)
-            Capsule().fill(Color.primary.opacity(0.1)).frame(width: w, height: 14)
-            HStack(spacing: 5) { ForEach(0..<2, id: \.self) { _ in art((w - 5) / 2, w * 0.62, RoundedRectangle(cornerRadius: 10)) } }
-            VStack(spacing: 4) { ForEach(0..<2, id: \.self) { _ in HStack(spacing: 4) { art(w * 0.14, w * 0.14, RoundedRectangle(cornerRadius: 4)); line(w * 0.5, 4) }.frame(width: w, alignment: .leading) } }
         case .prism:
             RoundedRectangle(cornerRadius: 10).fill(LinearGradient(colors: [.pink, .purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .frame(width: w, height: w * 0.8)
@@ -191,17 +138,6 @@ struct HomeLayoutPreview: View {
                 .frame(width: w, height: w * 1.05)
             HStack(spacing: 4) { ForEach(0..<3, id: \.self) { _ in art((w - 8) / 3, (w - 8) / 3, RoundedRectangle(cornerRadius: 7)) } }
             line(w * 0.5, 4)
-        case .orbit:
-            title("Your orbit")
-            ZStack {
-                art(w * 0.5, w * 0.5, Circle()).offset(x: -w * 0.02, y: 0)
-                art(w * 0.27, w * 0.27, Circle()).offset(x: w * 0.34, y: -w * 0.26)
-                art(w * 0.3, w * 0.3, Circle()).offset(x: -w * 0.3, y: w * 0.34)
-                art(w * 0.34, w * 0.34, Circle()).offset(x: w * 0.28, y: w * 0.31)
-                art(w * 0.2, w * 0.2, Circle()).offset(x: -w * 0.34, y: -w * 0.27)
-            }
-            .frame(width: w, height: w)
-            line(w * 0.6, 5)
         case .dailyFeed:
             // Nine tiles, their dots, then song rows.
             ForEach(0..<3, id: \.self) { _ in
@@ -217,31 +153,6 @@ struct HomeLayoutPreview: View {
                 }
                 .frame(width: w, alignment: .leading)
             }
-        case .nativeElegance:
-            title("Listen Now")
-            art(w, w * 0.6, RoundedRectangle(cornerRadius: 10, style: .continuous))
-            HStack(spacing: 6) {
-                ForEach(0..<2, id: \.self) { _ in art((w - 6) / 2, (w - 6) / 2, RoundedRectangle(cornerRadius: 8, style: .continuous)) }
-            }
-            line(w * 0.5)
-        case .cinematic:
-            art(w + 20, w * 0.95)
-                .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-                .overlay(alignment: .bottomLeading) { line(w * 0.6, 9, 0.95).padding(.leading, 10) }
-                .padding([.horizontal, .top], -10)
-            HStack(spacing: 6) {
-                ForEach(0..<3, id: \.self) { _ in art((w - 12) / 3, (w - 12) / 3 * 1.5, RoundedRectangle(cornerRadius: 4)) }
-            }
-        case .mosaicFlow:
-            title("Listen Now")
-            HStack(spacing: 3) {
-                art(w * 0.62, w * 0.62)
-                VStack(spacing: 3) {
-                    art(w * 0.38 - 3, w * 0.31 - 1.5)
-                    art(w * 0.38 - 3, w * 0.31 - 1.5)
-                }
-            }
-            shelf(w, count: 3, shape: Rectangle(), gap: 3)
         case .editorialStudio:
             Text("TUESDAY").font(.system(size: 8, weight: .semibold)).tracking(1.5).foregroundStyle(accent)
             title("Today", serif: true)
@@ -253,22 +164,6 @@ struct HomeLayoutPreview: View {
                 }
                 Rectangle().fill(Color.primary.opacity(0.12)).frame(height: 0.5)
             }
-        case .coverStories:
-            title("Stories")
-            HStack(alignment: .top, spacing: 8) {
-                art(w * 0.82, w * 1.12, RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(alignment: .bottomLeading) {
-                        VStack(alignment: .leading, spacing: 5) {
-                            line(w * 0.45, 7, 0.95)
-                            Capsule().fill(.white).frame(width: 36, height: 14)
-                        }
-                        .foregroundStyle(.white)
-                        .padding(10)
-                    }
-                art(w * 0.3, w * 1.12, RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
-            .frame(width: w, alignment: .leading)
-            .clipped()
         case .compactDaily:
             title("Good evening")
             let cell = (w - 6) / 2
@@ -330,37 +225,6 @@ struct HomeLayoutPreview: View {
             .frame(width: w, height: side)
             VStack(spacing: 3) { line(w * 0.4, 6, 0.9); line(w * 0.25, 4, 0.4) }.frame(maxWidth: .infinity)
             shelf(w, count: 4, shape: RoundedRectangle(cornerRadius: 4))
-        case .galleryWall:
-            title("Now showing", serif: true)
-            HStack(alignment: .top, spacing: 7) {
-                framed(w * 0.58, w * 0.72)
-                VStack(spacing: 7) { framed(w * 0.42 - 7, w * 0.36 - 3.5); framed(w * 0.42 - 7, w * 0.36 - 3.5) }
-            }
-            HStack(alignment: .top, spacing: 7) { framed(w * 0.3, w * 0.38); framed(w * 0.34, w * 0.34); framed(w * 0.36 - 14, w * 0.26) }
-        case .recordCrate:
-            title("Now spinning")
-            ZStack(alignment: .leading) {
-                disc(w * 0.62).offset(x: w * 0.24)
-                art(w * 0.66, w * 0.66, RoundedRectangle(cornerRadius: 2))
-            }
-            HStack(spacing: 6) {
-                ForEach(0..<2, id: \.self) { _ in
-                    ZStack(alignment: .leading) {
-                        disc(w * 0.3).offset(x: w * 0.12)
-                        art(w * 0.32, w * 0.32, RoundedRectangle(cornerRadius: 2))
-                    }
-                    .frame(width: w * 0.47, alignment: .leading)
-                }
-            }
-        case .cardDeck:
-            title("Listen Now")
-            ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.1)).frame(width: w * 0.8, height: w * 0.9).offset(y: 14)
-                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.16)).frame(width: w * 0.9, height: w * 0.9).offset(y: 7)
-                art(w, w * 0.9, RoundedRectangle(cornerRadius: 12, style: .continuous))
-            }
-            .frame(width: w, height: w * 0.9 + 14, alignment: .top)
-            line(w * 0.5, 6, 0.9)
         case .polaroidWall:
             Text("Pinned up").font(.custom("Noteworthy-Bold", size: 15))
             ZStack {
@@ -374,68 +238,6 @@ struct HomeLayoutPreview: View {
                 polaroid((w - 16) / 3).rotationEffect(.degrees(-2))
                 polaroid((w - 16) / 3).rotationEffect(.degrees(2))
             }
-        case .radioDial:
-            title("On air")
-            HStack(spacing: 4) {
-                art(w * 0.22, w * 0.22, RoundedRectangle(cornerRadius: 5)).opacity(0.55)
-                art(w * 0.5, w * 0.5, RoundedRectangle(cornerRadius: 8))
-                art(w * 0.22, w * 0.22, RoundedRectangle(cornerRadius: 5)).opacity(0.55)
-            }
-            .frame(maxWidth: .infinity)
-            ZStack {
-                HStack(spacing: 3.5) { ForEach(0..<22, id: \.self) { i in Rectangle().fill(Color.primary.opacity(0.35)).frame(width: 1, height: i % 5 == 0 ? 9 : 5) } }
-                Rectangle().fill(accent).frame(width: 2, height: 14)
-            }
-            .frame(width: w, height: 14, alignment: .bottom)
-            HStack(spacing: 6) {
-                ForEach(1..<4) { n in
-                    art((w - 12) / 3, (w - 12) / 3, RoundedRectangle(cornerRadius: 6))
-                        .overlay(alignment: .topLeading) { Circle().fill(accent).frame(width: 9, height: 9).padding(3) }
-                }
-            }
-        case .timeline:
-            HStack(alignment: .top, spacing: 8) {
-                VStack(spacing: 0) {
-                    Circle().strokeBorder(accent, lineWidth: 2).frame(width: 9, height: 9)
-                    Rectangle().fill(accent.opacity(0.4)).frame(width: 1.5, height: w * 0.62)
-                    Circle().fill(accent).frame(width: 9, height: 9)
-                    Rectangle().fill(accent.opacity(0.4)).frame(width: 1.5, height: w * 0.5)
-                }
-                VStack(alignment: .leading, spacing: 7) {
-                    line(w * 0.4, 6, 0.9)
-                    art(w - 17, (w - 17) * 0.56, RoundedRectangle(cornerRadius: 7))
-                    line(w * 0.35, 6, 0.9)
-                    HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in art((w - 27) / 3, (w - 27) / 3, RoundedRectangle(cornerRadius: 5)) } }
-                }
-            }
-        case .mixtape:
-            title("Side A")
-            cassette(w)
-            HStack(spacing: 6) { cassette((w - 6) / 2); cassette((w - 6) / 2) }
-        case .filmStrip:
-            title("Feature")
-            filmFrame(w, w * 0.56)
-            HStack(spacing: 0) { ForEach(0..<3, id: \.self) { _ in filmFrame(w / 3, w / 3 * 0.9) } }
-        case .bookshelf:
-            title("Staff pick", serif: true)
-            VStack(spacing: 0) {
-                HStack(alignment: .bottom, spacing: 2) {
-                    art(w * 0.4, w * 0.52, RoundedRectangle(cornerRadius: 2)).padding(.trailing, 4)
-                    ForEach(0..<5, id: \.self) { i in
-                        art(w * 0.08 + CGFloat(i % 3) * 2, w * (0.48 - CGFloat(i % 4) * 0.04), RoundedRectangle(cornerRadius: 1.5))
-                            .overlay(Color.black.opacity(0.4))
-                    }
-                    Spacer(minLength: 0)
-                }
-                Rectangle().fill(Color(red: 0.4, green: 0.27, blue: 0.17)).frame(height: 5)
-            }
-            HStack(alignment: .bottom, spacing: 2) {
-                ForEach(0..<9, id: \.self) { i in art(w * 0.09, w * (0.36 - CGFloat(i % 3) * 0.04), RoundedRectangle(cornerRadius: 1.5)).overlay(Color.black.opacity(0.4)) }
-            }
-            Rectangle().fill(Color(red: 0.4, green: 0.27, blue: 0.17)).frame(width: w, height: 5)
-        case .ticketStubs:
-            title("Tonight")
-            ForEach(0..<3, id: \.self) { _ in ticket(w) }
         case .spotlight:
             HStack(spacing: 4) {
                 Capsule().fill(accent).frame(width: w * 0.3, height: 12)
@@ -452,65 +254,6 @@ struct HomeLayoutPreview: View {
             .frame(width: w, height: w * 0.66)
             line(w * 0.4, 6, 0.9).frame(maxWidth: .infinity)
             HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in art((w - 10) / 3, (w - 10) / 3, RoundedRectangle(cornerRadius: 5)) } }
-        case .topPicks:
-            title("Home")
-            line(w * 0.4, 5, 0.85)
-            // Tall picture cards with a tinted foot, then a row of squares.
-            HStack(spacing: 6) {
-                ForEach(0..<2, id: \.self) { n in
-                    VStack(spacing: 0) {
-                        art(w * 0.6, w * 0.6, Rectangle())
-                        VStack(alignment: .leading, spacing: 3) { line(w * 0.3, 4, 0.9); line(w * 0.4, 4, 0.5) }
-                            .frame(width: w * 0.6, height: w * 0.22, alignment: .leading).padding(.leading, 8)
-                            .background(GalleryArt(art: art, palette: palette).blur(radius: 6).overlay(Color.black.opacity(0.25)))
-                    }
-                    .frame(width: w * 0.6)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-            }
-            .frame(width: w, alignment: .leading)
-            line(w * 0.36, 5, 0.85)
-            HStack(spacing: 5) { ForEach(0..<3, id: \.self) { _ in art((w - 10) / 3, (w - 10) / 3, RoundedRectangle(cornerRadius: 4)) } }
-        case .quickPicks:
-            line(w * 0.2, 4, 0.4)
-            line(w * 0.46, 7, 0.9)
-            // Song rows four to a column, the next column peeking in.
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(0..<2, id: \.self) { _ in
-                    VStack(alignment: .leading, spacing: 5) {
-                        ForEach(0..<4, id: \.self) { _ in
-                            HStack(spacing: 5) {
-                                art(w * 0.13, w * 0.13, RoundedRectangle(cornerRadius: 2))
-                                VStack(alignment: .leading, spacing: 3) { line(w * 0.36, 4, 0.85); line(w * 0.24, 3, 0.4) }
-                            }
-                        }
-                    }
-                    .frame(width: w * 0.78, alignment: .leading)
-                }
-            }
-            .frame(width: w, alignment: .leading)
-            .clipped()
-            line(w * 0.4, 6, 0.9)
-            HStack(spacing: 5) { ForEach(0..<4, id: \.self) { _ in art((w - 15) / 4, (w - 15) / 4, RoundedRectangle(cornerRadius: 3)) } }
-        case .shortcutGrid:
-            HStack(spacing: 4) {
-                Capsule().fill(accent).frame(width: w * 0.16, height: 12)
-                ForEach(0..<2, id: \.self) { _ in Capsule().fill(Color.primary.opacity(0.12)).frame(width: w * 0.22, height: 12) }
-            }
-            // Eight shortcut tiles two to a row, then big squares.
-            ForEach(0..<4, id: \.self) { _ in
-                HStack(spacing: 4) {
-                    ForEach(0..<2, id: \.self) { _ in
-                        HStack(spacing: 4) { art(w * 0.12, w * 0.12, Rectangle()); line(w * 0.2, 4, 0.8) }
-                            .frame(width: (w - 4) / 2, alignment: .leading)
-                            .background(Color.primary.opacity(0.08))
-                            .clipShape(RoundedRectangle(cornerRadius: 3))
-                    }
-                }
-            }
-            line(w * 0.4, 6, 0.9)
-            HStack(spacing: 6) { ForEach(0..<2, id: \.self) { _ in art(w * 0.44, w * 0.44, RoundedRectangle(cornerRadius: 5)) } }
-                .frame(width: w, alignment: .leading)
         case .storyRings:
             HStack(spacing: 6) {
                 ForEach(0..<4, id: \.self) { _ in
@@ -527,64 +270,6 @@ struct HomeLayoutPreview: View {
             }
             .frame(width: w, alignment: .leading)
             .clipped()
-        case .dailyMixTiles:
-            line(w * 0.4, 7, 0.9)
-            ForEach(0..<2, id: \.self) { row in
-                HStack(spacing: 6) {
-                    ForEach(0..<2, id: \.self) { col in
-                        let n = row * 2 + col
-                        ZStack(alignment: .topLeading) {
-                            [Color.green, .orange, .indigo, .pink][n].opacity(0.85)
-                            Text("0\(n + 1)").font(.system(size: 12, weight: .black)).foregroundStyle(.white).padding(4)
-                            art(w * 0.26, w * 0.26, RoundedRectangle(cornerRadius: 3)).rotationEffect(.degrees(6))
-                                .offset(x: w * 0.19, y: w * 0.14)
-                        }
-                        .frame(width: (w - 6) / 2, height: w * 0.55)
-                        .clipShape(RoundedRectangle(cornerRadius: 7))
-                    }
-                }
-            }
-        case .magazineCover:
-            art(w, w * 1.2, RoundedRectangle(cornerRadius: 4))
-                .overlay(alignment: .topLeading) {
-                    Text("VELORA").font(.system(size: 20, weight: .black, design: .serif)).foregroundStyle(.white).padding(6)
-                }
-                .overlay(alignment: .bottomLeading) {
-                    VStack(alignment: .leading, spacing: 3) { Capsule().fill(.white).frame(width: w * 0.7, height: 8); Capsule().fill(.white.opacity(0.7)).frame(width: w * 0.4, height: 5) }
-                        .padding(8)
-                }
-            line(w * 0.5, 7, 0.9)
-        case .vinylWall:
-            let unit = (w - 12) / 3
-            HStack(alignment: .top, spacing: 6) {
-                sleeve(unit * 2 + 6)
-                VStack(spacing: 6) { sleeve(unit); sleeve(unit) }
-            }
-            HStack(spacing: 6) { ForEach(0..<3, id: \.self) { _ in sleeve(unit) } }
-        case .minimalMono:
-            line(w * 0.3, 4, 0.4)
-            art(w, w * 0.62).grayscale(1)
-            Text("midnight avenue").font(.system(size: 15, weight: .light))
-            ForEach(0..<3, id: \.self) { _ in
-                Rectangle().fill(Color.primary.opacity(0.2)).frame(height: 0.5)
-                HStack { line(w * 0.55, 6, 0.6); Spacer(minLength: 0); art(w * 0.12, w * 0.12).grayscale(1) }
-            }
-        case .neonNight:
-            HStack(spacing: 5) {
-                Circle().fill(accent).frame(width: 6, height: 6).shadow(color: accent, radius: 4)
-                Text("NOW · MIX").font(.system(size: 10, weight: .bold, design: .monospaced))
-            }
-            art(w, w * 0.62, RoundedRectangle(cornerRadius: 7))
-                .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(accent, lineWidth: 1.2))
-                .shadow(color: accent.opacity(0.6), radius: 6)
-            ForEach(0..<3, id: \.self) { row in
-                HStack(spacing: 5) {
-                    Text(String(format: "%02d", row + 2)).font(.system(size: 8, weight: .bold, design: .monospaced)).foregroundStyle(accent)
-                    art(w * 0.1, w * 0.1, RoundedRectangle(cornerRadius: 2))
-                        .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(accent.opacity(0.6), lineWidth: 0.6))
-                    line(w * 0.45, 4, 0.8)
-                }
-            }
         }
     }
 
@@ -778,12 +463,6 @@ struct PlayerLayoutPreview: View {
                         .frame(width: slot + 8)
                     }
                     .frame(width: slot, height: slot)
-                case .prism:
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(LinearGradient(colors: [.pink.opacity(0.9), .purple.opacity(0.8), .indigo.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .frame(width: side + 6, height: side + 6)
-                        .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
-                        .frame(width: slot, height: slot)
 case .arc:
                     ArcCoverShape()
                         .fill(LinearGradient(colors: [.teal, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing))

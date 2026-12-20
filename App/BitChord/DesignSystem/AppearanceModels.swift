@@ -69,15 +69,13 @@ enum ThemeID: String, CaseIterable, Identifiable, Sendable {
 /// its own structure: artwork sizes, hierarchy, type, section arrangement and density.
 enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     // The gallery's order (stored values are the raw names, so reordering moves nothing anyone chose).
-    case coverflow, reel, matrixTerminal, amberCRT, cyberTerminal, unixMinimal, retroSystem, dosClassic,
-         monthlyPulse, soundIndex, glassConsole, hello, softPress, afterglow, offset, daylight, orbit,
-         radioDial, polaroidWall, nativeElegance, dailyFeed, cinematic, compactDaily, ticketStubs,
-         topPicks, quickPicks, shortcutGrid, storyRings, neonNight, dailyMixTiles, magazineCover, vinylWall, minimalMono, mosaicFlow, editorialStudio, coverStories,
-         modularBento, artistFirst, galleryWall, recordCrate, cardDeck,
-         timeline, mixtape, filmStrip, bookshelf,
+    case reel, coverflow, prism, matrixTerminal, unixMinimal, retroSystem,
+         monthlyPulse, glassConsole, softPress, daylight,
+         polaroidWall, dailyFeed, compactDaily,
+         storyRings, editorialStudio,
+         modularBento, artistFirst,
          spotlight,
-         dotWidgets, brutalPoster,
-         flowDeck, prism
+         dotWidgets, brutalPoster
 
     /// Monthly Pulse: the Home of anyone who hasn't picked a layout.
     static let `default` = HomeStyle.monthlyPulse
@@ -89,10 +87,16 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         switch raw {
         case nil: self = .default
         case "modernLuxury", "editorialBento": self = .editorialStudio
-        case "livingCinema": self = .coverStories
+        case "livingCinema": self = .editorialStudio
         // Retired later: these now open on the default layout.
         case "signature", "typeset", "strata", "moodGradient", "chapters", "glassGallery": self = .default
         case "spatialGlass": self = .coverflow
+        // Retired from the gallery: they open on the default layout.
+        case "afterglow", "offset", "amberCRT", "cyberTerminal", "dosClassic", "flowDeck", "soundIndex", "hello",
+             "orbit", "radioDial", "nativeElegance", "cinematic", "ticketStubs", "topPicks", "quickPicks",
+             "shortcutGrid", "neonNight", "dailyMixTiles", "magazineCover", "vinylWall", "minimalMono", "mosaicFlow",
+             "coverStories", "galleryWall", "recordCrate", "cardDeck", "timeline", "mixtape", "filmStrip",
+             "bookshelf": self = .default
         case let raw?: self = HomeStyle(rawValue: raw) ?? .default
         }
     }
@@ -101,51 +105,21 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .dotWidgets, .brutalPoster: line?.title ?? rawValue
         case .matrixTerminal: "Matrix Terminal"
-        case .amberCRT: "Amber CRT"
-        case .cyberTerminal: "Cyber Terminal"
         case .unixMinimal: "Unix Minimal"
         case .retroSystem: "Retro System"
-        case .dosClassic: "DOS Classic"
         case .dailyFeed: "Daily Feed"
-        case .nativeElegance: "Native Elegance"
-        case .cinematic: "Cinematic"
-        case .mosaicFlow: "Mosaic Flow"
         case .editorialStudio: "Editorial Studio"
-        case .coverStories: "Cover Stories"
         case .compactDaily: "Compact Daily"
         case .modularBento: "Modular Bento"
         case .artistFirst: "Artist First"
         case .coverflow: "Coverflow"
-        case .galleryWall: "Gallery Wall"
-        case .recordCrate: "Record Crate"
-        case .cardDeck: "Card Deck"
         case .polaroidWall: "Polaroid Wall"
-        case .radioDial: "Radio Dial"
-        case .timeline: "Timeline"
-        case .mixtape: "Mixtape"
-        case .filmStrip: "Film Strip"
-        case .bookshelf: "Bookshelf"
-        case .ticketStubs: "Ticket Stubs"
         case .spotlight: "Spotlight"
-        case .topPicks: "Top Picks"
-        case .quickPicks: "Quick Picks"
-        case .shortcutGrid: "Shortcut Grid"
         case .storyRings: "Story Rings"
-        case .neonNight: "Neon Night"
-        case .dailyMixTiles: "Daily Mix Tiles"
-        case .magazineCover: "Magazine Cover"
-        case .vinylWall: "Vinyl Wall"
-        case .minimalMono: "Minimal Mono"
         case .monthlyPulse: "Monthly Pulse"
-        case .soundIndex: "Sound Index"
         case .glassConsole: "Glass Console"
-        case .hello: "Hello"
         case .softPress: "Soft Press"
-        case .afterglow: "Afterglow"
-        case .offset: "Offset"
         case .daylight: "Daylight"
-        case .orbit: "Orbit"
-        case .flowDeck: "Flow"
         case .prism: "Prism"
         case .reel: "Reel"
         }
@@ -155,52 +129,22 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .dotWidgets: "A dot wordmark, a mix in focus, quick tiles and recent plays."
         case .brutalPoster: "A loud poster of lopsided blocks with hard shadows."
-        case .nativeElegance: "System-native: calm cards and clear hierarchy."
         case .dailyFeed: "Nine tiles to a page up top, songs four to a column with Play all, wide videos and large mixes."
-        case .cinematic: "A full-bleed hero and wide landscape cards, like opening titles."
-        case .mosaicFlow: "Artwork first: an asymmetric mosaic from edge to edge."
         case .editorialStudio: "A dated front page: one lead story, then numbered lists under hairlines."
-        case .coverStories: "One release per card, the cover filling the screen; swipe through each shelf."
         case .compactDaily: "The most on one screen: shortcuts and list rows, no hero."
         case .modularBento: "Tiles of different sizes, arranged like a bento box."
         case .artistFirst: "People before playlists: round portraits and artist-led cards."
         case .coverflow: "A swipeable cover stage with depth while you swipe, then compact shelves."
-        case .galleryWall: "Covers hung like framed art: matted frames of mixed sizes, each with a placard."
-        case .recordCrate: "Record sleeves with the disc half out, flipped through sideways like a crate."
-        case .cardDeck: "Each shelf a deck of cards: the top card large, the rest stacked behind as you swipe."
         case .polaroidWall: "Instant photos pinned at a slight tilt, captioned by hand in the white strip."
-        case .radioDial: "A tuning scale with the cover under the needle large, then numbered presets."
-        case .timeline: "Your listening along a line: each shelf a stop on a thin rail, read top to bottom."
-        case .mixtape: "Every release a cassette: the cover on the label, reels in the window, Side A and B."
-        case .filmStrip: "Covers as frames on a strip of film, sprocket holes and frame numbers along the edge."
-        case .bookshelf: "Spines standing on a shelf, one cover facing out; pull any title from the row."
-        case .ticketStubs: "Each release on a ticket: the cover, Admit One and a numbered stub to tear."
         case .spotlight: "One shelf at a time on a stage: switch shelves from the tabs, swipe the covers under the light."
-        case .topPicks: "Tall picture cards for your top picks, then rows of square covers with the title under each."
-        case .quickPicks: "Songs four to a column you swipe through, collections in a two-row grid, a label over every heading."
-        case .shortcutGrid: "Filter chips over eight shortcut tiles two to a row, then big square cards on every shelf."
         case .storyRings: "Round covers in glowing rings along the top, then tall picture cards you swipe through."
-        case .neonNight: "Near-black, covers outlined in neon glow, monospace labels and a softly pulsing dot."
-        case .dailyMixTiles: "Big colour-blocked tiles, each with a large number and its cover inset at a tilt, two to a row."
-        case .magazineCover: "The opening as a magazine cover with a masthead and cover lines; every shelf an article spread."
-        case .vinylWall: "Record sleeves hung on a wall, the lead one large, each with its disc peeking out above."
-        case .minimalMono: "Black and white only: grey covers, hairlines and large, light lowercase type."
         case .matrixTerminal: "A shell session: prompts for headings, numbered songs and a text progress bar."
-        case .amberCRT: "Amber instrument panels with double lines, preset keys and a numbered programme."
-        case .cyberTerminal: "A sci-fi readout: cut-corner panels, hex numbers and cyan on deep navy."
         case .unixMinimal: "Plain text only: no boxes and no artwork, just names in a quiet monospace."
         case .retroSystem: "A light 1980s desktop with windows, title bars and folders."
-        case .dosClassic: "Blue file manager: double borders and every song listed as a file."
         case .monthlyPulse: "Your month first: minutes listened, your top artists ranked large, your top songs."
-        case .soundIndex: "A huge headline in a warm light, then wide rows you read like a table of contents."
         case .glassConsole: "A frosted control panel: resume, a round dial of controls and two quick picks."
-        case .hello: "A greeting with your name, one big card to start with, then playlists with play buttons."
         case .softPress: "Soft raised and pressed-in surfaces around a round cover you can feel."
-        case .afterglow: "One pick in the glow of its own cover, and almost nothing else."
-        case .offset: "Covers of different sizes set off the grid, with room to breathe."
         case .daylight: "The sky of this hour, when you usually listen, and what to play right now."
-        case .orbit: "Your artists as circles, each as big as the time you give them."
-        case .flowDeck: "A big headline and search with a Radio chip, portrait cards with a Play pill, a Daily Mix panel and song rows."
         case .prism: "Glowing blob cards for your mixes and Top Picks, plain cover cards, and song rows in pages."
         case .reel: "A tall hero that wipes from your now playing to each Top Pick, with rounded shelves beneath."
         }
@@ -209,52 +153,22 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     var symbol: String {
         switch self {
         case .dotWidgets, .brutalPoster: line?.symbol ?? "square"
-        case .nativeElegance: "leaf"
         case .dailyFeed: "square.grid.3x3.fill"
-        case .cinematic: "film"
-        case .mosaicFlow: "square.grid.3x3.square"
         case .editorialStudio: "newspaper"
-        case .coverStories: "rectangle.portrait.on.rectangle.portrait"
         case .compactDaily: "list.bullet.rectangle"
         case .modularBento: "square.grid.2x2"
         case .artistFirst: "person.2.circle"
         case .coverflow: "rectangle.stack"
-        case .galleryWall: "photo.artframe"
-        case .recordCrate: "opticaldisc"
-        case .cardDeck: "rectangle.portrait.on.rectangle.portrait.angled"
         case .polaroidWall: "photo.on.rectangle.angled"
-        case .radioDial: "dial.medium"
-        case .timeline: "point.topleft.down.to.point.bottomright.curvepath"
-        case .mixtape: "recordingtape"
-        case .filmStrip: "film.stack"
-        case .bookshelf: "books.vertical"
-        case .ticketStubs: "ticket"
         case .spotlight: "light.overhead.right"
-        case .topPicks: "rectangle.portrait.on.rectangle.portrait"
-        case .quickPicks: "list.bullet.rectangle"
-        case .shortcutGrid: "square.grid.2x2.fill"
         case .storyRings: "circle.dashed.inset.filled"
-        case .neonNight: "moon.stars"
-        case .dailyMixTiles: "square.grid.2x2"
-        case .magazineCover: "magazine"
-        case .vinylWall: "record.circle"
-        case .minimalMono: "circle.lefthalf.filled"
         case .matrixTerminal: "chevron.left.forwardslash.chevron.right"
-        case .amberCRT: "tv"
-        case .cyberTerminal: "cpu"
         case .unixMinimal: "dollarsign"
         case .retroSystem: "macwindow"
-        case .dosClassic: "externaldrive"
         case .monthlyPulse: "chart.bar.xaxis"
-        case .soundIndex: "textformat.size.larger"
         case .glassConsole: "dial.medium"
-        case .hello: "hand.wave"
         case .softPress: "circle.circle"
-        case .afterglow: "sparkle"
-        case .offset: "rectangle.3.offgrid"
         case .daylight: "sun.max"
-        case .orbit: "circle.hexagongrid"
-        case .flowDeck: "waveform"
         case .prism: "circle.hexagongrid.fill"
         case .reel: "film.stack"
         }
@@ -264,7 +178,6 @@ enum HomeStyle: String, CaseIterable, Identifiable, Sendable {
     /// choice); otherwise every layout follows the theme. Cinematic and Mosaic Flow were designed dark.
     var designScheme: ColorScheme? {
         switch self {
-        case .cinematic, .mosaicFlow, .neonNight: .dark
         default: nil
         }
     }
@@ -275,7 +188,7 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
     // Phase 5 upgraded four in place under new names (Vinyl Studio, Floating Glass Dock,
     // Immersive Fullscreen, Typography OLED: the stored values are unchanged) and added three.
     case cinematic, classic, vinyl, glass, essentialOLED, fullBleed, typographyFirst, hiFiStudio, lyricsFirst, queueFocus,
-         orbitGlass, portraitCinema, softTouch, prism, arc,
+         orbitGlass, portraitCinema, softTouch, arc,
          dotTurntable, brutalSlab
 
     static let `default` = PlayerStyle.cinematic
@@ -313,7 +226,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "Orbit Glass"
         case .portraitCinema: "Portrait Cinema"
         case .softTouch: "Soft Touch"
-        case .prism: "Prism"
         case .arc: "Arc"
         }
     }
@@ -334,7 +246,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "A round cover in a glass ring of progress, the next and last songs either side."
         case .portraitCinema: "A tall poster of the cover, a round play key and the current lyric beneath."
         case .softTouch: "Sculpted, soft-shadowed surfaces in pastel or your theme's colours."
-        case .prism: "A large rounded cover floating over the artwork's own glowing colour mesh."
         case .arc: "A cover cut by a curve, the seek line riding its edge, synced lyrics in the middle and pill keys on the right."
         }
     }
@@ -355,7 +266,6 @@ enum PlayerStyle: String, CaseIterable, Identifiable, Sendable {
         case .orbitGlass: "circle.circle"
         case .portraitCinema: "rectangle.portrait"
         case .softTouch: "hand.point.up.left"
-        case .prism: "sparkles"
         case .arc: "arrow.triangle.turn.up.right.diamond"
         }
     }

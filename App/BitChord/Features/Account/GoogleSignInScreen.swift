@@ -94,7 +94,7 @@ struct GoogleSignInScreen: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(.bar)
-        .animation(.easeInOut(duration: 0.2), value: session.pageReady)
+        .animation(Motion.fade, value: session.pageReady)
     }
 
     private func confirm() async {

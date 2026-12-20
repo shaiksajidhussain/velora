@@ -37,11 +37,12 @@ private struct ArrivalBlur: ViewModifier {
         let done = settled || reduceMotion || PowerState.shared.reduced
         content
             .blur(radius: done ? 0 : radius)
-            .opacity(done ? 1 : 0.4)
+            .opacity(done ? 1 : 0.3)
+            .scaleEffect(done ? 1 : 1.04)
             .offset(y: done ? 0 : rise)
             .onAppear {
                 guard !done else { return }
-                withAnimation(.smooth(duration: 0.5)) { settled = true }
+                withAnimation(Motion.emphasized) { settled = true }
             }
             .onDisappear { settled = false }
     }
@@ -57,7 +58,7 @@ struct BlurPressStyle: ButtonStyle {
             .blur(radius: configuration.isPressed ? radius : 0)
             .scaleEffect(configuration.isPressed ? scale : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.smooth(duration: 0.22), value: configuration.isPressed)
+            .animation(Motion.ease, value: configuration.isPressed)
     }
 }
 
@@ -69,7 +70,7 @@ extension View {
     func cardEdgeBlur(radius: CGFloat = 6) -> some View { modifier(EdgeBlur(axis: .horizontal, radius: radius)) }
 
     /// Blurs the page in each time it appears.
-    func arrivalBlur(radius: CGFloat = 12, rise: CGFloat = 10) -> some View {
+    func arrivalBlur(radius: CGFloat = 24, rise: CGFloat = 8) -> some View {
         modifier(ArrivalBlur(radius: radius, rise: rise))
     }
 }

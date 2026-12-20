@@ -149,15 +149,25 @@ final class PlayerController {
     /// Whether the playing music video shows its picture. By default a track is only heard: the
     /// picture is asked for, unless "Prefer music-only version" has been turned off.
     var showsPicture: Bool {
-        guard let song = currentSong, song.isVideo else { return false }
-        return !settings.preferMusicOnly || song.videoId == pictureVideoId
+        guard let song = currentSong else { return false }
+        // Asked for from the menu: whatever the track is (a show's episode has no separate video cut).
+        if song.videoId == pictureVideoId { return true }
+        guard song.isVideo else { return false }
+        return !settings.preferMusicOnly
     }
 
     /// Watches the video that is already playing; the music-only preference then leaves it alone.
     func showPicture() {
-        guard let song = currentSong, song.isVideo else { return }
+        guard let song = currentSong else { return }
         keepVideoId = song.videoId
         pictureVideoId = song.videoId
+    }
+
+    /// Back to the cover for a track whose own picture was being watched (no other cut to go back to).
+    func hidePicture() {
+        guard let song = currentSong, song.videoId == pictureVideoId else { return }
+        pictureVideoId = nil
+        if keepVideoId == song.videoId { keepVideoId = nil }
     }
 
     /// Plays `song` as a video with its picture showing, whatever the music-only preference says.
@@ -738,6 +748,9 @@ final class PlayerController {
             if automatic {
                 DebugLog.w("Player", "music-only switch found no distinct song")
                 if musicOnlyHold != nil { play() }
+            } else if !song.isVideo {
+                // No separate video cut (a show's episode, a track with a single upload): its own picture.
+                showPicture()
             } else {
                 pictureVideoId = nil
                 notice = QueueNotice(message: L10n.couldntFind(song.title), symbol: AppSymbol.error)

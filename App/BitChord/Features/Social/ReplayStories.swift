@@ -204,7 +204,7 @@ struct ReplayStories: View {
                 // only the segments read it — reading it here would rebuild every card on each tick.
                 ReplayStoryChrome(title: ReplayText.title(periodLabel: periodLabel), player: player, onClose: onClose)
             }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: page)
+            .animation(reduceMotion ? nil : Motion.emphasized, value: page)
         }
         .clipped()
         .accessibilityIdentifier("replay.stories")

@@ -189,7 +189,7 @@ struct PlayerCanvasView: View {
             onFrame: { onFrame?($0) }
         )
         .opacity(rendered ? 1 : 0)
-        .animation(.easeOut(duration: 0.32), value: rendered)
+        .animation(Motion.emphasized, value: rendered)
         .background {
             if let poster {
                 Image(uiImage: poster)
@@ -198,7 +198,7 @@ struct PlayerCanvasView: View {
                     .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.32), value: poster == nil)
+        .animation(Motion.emphasized, value: poster == nil)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .task(id: canvas.url) {

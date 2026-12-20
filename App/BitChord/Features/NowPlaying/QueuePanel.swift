@@ -105,7 +105,7 @@ struct QueuePanel: View {
                 }
                 .onChange(of: player.currentIndex) { _, _ in
                     if hasScrolledOnce {
-                        withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(QueueListAnchor.top, anchor: .top) }
+                        withAnimation(Motion.ease) { proxy.scrollTo(QueueListAnchor.top, anchor: .top) }
                     } else {
                         proxy.scrollTo(QueueListAnchor.top, anchor: .top)
                         hasScrolledOnce = true
@@ -113,7 +113,7 @@ struct QueuePanel: View {
                 }
                 .onChange(of: showHistory) { _, _ in
                     if hasScrolledOnce {
-                        withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(QueueListAnchor.top, anchor: .top) }
+                        withAnimation(Motion.ease) { proxy.scrollTo(QueueListAnchor.top, anchor: .top) }
                     } else {
                         proxy.scrollTo(QueueListAnchor.top, anchor: .top)
                         hasScrolledOnce = true
@@ -145,12 +145,12 @@ struct QueuePanel: View {
 
     private func remove(_ row: QueueRow) {
         Haptics.shared.play(.tap)
-        withAnimation(.easeOut(duration: 0.2)) { _ = player.remove(at: row.timelineIndex) }
+        withAnimation(Motion.fade) { _ = player.remove(at: row.timelineIndex) }
     }
 
     private func clear() {
         Haptics.shared.play(.toggleOff)
-        withAnimation(.easeOut(duration: 0.2)) { _ = player.clearQueue() }
+        withAnimation(Motion.fade) { _ = player.clearQueue() }
     }
 
     private func move(in rows: [QueueRow], offsets: IndexSet, destination: Int) {

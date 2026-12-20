@@ -160,6 +160,8 @@ enum AppSheet: Identifiable, Hashable {
     case translationLanguage
     case profileSwitcher
     case googleSignIn
+    /// YouTube's own embedded player for a video or episode, from the song menu.
+    case watchOnYouTube(videoId: String, title: String, startSeconds: Int)
     /// A party invite opened from a link, awaiting confirmation on the Listen Together screen.
     case partyInvite(code: String, server: String?)
 
@@ -178,6 +180,7 @@ enum AppSheet: Identifiable, Hashable {
         case .translationLanguage: return "translationLanguage"
         case .profileSwitcher: return "profileSwitcher"
         case .googleSignIn: return "googleSignIn"
+        case .watchOnYouTube(let videoId, _, _): return "watch:\(videoId)"
         case .partyInvite(let code, _): return "party:\(code)"
         }
     }

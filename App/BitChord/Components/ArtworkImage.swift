@@ -524,7 +524,7 @@ struct ArtworkImage: View {
                     fetched = await ArtworkImageCache.shared.image(for: url, pixels: pixels)
                 }
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: 0.2)) {
+                withAnimation(Motion.fade) {
                     image = fetched
                     loadedURL = url
                 }
