@@ -230,6 +230,15 @@ final class CurrentTrackCanvas {
         var tallNote = "no tall clip"
         if let skip = tallSkip() {
             tallNote = skip
+        } else if canvas.tallUrl == nil, let main, CanvasTallCrop.isTallerThan3x4(main.pixels) {
+            // A 9:16 Canvas fits neither lock-screen key: a centred 3:4 slice of it does.
+            let (tall, note) = await croppedTallClip(from: main, song: song, for: tag)
+            guard stillWanted(tag) else { return "" }
+            tallNote = note
+            if let tall {
+                resolvedTall = tall
+                publishResolved()
+            }
         } else if let tallUrl = canvas.tallUrl {
             let (tall, note) = await localClip(CanvasArtwork(url: tallUrl), song: song, for: tag)
             guard stillWanted(tag) else { return "" }
@@ -240,6 +249,21 @@ final class CurrentTrackCanvas {
             }
         }
         return "clip \(mainNote) · 3x4: \(tallNote)"
+    }
+
+    /// The 3:4 slice of a 9:16 clip as an artwork of its own, or nil and the step that failed.
+    private func croppedTallClip(
+        from clip: NowPlayingAnimatedArtwork, song: Song, for tag: Key
+    ) async -> (NowPlayingAnimatedArtwork?, String) {
+        guard let url = await CanvasTallCrop.tallCopy(of: clip.fileURL) else { return (nil, "the 3:4 slice could not be made") }
+        guard let size = await videoSize(url), size.width > 0, size.height > 0 else { return (nil, "the 3:4 slice has no readable size") }
+        let artwork = NowPlayingAnimatedArtwork(
+            fileURL: url,
+            pixels: size,
+            artworkID: Self.artworkID(for: url, still: song.thumbnailUrl),
+            itemID: tag.itemID,
+            previewFrame: await NowPlayingAnimatedArtwork.readPreviewFrame(of: url))
+        return (artwork, "\(Int(size.width))x\(Int(size.height)) sliced from the 9:16 clip")
     }
 
     /// One clip as a local file with its real pixel size, or nil and the step that failed.
