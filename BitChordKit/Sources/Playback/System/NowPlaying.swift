@@ -62,12 +62,31 @@ public struct NowPlayingAnimatedArtwork: Equatable, Sendable {
     /// publishes the clip only while that item is current, so a resolve that finishes just after
     /// a track change can never show the last track's motion under the new one.
     public var itemID: String?
+    /// The clip's first frame, read ahead of time. Apple asks for the preview "quickly and ideally
+    /// synchronously": with this in hand the system's request is answered on the spot, instead of
+    /// starting a frame extraction while the lock screen waits (and shows nothing).
+    public var previewFrame: PreviewFrame?
 
-    public init(fileURL: URL, pixels: CGSize, artworkID: String, itemID: String? = nil) {
+    /// A decoded frame; immutable once made, so safe to share across threads.
+    public struct PreviewFrame: Equatable, @unchecked Sendable {
+        public let image: CGImage
+        public init(_ image: CGImage) { self.image = image }
+        public static func == (lhs: Self, rhs: Self) -> Bool { lhs.image === rhs.image }
+    }
+
+    public init(fileURL: URL, pixels: CGSize, artworkID: String, itemID: String? = nil,
+                previewFrame: PreviewFrame? = nil) {
         self.fileURL = fileURL
         self.pixels = pixels
         self.artworkID = artworkID
         self.itemID = itemID
+        self.previewFrame = previewFrame
+    }
+
+    /// The clip's first frame, upright, at most `side` pixels on its long edge. Nil when the file
+    /// has no readable video.
+    public static func readPreviewFrame(of clip: URL, side: CGFloat = 1200) async -> PreviewFrame? {
+        await NowPlayingInfoBuilder.firstFrame(of: clip, fitting: CGSize(width: side, height: side)).map(PreviewFrame.init)
     }
 }
 
@@ -241,6 +260,11 @@ enum NowPlayingInfoBuilder {
             // square still cover under a 3:4 clip is what the iPhone's tall lock screen refused.
             // The still stands in only for a square clip whose frame can't be read.
             previewImageRequestHandler: { size, completion in
+                // Read ahead: answered at once, as the header asks.
+                if let ready = animated.previewFrame {
+                    completion(UIImage(cgImage: ready.image))
+                    return
+                }
                 Task {
                     if let frame = await firstFrame(of: animated.fileURL, fitting: size) {
                         completion(UIImage(cgImage: frame))

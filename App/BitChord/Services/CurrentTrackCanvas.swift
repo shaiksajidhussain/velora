@@ -189,6 +189,18 @@ final class CurrentTrackCanvas {
         let note = await resolveCanvas(song, spotifyFirst: spotifyFirst, for: tag)
         guard stillWanted(tag) else { return }
         diagnostic.decision = note + (resolvedMain ?? resolvedTall != nil ? " · handed to the engine" : ": skipped")
+            + " · system keys: " + Self.systemKeysNote()
+    }
+
+    /// Which animated-artwork keys this iOS lists, for the nerd-stats line.
+    static func systemKeysNote() -> String {
+        guard #available(iOS 26.0, *) else { return "n/a" }
+        let keys = MPNowPlayingInfoCenter.supportedAnimatedArtworkKeys.map { key -> String in
+            if key == MPNowPlayingInfoProperty1x1AnimatedArtwork { return "1x1" }
+            if key == MPNowPlayingInfoProperty3x4AnimatedArtwork { return "3x4" }
+            return "other"
+        }
+        return keys.isEmpty ? "none" : keys.joined(separator: ",")
     }
 
     /// Publishes what this key has: the square clip and the tall one.
@@ -249,7 +261,9 @@ final class CurrentTrackCanvas {
             fileURL: url,
             pixels: size,
             artworkID: Self.artworkID(for: url, still: song.thumbnailUrl),
-            itemID: tag.itemID
+            itemID: tag.itemID,
+            // Read now, so the lock screen's request for the preview is answered at once.
+            previewFrame: await NowPlayingAnimatedArtwork.readPreviewFrame(of: url)
         )
         return (artwork, "\(Int(size.width))x\(Int(size.height)) from \(host)")
     }
