@@ -306,25 +306,11 @@ private struct RecentTrackRow: View {
 extension View {
     /// Tap opens a card; holding it (Android's `combinedClickable` long click) opens its menu.
     func cardGestures(item: ShelfItem, onOpen: @escaping (ShelfItem) -> Void, onMenu: ((ShelfItem) -> Void)?) -> some View {
-        modifier(CardGestures(item: item, onOpen: onOpen, onMenu: onMenu))
-    }
-}
-
-/// The gestures of a card, with the press feedback every layout shares.
-private struct CardGestures: ViewModifier {
-    let item: ShelfItem
-    let onOpen: (ShelfItem) -> Void
-    let onMenu: ((ShelfItem) -> Void)?
-    @State private var pressed = false
-
-    func body(content: Content) -> some View {
-        content
-            .homeCardPress(pressed)
+        self
             .zoomSource(browseId: item.browseId)
             .contentShape(Rectangle())
             .onTapGesture { onOpen(item) }
-            .onLongPressGesture(minimumDuration: 0.4, perform: { onMenu?(item) },
-                                onPressingChanged: { pressed = $0 })
+            .onLongPressGesture(minimumDuration: 0.4) { onMenu?(item) }
             .accessibilityAction { onOpen(item) }
             .accessibilityActions {
                 // Only where holding the card opens something: not on a mood page's cards, and
