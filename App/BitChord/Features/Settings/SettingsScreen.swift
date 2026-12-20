@@ -3,6 +3,7 @@ import Lyrics
 import Replay
 import Sources
 import SwiftUI
+import WidgetKit
 import UIKit
 import UniformTypeIdentifiers
 
@@ -115,6 +116,9 @@ struct SettingsScreen: View {
                 // The version line is the page's colophon, not a setting: it goes when the list is
                 // narrowed to a few rows.
                 if search.isBlank {
+                    Section {
+                        WidgetLookRow()
+                    }
                     Section {
                         SettingsColophon()
                             .listRowBackground(Color.clear)
@@ -607,5 +611,26 @@ private struct SettingsColophon: View {
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
+    }
+}
+
+
+/// The look of the Home Screen widgets, for every one at once. Widgets configured one by one under "Edit
+/// Widget" keep their own choice; the build for sideloaders that can't be configured follows this.
+private struct WidgetLookRow: View {
+    @State private var look = WidgetStore.look
+
+    var body: some View {
+        Picker(selection: $look) {
+            Text("Album art").tag("cover")
+            Text("App theme").tag("theme")
+        } label: {
+            Label("Home Screen widgets", systemImage: "square.grid.2x2")
+        }
+        .onChange(of: look) { _, new in
+            NowPlayingSnapshot.sharedDefaults?.set(new, forKey: WidgetStore.lookKey)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        .accessibilityIdentifier("settings.widgetLook")
     }
 }

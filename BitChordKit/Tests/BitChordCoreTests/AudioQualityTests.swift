@@ -128,12 +128,13 @@ final class AudioQualityTests: XCTestCase {
 
     // MARK: Canvas
 
-    func testAnimatedCanvasStaysOffMeteredConnectionsUnlessAllowed() {
+    func testAnimatedCanvasPlaysOverMobileDataUnlessSwitchedOff() {
         let s = makeSettings()
         XCTAssertTrue(s.animatedCanvasAllowed(on: .wifi))
-        XCTAssertFalse(s.animatedCanvasAllowed(on: .cellular))
-        s.canvasOverCellular = true
+        // On by default since 1.0.36; turning it off keeps animated covers to Wi-Fi.
         XCTAssertTrue(s.animatedCanvasAllowed(on: .cellular))
+        s.canvasOverCellular = false
+        XCTAssertFalse(s.animatedCanvasAllowed(on: .cellular))
         s.animatedCanvas = false
         XCTAssertFalse(s.animatedCanvasAllowed(on: .wifi))
     }

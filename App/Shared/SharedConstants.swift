@@ -14,7 +14,9 @@ enum SharedConstants {
         let opened = candidates.first { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil }
         let chosen = opened ?? candidates.first ?? declaredAppGroup
         log.notice("""
-            app group \(chosen, privacy: .public) for \(Bundle.main.bundleIdentifier ?? "?", privacy: .public);             signed \(signed.joined(separator: ","), privacy: .public); candidates \(candidates.joined(separator: ","), privacy: .public);             container \(opened == nil ? "unavailable" : "open", privacy: .public)
+            app group \(chosen, privacy: .public) for \(Bundle.main.bundleIdentifier ?? "?", privacy: .public);             signed \(signed.joined(separator: ","), privacy: .public); candidates \(candidates.joined(separator: ","), privacy: .public);             container \(opened == nil ? "unavailable" : "open", privacy: .public); \
+            signed identifier \(signedEntitlements()["application-identifier"] as? String ?? "?", privacy: .public) \
+            \(identityMatchesBundle ? "matches" : "does not match", privacy: .public) the bundle id
             """)
         return chosen
     }()
@@ -61,23 +63,52 @@ enum SharedConstants {
         return appGroups(inSignedBinary: data)
     }
 
+    /// Whether the system's Shortcuts and Siri services will recognise this process as the app it says it
+    /// is. They look an app up by the identifier in its signed `application-identifier`; a sideloader that
+    /// signs everything with one borrowed profile (FlareStore's Basic Distribution) leaves an identifier
+    /// that names no installed app, and those services then refuse the process. A widget configured by an
+    /// App Intent can't get a timeline from WidgetKit in that case, so the widgets draw without one.
+    static var identityMatchesBundle: Bool {
+        identityMatches(signedIdentifier: signedEntitlements()["application-identifier"] as? String, bundle: Bundle.main.bundleIdentifier)
+    }
+
+    /// `signedIdentifier` is "TEAMID.bundle.id" (or ends in `.*`); unreadable means no reason to doubt it.
+    static func identityMatches(signedIdentifier: String?, bundle: String?) -> Bool {
+        guard let signedIdentifier, let bundle, let dot = signedIdentifier.firstIndex(of: ".") else { return true }
+        let named = String(signedIdentifier[signedIdentifier.index(after: dot)...])
+        return named == bundle || named == "*"
+    }
+
+    static func signedEntitlements() -> [String: Any] {
+        guard let url = Bundle.main.executableURL,
+              let data = try? Data(contentsOf: url, options: .alwaysMapped) else { return [:] }
+        return entitlements(inSignedBinary: data)
+    }
+
     /// Finds the entitlements property list the code signature carries (stored as plain XML near the
     /// end of the file) and returns its App Groups.
     static func appGroups(inSignedBinary data: Data) -> [String] {
-        let key = Data("com.apple.security.application-groups".utf8)
+        entitlements(inSignedBinary: data)["com.apple.security.application-groups"] as? [String] ?? []
+    }
+
+    static func entitlements(inSignedBinary data: Data) -> [String: Any] {
+        let key = Data("<key>application-identifier</key>".utf8), groups = Data("com.apple.security.application-groups".utf8)
         // The signature is the tail of the file; the rest is code.
         let tail = max(data.startIndex, data.endIndex - 4_000_000)..<data.endIndex
         var searchEnd = tail.upperBound
-        while let hit = data.range(of: key, options: .backwards, in: tail.lowerBound..<searchEnd) {
-            searchEnd = hit.lowerBound
-            guard let start = data.range(of: Data("<?xml".utf8), options: .backwards, in: tail.lowerBound..<hit.lowerBound),
-                  let end = data.range(of: Data("</plist>".utf8), in: hit.upperBound..<data.endIndex),
-                  let plist = try? PropertyListSerialization.propertyList(
-                      from: data.subdata(in: start.lowerBound..<end.upperBound), format: nil) as? [String: Any],
-                  let groups = plist["com.apple.security.application-groups"] as? [String] else { continue }
-            return groups
+        // Either key marks the entitlements; the binary (DER) copy beside the XML one doesn't parse and is skipped.
+        for marker in [key, groups] {
+            searchEnd = tail.upperBound
+            while let hit = data.range(of: marker, options: .backwards, in: tail.lowerBound..<searchEnd) {
+                searchEnd = hit.lowerBound
+                guard let start = data.range(of: Data("<?xml".utf8), options: .backwards, in: tail.lowerBound..<hit.lowerBound),
+                      let end = data.range(of: Data("</plist>".utf8), in: hit.upperBound..<data.endIndex),
+                      let plist = try? PropertyListSerialization.propertyList(
+                          from: data.subdata(in: start.lowerBound..<end.upperBound), format: nil) as? [String: Any] else { continue }
+                return plist
+            }
         }
-        return []
+        return [:]
     }
 
     /// The app's own URL scheme (`CFBundleURLSchemes` in BitChord-Info.plist).

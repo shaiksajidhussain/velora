@@ -8,11 +8,23 @@ import WidgetKit
 @main
 struct BitChordWidgetBundle: WidgetBundle {
     var body: some Widget {
+        // The standard build configures each widget with an App Intent ("Edit Widget" picks the look).
+        // The FlareStore build (PLAIN_WIDGETS) draws the same five without one: WidgetKit resolves an
+        // App Intent through the Shortcuts service, which refuses an app signed with FlareStore's
+        // borrowed profile, so no timeline ever arrives. Their look is a setting in the app instead.
+        #if PLAIN_WIDGETS
+        PlainNowPlayingSquareWidget()
+        PlainNowPlayingWideWidget()
+        PlainNowPlayingPillWidget()
+        PlainLibraryWidget()
+        PlainPulseWidget()
+        #else
         NowPlayingSquareWidget()
         NowPlayingWideWidget()
         NowPlayingPillWidget()
         LibraryWidget()
         PulseWidget()
+        #endif
         LockToggleWidget()
         LockNowPlayingWidget()
         LockExtrasBundle().body

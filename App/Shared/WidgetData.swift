@@ -59,6 +59,11 @@ enum WidgetStore {
         return true
     }
 
+    /// The look every Home Screen widget draws in when it can't be configured one by one (the build for
+    /// sideloaders that sign with a borrowed profile): "cover" (the album art) or "theme" (the app's design).
+    static let lookKey = "widget_look"
+    static var look: String { NowPlayingSnapshot.sharedDefaults?.string(forKey: lookKey) ?? "cover" }
+
     static var style: WidgetStyle { load(WidgetStyle.self, WidgetStyle.defaultsKey) ?? .plain }
     static var library: WidgetLibrary { load(WidgetLibrary.self, WidgetLibrary.defaultsKey) ?? WidgetLibrary() }
 }

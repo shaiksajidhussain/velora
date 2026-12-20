@@ -52,4 +52,20 @@ final class AppGroupTests: XCTestCase {
                                                       signed: ["group.s"])
         XCTAssertEqual(list, ["group.s", "group.alt", "group.p", "group.com.velora.music"])
     }
+
+    func testASignedIdentifierThatNamesAnotherAppIsNotTheBundle() {
+        // FlareStore signs every bundle with one borrowed profile.
+        XCTAssertFalse(SharedConstants.identityMatches(signedIdentifier: "U4V9KJX3VP.com.velvet4991.honey1329", bundle: "com.velora.music.widget"))
+        XCTAssertTrue(SharedConstants.identityMatches(signedIdentifier: "ABCDE12345.com.velora.music.widget", bundle: "com.velora.music.widget"))
+        XCTAssertTrue(SharedConstants.identityMatches(signedIdentifier: "ABCDE12345.*", bundle: "com.velora.music.widget"))
+        XCTAssertTrue(SharedConstants.identityMatches(signedIdentifier: nil, bundle: "com.velora.music.widget"))
+    }
+
+    func testTheApplicationIdentifierIsReadFromTheSignature() throws {
+        let body = try PropertyListSerialization.data(fromPropertyList: ["application-identifier": "U4V9KJX3VP.com.velvet4991.honey1329",
+                                                                         "com.apple.security.application-groups": ["group.x.1"]], format: .xml, options: 0)
+        let binary = Data(repeating: 0xCF, count: 3_000) + body + Data(repeating: 0, count: 100)
+        XCTAssertEqual(SharedConstants.entitlements(inSignedBinary: binary)["application-identifier"] as? String, "U4V9KJX3VP.com.velvet4991.honey1329")
+        XCTAssertEqual(SharedConstants.appGroups(inSignedBinary: binary), ["group.x.1"])
+    }
 }
