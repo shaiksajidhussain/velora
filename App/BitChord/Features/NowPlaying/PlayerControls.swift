@@ -481,6 +481,15 @@ struct PlayerCircleGlyph: View {
             .foregroundStyle(Color.primary)
             .frame(width: 34, height: 34)
             .background(Circle().fill(Color.primary.opacity(active ? 0.34 : 0.18)))
+            // Mochy-style like: a quick spring pop as it turns on, and a plain settle as it turns off.
+            .keyframeAnimator(initialValue: 1.0, trigger: active) { view, scale in
+                view.scaleEffect(scale)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    CubicKeyframe(active ? 0.72 : 1.0, duration: 0.01)
+                    SpringKeyframe(1.0, duration: 0.4, spring: .init(duration: 0.4, bounce: 0.35))
+                }
+            }
             .frame(width: 44, height: 44)
             .contentShape(Circle())
             .animation(Motion.fade, value: active)
