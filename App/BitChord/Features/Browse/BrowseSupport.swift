@@ -94,7 +94,7 @@ enum BrowseStrings {
 enum BrowseMetrics {
     /// `PAGE_GUTTER`: every heading, row and shelf lines up on it. The app's own gutter rather than
     /// Android's 10 dp, so these pages line up with the shared rows (SongRow) and every other tab.
-    static let gutter: CGFloat = AppTheme.gutter
+    static let gutter: CGFloat = AppTheme.gutter + 8
     /// `SHELF_CARD_WIDTH`.
     static let shelfCardWidth: CGFloat = 150
     /// Space between cards in a shelf.
