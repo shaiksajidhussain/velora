@@ -266,7 +266,7 @@ struct HomeScreen: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(shelves.enumerated()), id: \.element.feedKey) { index, shelf in
                         shelfView(index: index, shelf: shelf, width: width)
-                            .homeReveal("mood.\(shelf.feedKey)", on: !(index == 0 && appearance.homeStyle.isReel))
+                            .homeReveal("mood.\(shelf.feedKey)", on: !(index == 0 && appearance.homeStyle.isReel), blurs: appearance.homeStyle.isReel)
                             .prefetchingShelfCovers(after: index, in: shelves)
                     }
                 }
@@ -330,7 +330,7 @@ struct HomeScreen: View {
             ForEach(displayOrder(shelves), id: \.shelf.feedKey) { entry in
                 let index = entry.index, shelf = entry.shelf
                 shelfView(index: index, shelf: shelf, width: width)
-                    .homeReveal("shelf.\(shelf.feedKey)", on: !(index == 0 && appearance.homeStyle.isReel && mood.selected == nil))
+                    .homeReveal("shelf.\(shelf.feedKey)", on: !(index == 0 && appearance.homeStyle.isReel && mood.selected == nil), blurs: appearance.homeStyle.isReel)
                     .onAppear {
                         onScreen.insert(shelf.feedKey)
                         // Re-checked for every shelf that comes into view rather than on the edge
