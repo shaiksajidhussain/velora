@@ -15,7 +15,7 @@ struct LyricTypeface: Hashable {
     var lineHeight: CGFloat
     var weight: UIFont.Weight
     /// Lyrics Style Studio's face (the system font by default).
-    var family: FontFamily = .modern
+    var family: FontFamily = .inter
     /// Centred rows (Lyrics Style Studio's alignment); duet voices keep their own sides.
     var centred = false
 

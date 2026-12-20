@@ -34,7 +34,7 @@ final class TypeAndLyricsTests: XCTestCase {
         XCTAssertEqual(store.fonts.titleScale, FontOptions.titleScaleRange.upperBound, "out of range is clamped")
         XCTAssertEqual(store.lyrics.layout, .immersive)
         XCTAssertEqual(store.lyrics.align, .centre)
-        XCTAssertEqual(store.lyrics.font, .modern, "an unknown face falls back on its own")
+        XCTAssertEqual(store.lyrics.font, .inter, "an unknown face falls back on the default, Inter")
     }
 
     func testEveryLayoutPresetIsDistinctAndNamesItself() {

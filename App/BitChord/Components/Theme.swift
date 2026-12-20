@@ -54,15 +54,15 @@ extension ThemeMode {
 }
 
 extension Font {
-    /// The app's own text in the interface face Font Studio has chosen. The default (Modern) and Inter are Inter, the face
-    /// Mochy's screens use; Roboto, Google Sans and Plus Jakarta Sans are bundled too (all SIL Open Font License, under
+    /// The app's own text in the interface face Font Studio has chosen. The default is Inter, the face
+    /// Mochy's screens use (Modern is the system font); Roboto, Google Sans and Plus Jakarta Sans are bundled too (all SIL Open Font License, under
     /// Resources/Fonts). Any other choice is a design of the system font, which a bundled font would ignore, so those take the
     /// system font and the design applies. `relativeTo` keeps the text scaling with the reader's text size.
     static func inter(_ size: CGFloat, _ weight: Font.Weight, relativeTo style: Font.TextStyle) -> Font {
         // Views read this on the main thread; anywhere else it is the default face.
-        let family = Thread.isMainThread ? MainActor.assumeIsolated { AppearanceStore.shared.fonts.ui } : .modern
+        let family = Thread.isMainThread ? MainActor.assumeIsolated { AppearanceStore.shared.fonts.ui } : .inter
         switch family {
-        case .modern, .inter:
+        case .inter:
             let axis = FontFamily.axis(UIFont.Weight(weight))
             return .custom(FontFamily.interName(axis: axis), size: size, relativeTo: style)
         case .roboto, .googleSans, .jakarta:

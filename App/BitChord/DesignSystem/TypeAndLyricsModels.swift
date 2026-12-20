@@ -16,7 +16,7 @@ enum FontFamily: String, CaseIterable, Identifiable, Sendable, Codable {
 
     var id: String { rawValue }
 
-    init(stored raw: String?) { self = raw.flatMap(FontFamily.init(rawValue:)) ?? .modern }
+    init(stored raw: String?) { self = raw.flatMap(FontFamily.init(rawValue:)) ?? .inter }
 
     var title: String {
         switch self {
@@ -189,17 +189,17 @@ enum FontWeightChoice: String, CaseIterable, Identifiable, Sendable, Codable {
 /// Font Studio's three slots: the interface, song titles and lyrics (lyrics live in LyricsOptions,
 /// so a lyrics style can carry its own face).
 struct FontOptions: Codable, Hashable, Sendable {
-    var ui: FontFamily = .modern
+    var ui: FontFamily = .inter
     /// The interface's text size, as a step against the system's Dynamic Type (-2…+2).
     var uiSize: Int = 0
-    var titles: FontFamily = .modern
+    var titles: FontFamily = .inter
     var titleScale: Double = 1
     var titleWeight: FontWeightChoice = .bold
 
     static let uiSizeRange = -2...2
 
     /// Whether the titles differ from the app's own, so an untouched studio changes nothing.
-    var titlesCustomised: Bool { titles != .modern || titleScale != 1 || titleWeight != .bold }
+    var titlesCustomised: Bool { titles != .inter || titleScale != 1 || titleWeight != .bold }
 
     /// A song title's font: the place's own (`fallback`) until the person sets a title face.
     func titleFont(size: CGFloat, typeSize: DynamicTypeSize, fallback: Font) -> Font {
@@ -370,7 +370,7 @@ enum LyricsTransition: String, CaseIterable, Identifiable, Sendable, Codable {
 /// words look and how a line hands over changes.
 struct LyricsOptions: Codable, Hashable, Sendable {
     var layout: LyricsLayout = .appleMusic
-    var font: FontFamily = .modern
+    var font: FontFamily = .inter
     var weight: FontWeightChoice = .heavy
     /// Against the layout's own size (34 pt for a synced line).
     var scale: Double = 1
@@ -390,7 +390,7 @@ struct LyricsOptions: Codable, Hashable, Sendable {
             (try? c.decode(String.self, forKey: key)).flatMap(T.init(rawValue:)) ?? fallback
         }
         layout = value(.layout, .appleMusic)
-        font = value(.font, .modern)
+        font = value(.font, .inter)
         weight = value(.weight, .heavy)
         scale = (try? c.decode(Double.self, forKey: .scale)) ?? 1
         align = value(.align, .leading)
