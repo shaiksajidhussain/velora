@@ -467,12 +467,19 @@ final class CentredVolumeView: MPVolumeView {
 
 // MARK: - Round glyphs
 
+/// The like button's pop: its scale, and how far the ring around it has spread (0 at rest).
+struct LikePop {
+    var scale = 1.0
+    var ring = 0.0
+}
+
 /// The translucent disc used for the like control and the menu. `active` brightens the disc rather
 /// than only the glyph: it sits on artwork of any colour, and a white icon on a white-ish sleeve
 /// has no tint change left to make.
 struct PlayerCircleGlyph: View {
     let symbol: String
     var active = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Image(systemName: symbol)
@@ -481,13 +488,27 @@ struct PlayerCircleGlyph: View {
             .foregroundStyle(Color.primary)
             .frame(width: 34, height: 34)
             .background(Circle().fill(Color.primary.opacity(active ? 0.34 : 0.18)))
-            // Mochy-style like: a quick spring pop as it turns on, and a plain settle as it turns off.
-            .keyframeAnimator(initialValue: 1.0, trigger: active) { view, scale in
-                view.scaleEffect(scale)
+            // Liking: the disc shrinks, springs past full size and settles, and a ring spreads out from it.
+            // Unliking just settles. Held still with Reduce Motion.
+            .keyframeAnimator(initialValue: LikePop(), trigger: active) { view, pop in
+                view
+                    .scaleEffect(reduceMotion ? 1 : pop.scale)
+                    .overlay {
+                        Circle()
+                            .stroke(Color.primary.opacity((1 - pop.ring) * 0.7), lineWidth: 2)
+                            .scaleEffect(1 + pop.ring * 0.9)
+                            .opacity(pop.ring > 0 && !reduceMotion ? 1 : 0)
+                            .allowsHitTesting(false)
+                    }
             } keyframes: { _ in
-                KeyframeTrack {
-                    CubicKeyframe(active ? 0.72 : 1.0, duration: 0.01)
-                    SpringKeyframe(1.0, duration: 0.4, spring: .init(duration: 0.4, bounce: 0.35))
+                KeyframeTrack(\.scale) {
+                    CubicKeyframe(active ? 0.6 : 1.0, duration: 0.01)
+                    SpringKeyframe(active ? 1.25 : 1.0, duration: 0.2, spring: .init(duration: 0.2, bounce: 0.2))
+                    SpringKeyframe(1.0, duration: 0.35, spring: .init(duration: 0.35, bounce: 0.4))
+                }
+                KeyframeTrack(\.ring) {
+                    CubicKeyframe(0, duration: 0.01)
+                    CubicKeyframe(active ? 1 : 0, duration: active ? 0.5 : 0.01)
                 }
             }
             .frame(width: 44, height: 44)
