@@ -94,8 +94,13 @@ struct ReelHero: View {
     var bleeds = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var current = 0
-    @State private var progress: CGFloat = 0
+    /// A long run of pages, started in the middle, so the hero turns on in both directions (as Android's pager does).
+    private static let pages = 4000
+    private static let start = 2000
+    /// The page the pager rests on.
+    @State private var page: Int? = ReelHero.start
+    /// Where the pager is right now, in pages: the fraction is how far the next card has wiped in.
+    @State private var position = CGFloat(ReelHero.start)
     @State private var dragging = false
     @State private var entered = false
     /// The bar above the page: the hero runs up under it, so it's this much taller.
@@ -106,40 +111,47 @@ struct ReelHero: View {
 
     private static let turn = Animation.timingCurve(0.32, 0, 0.15, 1, duration: 1.15)
 
+    private func entry(_ page: Int) -> ReelEntry { entries[((page % entries.count) + entries.count) % entries.count] }
+
     var body: some View {
         let count = entries.count
         let pageW = max(width, 1)
         let height = min(pageW * 1.5, 640) + topInset
-        let index = ((current % count) + count) % count
-        let here = entries[index]
-        let forward = progress >= 0
-        let other = entries[(index + (forward ? 1 : count - 1)) % count]
-        let p = abs(progress)
+        let base = Int(floor(position))
+        let p = min(max(position - CGFloat(base), 0), 1)
+        let nearest = Int(position.rounded())
+        let index = ((nearest % count) + count) % count
+        let here = entry(base)
+        let other = entry(base + 1)
         let size = CGSize(width: pageW, height: height)
-        let edge = forward ? 1 - p : p
+        let edge = 1 - p
         let core = ZStack(alignment: .bottomLeading) {
-            slide(here, size: size, textBlur: 18 * p, shift: -progress * pageW * 0.12)
+            slide(here, size: size, textBlur: 18 * p, shift: -p * pageW * 0.12)
             if count > 1 {
                 slide(other, size: size, textBlur: 18 * (1 - p), shift: 0)
                     .scaleEffect(1.06 - 0.06 * p)
                     // The seam curves only under a finger; a turn on its own is a straight wipe.
-                    .clipShape(ReelWipe(left: edge * pageW, bow: dragging ? min(p * 8, (1 - p) * 8) * 11 : 0, fromLeft: !forward))
+                    .clipShape(ReelWipe(left: edge * pageW, bow: dragging ? min(p * 8, (1 - p) * 8) * 11 : 0))
                     .animation(.easeOut(duration: 0.26), value: dragging)
             }
         }
         .frame(width: pageW, height: height)
+        .drawingGroup()
         ZStack(alignment: .bottomLeading) {
             core
             // Only the seam goes soft: a blurred copy of the turn, kept to a band along the wipe's edge.
-            if count > 1, p > 0.001 {
+            if count > 1, p > 0.001, p < 0.999 {
                 core
-                    .blur(radius: 16)
+                    .blur(radius: 12)
                     .mask(LinearGradient(stops: Self.seamStops(edge), startPoint: .leading, endPoint: .trailing))
                     .allowsHitTesting(false)
             }
-            pill(here)
+            pill(entry(nearest), offset: position - CGFloat(nearest))
                 .padding(18)
             if count > 1 { dots(count, index: index).frame(maxWidth: .infinity, alignment: .trailing).padding(22) }
+            // The pager itself: it only gives the swipe its feel (following the finger, flinging, settling on a page);
+            // the cards above are drawn from where it is.
+            if count > 1, #available(iOS 18.0, *) { pager(pageW: pageW, height: height) }
         }
         .frame(width: pageW, height: height)
         // The hero reaches up under the bar to the top of the screen.
@@ -147,9 +159,8 @@ struct ReelHero: View {
         // Edge to edge, like the Android hero: only the foot is rounded.
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: bleeds ? 0 : 28, bottomLeadingRadius: bleeds ? 32 : 28, bottomTrailingRadius: bleeds ? 32 : 28, topTrailingRadius: bleeds ? 0 : 28, style: .continuous))
         .contentShape(Rectangle())
-        .onTapGesture { here.onTap() }
-        .gesture(count > 1 ? drag(pageW) : nil)
-        .task(id: current) { await autoAdvance() }
+        .onTapGesture { entry(nearest).onTap() }
+        .task { await autoAdvance() }
         // Past the hero: it drifts at a third of the scroll and goes soft.
         .visualEffect { content, proxy in
             let y = proxy.frame(in: .scrollView).minY
@@ -166,6 +177,26 @@ struct ReelHero: View {
         .padding(.bottom, 22)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.reelHero")
+    }
+
+    @available(iOS 18.0, *)
+    private func pager(pageW: CGFloat, height: CGFloat) -> some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 0) {
+                ForEach(0..<Self.pages, id: \.self) { i in
+                    Color.clear.frame(width: pageW, height: height).id(i)
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: $page)
+        .scrollIndicators(.hidden)
+        .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.x / max(pageW, 1) } action: { _, new in
+            position = new
+        }
+        .onScrollPhaseChange { _, phase in dragging = phase == .interacting }
+        .frame(width: pageW, height: height)
     }
 
     /// A soft band centred on the wipe's edge, as wide as 22% of the card.
@@ -232,13 +263,13 @@ struct ReelHero: View {
         .allowsHitTesting(false)
     }
 
-    private func pill(_ entry: ReelEntry) -> some View {
+    private func pill(_ entry: ReelEntry, offset: CGFloat) -> some View {
         Label(entry.action, systemImage: entry.action == "Pause" ? "pause.fill" : "play.fill")
             .font(.subheadline.weight(.bold)).foregroundStyle(.black)
             .padding(.horizontal, 20).frame(height: 40)
             .background(Capsule().fill(.white.opacity(0.78)))
-            .offset(x: progress * 14)
-            .opacity(1 - Double(abs(progress)) * 0.6)
+            .offset(x: offset * 14)
+            .opacity(1 - Double(abs(offset)) * 0.6)
             .accessibilityHidden(true)
     }
 
@@ -249,45 +280,22 @@ struct ReelHero: View {
                     .frame(width: i == index ? 16 : 6, height: 6)
             }
         }
-        .animation(.smooth(duration: 0.3), value: current)
+        .animation(.smooth(duration: 0.3), value: index)
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.top, -8)
         .rotationEffect(.degrees(0))
         .accessibilityHidden(true)
     }
 
-    private func drag(_ pageW: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 14)
-            .onChanged { value in
-                guard abs(value.translation.width) > abs(value.translation.height) else { return }
-                dragging = true
-                progress = min(max(-value.translation.width / pageW, -1), 1)
-            }
-            .onEnded { value in
-                let predicted = -value.predictedEndTranslation.width / pageW
-                let go = abs(progress) > 0.3 || abs(predicted) > 0.6
-                dragging = false
-                if go { Task { await turn(forward: progress == 0 ? predicted > 0 : progress > 0) } }
-                else { withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { progress = 0 } }
-            }
-    }
-
-    private func turn(forward: Bool = true) async {
-        withAnimation(Self.turn) { progress = forward ? 1 : -1 }
-        try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 1150))
-        var instant = Transaction(animation: nil)
-        instant.disablesAnimations = true
-        withTransaction(instant) {
-            current += forward ? 1 : -1
-            progress = 0
-        }
-    }
-
     private func autoAdvance() async {
         guard entries.count > 1, !reduceMotion else { return }
-        try? await Task.sleep(for: .seconds(5.5))
-        guard !Task.isCancelled, !dragging, progress == 0 else { return }
-        await turn()
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(5.5))
+            // Only from rest: never under a finger or mid-turn.
+            guard !Task.isCancelled, !dragging, abs(position - position.rounded()) < 0.002 else { continue }
+            withAnimation(Self.turn) { page = (page ?? Self.start) + 1 }
+            try? await Task.sleep(for: .milliseconds(1200))
+        }
     }
 }
 
