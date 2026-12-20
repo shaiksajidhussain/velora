@@ -2,7 +2,7 @@ import SwiftUI
 
 // Home motion shared by every layout, after Mochy's Home: sections blur and rise in the first
 // time they are drawn, a card gives under the finger while it is held, and the lead section
-// drifts and fades as it scrolls away. The layouts draw only their own content; the
+// fades as it scrolls away. The layouts draw only their own content; the
 // motion lives here and in `cardGestures`, so a new layout gets all of it for free.
 // Everything holds still with Reduce Motion, Low Power Mode or a hot device.
 
@@ -13,7 +13,7 @@ extension View {
         if on { modifier(ReelAppear(key: key, blurs: blurs)) } else { self }
     }
 
-    /// The lead section of the feed leaves softly: at a fifth of the scroll, fading.
+    /// The lead section of the feed leaves softly: fading (no drift: an offset doesn't move the sections below, so it would slide over them).
     func homeScrollAway() -> some View { modifier(HomeScrollAway()) }
 
     /// A card gives under the finger: shrinks a little while it is held and springs back.
@@ -30,7 +30,6 @@ private struct HomeScrollAway: ViewModifier {
             content.visualEffect { view, proxy in
                 let away = max(-proxy.frame(in: .scrollView).minY, 0)
                 return view
-                    .offset(y: away * 0.2)
                     .opacity(1 - min(away / 1200, 0.45))
             }
         }
