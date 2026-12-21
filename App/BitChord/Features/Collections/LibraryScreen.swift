@@ -33,8 +33,7 @@ struct LibraryScreen: View {
                         .padding(.vertical, 10)
                         .accessibilityAddTraits(.isHeader)
                 }
-                LibraryPinnedRow(open: { model.router.open($0) })
-                SmartCollectionsShelf()
+                LibraryChipRow(open: { model.router.open($0) })
                 ReplayEntry(cards: store.replayCards, holder: store.service.accountName,
                             memberSince: store.replayMemberSince) { _ in
                     // Android opens Replay at the tapped card's chart (the banner: the intro). The
@@ -45,6 +44,9 @@ struct LibraryScreen: View {
                 // The Replay cards keep their art, drained to the screen's one colour.
                 .grayscale(terminal == nil ? 0 : 1)
                 .colorMultiply(terminal.map { $0.isLight ? .white : $0.accent } ?? .white)
+                LibraryTilesGrid(page: { if case .success(let page) = store.library { return page } else { return nil } }(),
+                                 open: { model.router.open($0) }, showAll: showAll)
+                SmartCollectionsShelf()
                 let onDevice = LibraryShelves.onDevice(settings: settings, downloadedPlaylists: store.service.downloadedPlaylists)
                 LibraryGridShelf(shelf: onDevice, onOpen: open, onLongPress: longPress) {
                     showAll(onDevice)
