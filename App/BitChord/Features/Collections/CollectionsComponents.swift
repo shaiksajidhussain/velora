@@ -10,23 +10,23 @@ import Theming
 /// Theme.kt's type scale as text styles, so every Collections screen follows Dynamic Type.
 enum CollectionsType {
     /// displayLarge — the Library title, an artist's name.
-    static let display = Font.largeTitle.weight(.heavy)
+    static var display: Font { Font.inter(34, .bold, relativeTo: .largeTitle) }
     /// headlineMedium — shelf headings, a release's title.
-    static let headline = Font.title2.weight(.bold)
+    static var headline: Font { Font.inter(22, .medium, relativeTo: .title2) }
     /// titleLarge — sheet panel titles.
-    static let titleLarge = Font.title3.weight(.bold)
+    static var titleLarge: Font { Font.inter(20, .medium, relativeTo: .title3) }
     /// titleMedium — row titles, card titles, the credit line.
-    static let title = Font.callout.weight(.semibold)
+    static var title: Font { Font.inter(16, .medium, relativeTo: .callout) }
     /// titleSmall — "Show all".
-    static let titleSmall = Font.subheadline.weight(.semibold)
+    static var titleSmall: Font { Font.inter(15, .medium, relativeTo: .subheadline) }
     /// bodyLarge — menu rows, the About text.
-    static let body = Font.body
+    static var body: Font { Font.inter(16, .regular, relativeTo: .body) }
     /// bodyMedium — subtitles.
-    static let bodySmall = Font.subheadline
+    static var bodySmall: Font { Font.inter(14, .regular, relativeTo: .subheadline) }
     /// labelMedium / labelLarge — chips, "More".
-    static let label = Font.footnote.weight(.semibold)
+    static var label: Font { Font.inter(13, .medium, relativeTo: .footnote) }
     /// labelSmall — the header's metadata line.
-    static let labelSmall = Font.caption2.weight(.semibold)
+    static var labelSmall: Font { Font.inter(11, .medium, relativeTo: .caption2) }
 }
 
 /// Android's layout constants, in points.
