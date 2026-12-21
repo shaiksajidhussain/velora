@@ -110,7 +110,7 @@ struct HomeScreen: View {
             }
             .task {
                 let stats = model.replayStats
-                let covers = await Task.detached { stats.summary(for: .thisYear).songs.compactMap(\.song.thumbnailUrl).prefix(3).map { $0 } }.value
+                let covers = await Task.detached { stats.summary(for: .thisYear).songs.compactMap(\.song.thumbnailUrl).prefix(4).map { $0 } }.value
                 rewrapCovers = Array(covers)
             }
             .sheet(isPresented: $editingHome) {

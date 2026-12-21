@@ -226,28 +226,30 @@ struct ReelHero: View {
     /// The yearly rewrap card: the year's last two digits huge and faint, the year's top covers fanned over it.
     private func rewrapSlide(_ entry: ReelEntry, year: String, size: CGSize, textBlur: CGFloat, shift: CGFloat) -> some View {
         let digits = String(year.suffix(2))
-        let covers = Array(entry.covers.prefix(3))
+        let covers = Array(entry.covers.prefix(4))
         return ZStack(alignment: .bottomLeading) {
             LinearGradient(colors: [Color(red: 0.55, green: 0.38, blue: 0.24), Color(red: 0.16, green: 0.12, blue: 0.1), .black],
                            startPoint: .top, endPoint: .bottom)
             Text(digits)
-                .font(.system(size: size.width * 0.66, weight: .bold))
+                .font(.system(size: size.width * 0.76, weight: .bold))
                 .tracking(-size.width * 0.03)
                 .foregroundStyle(.white.opacity(0.28))
                 .minimumScaleFactor(0.5).lineLimit(1)
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
-                .offset(x: -size.width * 0.04 + shift * 0.5, y: topInset + 10)
-            ZStack(alignment: .topTrailing) {
-                ForEach(Array(covers.enumerated().reversed()), id: \.offset) { i, url in
-                    ArtworkImage(url, pixels: ArtworkSize.card, cornerRadius: 26)
-                        .frame(width: size.width * 0.38, height: size.width * 0.38)
-                        .shadow(color: .black.opacity(0.35), radius: 14, y: 8)
-                        .rotationEffect(.degrees(Double(i) * 4 - 2), anchor: .bottomLeading)
-                        .offset(x: size.width * 0.04 + CGFloat(i) * -size.width * 0.1 + shift - size.width * 0.04, y: CGFloat(i) * size.width * 0.13)
+                .offset(x: -size.width * 0.04 + shift * 0.5, y: topInset + size.width * 0.07)
+            // The covers cascade down and to the left from the right edge, each one lower than the last and
+            // the front one the biggest read, as on Mochy's rewrap card; the back ones peek in from the edge.
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(covers.enumerated().reversed()), id: \.offset) { k, url in
+                    let step = CGFloat(3 - k)
+                    ArtworkImage(url, pixels: ArtworkSize.card, cornerRadius: size.width * 0.075)
+                        .frame(width: size.width * 0.62, height: size.width * 0.62)
+                        .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
+                        .offset(x: size.width * (0.99 - 0.175 * step) + shift,
+                                y: topInset + size.width * (0.12 + 0.15 * step))
                 }
             }
-            .frame(width: size.width, height: size.height, alignment: .topTrailing)
-            .padding(.top, topInset + 24)
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
             LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.title).font(Font.inter(30, .semibold, relativeTo: .largeTitle)).tracking(-1).lineLimit(2)
