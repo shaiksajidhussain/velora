@@ -217,8 +217,8 @@ struct TabStack: View {
         // Only with Layout colours on: the Home or Library layout's designed scheme, navigation bar
         // included; pages pushed from it keep the window's. Off (the default) pins nothing.
         .modifier(LayoutScheme(scheme: layoutScheme))
-        // Switching to a tab blurs it in, as a song change does the cover.
-        .songChangeBlur(router.selectedTab == tab ? "on" : "off", radius: 26, rise: 0, scale: 1.05, duration: 0.34)
+        // Switching to a tab brings it in softly, on the first visit as on every other.
+        .modifier(TabArrival(selected: router.selectedTab == tab))
         // The global background, behind the stack (the tab view's own container is opaque and cannot
         // be cleared on iOS). Still, so every tab's copy is the same picture.
         .background {

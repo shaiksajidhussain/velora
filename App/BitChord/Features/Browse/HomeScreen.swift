@@ -27,6 +27,7 @@ struct HomeScreen: View {
     @State private var mood = HomeMoodModel()
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
+    @State private var editingHome = false
     /// The Home layout (presentation only; the feed and its actions are the same in all ten).
     private var appearance: AppearanceStore { .shared }
 
@@ -76,7 +77,17 @@ struct HomeScreen: View {
                                 TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
                                             width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                             }
-                            shelfList(HiddenPicks.shared.visible(shelves), width: proxy.size.width)
+                            shelfList(HomeLayoutPrefs.shared.arranged(HiddenPicks.shared.visible(shelves)), width: proxy.size.width)
+                            Button { editingHome = true } label: {
+                                Label("Edit home", systemImage: "slider.horizontal.3")
+                                    .font(.subheadline.weight(.semibold))
+                                    .padding(.horizontal, 18).padding(.vertical, 10)
+                                    .background(Capsule().fill(.white.opacity(0.12)))
+                            }
+                            .buttonStyle(.plain)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 8)
+                            .accessibilityIdentifier("home.edit")
                         }
                     }
                 }
@@ -93,6 +104,11 @@ struct HomeScreen: View {
                 await mood.loadMoods(model.repository)
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
                 await loadTopPicks(force: true)
+            }
+            .sheet(isPresented: $editingHome) {
+                var seen = Set<String>()
+                let titles = HiddenPicks.shared.visible(feed.state.value ?? []).map(\.title).filter { seen.insert($0).inserted }
+                EditHomeSheet(titles: titles)
             }
             .background { HomeStyleBackdrop(style: appearance.homeStyle, heroArt: heroArt) }
             .overlay {
@@ -267,6 +283,7 @@ struct HomeScreen: View {
                     ForEach(Array(shelves.enumerated()), id: \.element.feedKey) { index, shelf in
                         shelfView(index: index, shelf: shelf, width: width)
                             .homeReveal("mood.\(shelf.feedKey)", on: appearance.homeStyle.isReel && index > 0)
+                            .homeScrollSoft(on: !appearance.homeStyle.isReel)
                             .prefetchingShelfCovers(after: index, in: shelves)
                     }
                 }
@@ -329,6 +346,7 @@ struct HomeScreen: View {
                 let index = entry.index, shelf = entry.shelf
                 shelfView(index: index, shelf: shelf, width: width)
                     .homeReveal("shelf.\(shelf.feedKey)", on: appearance.homeStyle.isReel && !(index == 0 && mood.selected == nil))
+                    .homeScrollSoft(on: !appearance.homeStyle.isReel)
                     .onAppear {
                         onScreen.insert(shelf.feedKey)
                         // Re-checked for every shelf that comes into view rather than on the edge

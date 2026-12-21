@@ -29,3 +29,28 @@ private struct HomeCardPress: ViewModifier {
             .animation(Motion.lively, value: held)
     }
 }
+
+extension View {
+    /// Sections ease in and out as they scroll through the screen edges, driven by the scroll itself
+    /// like the system's own lists: a little less opaque and a little smaller at the edge, never moved,
+    /// so a neighbour can't be overlapped. Not on Reel, which has its own arrival.
+    func homeScrollSoft(on: Bool = true) -> some View { modifier(HomeScrollSoft(on: on)) }
+}
+
+private struct HomeScrollSoft: ViewModifier {
+    let on: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if on && !reduceMotion && !PowerState.shared.reduced {
+            content.scrollTransition(.interactive, axis: .vertical) { view, phase in
+                view
+                    .opacity(phase.isIdentity ? 1 : 0.5)
+                    .scaleEffect(phase.isIdentity ? 1 : 0.95)
+            }
+        } else {
+            content
+        }
+    }
+}
