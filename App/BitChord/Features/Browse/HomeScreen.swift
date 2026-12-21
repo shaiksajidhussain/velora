@@ -66,9 +66,8 @@ struct HomeScreen: View {
                     } else {
                         switch state {
                         case .loading:
-                            // Three jumping dots, as in Mochy, in place of the layout's placeholders.
-                            JumpingDots()
-                                .frame(maxWidth: .infinity, minHeight: proxy.size.height * 0.6)
+                            // The shelves' own shape, shimmering, while the first page loads.
+                            FeedSkeleton(width: proxy.size.width)
                                 .transition(.opacity)
                         case .error(let message):
                             BrowseMessage(message: message, actionTitle: L10n.retry) { reload() }
