@@ -22,8 +22,6 @@ extension EnvironmentValues {
 /// Rises, fades and un-blurs once the first time the view appears; never again on this launch's scrolling.
 struct ReelAppear: ViewModifier {
     let key: String
-    /// Reel softens as it arrives; the other layouts only rise and fade.
-    var blurs = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
     private static var seen = Set<String>()
@@ -31,9 +29,10 @@ struct ReelAppear: ViewModifier {
     func body(content: Content) -> some View {
         let done = shown || Self.seen.contains(key) || reduceMotion || PowerState.shared.reduced
         content
-            .blur(radius: done || !blurs ? 0 : 14)
+            // Animate on scroll: a section fades up into place as it first comes into view. No blur.
             .opacity(done ? 1 : 0)
-            .offset(y: done ? 0 : 22)
+            .scaleEffect(done ? 1 : 0.97, anchor: .bottom)
+            .offset(y: done ? 0 : 36)
             .onAppear {
                 guard !done else { return }
                 withAnimation(.spring(response: 0.6, dampingFraction: 0.88)) { shown = true }
