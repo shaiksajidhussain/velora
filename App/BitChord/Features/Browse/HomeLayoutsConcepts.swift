@@ -110,7 +110,7 @@ private extension Color {
 private extension View {
     func conceptCard(_ item: ShelfItem, id: String = "shelfCard", onOpen: @escaping (ShelfItem) -> Void,
                      onMenu: ((ShelfItem) -> Void)?) -> some View {
-        cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
+        cardGestures(item: item, sideways: id != "heroCard", onOpen: onOpen, onMenu: onMenu)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier(id)
@@ -572,10 +572,6 @@ struct ConceptHomeHero: View {
             .padding(.bottom, 20)
             .contentShape(Rectangle())
             .onTapGesture { model.router.open(.replay) }
-            .overlay(alignment: .bottomTrailing) {
-                MotionObjectSlot(seed: "insight-\(monthName)", spot: .insight, size: 56)
-                    .padding(.trailing, BrowseMetrics.gutter).padding(.bottom, 14)
-            }
             if let pulsePicks { pulsePicks }
             if let liked, !liked.items.isEmpty {
                 SectionTitle(text: "Your liked songs")

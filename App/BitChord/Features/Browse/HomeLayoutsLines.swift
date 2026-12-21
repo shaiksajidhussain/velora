@@ -33,7 +33,7 @@ private extension View {
     func lineItem(_ item: ShelfItem, id: String = "shelfCard", onOpen: @escaping (ShelfItem) -> Void,
                   onMenu: ((ShelfItem) -> Void)?) -> some View {
         contentShape(Rectangle())
-            .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
+            .cardGestures(item: item, sideways: id != "heroCard", onOpen: onOpen, onMenu: onMenu)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier(id)

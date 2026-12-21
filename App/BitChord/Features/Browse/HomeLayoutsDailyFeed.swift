@@ -12,7 +12,7 @@ extension HomeStyle {
 
 private extension View {
     func feedCard(_ item: ShelfItem, id: String, onOpen: @escaping (ShelfItem) -> Void, onMenu: ((ShelfItem) -> Void)?) -> some View {
-        cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
+        cardGestures(item: item, sideways: id != "heroCard", onOpen: onOpen, onMenu: onMenu)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier(id)

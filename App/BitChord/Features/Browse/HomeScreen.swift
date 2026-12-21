@@ -388,7 +388,8 @@ struct HomeScreen: View {
                         .padding(.top, 8)
                 }
                 // Compact Daily: Recents, then Top Picks, then the shortcuts (Albums & singles).
-                if entry.position == 0, appearance.homeStyle == .compactDaily, model.accounts.isSignedIn, !allPicks.isEmpty, mood.selected == nil {
+                if entry.position == 0, mood.selected == nil, model.accounts.isSignedIn, !allPicks.isEmpty,
+                   appearance.homeStyle == .compactDaily || Self.opensWithOwnHero(appearance.homeStyle) {
                     TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
                                 width: width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                 }
@@ -456,6 +457,11 @@ struct HomeScreen: View {
         } else {
             StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
         }
+    }
+
+    /// The layouts whose own opening replaces the plain Top Picks row above the feed: it follows that opening instead.
+    private static func opensWithOwnHero(_ style: HomeStyle) -> Bool {
+        (style.isConcept && style != .monthlyPulse) || style.isShowcase || style.isTerminal || style.line != nil
     }
 
     /// Reel's hero: the song that's playing (when one is), then each Top Pick.
