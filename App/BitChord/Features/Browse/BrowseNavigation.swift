@@ -50,7 +50,9 @@ struct BrowseNavigator {
     /// A search hit: remembered as a recent search, then played as a one-off.
     func playSearchHit(_ song: Song) {
         history.record(SearchHistoryEntity(song: song))
-        player.playSong(song, source: QueueSource(title: L10n.search, type: .search))
+        let source = QueueSource(title: L10n.search, type: .search)
+        // A video result was asked for, so it is watched (as a Home video card is); "music-only" would swap it for its audio cut.
+        if song.isVideo { player.watchVideo(song, source: source) } else { player.playSong(song, source: source) }
     }
 
     /// An album, playlist or artist hit: remembered, then opened.

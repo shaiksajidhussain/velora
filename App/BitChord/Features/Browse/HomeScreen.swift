@@ -365,7 +365,7 @@ struct HomeScreen: View {
                     .onDisappear { onScreen.remove(shelf.feedKey) }
                     .prefetchingShelfCovers(after: index, in: shelves)
                 // The listener's artists: new releases, live shows, similar-artist panels, after the first shelves.
-                if entry.position == 1, mood.selected == nil, appearance.homeStyle.isReel, !topPicks.artistPages.isEmpty {
+                if entry.position == 1, mood.selected == nil, !topPicks.artistPages.isEmpty {
                     HomeArtistSections(shelves: ArtistShelves.make(from: topPicks.artistPages), width: width,
                                        onOpen: { item in openItem(item, shelfTitle: "For you") })
                         .padding(.top, 8)
