@@ -568,6 +568,47 @@ extension ReelEntry {
         return worded(interleaved(entries))
     }
 
+    /// A song the listener may like, found from one they play: the seed, and whether they liked it.
+    struct Discover {
+        let song: Song
+        let seed: Song
+        let seedLiked: Bool
+    }
+
+    /// One card per discovery. The words ahead of the name follow the seed: "You may also like" leads, then
+    /// "More from" when the artist is shared, "Because you like" for a liked seed, then "Because you played" and
+    /// "Inspired by" — never the same words twice running, or more than twice in all.
+    static func discoverEntries(_ found: [Discover], onTap: @escaping (Song) -> Void) -> [ReelEntry] {
+        var used: [String] = []
+        return found.enumerated().map { index, item in
+            let artist = item.song.artist.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+            let shared = !artist.isEmpty && item.seed.artist.localizedCaseInsensitiveContains(artist)
+            var options: [(lead: String, name: String)] = []
+            if index == 0 { options.append(("You may also like", "")) }
+            if shared { options.append(("More from", artist)) }
+            if item.seedLiked { options.append(("Because you like", item.seed.title)) }
+            options.append(("Because you played", item.seed.title))
+            options.append(("Inspired by", item.seed.title))
+            options.append(("You may also like", ""))
+            let pick = options.first { option in option.lead != used.last && used.filter { $0 == option.lead }.count < 2 } ?? options[0]
+            used.append(pick.lead)
+            return ReelEntry(id: "disc-\(item.song.videoId)", eyebrow: "For you", title: item.song.title, subtitle: "",
+                             image: item.song.thumbnailUrl, action: "Play", onTap: { onTap(item.song) }, because: pick.name, lead: pick.lead)
+        }
+    }
+
+    /// Two lists taken in turns.
+    static func inTurns(_ a: [ReelEntry], _ b: [ReelEntry]) -> [ReelEntry] {
+        var out: [ReelEntry] = [], x = a.makeIterator(), y = b.makeIterator()
+        while true {
+            let first = x.next(), second = y.next()
+            if first == nil && second == nil { break }
+            if let first { out.append(first) }
+            if let second { out.append(second) }
+        }
+        return out
+    }
+
     /// The cards about an artist and the cards made for the listener, taken in turns, so neither kind is piled behind the other.
     private static func interleaved(_ entries: [ReelEntry]) -> [ReelEntry] {
         let about = entries.filter { $0.because != nil }, madeFor = entries.filter { $0.because == nil }

@@ -31,6 +31,7 @@ struct HomeScreen: View {
     /// The covers of this year's most played songs: they make the yearly rewrap card in the hero.
     @State private var rewrapCovers: [String] = []
     /// Two of the listener's own songs the hero brings back: the one on repeat this month, and a favourite of the year not heard lately.
+    @State private var discoveries: [ReelEntry.Discover] = []
     @State private var onRepeatSong: Song?
     @State private var rotationSong: Song?
     /// Which card leads the Reel hero: picked once each time Home opens, so the first poster isn't the same every day.
@@ -128,6 +129,7 @@ struct HomeScreen: View {
                 onRepeatSong = repeating
                 rotationSong = rotation
             }
+            .task(id: model.accounts.listenerKey) { await loadDiscoveries() }
             .sheet(isPresented: $editingHome) {
                 var seen = Set<String>()
                 let titles = HiddenPicks.shared.visible(feed.state.value ?? []).map(\.title).filter { seen.insert($0).inserted }
@@ -471,7 +473,12 @@ struct HomeScreen: View {
                                      action: "View", onTap: { model.router.open(.replay) }, rewrapYear: year, covers: rewrapCovers))
         }
         if model.accounts.isSignedIn {
-            entries += ReelEntry.pickEntries(topPicks.picks, name: model.accounts.activeProfile?.name) { pick, title in openPick(pick, title: title) }
+            let picks = ReelEntry.pickEntries(topPicks.picks, name: model.accounts.activeProfile?.name) { pick, title in openPick(pick, title: title) }
+            let shown = Set(entries.map(\.title))
+            let found = ReelEntry.discoverEntries(discoveries.filter { !shown.contains($0.song.title) }) { song in
+                _ = player?.playSong(song, source: QueueSource(title: "Made for You", type: .home))
+            }
+            entries += ReelEntry.inTurns(found, picks)
         }
         // Own-listening cards sit among the picks rather than piled behind them: one early, one later.
         var own: [ReelEntry] = []
@@ -526,6 +533,25 @@ struct HomeScreen: View {
     /// opens its page.
     private func openItem(_ item: ShelfItem, shelfTitle: String) {
         BrowseNavigator(app: model).openCard(item, source: QueueSource(title: shelfTitle, type: .home))
+    }
+
+    /// Songs to put forward from the ones the listener plays: for three of this year's favourites picked at random,
+    /// the first song YouTube Music plays on after it that they have not heard.
+    private func loadDiscoveries() async {
+        let stats = model.replayStats
+        let ranked = await Task.detached { stats.summary(for: .thisYear).songs.prefix(12).map { $0.song } }.value
+        let heard = Set(ranked.map(\.videoId))
+        let likedIds = Set((feed.liked?.items ?? []).compactMap(\.videoId))
+        var out: [ReelEntry.Discover] = []
+        for seed in ranked.shuffled().prefix(3) {
+            guard let next = try? await model.repository.radio(videoId: seed.videoId),
+                  let song = next.first(where: { candidate in
+                      candidate.videoId != seed.videoId && !heard.contains(candidate.videoId) && candidate.thumbnailUrl != nil
+                          && !out.contains(where: { $0.song.videoId == candidate.videoId })
+                  }) else { continue }
+            out.append(.init(song: song, seed: seed, seedLiked: likedIds.contains(seed.videoId)))
+        }
+        discoveries = out
     }
 
     private func loadTopPicks(force: Bool = false) async {

@@ -249,6 +249,7 @@ struct SearchScreen: View {
                 let before = sections[..<sectionIndex].reduce(0) { $0 + $1.rows.count }
                 ForEach(Array(section.rows.enumerated()), id: \.element.id) { index, row in
                     resultRow(row)
+                        .resultRise(order: before + index)
                         .onAppear { search.rowAppeared(at: before + index, of: total) }
                         .prefetchingCovers(after: before + index, in: ordered, covers: Self.cover)
                     if index < section.rows.count - 1 {
@@ -321,4 +322,28 @@ struct SearchScreen: View {
             break
         }
     }
+}
+
+/// Results settle in from the top, one after another: each row eases down a little and into view,
+/// the first ones slowest to follow, so a fresh search reads as a list being laid out rather than
+/// rows popping in at random. Rows past the first screenful just appear.
+private struct ResultRise: ViewModifier {
+    let order: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        let animates = order < 10 && !reduceMotion
+        content
+            .opacity(shown || !animates ? 1 : 0)
+            .offset(y: shown || !animates ? 0 : -16)
+            .onAppear {
+                guard animates, !shown else { shown = true; return }
+                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.7).delay(0.06 + Double(order) * 0.07)) { shown = true }
+            }
+    }
+}
+
+private extension View {
+    func resultRise(order: Int) -> some View { modifier(ResultRise(order: order)) }
 }
