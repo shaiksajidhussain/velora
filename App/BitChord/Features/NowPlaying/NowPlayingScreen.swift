@@ -310,11 +310,24 @@ private struct PortraitPlayer: View {
                 )
                 .opacity(main ? 1 : 0)
                 .animation(NowPlayingMotion.collapse, value: main)
+                // A swipe to change song carries the whole picture with the finger.
+                .offset(x: main ? model.swipeTranslation : 0)
                 // Under the handle and the scrim until the player has faded out, then over it: raised
                 // as soon as the sheet moved, the handle, the caption and the scrim vanished at once
                 // and came back on landing. A zIndex change keeps the view, so the clip's player
                 // layer survives the flip.
                 .zIndex(router.nowPlaying.bannerOverPlayer ? 3 : 1)
+                // The song it would change to, arriving beside it edge to edge.
+                if main, model.swipeTranslation != 0,
+                   let incoming = player.neighbourSong(forward: SongSwipe.isForward(model.swipeTranslation, rightToLeft: layoutDirection == .rightToLeft)) {
+                    let direction: CGFloat = model.swipeTranslation < 0 ? -1 : 1
+                    ArtworkImage(song: incoming, pixels: ArtworkSize.player, cornerRadius: 0)
+                        .frame(width: size.width, height: bannerHeight)
+                        .clipped()
+                        .offset(x: model.swipeTranslation - direction * size.width)
+                        .allowsHitTesting(false)
+                        .zIndex(1)
+                }
             }
             topScrim(main: main)
                 .dockFade()
@@ -730,7 +743,8 @@ private struct PortraitPlayer: View {
     @ViewBuilder
     private func skipHint(side: CGFloat) -> some View {
         let travel = abs(model.swipeTranslation)
-        if travel > 1 {
+        // Only where there is no song to go to: otherwise the cover itself shows what is coming.
+        if travel > 1, player.neighbourSong(forward: SongSwipe.isForward(model.swipeTranslation, rightToLeft: layoutDirection == .rightToLeft)) == nil {
             let towardsNext = PlayerSkipSwipe.outcome(translation: model.swipeTranslation > 0 ? PlayerSkipSwipe.threshold : -PlayerSkipSwipe.threshold,
                                                 controlsLocked: false, rightToLeft: layoutDirection == .rightToLeft) == .next
             let enabled = towardsNext ? player.hasNext : player.hasPrevious
@@ -898,13 +912,16 @@ private struct PortraitPlayer: View {
                 break
             }
         }
-        guard (outcome == .next || outcome == .previous), neighbour != nil, sleeveFrame.width > 0 else {
+        // A full-bleed banner travels the screen's width; a sleeve its own width and the gap.
+        let banner = router.nowPlaying.isBanner(live: heroMode)
+        let glide = banner ? size.width : sleeveFrame.width + Self.swipeGap
+        guard (outcome == .next || outcome == .previous), neighbour != nil, glide > 0 else {
             perform()
             withAnimation(Motion.lively) { model.swipeTranslation = 0 }
             return
         }
         withAnimation(.easeOut(duration: 0.18)) {
-            model.swipeTranslation = (raw < 0 ? -1 : 1) * (sleeveFrame.width + Self.swipeGap)
+            model.swipeTranslation = (raw < 0 ? -1 : 1) * glide
         } completion: {
             perform()
             var instant = Transaction(animation: nil)
