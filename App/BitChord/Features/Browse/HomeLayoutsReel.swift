@@ -146,6 +146,9 @@ struct ReelHero: View {
         }
         .frame(width: pageW, height: height)
         .drawingGroup()
+        // The foot dissolves into the page on every card, so none ends on a hard edge (the rewrap card did).
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.87),
+                                     .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
         ZStack(alignment: .bottomLeading) {
             core
             // Only the seam goes soft: a blurred copy of the turn, kept to a band along the wipe's edge.
