@@ -104,6 +104,14 @@ struct ArtistScreen: View {
         ZStack(alignment: .bottom) {
             DetailArtworkHeaderBackground(artwork: page.thumbnailUrl, palette: palette, artHeight: artHeight,
                                           reduceBlur: settings.reduceDynamicBlur)
+            // While the page is still loading: three jumping dots over the picture, so it reads as working.
+            if case .loading = page.songs {
+                JumpingDots()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: artHeight, alignment: .center)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .transition(.opacity)
+            }
             Text(page.title)
                 .font(CollectionsType.display)
                 .foregroundStyle(palette.onBackgroundColor)
