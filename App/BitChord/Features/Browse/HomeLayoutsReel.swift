@@ -19,7 +19,7 @@ extension EnvironmentValues {
 
 // MARK: - Blur in
 
-/// A section's entrance as the page scrolls vertically. The style is a temporary choice (see `HomeAnimPicker`).
+/// A section's entrance as the page scrolls vertically.
 struct ReelAppear: ViewModifier {
     let key: String
     /// A shelf of covers: the Mixed style zooms these and fades the song lists up.
