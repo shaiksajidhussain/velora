@@ -94,7 +94,7 @@ struct ShowcaseShelfHeader: View {
     var body: some View {
         let title = ShelfLocalization.title(shelf.title)
         Text(title)
-            .font(.system(size: 20, weight: .semibold))
+            .font(.system(size: 20, weight: .medium))
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -117,9 +117,9 @@ enum BrowseMetrics {
 /// the reader's text size (Theme.kt's sizes are the default-size equivalents).
 enum BrowseFont {
     /// `headlineMedium`: section headings.
-    static var headline: Font { Font.inter(20, .semibold, relativeTo: .title2) }
+    static var headline: Font { Font.inter(20, .medium, relativeTo: .title2) }
     /// `titleLarge`: hero card and top-result titles.
-    static var titleLarge: Font { Font.inter(20, .semibold, relativeTo: .title3) }
+    static var titleLarge: Font { Font.inter(20, .medium, relativeTo: .title3) }
     /// `titleMedium`: row and card titles.
     static var title: Font { Font.inter(16, .medium, relativeTo: .body) }
     /// `titleSmall`: the "Show all" link and search section titles.

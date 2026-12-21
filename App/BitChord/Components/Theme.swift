@@ -22,8 +22,8 @@ enum AppTheme {
     enum Typeface {
         static var display: Font { Font.inter(34, .bold, relativeTo: .largeTitle) }
         static var headlineLarge: Font { Font.inter(30, .bold, relativeTo: .largeTitle) }
-        static var headline: Font { Font.inter(22, .semibold, relativeTo: .title2) }
-        static var titleLarge: Font { Font.inter(20, .semibold, relativeTo: .title3) }
+        static var headline: Font { Font.inter(22, .medium, relativeTo: .title2) }
+        static var titleLarge: Font { Font.inter(20, .medium, relativeTo: .title3) }
         static var title: Font { Font.inter(16, .medium, relativeTo: .body) }
         static var body: Font { Font.inter(16, .regular, relativeTo: .body) }
         static var bodySmall: Font { Font.inter(14, .regular, relativeTo: .subheadline) }
