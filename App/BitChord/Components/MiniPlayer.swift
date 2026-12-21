@@ -93,6 +93,10 @@ struct MiniPlayer: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var dragOffset: CGFloat = 0
+    /// True for a moment after a swipe changed the song, so the new title doesn't blur in again over
+    /// the one that already slid in.
+    @State private var swapped = false
+    @Environment(\.layoutDirection) private var layoutDirection
     /// How far a pull has raised the bar (a rubber band on the finger's travel).
     @State private var lift: CGFloat = 0
     @State private var axis: PlayerDockMotion.MiniAxis?
@@ -121,6 +125,31 @@ struct MiniPlayer: View {
         let tinted = style == .artworkTinted
         let art: CGFloat = accessory ? 30 : 40
         let line = accessory ? nil : style.line
+        @ViewBuilder
+        func textBlock(_ shown: Song) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 4) {
+                Text(style == .promptLine ? "> " + shown.title : shown.title)
+                    .font(terminal?.font(.subheadline, .bold)
+                          ?? fonts.titleFont(size: 16, typeSize: typeSize, fallback: AppTheme.Typeface.title))
+                    .keepsTitleFace(fonts)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("miniPlayer.title")
+                    .songChangeBlur(shown.videoId, radius: swapped ? 0 : 8, rise: swapped ? 0 : 4)
+                if shown.isExplicit == true {
+                    Image(systemName: AppSymbol.explicit).font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+            if style != .capsule {
+                Text(shown.artist)
+                    .font(terminal?.font(.caption) ?? AppTheme.Typeface.bodySmall)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("miniPlayer.artist")
+            }
+        }
+        }
+
         return HStack(spacing: style == .capsule ? 8 : 10) {
             ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: corner)
                 .frame(width: art, height: art)
@@ -129,29 +158,7 @@ struct MiniPlayer: View {
                     router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: corner), on: tab)
                 }
                 .songChangeBlur(song.videoId, radius: 6, rise: 0)
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 4) {
-                    Text(style == .promptLine ? "> " + song.title : song.title)
-                        .font(terminal?.font(.subheadline, .bold)
-                              ?? fonts.titleFont(size: 16, typeSize: typeSize, fallback: AppTheme.Typeface.title))
-                        .keepsTitleFace(fonts)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("miniPlayer.title")
-                        .songChangeBlur(song.videoId, radius: 8, rise: 4)
-                    if song.isExplicit == true {
-                        Image(systemName: AppSymbol.explicit).font(.caption2).foregroundStyle(.secondary)
-                    }
-                }
-                if style != .capsule {
-                    Text(song.artist)
-                        .font(terminal?.font(.caption) ?? AppTheme.Typeface.bodySmall)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("miniPlayer.artist")
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .offset(x: dragOffset * 0.35)
+            songSwipeText(current: song, textBlock: textBlock)
 
             // Dot Matrix's bar shows a level meter and one ringed play key; a swipe skips.
             if style == .discPill, !inline { DotBarLevels(color: appearanceTheme.accentColor) }
@@ -261,6 +268,34 @@ struct MiniPlayer: View {
         }
     }
 
+    /// How far the old song has to travel before it has left, and the incoming one has arrived.
+    private static let swipeSpan: CGFloat = 120
+
+    /// The song text as a row that follows the finger: the playing song slides out and fades, the one
+    /// it will change to slides in from the other side, and a release past the threshold glides it on.
+    private func songSwipeText(current song: Song, textBlock: @escaping (Song) -> some View) -> some View {
+        let forward = SongSwipe.isForward(dragOffset, rightToLeft: layoutDirection == .rightToLeft)
+        let neighbour = dragOffset == 0 ? nil : player.neighbourSong(forward: forward)
+        let progress = SongSwipe.progress(dragOffset, span: Self.swipeSpan)
+        let direction: CGFloat = dragOffset < 0 ? -1 : 1
+        let shift = min(abs(dragOffset), Self.swipeSpan) * direction
+        return ZStack(alignment: .leading) {
+            textBlock(song)
+                .offset(x: shift * 0.75)
+                .opacity(1 - progress)
+                .blur(radius: progress * 3)
+            if let neighbour {
+                textBlock(neighbour)
+                    .offset(x: shift * 0.75 - direction * Self.swipeSpan * 0.75)
+                    .opacity(progress)
+                    .blur(radius: (1 - progress) * 3)
+                    .allowsHitTesting(false)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .clipped()
+    }
+
     /// The finger is read in the window's space because the bar itself moves under it.
     private var drag: some Gesture {
         DragGesture(minimumDistance: 12, coordinateSpace: .global)
@@ -273,7 +308,9 @@ struct MiniPlayer: View {
                 }
                 switch axis {
                 case .swipe:
-                    dragOffset = value.translation.width
+                    let raw = value.translation.width
+                    let forward = SongSwipe.isForward(raw, rightToLeft: layoutDirection == .rightToLeft)
+                    dragOffset = SongSwipe.travel(raw, hasNeighbour: player.neighbourSong(forward: forward) != nil)
                 case .pull:
                     dock.hold(offset: PlayerDockMotion.pullOffset(
                         value.translation.height, from: value.startLocation.y, travel: dock.travel))
@@ -286,18 +323,41 @@ struct MiniPlayer: View {
                 defer { axis = nil; slop = nil }
                 switch axis {
                 case .swipe:
-                    withAnimation(Motion.settle) { dragOffset = 0 }
-                    perform(MiniPlayerSwipe.action(
-                        forTranslation: value.translation.width,
-                        verticalTranslation: value.translation.height,
-                        locked: player.controlsLocked
-                    ))
+                    endSwipe(value)
                 case .pull:
                     endPull(value)
                 case .scroll, nil:
                     break
                 }
             }
+    }
+
+    /// A release past the threshold, or a flick, glides the old song out and the new one in, then
+    /// changes the song with no jump (the incoming text is what the bar then shows at rest).
+    private func endSwipe(_ value: DragGesture.Value) {
+        let raw = value.translation.width
+        let forward = SongSwipe.isForward(raw, rightToLeft: layoutDirection == .rightToLeft)
+        let neighbour = player.neighbourSong(forward: forward)
+        let commits = SongSwipe.commits(translation: raw, predictedEnd: value.predictedEndTranslation.width, threshold: 60)
+        // A committed release counts as the full threshold for the action, whatever the finger's travel.
+        let counted = commits ? (raw < 0 ? -1 : 1) * max(abs(raw), MiniPlayerSwipe.threshold) : raw
+        let action = MiniPlayerSwipe.action(forTranslation: counted, verticalTranslation: value.translation.height,
+                                            locked: player.controlsLocked)
+        guard action == .next || action == .previous, neighbour != nil else {
+            withAnimation(Motion.settle) { dragOffset = 0 }
+            perform(action)
+            return
+        }
+        swapped = true
+        withAnimation(.easeOut(duration: 0.16)) {
+            dragOffset = (raw < 0 ? -1 : 1) * Self.swipeSpan
+        } completion: {
+            perform(action)
+            var instant = Transaction(animation: nil)
+            instant.disablesAnimations = true
+            withTransaction(instant) { dragOffset = 0 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { swapped = false }
+        }
     }
 
     /// The drag died without `onEnded`. A pull raised the cover and nobody released it.

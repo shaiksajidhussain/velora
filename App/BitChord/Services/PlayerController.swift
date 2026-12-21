@@ -460,6 +460,20 @@ final class PlayerController {
         engine.pause()
     }
 
+    /// The song a swipe would bring in: the next one (repeat-all wraps), or the previous one, which
+    /// is only a swipe away within the first 10 seconds (later "previous" restarts this song).
+    func neighbourSong(forward: Bool) -> Song? {
+        let state = queue.state
+        guard !state.songs.isEmpty else { return nil }
+        if forward {
+            let index = state.currentIndex + 1
+            if state.songs.indices.contains(index) { return state.songs[index] }
+            return state.repeatMode == .all && state.songs.count > 1 ? state.songs[0] : nil
+        }
+        let index = state.currentIndex - 1
+        return position < 10 && state.songs.indices.contains(index) ? state.songs[index] : nil
+    }
+
     /// Next. Returns false when there is nowhere to go or a party host holds the controls.
     @discardableResult
     func next() -> Bool {

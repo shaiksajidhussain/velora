@@ -218,7 +218,7 @@ final class NowPlayingScreenTests: XCTestCase {
         // A party host holds the controls: say why nothing happened, only for a real fling.
         XCTAssertEqual(PlayerSkipSwipe.outcome(translation: -80, controlsLocked: true), .blocked)
         XCTAssertEqual(PlayerSkipSwipe.outcome(translation: -20, controlsLocked: true), .none)
-        XCTAssertEqual(PlayerSkipSwipe.artworkOffset(translation: 100), 35)
+        XCTAssertEqual(PlayerSkipSwipe.artworkOffset(translation: 100), 100)
     }
 
     func testDraggingTheArtworkDownClosesAndUpOpensTheQueue() {

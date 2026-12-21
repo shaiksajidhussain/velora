@@ -669,9 +669,24 @@ private struct PortraitPlayer: View {
                         .songChangeBlur(song.videoId)
                         .docked(open: rect, shape: ArtworkShape(corner: ownPage ? 0 : main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
                                                                 castsShadow: !ownPage && image != nil), pose: pose)
-                        .opacity(ownPage && !router.nowPlaying.isMoving ? 0 : 1)
+                        .opacity((ownPage && !router.nowPlaying.isMoving ? 0 : 1)
+                                 * (main && !hero && !ownPage ? 1 - 0.6 * SongSwipe.progress(model.swipeTranslation, span: rect.width) : 1))
                         .animation(reduceAnimation ? nil : .spring(response: 0.55, dampingFraction: 0.62), value: player.playWhenReady)
                         .transition(.opacity)
+                    }
+                    // The song a swipe would change to, arriving from the far side as the old cover leaves.
+                    if main, !hero, !ownPage, model.swipeTranslation != 0,
+                       let incoming = player.neighbourSong(forward: SongSwipe.isForward(model.swipeTranslation, rightToLeft: layoutDirection == .rightToLeft)) {
+                        let progress = SongSwipe.progress(model.swipeTranslation, span: rect.width)
+                        let direction: CGFloat = model.swipeTranslation < 0 ? -1 : 1
+                        ArtworkImage(song: incoming, pixels: ArtworkSize.player,
+                                     cornerRadius: style.sleeveCorner(side: rect.width, presentation: presentation))
+                            .frame(width: rect.width, height: rect.height)
+                            .clipShape(RoundedRectangle(cornerRadius: style.sleeveCorner(side: rect.width, presentation: presentation), style: .continuous))
+                            .scaleEffect(pose.scale * (0.9 + 0.1 * progress))
+                            .offset(x: pose.offset.width - direction * (rect.width + Self.swipeGap), y: pose.offset.height)
+                            .opacity(progress)
+                            .position(x: rect.midX, y: rect.midY)
                     }
                     if main, NowPlayingDebug.flag("nowPlayingNerdStats", or: settings.showNerdStats) {
                         PlayerNerdStatsOverlay(
@@ -789,7 +804,9 @@ private struct PortraitPlayer: View {
                 }
                 switch dragAxis {
                 case .horizontal:
-                    model.swipeTranslation = value.translation.width
+                    let raw = value.translation.width
+                    let forward = SongSwipe.isForward(raw, rightToLeft: layoutDirection == .rightToLeft)
+                    model.swipeTranslation = SongSwipe.travel(raw, hasNeighbour: player.neighbourSong(forward: forward) != nil)
                 case .vertical:
                     if value.translation.height > 0 {
                         router.nowPlaying.hold(offset: reach(value))
@@ -806,7 +823,7 @@ private struct PortraitPlayer: View {
                 defer { dragAxis = nil }
                 switch dragAxis {
                 case .horizontal:
-                    endSwipe(value.translation.width)
+                    endSwipe(value)
                 case .vertical:
                     endVertical(value)
                 case nil:
@@ -853,20 +870,47 @@ private struct PortraitPlayer: View {
         max(sleeveFrame.height - NowPlayingLayout.thumbSize, 1)
     }
 
-    private func endSwipe(_ translation: CGFloat) {
-        switch PlayerSkipSwipe.outcome(translation: translation, controlsLocked: player.controlsLocked, rightToLeft: layoutDirection == .rightToLeft) {
-        case .next:
-            Haptics.shared.play(.skipNext)
-            player.next()
-        case .previous:
-            Haptics.shared.play(.skipPrevious)
-            player.previous()
-        case .blocked:
-            player.notice = QueueNotice(message: L10n.listenTogetherHostOnlyNotice, symbol: nil)
-        case .none:
-            break
+    /// The gap between the leaving cover and the arriving one.
+    private static let swipeGap: CGFloat = 24
+
+    /// A release past the threshold, or a flick, glides the old cover out and the new one in, then
+    /// changes the song with no jump; anything less eases back.
+    private func endSwipe(_ value: DragGesture.Value) {
+        let raw = value.translation.width
+        let forward = SongSwipe.isForward(raw, rightToLeft: layoutDirection == .rightToLeft)
+        let neighbour = player.neighbourSong(forward: forward)
+        let commits = SongSwipe.commits(translation: raw, predictedEnd: value.predictedEndTranslation.width,
+                                        threshold: PlayerSkipSwipe.threshold)
+        let counted = commits ? (raw < 0 ? -1 : 1) * max(abs(raw), PlayerSkipSwipe.threshold) : raw
+        let outcome = PlayerSkipSwipe.outcome(translation: counted, controlsLocked: player.controlsLocked,
+                                              rightToLeft: layoutDirection == .rightToLeft)
+        func perform() {
+            switch outcome {
+            case .next:
+                Haptics.shared.play(.skipNext)
+                player.next()
+            case .previous:
+                Haptics.shared.play(.skipPrevious)
+                player.previous()
+            case .blocked:
+                player.notice = QueueNotice(message: L10n.listenTogetherHostOnlyNotice, symbol: nil)
+            case .none:
+                break
+            }
         }
-        withAnimation(Motion.lively) { model.swipeTranslation = 0 }
+        guard (outcome == .next || outcome == .previous), neighbour != nil, sleeveFrame.width > 0 else {
+            perform()
+            withAnimation(Motion.lively) { model.swipeTranslation = 0 }
+            return
+        }
+        withAnimation(.easeOut(duration: 0.18)) {
+            model.swipeTranslation = (raw < 0 ? -1 : 1) * (sleeveFrame.width + Self.swipeGap)
+        } completion: {
+            perform()
+            var instant = Transaction(animation: nil)
+            instant.disablesAnimations = true
+            withTransaction(instant) { model.swipeTranslation = 0 }
+        }
     }
 
     private func endVertical(_ value: DragGesture.Value) {

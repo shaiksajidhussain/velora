@@ -180,8 +180,8 @@ final class PlayerScrub {
 enum PlayerSkipSwipe {
     /// How far the finger has to travel for a release to skip.
     static let threshold: CGFloat = 72
-    /// The artwork moves this share of the finger's travel: it's a hint, not a drag-to-position.
-    static let damping: CGFloat = 0.35
+    /// The artwork follows the finger all the way: the next cover arrives beside it as it goes.
+    static let damping: CGFloat = 1
 
     enum Outcome: Equatable {
         case next, previous
