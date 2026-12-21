@@ -58,6 +58,9 @@ struct ReelEntry: Identifiable {
     let onTap: () -> Void
     /// The artist a card is there for: its eyebrow then reads "Because you listen to <artist>", as in Mochy.
     var because: String? = nil
+    /// The year of a rewrap card (Mochy's "Your yearly rewrap"): the card draws that year huge with these covers fanned beside it.
+    var rewrapYear: String? = nil
+    var covers: [String] = []
 }
 
 /// The incoming card's window: its left edge sweeps across, bowed out in the middle while it moves.
@@ -211,7 +214,56 @@ struct ReelHero: View {
                 .init(color: .black, location: mid), .init(color: .clear, location: hi), .init(color: .clear, location: 1)]
     }
 
+    @ViewBuilder
     private func slide(_ entry: ReelEntry, size: CGSize, textBlur: CGFloat, shift: CGFloat) -> some View {
+        if let year = entry.rewrapYear {
+            rewrapSlide(entry, year: year, size: size, textBlur: textBlur, shift: shift)
+        } else {
+            artSlide(entry, size: size, textBlur: textBlur, shift: shift)
+        }
+    }
+
+    /// The yearly rewrap card: the year's last two digits huge and faint, the year's top covers fanned over it.
+    private func rewrapSlide(_ entry: ReelEntry, year: String, size: CGSize, textBlur: CGFloat, shift: CGFloat) -> some View {
+        let digits = String(year.suffix(2))
+        let covers = Array(entry.covers.prefix(3))
+        return ZStack(alignment: .bottomLeading) {
+            LinearGradient(colors: [Color(red: 0.55, green: 0.38, blue: 0.24), Color(red: 0.16, green: 0.12, blue: 0.1), .black],
+                           startPoint: .top, endPoint: .bottom)
+            Text(digits)
+                .font(.system(size: size.width * 0.66, weight: .bold))
+                .tracking(-size.width * 0.03)
+                .foregroundStyle(.white.opacity(0.28))
+                .minimumScaleFactor(0.5).lineLimit(1)
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
+                .offset(x: -size.width * 0.04 + shift * 0.5, y: topInset + 10)
+            ZStack(alignment: .topTrailing) {
+                ForEach(Array(covers.enumerated().reversed()), id: \.offset) { i, url in
+                    ArtworkImage(url, pixels: ArtworkSize.card, cornerRadius: 26)
+                        .frame(width: size.width * 0.38, height: size.width * 0.38)
+                        .shadow(color: .black.opacity(0.35), radius: 14, y: 8)
+                        .rotationEffect(.degrees(Double(i) * 4 - 2), anchor: .bottomLeading)
+                        .offset(x: size.width * 0.04 + CGFloat(i) * -size.width * 0.1 + shift - size.width * 0.04, y: CGFloat(i) * size.width * 0.13)
+                }
+            }
+            .frame(width: size.width, height: size.height, alignment: .topTrailing)
+            .padding(.top, topInset + 24)
+            LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.title).font(Font.inter(30, .semibold, relativeTo: .largeTitle)).tracking(-1).lineLimit(2)
+                Color.clear.frame(height: 52)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 22).padding(.bottom, 14)
+            .blur(radius: textBlur)
+            .offset(y: textBlur * 1.6)
+            .opacity(1 - Double(textBlur) / 30)
+        }
+        .frame(width: size.width, height: size.height, alignment: .bottomLeading)
+        .clipped()
+    }
+
+    private func artSlide(_ entry: ReelEntry, size: CGSize, textBlur: CGFloat, shift: CGFloat) -> some View {
         ZStack(alignment: .bottomLeading) {
             ZStack(alignment: .bottomLeading) {
             Color(white: 0.1)
@@ -286,7 +338,7 @@ struct ReelHero: View {
     }
 
     private func pill(_ entry: ReelEntry, offset: CGFloat) -> some View {
-        Label(entry.action, systemImage: entry.action == "Pause" ? "pause.fill" : "play.fill")
+        Label(entry.action, systemImage: entry.action == "Pause" ? "pause.fill" : entry.action == "View" ? "arrow.right" : "play.fill")
             .font(Font.inter(15, .bold, relativeTo: .subheadline)).foregroundStyle(.black)
             .padding(.horizontal, 20).frame(height: 40)
             .background(Capsule().fill(.white.opacity(0.78)))
@@ -434,6 +486,7 @@ struct ReelHomeHero: View {
 
     @Environment(\.homeReelHero) private var hero
     @Environment(\.homeReelChips) private var chips
+    @Environment(\.homeReelRecents) private var recents
 
     /// In a custom Home the layout has no Top Picks to lead with, so the section's own items turn the hero.
     @ViewBuilder
@@ -454,6 +507,9 @@ struct ReelHomeHero: View {
         VStack(alignment: .leading, spacing: 0) {
             if let hero { hero } else { shelfHero }
             chips
+            if let recents {
+                StyledShelfRow(style: style, shelf: recents, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)
+            }
             if !shelf.items.isEmpty {
                 ReelShelfRow(style: style, shelf: shelf, index: 0, width: width, onOpen: onOpen, onMenu: onMenu)
             }

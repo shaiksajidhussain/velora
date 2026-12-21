@@ -8,6 +8,8 @@ import SwiftUI
 extension EnvironmentValues {
     /// The feed's Recents shelf, for the Dot Matrix opening to draw as its own row.
     @Entry var homeRecentShelf: HomeShelf?
+    /// Reel puts Recents straight under the hero posters, ahead of the first shelf.
+    @Entry var homeReelRecents: HomeShelf?
     /// The feed's daily mixes, for the Dot Matrix hero.
     @Entry var homeMixShelf: HomeShelf?
 }

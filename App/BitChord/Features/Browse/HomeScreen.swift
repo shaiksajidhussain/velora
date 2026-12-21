@@ -28,6 +28,8 @@ struct HomeScreen: View {
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
     @State private var editingHome = false
+    /// The covers of this year's most played songs: they make the yearly rewrap card in the hero.
+    @State private var rewrapCovers: [String] = []
     /// The Home layout (presentation only; the feed and its actions are the same in all ten).
     private var appearance: AppearanceStore { .shared }
 
@@ -103,6 +105,11 @@ struct HomeScreen: View {
                 await mood.loadMoods(model.repository)
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
                 await loadTopPicks(force: true)
+            }
+            .task {
+                let stats = model.replayStats
+                let covers = await Task.detached { stats.summary(for: .thisYear).songs.compactMap(\.song.thumbnailUrl).prefix(3).map { $0 } }.value
+                rewrapCovers = Array(covers)
             }
             .sheet(isPresented: $editingHome) {
                 var seen = Set<String>()
@@ -256,7 +263,9 @@ struct HomeScreen: View {
                           })
                 .padding(.top, 4)
         } else {
-            feedList(HomeLeadOrder.ordered(shelves), width: width)
+            let ordered = HomeLeadOrder.ordered(shelves)
+            // Reel: the posters, then Recents, then the rest (the hero draws Recents itself).
+            feedList(appearance.homeStyle.isReel && mood.selected == nil ? ordered.filter { !Self.isRecents($0) } : ordered, width: width)
         }
     }
 
@@ -415,6 +424,8 @@ struct HomeScreen: View {
                     ? AnyView(TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
                                           width: width, style: .prism, busy: startingPick, onTap: openPick))
                     : nil)
+                .environment(\.homeReelRecents, appearance.homeStyle.isReel && mood.selected == nil
+                    ? HomeLeadOrder.ordered(feed.state.value ?? []).first(where: Self.isRecents) : nil)
                 .environment(\.homeRecentShelf, mood.selected == nil ? feed.state.value?.first(where: Self.isRecents) : nil)
                 .environment(\.homeMixShelf, mood.selected == nil ? feed.state.value?.dropFirst().first(where: HomeLeadOrder.isDailyMixes) : nil)
         } else {
@@ -430,6 +441,11 @@ struct HomeScreen: View {
             entries.append(ReelEntry(id: "now", eyebrow: "Continue", title: song.title, subtitle: song.artist,
                                      image: song.thumbnailUrl, action: playing ? "Pause" : "Play",
                                      onTap: { player?.togglePlayPause() }))
+        }
+        if !rewrapCovers.isEmpty {
+            let year = String(Calendar.current.component(.year, from: Date()))
+            entries.append(ReelEntry(id: "rewrap", eyebrow: "Replay", title: "Your yearly\nrewrap is here", subtitle: "", image: nil,
+                                     action: "View", onTap: { model.router.open(.replay) }, rewrapYear: year, covers: rewrapCovers))
         }
         if model.accounts.isSignedIn {
             entries += ReelEntry.pickEntries(topPicks.picks, name: model.accounts.activeProfile?.name) { pick, title in openPick(pick, title: title) }
