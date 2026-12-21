@@ -17,17 +17,18 @@ enum AppTheme {
     /// (Android's `FLOATING_BAR_MAX_WIDTH`).
     static let floatingBarMaxWidth: CGFloat = 640
 
-    /// Heavy, tight typography — the backbone of the Apple Music look (Theme.kt's type scale).
+    /// Tight typography in Inter, one weight lighter than the Apple Music look it began as, closer to Mochy's
+    /// (Theme.kt's type scale).
     enum Typeface {
-        static var display: Font { Font.inter(34, .heavy, relativeTo: .largeTitle) }
-        static var headlineLarge: Font { Font.inter(30, .heavy, relativeTo: .largeTitle) }
-        static var headline: Font { Font.inter(22, .bold, relativeTo: .title2) }
-        static var titleLarge: Font { Font.inter(20, .bold, relativeTo: .title3) }
-        static var title: Font { Font.inter(16, .semibold, relativeTo: .body) }
+        static var display: Font { Font.inter(34, .bold, relativeTo: .largeTitle) }
+        static var headlineLarge: Font { Font.inter(30, .bold, relativeTo: .largeTitle) }
+        static var headline: Font { Font.inter(22, .semibold, relativeTo: .title2) }
+        static var titleLarge: Font { Font.inter(20, .semibold, relativeTo: .title3) }
+        static var title: Font { Font.inter(16, .medium, relativeTo: .body) }
         static var body: Font { Font.inter(16, .regular, relativeTo: .body) }
         static var bodySmall: Font { Font.inter(14, .regular, relativeTo: .subheadline) }
-        static var label: Font { Font.inter(12, .semibold, relativeTo: .caption) }
-        static var labelSmall: Font { Font.inter(11, .semibold, relativeTo: .caption2) }
+        static var label: Font { Font.inter(12, .medium, relativeTo: .caption) }
+        static var labelSmall: Font { Font.inter(11, .medium, relativeTo: .caption2) }
     }
 }
 
