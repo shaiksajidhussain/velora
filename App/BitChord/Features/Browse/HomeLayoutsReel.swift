@@ -97,12 +97,13 @@ struct ReelWipe: Shape {
 
 /// How the Reel hero turns from one card to the next. A temporary choice, so the one that feels best can be kept.
 enum ReelTurnStyle: String, CaseIterable, Identifiable {
-    case wipe, fade, slide, parallax, zoom, blurFade, stack, spring, cube, rise, instant
+    case wipe, wipeFadeBlur, fade, slide, parallax, zoom, blurFade, stack, spring, cube, rise, instant
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .wipe: "Wipe (current)"
+        case .wipeFadeBlur: "Wipe + fade + blur"
         case .fade: "Fade"
         case .slide: "Slide"
         case .parallax: "Smooth parallax"
@@ -120,6 +121,7 @@ enum ReelTurnStyle: String, CaseIterable, Identifiable {
     var animation: Animation {
         switch self {
         case .wipe: .timingCurve(0.32, 0, 0.15, 1, duration: 1.15)
+        case .wipeFadeBlur: .timingCurve(0.32, 0, 0.15, 1, duration: 1.2)
         case .fade: .easeInOut(duration: 1.0)
         case .slide: .timingCurve(0.3, 0, 0.2, 1, duration: 0.8)
         case .parallax: .smooth(duration: 1.1)
@@ -260,6 +262,14 @@ struct ReelHero: View {
             other
                 .scaleEffect(1.06 - 0.06 * p)
                 // The seam curves only under a finger; a turn on its own is a straight wipe.
+                .clipShape(ReelWipe(left: (1 - p) * w, bow: dragging ? min(p * 8, (1 - p) * 8) * 11 : 0))
+                .animation(Motion.ease, value: dragging)
+        case .wipeFadeBlur:
+            // The old card fades and softens as the new one wipes in over it, sharpening as it arrives.
+            here.blur(radius: 14 * p).opacity(Double(1 - 0.6 * p))
+            other
+                .blur(radius: 14 * (1 - p))
+                .opacity(Double(min(p * 1.6, 1)))
                 .clipShape(ReelWipe(left: (1 - p) * w, bow: dragging ? min(p * 8, (1 - p) * 8) * 11 : 0))
                 .animation(Motion.ease, value: dragging)
         case .fade:
