@@ -135,7 +135,6 @@ struct HomeScreen: View {
                 EditHomeSheet(titles: titles)
             }
             .background { HomeStyleBackdrop(style: appearance.homeStyle, heroArt: heroArt) }
-            .overlay(alignment: .bottomTrailing) { HomeAnimPicker().padding(.trailing, 16).padding(.bottom, 10) }
             .overlay {
                 if appearance.homeStyle.isTerminal, appearance.terminal.scanlines {
                     TerminalScanlines().ignoresSafeArea()

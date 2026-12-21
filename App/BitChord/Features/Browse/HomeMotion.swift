@@ -202,27 +202,3 @@ enum HorizontalScrollStyle: String, CaseIterable, Identifiable {
         return l
     }
 }
-
-/// Temporary: a button on Home that picks how sections and rows animate while scrolling.
-struct HomeAnimPicker: View {
-    @AppStorage(HomeAnimKeys.vertical) private var vertical = VerticalScrollStyle.fadeUp.rawValue
-    @AppStorage(HomeAnimKeys.horizontal) private var horizontal = HorizontalScrollStyle.fadeScale.rawValue
-
-    var body: some View {
-        Menu {
-            Picker("Scrolling up and down", selection: $vertical) {
-                ForEach(VerticalScrollStyle.allCases) { Text($0.title).tag($0.rawValue) }
-            }
-            Picker("Scrolling sideways", selection: $horizontal) {
-                ForEach(HorizontalScrollStyle.allCases) { Text($0.title).tag($0.rawValue) }
-            }
-        } label: {
-            Label("Animations", systemImage: "wand.and.stars")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(Capsule().fill(.black.opacity(0.6)))
-                .overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 0.5))
-        }
-    }
-}
