@@ -18,6 +18,11 @@ struct LibraryScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(AppSettings.self) private var settings
 
+    @State private var query = ""
+    @State private var filter: LibraryFilter = .all
+
+    private var narrowed: Bool { filter != .all || !query.trimmingCharacters(in: .whitespaces).isEmpty }
+
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }
 
     var body: some View {
@@ -33,7 +38,11 @@ struct LibraryScreen: View {
                         .padding(.vertical, 10)
                         .accessibilityAddTraits(.isHeader)
                 }
-                LibraryChipRow(open: { model.router.open($0) })
+                LibrarySearchField(text: $query)
+                LibraryChipRow(filter: $filter, open: { model.router.open($0) })
+                if narrowed {
+                    filtered(store: store)
+                } else {
                 ReplayEntry(cards: store.replayCards, holder: store.service.accountName,
                             memberSince: store.replayMemberSince) { _ in
                     // Android opens Replay at the tapped card's chart (the banner: the intro). The
@@ -67,6 +76,7 @@ struct LibraryScreen: View {
                         accountShelves(page)
                     }
                 }
+                }
             }
         }
         .collectionsListBottomInset()
@@ -96,6 +106,44 @@ struct LibraryScreen: View {
         .task { await store.loadReplay() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.library")
+    }
+
+    /// The shelves a chip or a search leaves: the same cards, fewer of them.
+    @ViewBuilder
+    private func filtered(store: CollectionsStore) -> some View {
+        let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
+        var shelves: [HomeShelf] = []
+        let _ = {
+            let onDevice = LibraryShelves.onDevice(settings: settings, downloadedPlaylists: store.service.downloadedPlaylists)
+            var all = [onDevice]
+            if case .success(let page) = store.library { all += page.shelves }
+            shelves = all.filter { shelf in
+                switch filter {
+                case .all: true
+                case .onDevice: shelf.title == onDevice.title
+                case .playlists: shelf.title == YTMusicRepository.playlistsShelfTitle
+                case .albums: shelf.title == "Albums"
+                case .artists: shelf.title == "Artists"
+                }
+            }.map { shelf in
+                needle.isEmpty ? shelf : HomeShelf(title: shelf.title, items: shelf.items.filter {
+                    $0.title.lowercased().contains(needle) || ($0.subtitle ?? "").lowercased().contains(needle)
+                })
+            }.filter { !$0.items.isEmpty }
+        }()
+        if shelves.isEmpty {
+            if case .loading = store.library, store.service.isSignedIn {
+                JumpingDots().frame(maxWidth: .infinity).padding(.top, 50)
+            } else {
+                Text(needle.isEmpty ? "Nothing here yet" : "No matches for \u{201C}\(query)\u{201D}")
+                    .font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity).padding(.top, 50)
+            }
+        } else {
+            ForEach(shelves, id: \.title) { shelf in
+                LibraryGridShelf(shelf: shelf, onOpen: open, onLongPress: longPress) { showAll(shelf) }
+            }
+        }
     }
 
     @ViewBuilder

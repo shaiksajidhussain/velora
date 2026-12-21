@@ -2,33 +2,88 @@ import BitChordCore
 import InnerTube
 import SwiftUI
 
-/// The Library's shortcut pills: Profile, History, Local Files — one sideways row of capsules.
+/// What the Library is narrowed to: everything, or one shelf.
+enum LibraryFilter: String, CaseIterable, Identifiable {
+    case all, playlists, albums, artists, onDevice
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .all: "All"
+        case .playlists: "Playlists"
+        case .albums: "Albums"
+        case .artists: "Artists"
+        case .onDevice: L10n.onDevice
+        }
+    }
+}
+
+/// The Library's search field: filters the shelves below it as you type.
+struct LibrarySearchField: View {
+    @Binding var text: String
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Search your library", text: $text)
+                .focused($focused)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityIdentifier("library.search")
+            if !text.isEmpty {
+                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                    .buttonStyle(.plain)
+            }
+        }
+        .font(.inter(16, .regular, relativeTo: .body))
+        .padding(.horizontal, 14)
+        .frame(height: 46)
+        .themedCard(in: Capsule())
+        .padding(.horizontal, CollectionsMetrics.gutter)
+        .padding(.top, 2)
+        .padding(.bottom, 12)
+    }
+}
+
+/// The Library's filter chips, then the shortcuts (History, Profile) that open their own pages.
 struct LibraryChipRow: View {
+    @Binding var filter: LibraryFilter
     let open: (AppRoute) -> Void
     @Environment(\.appearanceTheme) private var theme
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                chip("Profile", "chart.bar.xaxis", .profile, "library.profile")
-                chip("History", "clock.arrow.circlepath", .history, "library.history")
-                chip("Local Files", "internaldrive", .localMusic, "library.local")
+                ForEach(LibraryFilter.allCases) { item in
+                    let on = item == filter
+                    Button {
+                        withAnimation(Motion.fade) { filter = item }
+                    } label: {
+                        Text(item.title)
+                            .font(.inter(14, on ? .semibold : .medium, relativeTo: .subheadline))
+                            .foregroundStyle(on ? Color.black : Color.primary)
+                            .padding(.horizontal, 14).frame(height: 38)
+                            .background(on ? AnyShapeStyle(theme.accentColor) : AnyShapeStyle(Color.white.opacity(0.08)), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                shortcut("History", "clock.arrow.circlepath", .history, "library.history")
+                shortcut("Profile", "chart.bar.xaxis", .profile, "library.profile")
             }
             .padding(.horizontal, CollectionsMetrics.gutter)
         }
-        .padding(.top, 4)
         .padding(.bottom, 14)
     }
 
-    private func chip(_ title: String, _ symbol: String, _ route: AppRoute, _ id: String) -> some View {
+    private func shortcut(_ title: String, _ symbol: String, _ route: AppRoute, _ id: String) -> some View {
         Button { open(route) } label: {
-            HStack(spacing: 7) {
+            HStack(spacing: 6) {
                 Image(systemName: symbol).foregroundStyle(theme.accentColor)
                 Text(title).font(.inter(14, .medium, relativeTo: .subheadline)).foregroundStyle(.primary)
             }
-            .padding(.horizontal, 14)
-            .frame(height: 40)
-            .themedCard(in: Capsule())
+            .padding(.horizontal, 14).frame(height: 38)
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.14)))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(id)

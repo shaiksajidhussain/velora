@@ -24,6 +24,9 @@ struct SearchScreen: View {
     @State private var search = SearchModel()
     @State private var pendingPlay: String?
     @FocusState private var fieldFocused: Bool
+    /// False for the first beat after the tab opens: the start page shows the dots while the tab
+    /// settles, and the keyboard waits for it, so neither fights the tab's arrival animation.
+    @State private var settled = false
     @State private var voice = VoiceSearch()
 
     var body: some View {
@@ -91,7 +94,12 @@ struct SearchScreen: View {
         // first tap: the screen is created in the same update, so the request looked unchanged.
         .task(id: model.router.searchFocusRequest) {
             // The page is drawn first and the keyboard follows a beat later: raising both in the same frame is what made the tab feel slow to open.
-            try? await Task.sleep(for: .milliseconds(220))
+            if !settled {
+                try? await Task.sleep(for: .milliseconds(420))
+                guard !Task.isCancelled else { return }
+                withAnimation(Motion.fade) { settled = true }
+            }
+            try? await Task.sleep(for: .milliseconds(80))
             guard !Task.isCancelled else { return }
             fieldFocused = true
         }
@@ -152,6 +160,8 @@ struct SearchScreen: View {
             case .success(let rows):
                 resultList(rows)
             }
+        } else if !settled {
+            JumpingDots().frame(maxWidth: .infinity).padding(.top, 60)
         } else if history.recent.isEmpty {
             BrowseMessage(message: L10n.searchEmpty)
         } else {
