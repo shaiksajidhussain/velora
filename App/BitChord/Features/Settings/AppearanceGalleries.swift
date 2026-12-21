@@ -11,6 +11,7 @@ import Theming
 struct AppearanceHubScreen: View {
     @Bindable private var appearance = AppearanceStore.shared
     @Environment(\.appearanceTheme) private var theme
+    @AppStorage(HomeAnimKeys.enabled) private var scrollAnimations = true
 
     var body: some View {
         List {
@@ -71,6 +72,12 @@ struct AppearanceHubScreen: View {
                     .accessibilityIdentifier("appearance.motionObjects")
             } footer: {
                 Text("Small animated line illustrations in Home cards, headings, mixes, Radio and your listening summary. They are drawn in your theme's colours, move only while on screen, and stand still with Reduce Motion or Low Power Mode.")
+            }
+            Section {
+                Toggle("Scroll animations", isOn: $scrollAnimations)
+                    .accessibilityIdentifier("appearance.scrollAnimations")
+            } footer: {
+                Text("How Home's sections and rows ease in as you scroll. Off, they stay still. Reduce Motion and Low Power Mode also turn them off.")
             }
             Section("Motion and glass") {
                 Picker("Motion", selection: $appearance.motionIntensity) {

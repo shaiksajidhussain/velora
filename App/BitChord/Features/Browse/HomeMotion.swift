@@ -46,13 +46,14 @@ extension EnvironmentValues {
 private struct HomeCardScroll: ViewModifier {
     var on = true
     @Environment(\.homeScrollAnimates) private var animates
+    @AppStorage(HomeAnimKeys.enabled) private var enabled = true
     @AppStorage(HomeAnimKeys.horizontal) private var styleRaw = HorizontalScrollStyle.fadeScale.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @ViewBuilder
     func body(content: Content) -> some View {
         let s = HorizontalScrollStyle(rawValue: styleRaw) ?? .fadeScale
-        if on && animates && !reduceMotion && !PowerState.shared.reduced && s != .none {
+        if on && animates && enabled && !reduceMotion && !PowerState.shared.reduced && s != .none {
             content.scrollTransition(.interactive, axis: .horizontal) { view, phase in
                 s.look(min(max(phase.value, -1), 1), phase.isIdentity).apply(view)
             }
@@ -80,6 +81,8 @@ struct ScrollLook {
 }
 
 enum HomeAnimKeys {
+    /// The Appearance switch for all the scroll animations on Home.
+    static let enabled = "home.anim.enabled"
     static let vertical = "home.anim.vertical"
     static let horizontal = "home.anim.horizontal"
 }

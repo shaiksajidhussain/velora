@@ -25,6 +25,7 @@ struct ReelAppear: ViewModifier {
     /// A shelf of covers: the Mixed style zooms these and fades the song lists up.
     var covers = false
     @Environment(\.homeScrollAnimates) private var animates
+    @AppStorage(HomeAnimKeys.enabled) private var enabled = true
     @AppStorage(HomeAnimKeys.vertical) private var styleRaw = VerticalScrollStyle.fadeUp.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
@@ -37,7 +38,7 @@ struct ReelAppear: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         let s = style
-        if s == .none || !animates || reduceMotion || PowerState.shared.reduced {
+        if s == .none || !animates || !enabled || reduceMotion || PowerState.shared.reduced {
             content
         } else if s.isScrollDriven {
             content.scrollTransition(.interactive, axis: .vertical) { view, phase in s.look(phase.value, phase.isIdentity).apply(view) }
