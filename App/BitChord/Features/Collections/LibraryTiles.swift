@@ -128,8 +128,14 @@ struct LibraryTilesGrid: View {
                         .rotationEffect(.degrees(8))
                         .offset(x: 12, y: 14)
                 } else {
-                    Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(.tertiary)
-                        .padding(.trailing, 16).padding(.bottom, 14)
+                    Group {
+                        if AppearanceStore.shared.motionObjects {
+                            MotionObjectSlot(seed: title, spot: .tile, size: 52)
+                        } else {
+                            Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(.tertiary)
+                        }
+                    }
+                    .padding(.trailing, 12).padding(.bottom, 10)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.primary)

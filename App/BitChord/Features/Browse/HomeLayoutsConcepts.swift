@@ -572,6 +572,10 @@ struct ConceptHomeHero: View {
             .padding(.bottom, 20)
             .contentShape(Rectangle())
             .onTapGesture { model.router.open(.replay) }
+            .overlay(alignment: .bottomTrailing) {
+                MotionObjectSlot(seed: "insight-\(monthName)", spot: .insight, size: 56)
+                    .padding(.trailing, BrowseMetrics.gutter).padding(.bottom, 14)
+            }
             if let pulsePicks { pulsePicks }
             if let liked, !liked.items.isEmpty {
                 SectionTitle(text: "Your liked songs")

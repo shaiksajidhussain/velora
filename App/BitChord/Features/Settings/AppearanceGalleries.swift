@@ -66,6 +66,12 @@ struct AppearanceHubScreen: View {
             } footer: {
                 Text("Living Lyrics lights the line being sung, from the lyrics' own timings. Adaptive backgrounds take their colours from the cover. Nothing here analyses the audio.")
             }
+            Section {
+                Toggle("Motion Objects", isOn: $appearance.motionObjects.animation(Motion.expand))
+                    .accessibilityIdentifier("appearance.motionObjects")
+            } footer: {
+                Text("Small animated line illustrations in Home cards, headings, mixes, Radio and your listening summary. They are drawn in your theme's colours, move only while on screen, and stand still with Reduce Motion or Low Power Mode.")
+            }
             Section("Motion and glass") {
                 Picker("Motion", selection: $appearance.motionIntensity) {
                     ForEach(MotionIntensity.allCases) { Text($0.title).tag($0) }

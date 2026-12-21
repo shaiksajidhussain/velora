@@ -241,6 +241,9 @@ private struct StationTile: View {
         PrismFluid(title: item.title)
             .aspectRatio(1, contentMode: .fit)
             .overlay(LinearGradient(colors: [.clear, .black.opacity(0.28)], startPoint: .center, endPoint: .bottom))
+            .overlay(alignment: .topTrailing) {
+                MotionObjectSlot(seed: item.title, spot: .radio, size: 30, tint: .white.opacity(0.9)).padding(8)
+            }
             .overlay {
                 VStack(spacing: 0) {
                     Text("Music").font(.inter(10, .medium, relativeTo: .body)).opacity(0.9)

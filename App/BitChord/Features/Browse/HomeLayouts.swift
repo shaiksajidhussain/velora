@@ -104,7 +104,24 @@ struct StyledShelfHeader: View {
     let shelf: HomeShelf
     let index: Int
 
+    /// The layouts whose heading is the plain one draw their own Motion Object inside it.
+    private var drawsOwnObject: Bool {
+        style.line == nil && !style.isTerminal && !style.isShowcase && !style.isPrism && !style.isReel
+            && !style.isConcept && !style.isStudio && !style.isObject && !style.isPremium && !style.isAesthetic
+    }
+
     var body: some View {
+        header
+            .overlay(alignment: .trailing) {
+                if !drawsOwnObject, !style.isTerminal, shelf.title.caseInsensitiveCompare("Recents") != .orderedSame,
+                   MotionObjectKind.headerShows(shelf.title) {
+                    MotionObjectSlot(seed: shelf.title, spot: .header, size: 30).padding(.trailing, BrowseMetrics.gutter)
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var header: some View {
         switch style {
         case _ where style.line != nil:
             LineShelfHeader(line: style.line ?? .dot, shelf: shelf)

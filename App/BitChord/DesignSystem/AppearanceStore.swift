@@ -37,6 +37,7 @@ final class AppearanceStore {
         static let artworkPresentation = "appearance.artworkPresentation"
         static let miniPlayerStyle = "appearance.miniPlayerStyle"
         static let vinylTurns = "appearance.vinylTurns"
+        static let motionObjects = "appearance.motionObjects"
         static let customThemes = "appearance.customThemes"
         static let customTheme = "appearance.customTheme"
         static let customPacks = "appearance.customPacks"
@@ -114,6 +115,8 @@ final class AppearanceStore {
     /// Vinyl Studio's record turns while playing (it never turns paused, hidden, in Low Power Mode
     /// or under Reduce Motion, whatever this says).
     var vinylTurns: Bool { didSet { save(vinylTurns, Key.vinylTurns) } }
+    /// VELORA Motion Objects: the small animated line illustrations in cards, headers, mixes, Radio and the insight.
+    var motionObjects: Bool { didSet { save(motionObjects, Key.motionObjects) } }
     /// The themes made in Custom Theme Studio, and the one the studio slot uses.
     var customThemes: [CustomTheme] { didSet { saveJSON(customThemes, Key.customThemes) } }
     var customThemeID: UUID? { didSet { save(customThemeID?.uuidString ?? "", Key.customTheme) } }
@@ -202,6 +205,7 @@ final class AppearanceStore {
         artworkPresentation = read(Key.artworkPresentation, ArtworkPresentation.automatic)
         miniPlayerStyle = read(Key.miniPlayerStyle, MiniPlayerStyle.default)
         vinylTurns = flag(Key.vinylTurns, true)
+        motionObjects = flag(Key.motionObjects, true)
         customThemes = json(Key.customThemes, [CustomTheme]()).map { $0.sanitised() }
         customThemeID = defaults.string(forKey: Key.customTheme).flatMap(UUID.init(uuidString:))
         customPacks = json(Key.customPacks, [CustomPack]()).map { $0.sanitised() }
@@ -287,6 +291,7 @@ final class AppearanceStore {
         playerBackdropIntensity = 0.85
         liquidity = Self.liquidityDefault
         vinylTurns = true
+        motionObjects = true
     }
 
     func resetProgress() { progress = ProgressOptions() }

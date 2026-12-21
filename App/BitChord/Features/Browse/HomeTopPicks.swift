@@ -541,13 +541,19 @@ struct TopPicksRow: View {
         }
     }
 
+    /// A small Motion Object in the corner of a card that has no picture of its own.
+    private func cardObject(_ pick: TopPick) -> some View {
+        MotionObjectSlot(seed: pick.id, spot: .card, size: max(28, cardWidth * 0.24), tint: .white.opacity(0.9))
+            .padding(10)
+    }
+
     @ViewBuilder
     private func art(_ pick: TopPick) -> some View {
         switch pick.kind {
         case .station:
-            StationArt()
+            StationArt().overlay(alignment: .topTrailing) { cardObject(pick) }
         case .discovery:
-            DiscoveryArt()
+            DiscoveryArt().overlay(alignment: .topTrailing) { cardObject(pick) }
         case .mood(let mood):
             ZStack {
                 LinearGradient(colors: mood.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -555,6 +561,7 @@ struct TopPicksRow: View {
                     .font(.system(size: cardWidth * 0.34, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
             }
+            .overlay(alignment: .topTrailing) { cardObject(pick) }
         default:
             // The picture fills a tall card, so it is fetched at the card's height.
             ArtworkImage(pick.image, pixels: 720, cornerRadius: 0)
