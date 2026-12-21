@@ -33,7 +33,7 @@ private struct HomeCardPress: ViewModifier {
 extension View {
     /// Sections ease in and out as they scroll through the screen edges, driven by the scroll itself
     /// like the system's own lists: a little less opaque and a little smaller at the edge, never moved,
-    /// so a neighbour can't be overlapped. Not on Reel, which has its own arrival.
+    /// so a neighbour can't be overlapped.
     func homeScrollSoft(on: Bool = true) -> some View { modifier(HomeScrollSoft(on: on)) }
 }
 
@@ -45,9 +45,12 @@ private struct HomeScrollSoft: ViewModifier {
     func body(content: Content) -> some View {
         if on && !reduceMotion && !PowerState.shared.reduced {
             content.scrollTransition(.interactive, axis: .vertical) { view, phase in
+                // Motion blur at the screen edges: strongest as a section leaves or arrives, gone once
+                // it is in the clear. Never an offset, so a neighbour can't be overlapped.
                 view
-                    .opacity(phase.isIdentity ? 1 : 0.5)
+                    .opacity(phase.isIdentity ? 1 : 0.45)
                     .scaleEffect(phase.isIdentity ? 1 : 0.95)
+                    .blur(radius: min(abs(phase.value), 1) * 7)
             }
         } else {
             content
