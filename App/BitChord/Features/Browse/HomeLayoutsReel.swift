@@ -123,7 +123,7 @@ struct ReelHero: View {
     var body: some View {
         let count = entries.count
         let pageW = max(width, 1)
-        let height = 490 + topInset
+        let height = 590 + topInset
         let base = Int(floor(position))
         let p = min(max(position - CGFloat(base), 0), 1)
         let nearest = Int(position.rounded())
