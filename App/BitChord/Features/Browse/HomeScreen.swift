@@ -364,6 +364,12 @@ struct HomeScreen: View {
                     }
                     .onDisappear { onScreen.remove(shelf.feedKey) }
                     .prefetchingShelfCovers(after: index, in: shelves)
+                // The listener's artists: new releases, live shows, similar-artist panels, after the first shelves.
+                if entry.position == 1, mood.selected == nil, appearance.homeStyle.isReel, !topPicks.artistPages.isEmpty {
+                    HomeArtistSections(shelves: ArtistShelves.make(from: topPicks.artistPages), width: width,
+                                       onOpen: { item in openItem(item, shelfTitle: "For you") })
+                        .padding(.top, 8)
+                }
                 // Compact Daily: Recents, then Top Picks, then the shortcuts (Albums & singles).
                 if entry.position == 0, appearance.homeStyle == .compactDaily, model.accounts.isSignedIn, !topPicks.picks.isEmpty, mood.selected == nil {
                     TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,

@@ -314,6 +314,8 @@ enum TopPicks {
 @Observable
 final class TopPicksModel {
     private(set) var picks: [TopPick] = []
+    /// The artist pages the picks were built from; Home's artist sections read them too.
+    private(set) var artistPages: [ArtistPage] = []
     private var listener: String?
 
     /// Builds the row once per listener; `force` (pull to refresh) builds it again.
