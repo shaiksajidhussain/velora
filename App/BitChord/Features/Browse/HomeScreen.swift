@@ -30,6 +30,8 @@ struct HomeScreen: View {
     @State private var editingHome = false
     /// The covers of this year's most played songs: they make the yearly rewrap card in the hero.
     @State private var rewrapCovers: [String] = []
+    /// Which card leads the Reel hero: picked once each time Home opens, so the first poster isn't the same every day.
+    @State private var heroTurn = Int.random(in: 0..<1000)
     /// The Home layout (presentation only; the feed and its actions are the same in all ten).
     private var appearance: AppearanceStore { .shared }
 
@@ -451,6 +453,8 @@ struct HomeScreen: View {
             entries += ReelEntry.pickEntries(topPicks.picks, name: model.accounts.activeProfile?.name) { pick, title in openPick(pick, title: title) }
         }
         guard !entries.isEmpty else { return nil }
+        let turn = heroTurn % entries.count
+        entries = Array(entries[turn...] + entries[..<turn])
         return AnyView(ReelHero(entries: entries, width: UIScreen.main.bounds.width))
     }
 

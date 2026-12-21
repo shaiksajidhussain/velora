@@ -326,7 +326,7 @@ final class TopPicksModel {
 
         let history = (try? await repository.history()) ?? []
         var artists: [ArtistPage] = []
-        for id in TopPicks.rankedArtists(history).prefix(6).shuffled().prefix(3) {
+        for id in TopPicks.rankedArtists(history).prefix(14).shuffled().prefix(3) {
             if let page = try? await repository.artistLanding(browseId: id) { artists.append(page) }
         }
         var mixes = shelves.flatMap(\.items).filter(TopPicks.isMix)
@@ -335,7 +335,8 @@ final class TopPicksModel {
         }
         // Another listener may have signed in while these were loading.
         guard self.listener == listener else { return }
-        picks = openers + TopPicks.extras(artists: artists, mixes: mixes)
+        // The cards after the two openers come in a different order each time the row is built.
+        picks = openers + TopPicks.extras(artists: artists, mixes: mixes).shuffled()
     }
 }
 
