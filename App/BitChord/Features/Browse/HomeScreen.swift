@@ -58,11 +58,10 @@ struct HomeScreen: View {
                     } else {
                         switch state {
                         case .loading:
-                            VStack(alignment: .leading, spacing: 0) {
-                                // The layout's own opening leads; Recents arrives second.
-                                FeedSkeleton(width: proxy.size.width)
-                            }
-                            .transition(.opacity)
+                            // Three jumping dots, as in Mochy, in place of the layout's placeholders.
+                            JumpingDots()
+                                .frame(maxWidth: .infinity, minHeight: proxy.size.height * 0.6)
+                                .transition(.opacity)
                         case .error(let message):
                             BrowseMessage(message: message, actionTitle: L10n.retry) { reload() }
                             // The feed needs a connection; what's already on the device doesn't.

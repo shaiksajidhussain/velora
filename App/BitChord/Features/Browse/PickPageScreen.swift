@@ -75,7 +75,7 @@ struct PickPageScreen: View {
             LazyVStack(spacing: 0) {
                 header
                 if !loaded {
-                    ProgressView().padding(.top, 40)
+                    JumpingDots().frame(maxWidth: .infinity).padding(.top, 40)
                 } else if songs.isEmpty {
                     Text("Nothing here yet.").foregroundStyle(.secondary).padding(.top, 40)
                 } else {

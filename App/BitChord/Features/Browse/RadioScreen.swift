@@ -120,7 +120,7 @@ struct RadioScreen: View {
                 } else {
                     switch radio.state {
                     case .loading:
-                        ProgressView().frame(maxWidth: .infinity).padding(.vertical, 60)
+                        JumpingDots().frame(maxWidth: .infinity).padding(.vertical, 60)
                     case .failed(let message):
                         BrowseMessage(message: message, actionTitle: L10n.retry) { Task { await load(force: true) } }
                     case .success(let sections):
