@@ -723,7 +723,10 @@ public enum InnerTubeParser {
             // music-video upload gives itself away with widescreen art where a catalogue track has
             // square album cover art. Not an episode, whose art is a widescreen still too: it is
             // listened to, and a "video" is dropped from the All tab's results.
-            isVideo: !episode && (rowType == "video" || thumbnails.isNotSquare()),
+            // YouTube's own label on the row settles it where the row type word is missing and the cover is
+            // square (a live show uploaded with a still): an official or user-made video is a video.
+            isVideo: !episode && (rowType == "video" || thumbnails.isNotSquare()
+                                  || ["MUSIC_VIDEO_TYPE_OMV", "MUSIC_VIDEO_TYPE_UGC"].contains(renderer.findString("musicVideoType") ?? "")),
             // Only playlist rows carry one; on an album or a search hit this is simply absent, which
             // is what makes "remove from playlist" offer itself exactly where it means something.
             setVideoId: renderer.o("playlistItemData").s("playlistSetVideoId"),

@@ -42,3 +42,26 @@ final class VersionPairParsingTests: XCTestCase {
         XCTAssertNil(InnerTubeParser.parseVersionPair(response, videoId: "other", wantAudio: false))
     }
 }
+
+/// A row YouTube labels as a video is one even with a square cover and no "Video" word in its subtitle.
+final class SearchRowVideoTypeTests: XCTestCase {
+    private func row(type: String) throws -> InnerTubeJSON {
+        try InnerTubeJSON.parse("""
+        {"playlistItemData":{"videoId":"live1"},
+         "flexColumns":[
+           {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Arijit Singh Live"}]}}},
+           {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Arijit Singh"}]}}}],
+         "overlay":{"musicItemThumbnailOverlayRenderer":{"content":{"musicPlayButtonRenderer":{"playNavigationEndpoint":{"watchEndpoint":{"videoId":"live1",
+           "watchEndpointMusicSupportedConfigs":{"watchEndpointMusicConfig":{"musicVideoType":"\(type)"}}}}}}}}}
+        """)
+    }
+
+    func testAUserMadeOrOfficialVideoIsAVideo() throws {
+        XCTAssertEqual(InnerTubeParser.parseResponsiveListItem(try row(type: "MUSIC_VIDEO_TYPE_UGC"))?.isVideo, true)
+        XCTAssertEqual(InnerTubeParser.parseResponsiveListItem(try row(type: "MUSIC_VIDEO_TYPE_OMV"))?.isVideo, true)
+    }
+
+    func testACatalogueTrackStaysAudio() throws {
+        XCTAssertEqual(InnerTubeParser.parseResponsiveListItem(try row(type: "MUSIC_VIDEO_TYPE_ATV"))?.isVideo, false)
+    }
+}
