@@ -35,15 +35,16 @@ extension View {
     /// blurred, and sharpen as they slide in. Driven by the scroll itself, like the system's own
     /// carousels; never an offset, so a neighbour can't be overlapped. Inside a row that doesn't
     /// scroll sideways it does nothing.
-    func homeCardScroll() -> some View { modifier(HomeCardScroll()) }
+    func homeCardScroll(_ on: Bool = true) -> some View { modifier(HomeCardScroll(on: on)) }
 }
 
 private struct HomeCardScroll: ViewModifier {
+    var on = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if !reduceMotion && !PowerState.shared.reduced {
+        if on && !reduceMotion && !PowerState.shared.reduced {
             content.scrollTransition(.interactive, axis: .horizontal) { view, phase in
                 view
                     .opacity(phase.isIdentity ? 1 : 0.6)

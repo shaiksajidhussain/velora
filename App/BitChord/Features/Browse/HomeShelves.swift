@@ -305,14 +305,16 @@ private struct RecentTrackRow: View {
 
 extension View {
     /// Tap opens a card; holding it (Android's `combinedClickable` long click) opens its menu.
-    func cardGestures(item: ShelfItem, onOpen: @escaping (ShelfItem) -> Void, onMenu: ((ShelfItem) -> Void)?) -> some View {
-        modifier(CardGestures(item: item, onOpen: onOpen, onMenu: onMenu))
+    /// `sideways` is false for a card in a grid that only scrolls up and down: it has no edge to soften.
+    func cardGestures(item: ShelfItem, sideways: Bool = true, onOpen: @escaping (ShelfItem) -> Void, onMenu: ((ShelfItem) -> Void)?) -> some View {
+        modifier(CardGestures(item: item, sideways: sideways, onOpen: onOpen, onMenu: onMenu))
     }
 }
 
 /// The gestures of a card, with the press feedback every layout shares.
 private struct CardGestures: ViewModifier {
     let item: ShelfItem
+    var sideways = true
     let onOpen: (ShelfItem) -> Void
     let onMenu: ((ShelfItem) -> Void)?
     @State private var pressed = false
@@ -320,7 +322,7 @@ private struct CardGestures: ViewModifier {
     func body(content: Content) -> some View {
         content
             .homeCardPress(pressed)
-            .homeCardScroll()
+            .homeCardScroll(sideways)
             .zoomSource(browseId: item.browseId)
             .contentShape(Rectangle())
             .onTapGesture { onOpen(item) }

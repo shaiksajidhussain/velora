@@ -199,7 +199,7 @@ struct RadioScreen: View {
     private func stationGrid(_ items: [ShelfItem]) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                StationTile(item: item).cardGestures(item: item, onOpen: open, onMenu: menu)
+                StationTile(item: item).cardGestures(item: item, sideways: false, onOpen: open, onMenu: menu)
             }
         }
         .padding(.horizontal, BrowseMetrics.gutter)
