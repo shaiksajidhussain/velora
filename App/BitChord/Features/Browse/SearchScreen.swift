@@ -172,7 +172,7 @@ struct SearchScreen: View {
     private var suggestionList: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             Spacer().frame(height: 8)
-            ForEach(search.visibleSuggestions, id: \.self) { term in
+            ForEach(Array(search.visibleSuggestions.enumerated()), id: \.element) { position, term in
                 SuggestionRow(term: term) {
                     // Picking one is done typing: the keyboard comes down with it.
                     fieldFocused = false
@@ -180,11 +180,13 @@ struct SearchScreen: View {
                 } onFill: {
                     search.onQueryChange(term)
                 }
+                .resultRise(order: position)
             }
             if search.showsTypeahead {
                 Divider()
                     .padding(.horizontal, BrowseMetrics.gutter)
-                ForEach(search.typeahead) { row in
+                ForEach(Array(search.typeahead.enumerated()), id: \.element.id) { position, row in
+                    Group {
                     switch row {
                     case .topTrack(let song), .track(let song):
                         TypeaheadSongRow(song: song) { playSong(song) } onMenu: {
@@ -193,6 +195,8 @@ struct SearchScreen: View {
                     case .browse(let item):
                         BrowseResultRow(item: item, onTap: { openBrowse(item) }, onMenu: nil)
                     }
+                    }
+                    .resultRise(order: position + 3)
                 }
             }
         }
@@ -333,7 +337,7 @@ private struct ResultRise: ViewModifier {
     @State private var shown = false
 
     func body(content: Content) -> some View {
-        let animates = order < 10 && !reduceMotion
+        let animates = order < 12 && !reduceMotion
         content
             .opacity(shown || !animates ? 1 : 0)
             .offset(y: shown || !animates ? 0 : -16)
