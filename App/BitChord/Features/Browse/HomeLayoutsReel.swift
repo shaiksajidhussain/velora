@@ -95,6 +95,51 @@ struct ReelWipe: Shape {
     }
 }
 
+/// How the Reel hero turns from one card to the next. A temporary choice, so the one that feels best can be kept.
+enum ReelTurnStyle: String, CaseIterable, Identifiable {
+    case wipe, fade, slide, parallax, zoom, blurFade, stack, spring, cube, rise, instant
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .wipe: "Wipe (current)"
+        case .fade: "Fade"
+        case .slide: "Slide"
+        case .parallax: "Smooth parallax"
+        case .zoom: "Zoom"
+        case .blurFade: "Blur fade"
+        case .stack: "Stack"
+        case .spring: "Spring"
+        case .cube: "Cube"
+        case .rise: "Rise"
+        case .instant: "Instant"
+        }
+    }
+
+    /// The curve the automatic turn runs on; a swipe follows the finger either way.
+    var animation: Animation {
+        switch self {
+        case .wipe: .timingCurve(0.32, 0, 0.15, 1, duration: 1.15)
+        case .fade: .easeInOut(duration: 1.0)
+        case .slide: .timingCurve(0.3, 0, 0.2, 1, duration: 0.8)
+        case .parallax: .smooth(duration: 1.1)
+        case .zoom: .easeInOut(duration: 1.1)
+        case .blurFade: .easeInOut(duration: 1.0)
+        case .stack: .timingCurve(0.25, 0.1, 0.25, 1, duration: 0.9)
+        case .spring: .smooth(duration: 0.9)
+        case .cube: .easeInOut(duration: 0.9)
+        case .rise: .timingCurve(0.32, 0, 0.15, 1, duration: 1.0)
+        case .instant: .easeInOut(duration: 0.2)
+        }
+    }
+
+    /// A spring's overshoot, as a curve on the turn's progress (0...1): it runs past 1 and settles back.
+    static func overshoot(_ t: CGFloat) -> CGFloat {
+        let c1: CGFloat = 1.70158, c3 = c1 + 1
+        return 1 + c3 * pow(t - 1, 3) + c1 * pow(t - 1, 2)
+    }
+}
+
 struct ReelHero: View {
     let entries: [ReelEntry]
     let width: CGFloat
@@ -110,6 +155,8 @@ struct ReelHero: View {
     /// Where the pager is right now, in pages: the fraction is how far the next card has wiped in.
     @State private var position = CGFloat(ReelHero.start)
     @State private var dragging = false
+    @AppStorage("reel.turnStyle") private var styleRaw = ReelTurnStyle.wipe.rawValue
+    private var style: ReelTurnStyle { ReelTurnStyle(rawValue: styleRaw) ?? .wipe }
     @State private var entered = false
     /// The bar above the page: the hero runs up under it, so it's this much taller.
     private var topInset: CGFloat {
@@ -117,7 +164,6 @@ struct ReelHero: View {
         return bleeds ? (window?.safeAreaInsets.top ?? 59) + 54 : 0
     }
 
-    private static let turn = Animation.timingCurve(0.32, 0, 0.15, 1, duration: 1.15)
 
     private func entry(_ page: Int) -> ReelEntry { entries[((page % entries.count) + entries.count) % entries.count] }
 
@@ -133,14 +179,13 @@ struct ReelHero: View {
         let other = entry(base + 1)
         let size = CGSize(width: pageW, height: height)
         let edge = 1 - p
+        let hereView = slide(here, size: size, textBlur: 18 * p, shift: -p * pageW * 0.12)
         let core = ZStack(alignment: .bottomLeading) {
-            slide(here, size: size, textBlur: 18 * p, shift: -p * pageW * 0.12)
             if count > 1 {
-                slide(other, size: size, textBlur: 18 * (1 - p), shift: 0)
-                    .scaleEffect(1.06 - 0.06 * p)
-                    // The seam curves only under a finger; a turn on its own is a straight wipe.
-                    .clipShape(ReelWipe(left: edge * pageW, bow: dragging ? min(p * 8, (1 - p) * 8) * 11 : 0))
-                    .animation(Motion.ease, value: dragging)
+                layers(p: p, w: pageW, h: height, here: hereView,
+                       other: slide(other, size: size, textBlur: 18 * (1 - p), shift: 0))
+            } else {
+                hereView
             }
         }
         .frame(width: pageW, height: height)
@@ -151,7 +196,7 @@ struct ReelHero: View {
         ZStack(alignment: .bottomLeading) {
             core
             // Only the seam goes soft: a blurred copy of the turn, kept to a band along the wipe's edge.
-            if count > 1, p > 0.001, p < 0.999 {
+            if style == .wipe, count > 1, p > 0.001, p < 0.999 {
                 core
                     .blur(radius: 12)
                     .mask(LinearGradient(stops: Self.seamStops(edge), startPoint: .leading, endPoint: .trailing))
@@ -163,6 +208,8 @@ struct ReelHero: View {
             // The pager itself: it only gives the swipe its feel (following the finger, flinging, settling on a page);
             // the cards above are drawn from where it is.
             if count > 1, #available(iOS 18.0, *) { pager(pageW: pageW, height: height) }
+            // Temporary: pick how the hero turns.
+            if count > 1 { styleMenu.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).padding(.bottom, 62).padding(.trailing, 18) }
         }
         .frame(width: pageW, height: height)
         // The hero reaches up under the bar to the top of the screen.
@@ -188,6 +235,63 @@ struct ReelHero: View {
         .padding(.bottom, 22)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.reelHero")
+    }
+
+    private var styleMenu: some View {
+        Menu {
+            Picker("Animation", selection: $styleRaw) {
+                ForEach(ReelTurnStyle.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            Label(style.title, systemImage: "wand.and.stars")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(Capsule().fill(.black.opacity(0.45)))
+        }
+    }
+
+    /// The two cards, laid out for the chosen turn. `p` is how far the next card has come in (0...1).
+    @ViewBuilder
+    private func layers<A: View, B: View>(p: CGFloat, w: CGFloat, h: CGFloat, here: A, other: B) -> some View {
+        switch style {
+        case .wipe:
+            here
+            other
+                .scaleEffect(1.06 - 0.06 * p)
+                // The seam curves only under a finger; a turn on its own is a straight wipe.
+                .clipShape(ReelWipe(left: (1 - p) * w, bow: dragging ? min(p * 8, (1 - p) * 8) * 11 : 0))
+                .animation(Motion.ease, value: dragging)
+        case .fade:
+            here
+            other.opacity(Double(p))
+        case .slide:
+            here.offset(x: -p * w)
+            other.offset(x: (1 - p) * w)
+        case .parallax:
+            here.offset(x: -p * w * 0.3).brightness(-0.25 * Double(p))
+            other.offset(x: (1 - p) * w)
+        case .zoom:
+            other.scaleEffect(1.12 - 0.12 * p)
+            here.scaleEffect(1 + 0.2 * p).opacity(Double(1 - p))
+        case .blurFade:
+            other.blur(radius: 16 * (1 - p))
+            here.blur(radius: 16 * p).opacity(Double(1 - p))
+        case .stack:
+            here.scaleEffect(1 - 0.08 * p).brightness(-0.3 * Double(p)).offset(x: -0.1 * w * p)
+            other.offset(x: (1 - p) * w).shadow(color: .black.opacity(0.5), radius: 24)
+        case .spring:
+            here.scaleEffect(1 - 0.06 * p)
+            other.offset(x: (1 - ReelTurnStyle.overshoot(p)) * w)
+        case .cube:
+            here.rotation3DEffect(.degrees(-90 * Double(p)), axis: (0, 1, 0), anchor: .trailing, perspective: 0.5).offset(x: -p * w)
+            other.rotation3DEffect(.degrees(90 * Double(1 - p)), axis: (0, 1, 0), anchor: .leading, perspective: 0.5).offset(x: (1 - p) * w)
+        case .rise:
+            here.scaleEffect(1 - 0.05 * p).brightness(-0.3 * Double(p))
+            other.offset(y: (1 - p) * h)
+        case .instant:
+            if p < 0.5 { here } else { other }
+        }
     }
 
     @available(iOS 18.0, *)
@@ -383,7 +487,7 @@ struct ReelHero: View {
             try? await Task.sleep(for: .seconds(5.5))
             // Only from rest: never under a finger or mid-turn.
             guard !Task.isCancelled, !dragging, abs(position - position.rounded()) < 0.002 else { continue }
-            withAnimation(Self.turn) { page = (page ?? Self.start) + 1 }
+            withAnimation(style.animation) { page = (page ?? Self.start) + 1 }
             try? await Task.sleep(for: .milliseconds(1200))
         }
     }
