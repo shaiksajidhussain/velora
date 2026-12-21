@@ -30,6 +30,9 @@ struct HomeScreen: View {
     @State private var editingHome = false
     /// The covers of this year's most played songs: they make the yearly rewrap card in the hero.
     @State private var rewrapCovers: [String] = []
+    /// Two of the listener's own songs the hero brings back: the one on repeat this month, and a favourite of the year not heard lately.
+    @State private var onRepeatSong: Song?
+    @State private var rotationSong: Song?
     /// Which card leads the Reel hero: picked once each time Home opens, so the first poster isn't the same every day.
     @State private var heroTurn = Int.random(in: 0..<1000)
     /// The Home layout (presentation only; the feed and its actions are the same in all ten).
@@ -112,6 +115,18 @@ struct HomeScreen: View {
                 let stats = model.replayStats
                 let covers = await Task.detached { stats.summary(for: .thisYear).songs.compactMap(\.song.thumbnailUrl).prefix(4).map { $0 } }.value
                 rewrapCovers = Array(covers)
+                let (repeating, rotation) = await Task.detached { () -> (Song?, Song?) in
+                    // On repeat: the song played most this month, if it was played more than once.
+                    let month = stats.summary(for: .thisMonth).songs
+                    let top = month.first { $0.plays >= 2 && $0.song.thumbnailUrl != nil }?.song
+                    // Back in rotation: a song played often this year that this month's plays have left behind.
+                    let recent = Set(month.prefix(10).map(\.song.videoId))
+                    let back = stats.summary(for: .thisYear).songs
+                        .first { $0.plays >= 3 && $0.song.thumbnailUrl != nil && !recent.contains($0.song.videoId) && $0.song.videoId != top?.videoId }?.song
+                    return (top, back)
+                }.value
+                onRepeatSong = repeating
+                rotationSong = rotation
             }
             .sheet(isPresented: $editingHome) {
                 var seen = Set<String>()
@@ -457,6 +472,17 @@ struct HomeScreen: View {
         }
         if model.accounts.isSignedIn {
             entries += ReelEntry.pickEntries(topPicks.picks, name: model.accounts.activeProfile?.name) { pick, title in openPick(pick, title: title) }
+        }
+        // Own-listening cards sit among the picks rather than piled behind them: one early, one later.
+        var own: [ReelEntry] = []
+        for (song, eyebrow) in [(onRepeatSong, "On repeat"), (rotationSong, "Back in rotation")] {
+            guard let song, !entries.contains(where: { $0.id == "now" && $0.title == song.title }) else { continue }
+            let source = QueueSource(title: eyebrow, type: .home)
+            own.append(ReelEntry(id: "own-\(song.videoId)", eyebrow: eyebrow, title: song.title, subtitle: song.artist, image: song.thumbnailUrl,
+                                 action: "Play", onTap: { _ = player?.playSong(song, source: source) }))
+        }
+        for (index, card) in own.enumerated() {
+            entries.insert(card, at: min(entries.count, 2 + index * 2))
         }
         guard !entries.isEmpty else { return nil }
         let turn = heroTurn % entries.count

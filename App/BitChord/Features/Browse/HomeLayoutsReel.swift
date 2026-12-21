@@ -289,7 +289,8 @@ struct ReelHero: View {
             .clipped()
             .offset(x: shift)
             .overlay { bands(entry, size: size, shift: shift) }
-            LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .center, endPoint: .bottom)
+            // Mochy's long, eased fade: black gathers slowly from the middle of the card, so there is no band where the cover ends.
+            LinearGradient(stops: Self.easedBlack(from: 0.42, steps: 24), startPoint: .top, endPoint: .bottom)
             }
             // Full-bleed, the art melts into the page at the foot (no card edge, as in Mochy); the text stays sharp.
             .mask(LinearGradient(stops: bleeds ? [.init(color: .black, location: 0), .init(color: .black, location: 0.8), .init(color: .clear, location: 1)]
@@ -319,6 +320,15 @@ struct ReelHero: View {
 
     /// Mochy's progressive blur: the art drawn again out of focus, strongest behind the bar at the top and
     /// behind the title and button at the foot, fading to sharp toward the middle.
+    /// A black shade whose strength follows a smooth curve over many stops (a few stops read as an edge).
+    private static func easedBlack(from start: CGFloat, steps: Int) -> [Gradient.Stop] {
+        (0...steps).map { index in
+            let t = CGFloat(index) / CGFloat(steps)
+            let u = max(0, (t - start) / (1 - start))
+            return .init(color: .black.opacity(Double(u * u * (3 - 2 * u))), location: t)
+        }
+    }
+
     private func bands(_ entry: ReelEntry, size: CGSize, shift: CGFloat) -> some View {
         let art = Group {
             if entry.image != nil {
