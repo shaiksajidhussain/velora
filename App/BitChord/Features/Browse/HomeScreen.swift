@@ -371,7 +371,7 @@ struct HomeScreen: View {
             ForEach(displayOrder(shelves), id: \.shelf.feedKey) { entry in
                 let index = entry.index, shelf = entry.shelf
                 shelfView(index: index, shelf: shelf, width: width)
-                    .homeReveal("shelf.\(shelf.feedKey)", on: !(index == 0 && mood.selected == nil))
+                    .homeReveal("shelf.\(shelf.feedKey)", on: !(index == 0 && mood.selected == nil), covers: !shelf.isMostlySongs)
                     .onAppear {
                         onScreen.insert(shelf.feedKey)
                         // Re-checked for every shelf that comes into view rather than on the edge

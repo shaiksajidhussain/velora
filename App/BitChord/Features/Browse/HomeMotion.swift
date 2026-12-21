@@ -7,8 +7,8 @@ import SwiftUI
 extension View {
     /// A Reel section's first appearance: rises, fades and un-blurs once per launch, never while scrolling back.
     @ViewBuilder
-    func homeReveal(_ key: String, on: Bool = true) -> some View {
-        if on { modifier(ReelAppear(key: key)) } else { self }
+    func homeReveal(_ key: String, on: Bool = true, covers: Bool = false) -> some View {
+        if on { modifier(ReelAppear(key: key, covers: covers)) } else { self }
     }
 }
 
@@ -38,15 +38,21 @@ extension View {
     func homeCardScroll(_ on: Bool = true) -> some View { modifier(HomeCardScroll(on: on)) }
 }
 
+extension EnvironmentValues {
+    /// Off on screens that scroll without these animations (Radio).
+    @Entry var homeScrollAnimates = true
+}
+
 private struct HomeCardScroll: ViewModifier {
     var on = true
+    @Environment(\.homeScrollAnimates) private var animates
     @AppStorage(HomeAnimKeys.horizontal) private var styleRaw = HorizontalScrollStyle.fadeScale.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @ViewBuilder
     func body(content: Content) -> some View {
         let s = HorizontalScrollStyle(rawValue: styleRaw) ?? .fadeScale
-        if on && !reduceMotion && !PowerState.shared.reduced && s != .none {
+        if on && animates && !reduceMotion && !PowerState.shared.reduced && s != .none {
             content.scrollTransition(.interactive, axis: .horizontal) { view, phase in
                 s.look(min(max(phase.value, -1), 1), phase.isIdentity).apply(view)
             }
@@ -80,13 +86,14 @@ enum HomeAnimKeys {
 
 /// How a Home section comes in as the page scrolls up and down.
 enum VerticalScrollStyle: String, CaseIterable, Identifiable {
-    case none, fadeUp, fade, fadeDown, slideLeft, slideRight, zoomIn, zoomOut, flipUp, flipSide, blurIn, spring, slowRise
+    case none, mixed, fadeUp, fade, fadeDown, slideLeft, slideRight, zoomIn, zoomOut, flipUp, flipSide, blurIn, spring, slowRise
     case scrollFade, scrollScale, scrollTilt, scrollSlide
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .none: "None"
+        case .mixed: "Mixed: zoom for covers, fade up for lists"
         case .fadeUp: "Fade up"
         case .fade: "Fade"
         case .fadeDown: "Fade down"

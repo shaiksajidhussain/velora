@@ -112,6 +112,12 @@ struct RadioScreen: View {
     @State private var radio = RadioModel()
 
     var body: some View {
+        radioBody
+            // Radio scrolls without the Home scroll animations: they made it lag.
+            .environment(\.homeScrollAnimates, false)
+    }
+
+    private var radioBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 // Every mix is made from an account's listening; signed out there is only the way in.
@@ -238,12 +244,9 @@ private struct StationTile: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-        PrismFluid(title: item.title)
+        PrismFluid(title: item.title, animated: false)
             .aspectRatio(1, contentMode: .fit)
             .overlay(LinearGradient(colors: [.clear, .black.opacity(0.28)], startPoint: .center, endPoint: .bottom))
-            .overlay(alignment: .topTrailing) {
-                MotionObjectSlot(seed: item.title, spot: .radio, size: 30, tint: .white.opacity(0.9)).padding(8)
-            }
             .overlay {
                 VStack(spacing: 0) {
                     Text("Music").font(.inter(10, .medium, relativeTo: .body)).opacity(0.9)
