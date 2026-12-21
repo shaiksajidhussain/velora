@@ -117,13 +117,13 @@ enum BrowseMetrics {
 /// the reader's text size (Theme.kt's sizes are the default-size equivalents).
 enum BrowseFont {
     /// `headlineMedium`: section headings.
-    static var headline: Font { Font.inter(22, .bold, relativeTo: .title2) }
+    static var headline: Font { Font.inter(20, .semibold, relativeTo: .title2) }
     /// `titleLarge`: hero card and top-result titles.
-    static var titleLarge: Font { Font.inter(20, .bold, relativeTo: .title3) }
+    static var titleLarge: Font { Font.inter(20, .semibold, relativeTo: .title3) }
     /// `titleMedium`: row and card titles.
-    static var title: Font { Font.inter(17, .semibold, relativeTo: .body) }
+    static var title: Font { Font.inter(16, .medium, relativeTo: .body) }
     /// `titleSmall`: the "Show all" link and search section titles.
-    static var titleSmall: Font { Font.inter(15, .semibold, relativeTo: .subheadline) }
+    static var titleSmall: Font { Font.inter(15, .medium, relativeTo: .subheadline) }
     /// `bodyMedium`: subtitles.
     static var body: Font { Font.inter(15, .regular, relativeTo: .subheadline) }
     /// `labelLarge`: filter pills and the "Top result" label.

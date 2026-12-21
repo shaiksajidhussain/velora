@@ -126,8 +126,19 @@ struct RootTabView: View {
 
     private var tabsWithBar: some View {
         tabs.overlay(alignment: .bottom) {
-            if !LiquidBar.isActive(liquidBar) { ClassicTabBar().chromeSqueeze() }
+            if !LiquidBar.isActive(liquidBar) {
+                ZStack(alignment: .bottom) {
+                    // Softens what shows between the mini player and the tab bar.
+                    LinearGradient(colors: [.clear, Color(uiColor: .systemBackground).opacity(0.9)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 150)
+                        .allowsHitTesting(false)
+                        .ignoresSafeArea(edges: .bottom)
+                    ClassicTabBar().chromeSqueeze()
+                }
+            }
         }
+        // Mochy sets its type tight; Text inherits this unless it sets its own.
+        .tracking(-0.4)
     }
 
     /// The tabs. With the Liquid Glass bar on, Search is its own button and scrolling shrinks the
