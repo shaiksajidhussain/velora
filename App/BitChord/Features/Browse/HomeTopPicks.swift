@@ -347,6 +347,8 @@ enum TopPicksLook: String, CaseIterable, Identifiable {
     case auto, squares, tall, circles, wide
     /// The picks as Reel's full-width hero, swiped through.
     case reel
+    /// No cards at all: only the heading stays, with this menu, so the row can be brought back.
+    case hidden
 
     static let key = "appearance.topPicksLook"
     var id: String { rawValue }
@@ -359,6 +361,7 @@ enum TopPicksLook: String, CaseIterable, Identifiable {
         case .circles: "Circles"
         case .wide: "Wide cards"
         case .reel: "Reel (full screen)"
+        case .hidden: "Hide Top Picks"
         }
     }
 
@@ -370,6 +373,7 @@ enum TopPicksLook: String, CaseIterable, Identifiable {
         case .circles: "circle.fill"
         case .wide: "rectangle.fill"
         case .reel: "rectangle.portrait.fill"
+        case .hidden: "eye.slash"
         }
     }
 }
@@ -402,7 +406,7 @@ struct TopPickForm: Equatable {
         case .tall: return TopPickForm()
         case .circles: return TopPickForm(width: 136, ratio: 1, circle: true, captionBelow: true, spacing: 14)
         case .wide: return on(min(page - 80, 320), 18, ratio: 1.65)
-        case .auto, .reel: break
+        case .auto, .reel, .hidden: break
         }
         // Each layout's card, as in the Android app (topPickForm).
         return switch style {
@@ -443,7 +447,9 @@ struct TopPicksRow: View {
         VStack(alignment: .leading, spacing: 0) {
             StyledShelfHeader(style: style, shelf: HomeShelf(title: "Top Picks for You", items: []), index: 0)
                 .overlay(alignment: .trailing) { lookMenu }
-            if look == .reel {
+            if look == .hidden {
+                EmptyView()
+            } else if look == .reel {
                 // The whole width, tall, swiped through: Reel's hero for these picks.
                 ReelHero(entries: ReelEntry.pickEntries(picks, name: name, onTap: onTap), width: width, bleeds: false)
             } else {
@@ -461,7 +467,7 @@ struct TopPicksRow: View {
             .modifier(PrismEdgeBlur(on: style == .prism))
             }
         }
-        .padding(.bottom, BrowseMetrics.shelfBottom)
+        .padding(.bottom, look == .hidden ? 8 : BrowseMetrics.shelfBottom)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.topPicks")
     }
