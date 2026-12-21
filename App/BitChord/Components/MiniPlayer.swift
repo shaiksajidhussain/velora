@@ -131,7 +131,7 @@ struct MiniPlayer: View {
             HStack(spacing: 4) {
                 Text(style == .promptLine ? "> " + shown.title : shown.title)
                     .font(terminal?.font(.subheadline, .bold)
-                          ?? fonts.titleFont(size: 16, typeSize: typeSize, fallback: AppTheme.Typeface.title))
+                          ?? fonts.titleFont(size: 16, typeSize: typeSize, fallback: Font.inter(16, .semibold, relativeTo: .body)))
                     .keepsTitleFace(fonts)
                     .lineLimit(1)
                     .accessibilityIdentifier("miniPlayer.title")
@@ -142,7 +142,7 @@ struct MiniPlayer: View {
             }
             if style != .capsule {
                 Text(shown.artist)
-                    .font(terminal?.font(.caption) ?? AppTheme.Typeface.bodySmall)
+                    .font(terminal?.font(.caption) ?? Font.inter(14, .medium, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .accessibilityIdentifier("miniPlayer.artist")
