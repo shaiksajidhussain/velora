@@ -547,6 +547,9 @@ struct ArtworkImage: View {
 
 /// The Liked Songs box's artwork: a white thumbs-up on a violet-to-rose gradient, sized to its frame.
 struct LikedTileArt: View {
+    /// The thumb's size against the tile's short side; the page header draws it smaller, clear of the title.
+    var glyph: CGFloat = 0.34
+    var lift: CGFloat = 0
     var body: some View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
@@ -554,9 +557,10 @@ struct LikedTileArt: View {
                            startPoint: .topLeading, endPoint: .bottomTrailing)
                 .overlay {
                     Image(systemName: "hand.thumbsup.fill")
-                        .font(.system(size: max(side * 0.34, 12), weight: .semibold))
+                        .font(.system(size: max(side * glyph, 12), weight: .semibold))
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.2), radius: side * 0.04, y: side * 0.02)
+                        .offset(y: -side * lift)
                 }
         }
         .accessibilityHidden(true)

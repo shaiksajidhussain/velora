@@ -150,7 +150,7 @@ struct DetailArtworkHeaderBackground: View {
         // The cover is driven from where the page has scrolled, read while drawing (never a state change):
         // pulled down it stretches to keep filling the top; scrolled away it zooms a little, dims, softens
         // and dissolves into the page, so the header leaves as one motion with the list.
-        .visualEffect { [reduceBlur, reduceMotion] content, proxy in
+        .visualEffect { [reduceBlur = reduceBlur || isDrawn, reduceMotion] content, proxy in
             let minY = proxy.frame(in: .named("detail")).minY
             let height = max(proxy.size.height, 1)
             let pulled = minY > 0
@@ -174,10 +174,17 @@ struct DetailArtworkHeaderBackground: View {
 
     private var art: some View {
         GeometryReader { proxy in
-            ArtworkImage(artwork, pixels: ArtworkSize.header, cornerRadius: 0)
-                .frame(width: proxy.size.width, height: proxy.size.height)
-                .clipped()
-                .background(palette.elevatedColor)
+            Group {
+                // The drawn Liked tile is drawn at the header's own size: a crisp thumb, not a picture stretched out.
+                if isDrawn {
+                    LikedTileArt(glyph: 0.24, lift: 0.12)
+                } else {
+                    ArtworkImage(artwork, pixels: ArtworkSize.header, cornerRadius: 0)
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipped()
+            .background(palette.elevatedColor)
         }
     }
 }

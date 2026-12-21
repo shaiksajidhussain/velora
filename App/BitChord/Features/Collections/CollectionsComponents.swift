@@ -312,11 +312,29 @@ struct ArtworkPaletteReader<Content: View>: View {
 
     var body: some View {
         // "Adaptive artwork backgrounds" off: pages keep the theme's own colours.
-        let palette = AppearanceStore.shared.adaptiveBackgrounds
+        let palette = artwork == LikedTile.artwork
+            ? ArtworkPalette.liked(dark: colorScheme == .dark)
+            : AppearanceStore.shared.adaptiveBackgrounds
             ? tint.palette(for: url, scheme: .matching(colorScheme))
             : .untinted(.matching(colorScheme))
         content(palette)
             .animation(tint.fade(for: url, reduceAnimation: reduceMotion).map { .easeInOut(duration: $0) }, value: palette)
             .task(id: url) { await tint.load(url, artPixels: artPixels) }
+    }
+}
+
+extension ArtworkPalette {
+    /// The Liked Songs page: its tile is drawn, not a picture to read colours from, so the page takes the tile's own
+    /// violet and rose. Without this the page fell back to a flat grey wash with faint grey text on it.
+    static func liked(dark: Bool) -> ArtworkPalette {
+        func c(_ r: Double, _ g: Double, _ b: Double) -> ThemeColor { ThemeColor(red: r, green: g, blue: b) }
+        if dark {
+            return ArtworkPalette(background: c(0.06, 0.04, 0.11), wash: c(0.34, 0.2, 0.58), elevated: c(0.2, 0.13, 0.33),
+                                  accent: c(0.8, 0.46, 0.95), onBackground: c(0.97, 0.95, 1), onBackgroundVariant: c(0.78, 0.72, 0.88),
+                                  divider: c(0.34, 0.27, 0.46))
+        }
+        return ArtworkPalette(background: c(0.98, 0.96, 1), wash: c(0.86, 0.8, 0.98), elevated: c(0.93, 0.9, 0.98),
+                              accent: c(0.5, 0.2, 0.82), onBackground: c(0.1, 0.07, 0.17), onBackgroundVariant: c(0.38, 0.32, 0.48),
+                              divider: c(0.82, 0.77, 0.92))
     }
 }

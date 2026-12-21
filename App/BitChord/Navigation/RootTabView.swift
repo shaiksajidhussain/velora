@@ -71,6 +71,8 @@ struct RootTabView: View {
             case "radio": router.select(.radio)
             case "search": router.select(.search)
             case "library": router.select(.library)
+            case "liked":
+                if let item = LikedTile.item.asBrowseItem() { router.open(AppRoute.browse(item.browseId, seed: item), in: .library) }
             case "artist":
                 router.open(.artist(browseId: "UC_kRDKYrUlrbtrSiyu5Tflg", seed: BrowseItem(
                     browseId: "UC_kRDKYrUlrbtrSiyu5Tflg", title: "Daft Punk", subtitle: "", thumbnailUrl: nil, type: .artist)))
