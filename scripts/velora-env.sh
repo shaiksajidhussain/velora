@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Build environment for this checkout (source it: `source scripts/velora-env.sh`).
 #
-# BitChordKit pins microsoft/onnxruntime-swift-package-manager 1.24.2 at commit b7fb7f7d. Microsoft has
+# VeloraKit pins microsoft/onnxruntime-swift-package-manager 1.24.2 at commit b7fb7f7d. Microsoft has
 # removed that repository and download.onnxruntime.ai currently serves a certificate for another host.
 # This environment changes no source file:
 #  - git fetches the pinned commit from a mirror that holds the identical commit (verified by hash);

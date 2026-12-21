@@ -1,7 +1,7 @@
 import Foundation
 import UniformTypeIdentifiers
 
-/// How a link shared into BitChord reaches the app (Android's `ACTION_SEND` into MainActivity).
+/// How a link shared into Velora reaches the app (Android's `ACTION_SEND` into MainActivity).
 ///
 /// The Share Extension wraps what it was given in the app's own scheme — `bitchord://open?url=…`
 /// for a link, `bitchord://open?text=…` for text — which the app's `DeepLink` reads like any other

@@ -25,11 +25,11 @@ fi
 PACKAGES=build/DerivedData/SourcePackages
 RESOLVE=()
 [ -d "$PACKAGES" ] && RESOLVE=(-scmProvider system -clonedSourcePackagesDirPath "$PACKAGES" -disableAutomaticPackageResolution)
-xcodebuild build -workspace BitChord.xcworkspace -scheme BitChord -configuration Release "${RESOLVE[@]}" \
+xcodebuild build -workspace Velora.xcworkspace -scheme Velora -configuration Release "${RESOLVE[@]}" \
   -destination 'generic/platform=iOS' -derivedDataPath "$DERIVED" -jobs "${JOBS:-3}" -quiet \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" "${FLAGS[@]}"
 
-APP="$DERIVED/Build/Products/Release-iphoneos/BitChord.app"
+APP="$DERIVED/Build/Products/Release-iphoneos/Velora.app"
 [ -d "$APP" ] || { echo "no app at $APP" >&2; exit 1; }
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Info.plist")
 BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$APP/Info.plist")
@@ -38,17 +38,17 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/Payload"
 cp -R "$APP" "$STAGE/Payload/"
-STAGED="$STAGE/Payload/BitChord.app"
+STAGED="$STAGE/Payload/Velora.app"
 
 # Inside out: embedded frameworks, then each extension with its entitlements, then the app.
 find "$STAGED" -name "*.framework" -type d -prune | while read -r fw; do
   codesign --force --sign - --timestamp=none "$fw"
 done
-codesign --force --sign - --timestamp=none --entitlements App/Config/BitChordWidget.entitlements \
-  "$STAGED/PlugIns/BitChordWidgetExtension.appex"
-codesign --force --sign - --timestamp=none --entitlements App/Config/BitChordShare.entitlements \
-  "$STAGED/PlugIns/BitChordShareExtension.appex"
-codesign --force --sign - --timestamp=none --entitlements App/Config/BitChord.entitlements "$STAGED"
+codesign --force --sign - --timestamp=none --entitlements App/Config/VeloraWidget.entitlements \
+  "$STAGED/PlugIns/VeloraWidgetExtension.appex"
+codesign --force --sign - --timestamp=none --entitlements App/Config/VeloraShare.entitlements \
+  "$STAGED/PlugIns/VeloraShareExtension.appex"
+codesign --force --sign - --timestamp=none --entitlements App/Config/Velora.entitlements "$STAGED"
 
 mkdir -p build
 OUT="build/VELORA-$VERSION-$BUILD$SUFFIX.ipa"

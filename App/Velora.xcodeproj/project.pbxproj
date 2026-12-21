@@ -1,0 +1,856 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BC000000000000000000000E /* VeloraKit in Frameworks */ = {isa = PBXBuildFile; productRef = BC000000000000000000000C /* VeloraKit */; };
+		BC0000000000000000000010 /* VeloraWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000006 /* VeloraWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BC0000000000000000000041 /* VeloraShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000040 /* VeloraShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BC000000000000000000001E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BC0000000000000000000013;
+			remoteInfo = VeloraWidgetExtension;
+		};
+		BC0000000000000000000020 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BC0000000000000000000011;
+			remoteInfo = Velora;
+		};
+		BC0000000000000000000042 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BC0000000000000000000043;
+			remoteInfo = VeloraShareExtension;
+		};
+		BC0000000000000000000052 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BC0000000000000000000011;
+			remoteInfo = Velora;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BC0000000000000000000017 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BC0000000000000000000010 /* VeloraWidgetExtension.appex in Embed Foundation Extensions */,
+				BC0000000000000000000041 /* VeloraShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		BC0000000000000000000004 /* Velora.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Velora.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000005 /* VeloraTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VeloraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000006 /* VeloraWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VeloraWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000030 /* Velora-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Velora-Info.plist"; sourceTree = "<group>"; };
+		BC0000000000000000000031 /* VeloraWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "VeloraWidget-Info.plist"; sourceTree = "<group>"; };
+		BC0000000000000000000032 /* Velora.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Velora.entitlements; sourceTree = "<group>"; };
+		BC0000000000000000000033 /* VeloraWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VeloraWidget.entitlements; sourceTree = "<group>"; };
+		BC0000000000000000000040 /* VeloraShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VeloraShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000048 /* VeloraShare-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "VeloraShare-Info.plist"; sourceTree = "<group>"; };
+		BC0000000000000000000049 /* VeloraShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VeloraShare.entitlements; sourceTree = "<group>"; };
+		BC0000000000000000000050 /* VeloraUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VeloraUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BC0000000000000000000007 /* Velora */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Velora;
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000008 /* VeloraTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VeloraTests;
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000009 /* VeloraWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VeloraWidget;
+			sourceTree = "<group>";
+		};
+		BC000000000000000000002E /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000044 /* VeloraShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VeloraShare;
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000054 /* VeloraUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VeloraUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BC0000000000000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BC000000000000000000000E /* VeloraKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000019 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC000000000000000000001C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000045 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000055 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BC0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				BC0000000000000000000007 /* Velora */,
+				BC000000000000000000002E /* Shared */,
+				BC0000000000000000000009 /* VeloraWidget */,
+				BC0000000000000000000044 /* VeloraShare */,
+				BC0000000000000000000008 /* VeloraTests */,
+				BC0000000000000000000054 /* VeloraUITests */,
+				BC000000000000000000000A /* Config */,
+				BC0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BC0000000000000000000004 /* Velora.app */,
+				BC0000000000000000000005 /* VeloraTests.xctest */,
+				BC0000000000000000000006 /* VeloraWidgetExtension.appex */,
+				BC0000000000000000000040 /* VeloraShareExtension.appex */,
+				BC0000000000000000000050 /* VeloraUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BC000000000000000000000A /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				BC0000000000000000000030 /* Velora-Info.plist */,
+				BC0000000000000000000032 /* Velora.entitlements */,
+				BC0000000000000000000031 /* VeloraWidget-Info.plist */,
+				BC0000000000000000000033 /* VeloraWidget.entitlements */,
+				BC0000000000000000000048 /* VeloraShare-Info.plist */,
+				BC0000000000000000000049 /* VeloraShare.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BC0000000000000000000011 /* Velora */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC0000000000000000000025 /* Build configuration list for PBXNativeTarget "Velora" */;
+			buildPhases = (
+				BC0000000000000000000014 /* Sources */,
+				BC0000000000000000000015 /* Frameworks */,
+				BC0000000000000000000016 /* Resources */,
+				BC0000000000000000000017 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC000000000000000000001F /* PBXTargetDependency */,
+				BC000000000000000000004A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BC0000000000000000000007 /* Velora */,
+				BC000000000000000000002E /* Shared */,
+			);
+			name = Velora;
+			packageProductDependencies = (
+				BC000000000000000000000C /* VeloraKit */,
+			);
+			productName = Velora;
+			productReference = BC0000000000000000000004 /* Velora.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BC0000000000000000000012 /* VeloraTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC0000000000000000000028 /* Build configuration list for PBXNativeTarget "VeloraTests" */;
+			buildPhases = (
+				BC0000000000000000000018 /* Sources */,
+				BC0000000000000000000019 /* Frameworks */,
+				BC000000000000000000001A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC0000000000000000000021 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BC0000000000000000000008 /* VeloraTests */,
+			);
+			name = VeloraTests;
+			packageProductDependencies = (
+			);
+			productName = VeloraTests;
+			productReference = BC0000000000000000000005 /* VeloraTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		BC0000000000000000000013 /* VeloraWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC000000000000000000002B /* Build configuration list for PBXNativeTarget "VeloraWidgetExtension" */;
+			buildPhases = (
+				BC000000000000000000001B /* Sources */,
+				BC000000000000000000001C /* Frameworks */,
+				BC000000000000000000001D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BC0000000000000000000009 /* VeloraWidget */,
+				BC000000000000000000002E /* Shared */,
+			);
+			name = VeloraWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = VeloraWidgetExtension;
+			productReference = BC0000000000000000000006 /* VeloraWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		BC0000000000000000000043 /* VeloraShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC000000000000000000004B /* Build configuration list for PBXNativeTarget "VeloraShareExtension" */;
+			buildPhases = (
+				BC0000000000000000000047 /* Sources */,
+				BC0000000000000000000045 /* Frameworks */,
+				BC0000000000000000000046 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BC000000000000000000002E /* Shared */,
+				BC0000000000000000000044 /* VeloraShare */,
+			);
+			name = VeloraShareExtension;
+			packageProductDependencies = (
+			);
+			productName = VeloraShareExtension;
+			productReference = BC0000000000000000000040 /* VeloraShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		BC0000000000000000000053 /* VeloraUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC000000000000000000005B /* Build configuration list for PBXNativeTarget "VeloraUITests" */;
+			buildPhases = (
+				BC0000000000000000000057 /* Sources */,
+				BC0000000000000000000055 /* Frameworks */,
+				BC0000000000000000000056 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC000000000000000000005A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BC0000000000000000000054 /* VeloraUITests */,
+			);
+			name = VeloraUITests;
+			packageProductDependencies = (
+			);
+			productName = VeloraUITests;
+			productReference = BC0000000000000000000050 /* VeloraUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BC0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					BC0000000000000000000011 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					BC0000000000000000000012 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = BC0000000000000000000011;
+					};
+					BC0000000000000000000013 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					BC0000000000000000000043 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					BC0000000000000000000053 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = BC0000000000000000000011;
+					};
+				};
+			};
+			buildConfigurationList = BC0000000000000000000022 /* Build configuration list for PBXProject "Velora" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				de,
+				es,
+				fr,
+				he,
+				hi,
+				id,
+				it,
+				ja,
+				pl,
+				pt,
+				ru,
+				th,
+				tr,
+				vi,
+				"zh-Hans",
+			);
+			mainGroup = BC0000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				BC000000000000000000000B /* XCLocalSwiftPackageReference "../VeloraKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BC0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BC0000000000000000000011 /* Velora */,
+				BC0000000000000000000012 /* VeloraTests */,
+				BC0000000000000000000013 /* VeloraWidgetExtension */,
+				BC0000000000000000000043 /* VeloraShareExtension */,
+				BC0000000000000000000053 /* VeloraUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BC0000000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC000000000000000000001A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC000000000000000000001D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000046 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000056 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BC0000000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000018 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC000000000000000000001B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000047 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000057 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BC000000000000000000001F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BC0000000000000000000013 /* VeloraWidgetExtension */;
+			targetProxy = BC000000000000000000001E /* PBXContainerItemProxy */;
+		};
+		BC0000000000000000000021 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BC0000000000000000000011 /* Velora */;
+			targetProxy = BC0000000000000000000020 /* PBXContainerItemProxy */;
+		};
+		BC000000000000000000004A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BC0000000000000000000043 /* VeloraShareExtension */;
+			targetProxy = BC0000000000000000000042 /* PBXContainerItemProxy */;
+		};
+		BC000000000000000000005A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BC0000000000000000000011 /* Velora */;
+			targetProxy = BC0000000000000000000052 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BC0000000000000000000023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BC0000000000000000000024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BC0000000000000000000026 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VeloraMonochrome VeloraLiquidGlass VeloraOLED VeloraLight VeloraAurora VeloraGradient";
+				ASSETCATALOG_COMPILER_APPICON_NAME = VeloraIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Velora.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Velora-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = VELORA;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "VELORA plays music from your library.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "VELORA listens only while you search by voice.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "VELORA connects to SMB and WebDAV servers and Listen Together parties on your local network.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "VELORA saves your Replay poster to Photos.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "VELORA turns what you say into a search.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music;
+				VELORA_UPDATE_API = "https://veloramusic.vercel.app";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BC0000000000000000000027 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VeloraMonochrome VeloraLiquidGlass VeloraOLED VeloraLight VeloraAurora VeloraGradient";
+				ASSETCATALOG_COMPILER_APPICON_NAME = VeloraIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Velora.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Velora-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = VELORA;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "VELORA plays music from your library.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "VELORA listens only while you search by voice.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "VELORA connects to SMB and WebDAV servers and Listen Together parties on your local network.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "VELORA saves your Replay poster to Photos.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "VELORA turns what you say into a search.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music;
+				VELORA_UPDATE_API = "https://veloramusic.vercel.app";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BC0000000000000000000029 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Velora.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Velora";
+			};
+			name = Debug;
+		};
+		BC000000000000000000002A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Velora.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Velora";
+			};
+			name = Release;
+		};
+		BC000000000000000000002C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/VeloraWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/VeloraWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = VELORA;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BC000000000000000000002D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/VeloraWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/VeloraWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = VELORA;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BC000000000000000000004C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/VeloraShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/VeloraShare-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = VELORA;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BC000000000000000000004D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/VeloraShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/VeloraShare-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = VELORA;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BC000000000000000000005C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Velora;
+			};
+			name = Debug;
+		};
+		BC000000000000000000005D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 56;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.48;
+				PRODUCT_BUNDLE_IDENTIFIER = com.velora.music.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Velora;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BC0000000000000000000022 /* Build configuration list for PBXProject "Velora" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000000000000000000023 /* Debug */,
+				BC0000000000000000000024 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC0000000000000000000025 /* Build configuration list for PBXNativeTarget "Velora" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000000000000000000026 /* Debug */,
+				BC0000000000000000000027 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC0000000000000000000028 /* Build configuration list for PBXNativeTarget "VeloraTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000000000000000000029 /* Debug */,
+				BC000000000000000000002A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC000000000000000000002B /* Build configuration list for PBXNativeTarget "VeloraWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC000000000000000000002C /* Debug */,
+				BC000000000000000000002D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC000000000000000000004B /* Build configuration list for PBXNativeTarget "VeloraShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC000000000000000000004C /* Debug */,
+				BC000000000000000000004D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC000000000000000000005B /* Build configuration list for PBXNativeTarget "VeloraUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC000000000000000000005C /* Debug */,
+				BC000000000000000000005D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BC000000000000000000000B /* XCLocalSwiftPackageReference "../VeloraKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../VeloraKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BC000000000000000000000C /* VeloraKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VeloraKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BC0000000000000000000001 /* Project object */;
+}

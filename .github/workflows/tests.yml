@@ -1,5 +1,5 @@
-# Builds the BitChord scheme once, then runs its test plan (App/BitChord.xctestplan:
-# BitChordTests and every BitChordKit test target) on an iPhone 16 simulator.
+# Builds the Velora scheme once, then runs its test plan (App/Velora.xctestplan:
+# VeloraTests and every VeloraKit test target) on an iPhone 16 simulator.
 #
 # One job does both. The standard macOS runner has 3 cores, so the build dominates; splitting
 # the tests across jobs would add a runner start, an artifact download and a simulator boot per
@@ -32,7 +32,7 @@ env:
   ORT_POD_LOCAL_PATH: pod-archive-onnxruntime-c-1.24.2.zip
   ORT_EXTENSIONS_POD_LOCAL_PATH: pod-archive-onnxruntime-extensions-c-0.13.0.zip
   XCB_FLAGS: >-
-    -workspace BitChord.xcworkspace -scheme BitChord
+    -workspace Velora.xcworkspace -scheme Velora
     -skipPackagePluginValidation -skipMacroValidation
     COMPILER_INDEX_STORE_ENABLE=NO
 
@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .spm
-          key: spm-${{ runner.os }}-${{ hashFiles('BitChordKit/Package.resolved', 'BitChord.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          key: spm-${{ runner.os }}-${{ hashFiles('VeloraKit/Package.resolved', 'Velora.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
 
       # The first resolve clones the packages and stops at the ONNX Runtime archives, which are not
@@ -62,7 +62,7 @@ jobs:
       # SHA-256 checksums, and the second resolve succeeds.
       - name: Resolve Swift packages
         run: |
-          RESOLVE="xcodebuild -resolvePackageDependencies -workspace BitChord.xcworkspace -scheme BitChord -clonedSourcePackagesDirPath .spm"
+          RESOLVE="xcodebuild -resolvePackageDependencies -workspace Velora.xcworkspace -scheme Velora -clonedSourcePackagesDirPath .spm"
           $RESOLVE || true
           ORT_CHECKOUT=.spm/checkouts/onnxruntime-swift-package-manager zsh scripts/velora-fetch-ort.sh
           $RESOLVE
@@ -107,10 +107,10 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
-          XCTESTRUN=$(find .derived-ci/Build/Products -maxdepth 1 -name 'BitChord_BitChord_*.xctestrun' | head -1)
+          XCTESTRUN=$(find .derived-ci/Build/Products -maxdepth 1 -name 'Velora_Velora_*.xctestrun' | head -1)
           xcodebuild test-without-building -xctestrun "$XCTESTRUN" \
             -destination "id=$SIM_UDID" \
-            -resultBundlePath "$RUNNER_TEMP/BitChord.xcresult" \
+            -resultBundlePath "$RUNNER_TEMP/Velora.xcresult" \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 60 \
             -maximum-test-execution-time-allowance 180 \
             -retry-tests-on-failure -test-iterations 2 \

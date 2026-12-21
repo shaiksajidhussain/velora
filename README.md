@@ -184,10 +184,10 @@ New to sideloading? Read the full [iPhone and iPad guide](docs/installation/ios.
 ```sh
 git clone https://github.com/shaiksajidhussain/velora.git velora-ios
 cd velora-ios
-open BitChord.xcworkspace
+open Velora.xcworkspace
 ```
 
-Open the workspace, not the `.xcodeproj`. It contains the app project and the `BitChordKit` package. Pick the `BitChord` scheme. Xcode resolves the two Swift package dependencies on first open.
+Open the workspace, not the `.xcodeproj`. It contains the app project and the `VeloraKit` package. Pick the `BitChord` scheme. Xcode resolves the two Swift package dependencies on first open.
 
 ### Signing for a device
 
@@ -204,7 +204,7 @@ Do not commit these changes in a pull request.
 The app reads two optional build settings, `LASTFM_API_KEY` and `LASTFM_API_SECRET`, into its `Info.plist`. Without them the app builds and runs, but Last.fm sign-in and scrobbling and the genre chart in Replay stay unavailable. To use them, get a key from [Last.fm](https://www.last.fm/api/account/create) and pass both on the command line:
 
 ```sh
-xcodebuild -workspace BitChord.xcworkspace -scheme BitChord \
+xcodebuild -workspace Velora.xcworkspace -scheme Velora \
   -destination 'generic/platform=iOS Simulator' \
   LASTFM_API_KEY=your_key LASTFM_API_SECRET=your_secret build
 ```
@@ -218,35 +218,35 @@ The PaxSenix lyrics key is entered in the app under the lyrics sources, not at b
 The scripts in `scripts/` wrap the common builds. They can be run from any directory.
 
 ```sh
-scripts/kit-test.sh                      # BitChordKit tests on the Mac, no simulator
+scripts/kit-test.sh                      # VeloraKit tests on the Mac, no simulator
 scripts/kit-test.sh --filter LyricsTests # one module's tests
-scripts/kit-build-ios.sh                 # compile BitChordKit for the iOS Simulator
+scripts/kit-build-ios.sh                 # compile VeloraKit for the iOS Simulator
 scripts/app-build.sh                     # compile the app, extensions and test bundles
 scripts/sim-test.sh                      # run the BitChord test plan on the "iPhone 16" simulator
 scripts/make-ipa.sh                      # build an unsigned Release IPA in build/
 scripts/verify-ipa.sh build/<file>.ipa   # check an IPA's signature and app-group entitlements
 ```
 
-The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `BITCHORD_SIM_NAME` picks a different simulator for `sim-test.sh`, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:BitChordTests`.
+The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `BITCHORD_SIM_NAME` picks a different simulator for `sim-test.sh`, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:VeloraTests`.
 
 Tests that call real services are skipped unless `BITCHORD_LIVE_TESTS=1` is set, so the default run works offline.
 
 ## Project layout
 
 ```
-BitChord.xcworkspace      open this
+Velora.xcworkspace      open this
 App/
-  BitChord.xcodeproj      app, widget, Share extension and app-hosted test targets
+  Velora.xcodeproj      app, widget, Share extension and app-hosted test targets
   BitChord/               the SwiftUI app: screens, navigation, CarPlay, App Intents
   BitChordWidget/         Home Screen widgets
   BitChordShare/          Share extension
   Shared/                 code compiled into the app and both extensions
-  BitChordTests/          app-hosted unit and view model tests
+  VeloraTests/          app-hosted unit and view model tests
   BitChordUITests/        UI and end-to-end tests
   Config/                 Info.plists and entitlements
-  BitChord.xctestplan     the scheme's test plan: BitChordTests and every BitChordKit test target
+  BitChord.xctestplan     the scheme's test plan: VeloraTests and every VeloraKit test target
   BitChordE2E.xctestplan  the UI tests, some of which need the network
-BitChordKit/              Swift package with all non-UI logic, one module per subsystem
+VeloraKit/              Swift package with all non-UI logic, one module per subsystem
   Sources/
     BitChordCore          shared models, settings, HTTP and logging
     InnerTube             YouTube Music API client, parser and Google sign-in
@@ -273,7 +273,7 @@ scripts/                  build, test and packaging scripts
 docs/PORTING.md           feature checklist and porting decisions
 ```
 
-The top of `BitChordKit/Package.swift` lists the Android source each module ports. Android paths in code comments are relative to `app/src/main/java/com/music/bitchord/` in the [upstream repository](https://github.com/kushagrasinghx/BitChord).
+The top of `VeloraKit/Package.swift` lists the Android source each module ports. Android paths in code comments are relative to `app/src/main/java/com/music/bitchord/` in the [upstream repository](https://github.com/kushagrasinghx/BitChord).
 
 ## Contributing
 
