@@ -49,7 +49,6 @@ private struct HomeCardScroll: ViewModifier {
                 view
                     .opacity(phase.isIdentity ? 1 : 0.6)
                     .scaleEffect(phase.isIdentity ? 1 : 0.92)
-                    .blur(radius: min(abs(phase.value), 1) * 3)
             }
         } else {
             content

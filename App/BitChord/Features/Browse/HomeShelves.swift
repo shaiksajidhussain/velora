@@ -30,7 +30,6 @@ struct BrowseSectionHeader: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let trailing { trailing }
-            else if MotionObjectKind.headerShows(title) { MotionObjectSlot(seed: title, spot: .header, size: 34) }
         }
         .padding(.horizontal, BrowseMetrics.gutter)
         .padding(.vertical, 10)

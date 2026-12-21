@@ -541,10 +541,9 @@ struct TopPicksRow: View {
         }
     }
 
-    /// A small Motion Object in the corner of a card that has no picture of its own.
+    /// Home draws no Motion Objects: they cost scrolling smoothness for little.
     private func cardObject(_ pick: TopPick) -> some View {
-        MotionObjectSlot(seed: pick.id, spot: .card, size: max(28, cardWidth * 0.24), tint: .white.opacity(0.9))
-            .padding(10)
+        EmptyView()
     }
 
     @ViewBuilder

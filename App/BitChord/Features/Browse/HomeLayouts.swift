@@ -112,12 +112,6 @@ struct StyledShelfHeader: View {
 
     var body: some View {
         header
-            .overlay(alignment: .trailing) {
-                if !drawsOwnObject, !style.isTerminal, shelf.title.caseInsensitiveCompare("Recents") != .orderedSame,
-                   MotionObjectKind.headerShows(shelf.title) {
-                    MotionObjectSlot(seed: shelf.title, spot: .header, size: 30).padding(.trailing, BrowseMetrics.gutter)
-                }
-            }
     }
 
     @ViewBuilder
