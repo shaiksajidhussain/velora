@@ -97,11 +97,11 @@ struct ReelWipe: Shape {
 
 /// How the Reel hero turns from one card to the next: the new card slides in and overshoots a little before it settles.
 enum ReelTurn {
-    static let animation: Animation = .smooth(duration: 0.9)
+    static let animation: Animation = .easeInOut(duration: 1.6)
 
     /// A spring's overshoot, as a curve on the turn's progress (0...1): it runs past 1 and settles back.
     static func overshoot(_ t: CGFloat) -> CGFloat {
-        let c1: CGFloat = 1.70158, c3 = c1 + 1
+        let c1: CGFloat = 0.9, c3 = c1 + 1
         return 1 + c3 * pow(t - 1, 3) + c1 * pow(t - 1, 2)
     }
 }
