@@ -134,7 +134,7 @@ struct RootTabView: View {
                         .allowsHitTesting(false)
                         .ignoresSafeArea(edges: .bottom)
                     ClassicTabBar().chromeSqueeze()
-                        .offset(y: TabStack.dockDrop)
+                        .modifier(DockDrop())
                 }
             }
         }
@@ -193,6 +193,20 @@ struct RootTabView: View {
     }
 }
 
+/// Brings the dock down towards the bottom edge, except while the keyboard is up: then the dock rests on the keyboard's
+/// top edge, and a drop would push its labels underneath it.
+struct DockDrop: ViewModifier {
+    @State private var keyboardUp = false
+
+    func body(content: Content) -> some View {
+        content
+            .offset(y: keyboardUp ? 0 : TabStack.dockDrop)
+            .animation(.easeOut(duration: 0.25), value: keyboardUp)
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
+    }
+}
+
 /// One tab: its root screen in a NavigationStack over the router's path for it, with the mini
 /// player and the queue notice inset above the tab bar so every page scrolls clear of them.
 struct TabStack: View {
@@ -243,7 +257,7 @@ struct TabStack: View {
             BottomAccessory(tab: tab)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { accessoryHeight = $0 }
                 // The dock sits closer to the bottom edge: the home indicator's room is more than it needs.
-                .offset(y: Self.dockDrop)
+                .modifier(DockDrop())
         }
     }
 
