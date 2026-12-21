@@ -58,6 +58,8 @@ struct ReelEntry: Identifiable {
     let onTap: () -> Void
     /// The artist a card is there for: its eyebrow then reads "Because you listen to <artist>", as in Mochy.
     var because: String? = nil
+    /// The words before that artist: "Because you listen to", "More from", "Inspired by".
+    var lead = "Because you listen to"
     /// The year of a rewrap card (Mochy's "Your yearly rewrap"): the card draws that year huge with these covers fanned beside it.
     var rewrapYear: String? = nil
     var covers: [String] = []
@@ -298,7 +300,7 @@ struct ReelHero: View {
                                  startPoint: .top, endPoint: .bottom))
             VStack(alignment: .leading, spacing: 4) {
                 if let artist = entry.because {
-                    (Text("Because you listen to ").foregroundStyle(.white.opacity(0.7)) + Text(artist).foregroundStyle(.white))
+                    (Text(entry.lead + " ").foregroundStyle(.white.opacity(0.7)) + Text(artist).foregroundStyle(.white))
                         .font(Font.inter(16, .semibold, relativeTo: .callout)).tracking(-0.4).lineLimit(1)
                 } else {
                     Text(entry.eyebrow.uppercased()).font(Font.inter(12, .bold, relativeTo: .caption)).tracking(1.4).opacity(0.8)
@@ -551,7 +553,7 @@ extension ReelEntry {
     /// The cards for a set of Top Picks (at most six): artist cards read "Because you listen to <artist>", over a
     /// song of theirs when there is one. A tap opens the pick (`onTap`, with its title).
     static func pickEntries(_ picks: [TopPick], name: String?, onTap: @escaping (TopPick, String) -> Void) -> [ReelEntry] {
-        picks.prefix(6).map { pick in
+        let entries: [ReelEntry] = picks.prefix(8).map { pick in
             let title = pick.title.isEmpty ? TopPicks.stationTitle(name) : pick.title
             var because: String?, shown = title
             switch pick.kind {
@@ -562,6 +564,35 @@ extension ReelEntry {
             }
             return ReelEntry(id: pick.id, eyebrow: pick.eyebrow, title: shown, subtitle: "", image: pick.image,
                              action: "Play", onTap: { onTap(pick, title) }, because: because)
+        }
+        return worded(interleaved(entries))
+    }
+
+    /// The cards about an artist and the cards made for the listener, taken in turns, so neither kind is piled behind the other.
+    private static func interleaved(_ entries: [ReelEntry]) -> [ReelEntry] {
+        let about = entries.filter { $0.because != nil }, madeFor = entries.filter { $0.because == nil }
+        var out: [ReelEntry] = [], a = about.makeIterator(), b = madeFor.makeIterator()
+        while true {
+            let x = a.next(), y = b.next()
+            if x == nil && y == nil { break }
+            if let x { out.append(x) }
+            if let y { out.append(y) }
+        }
+        return out
+    }
+
+    /// The words ahead of each artist's name, never the same twice running or more than twice in all.
+    private static func worded(_ entries: [ReelEntry]) -> [ReelEntry] {
+        var used: [String] = []
+        return entries.map { entry in
+            guard entry.because != nil, !entry.eyebrow.hasPrefix("New from ") else { return entry }
+            let options = entry.id.hasPrefix("featured-") ? ["More from", "Because you listen to", "Inspired by"]
+                                                          : ["Because you listen to", "More from", "Inspired by"]
+            let lead = options.first { option in option != used.last && used.filter { $0 == option }.count < 2 } ?? options[0]
+            used.append(lead)
+            var changed = entry
+            changed.lead = lead
+            return changed
         }
     }
 }
