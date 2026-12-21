@@ -481,8 +481,14 @@ struct ReelShelfRow: View {
                 if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "ellipsis").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
-                .frame(width: 32, height: 32).background(Circle().fill(.white.opacity(0.1))).accessibilityHidden(true)
+            // A real button: as a bare image the tap fell through to the row and played the song.
+            Button { onMenu?(item) } label: {
+                Image(systemName: "ellipsis").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                    .frame(width: 32, height: 32).background(Circle().fill(.white.opacity(0.1)))
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.more)
         }
         .padding(.vertical, 7)
         .contentShape(Rectangle())

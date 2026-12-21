@@ -123,6 +123,7 @@ struct PlayerCredits: View {
     @Environment(\.fontOptions) private var fonts
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var titleOverflowing = false
+    @State private var openingArtist = false
     @State private var choosingArtist = false
 
     /// Every name in the credit: "Sachin-Jigar, Arijit Singh, Amitabh Bhattacharya" is three artists.
@@ -152,6 +153,12 @@ struct PlayerCredits: View {
                 PlayerMarqueeText(text: song.artist, font: compact ? .subheadline.weight(.medium) : .title3.weight(.medium),
                             color: Color.primary.opacity(0.55), enabled: !compact,
                             startDelay: titleOverflowing ? PlayerMarqueeText.artistStagger : 0)
+                    // The artist's page can take a moment to look up: the name dims and a spinner shows meanwhile.
+                    .opacity(openingArtist ? 0.5 : 1)
+                    .overlay(alignment: .trailing) {
+                        if openingArtist { ProgressView().controlSize(.small).padding(.trailing, 4) }
+                    }
+                    .animation(.easeOut(duration: 0.15), value: openingArtist)
                     .contentShape(Rectangle())
                     .onTapGesture { tapArtist() }
                     .accessibilityAddTraits(.isLink)
@@ -194,6 +201,9 @@ struct PlayerCredits: View {
     }
 
     private func openArtist(named name: String?) async {
+        guard !openingArtist else { return }
+        openingArtist = true
+        defer { openingArtist = false }
         let repository = app.repository
         let names = artistNames
         // The song's own artist page is the first name's; the rest are found by name.

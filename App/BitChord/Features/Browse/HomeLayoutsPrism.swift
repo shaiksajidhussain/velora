@@ -416,8 +416,13 @@ struct PrismShelfRow: View {
                 if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "ellipsis").rotationEffect(.degrees(90))
-                .font(.subheadline.weight(.bold)).foregroundStyle(.secondary).accessibilityHidden(true)
+            Button { onMenu?(item) } label: {
+                Image(systemName: "ellipsis").rotationEffect(.degrees(90))
+                    .font(.subheadline.weight(.bold)).foregroundStyle(.secondary)
+                    .frame(width: 40, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.more)
         }
         .padding(.vertical, 8)
         .overlay(alignment: .bottom) { if divider { Divider().opacity(0.5).padding(.leading, 60) } }
