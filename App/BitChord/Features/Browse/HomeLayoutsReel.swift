@@ -19,25 +19,35 @@ extension EnvironmentValues {
 
 // MARK: - Blur in
 
-/// Rises, fades and un-blurs once the first time the view appears; never again on this launch's scrolling.
+/// A section's entrance as the page scrolls vertically. The style is a temporary choice (see `HomeAnimPicker`).
 struct ReelAppear: ViewModifier {
     let key: String
+    @AppStorage(HomeAnimKeys.vertical) private var styleRaw = VerticalScrollStyle.fadeUp.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
-    private static var seen = Set<String>()
 
+    private var style: VerticalScrollStyle { VerticalScrollStyle(rawValue: styleRaw) ?? .fadeUp }
+
+    @ViewBuilder
     func body(content: Content) -> some View {
-        let done = shown || Self.seen.contains(key) || reduceMotion || PowerState.shared.reduced
-        content
-            // Animate on scroll: a section fades up into place as it first comes into view. No blur.
-            .opacity(done ? 1 : 0)
-            .scaleEffect(done ? 1 : 0.97, anchor: .bottom)
-            .offset(y: done ? 0 : 36)
-            .onAppear {
-                guard !done else { return }
-                withAnimation(.spring(response: 0.6, dampingFraction: 0.88)) { shown = true }
-                Self.seen.insert(key)
-            }
+        let s = style
+        if s == .none || reduceMotion || PowerState.shared.reduced {
+            content
+        } else if s.isScrollDriven {
+            content.scrollTransition(.interactive, axis: .vertical) { view, phase in s.look(phase.value, phase.isIdentity).apply(view) }
+        } else {
+            let done = shown
+            content
+                .opacity(done ? 1 : 0)
+                .scaleEffect(done ? 1 : s.scale, anchor: .bottom)
+                .rotation3DEffect(.degrees(done ? 0 : s.rotateX), axis: (1, 0, 0), anchor: .bottom, perspective: 0.6)
+                .rotation3DEffect(.degrees(done ? 0 : s.rotateY), axis: (0, 1, 0), perspective: 0.6)
+                .blur(radius: done ? 0 : s.blur)
+                .offset(x: done ? 0 : s.dx, y: done ? 0 : s.dy)
+                .onAppear { withAnimation(s.animation) { shown = true } }
+                // Off-screen it resets at once, so it plays again when it returns.
+                .onDisappear { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { shown = false } }
+        }
     }
 }
 
