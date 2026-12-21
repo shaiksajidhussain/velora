@@ -80,8 +80,8 @@ struct HomeScreen: View {
                                 .accessibilityIdentifier("home.offlineBackup")
                         case .success(let shelves):
                             // The concept and terminal layouts open with something of their own.
-                            if model.accounts.isSignedIn, !topPicks.picks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isShowcase, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil, appearance.homeStyle != .compactDaily, !appearance.homeStyle.isReel {
-                                TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
+                            if model.accounts.isSignedIn, !allPicks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isShowcase, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil, appearance.homeStyle != .compactDaily, !appearance.homeStyle.isReel {
+                                TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
                                             width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                             }
                             shelfList(HomeLayoutPrefs.shared.arranged(HiddenPicks.shared.visible(shelves)), width: proxy.size.width)
@@ -388,8 +388,8 @@ struct HomeScreen: View {
                         .padding(.top, 8)
                 }
                 // Compact Daily: Recents, then Top Picks, then the shortcuts (Albums & singles).
-                if entry.position == 0, appearance.homeStyle == .compactDaily, model.accounts.isSignedIn, !topPicks.picks.isEmpty, mood.selected == nil {
-                    TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
+                if entry.position == 0, appearance.homeStyle == .compactDaily, model.accounts.isSignedIn, !allPicks.isEmpty, mood.selected == nil {
+                    TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
                                 width: width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
                 }
             }
@@ -445,8 +445,8 @@ struct HomeScreen: View {
                 .environment(\.homeReelChips, appearance.homeStyle.isReel && mood.selected == nil && !mood.moods.isEmpty
                     ? AnyView(HomeMoodChips(moods: mood.moods, selected: mood.selected) { mood.toggle($0, catalog: model.repository) })
                     : nil)
-                .environment(\.homePulsePicks, appearance.homeStyle == .monthlyPulse && model.accounts.isSignedIn && !topPicks.picks.isEmpty && mood.selected == nil
-                    ? AnyView(TopPicksRow(picks: topPicks.picks, name: model.accounts.activeProfile?.name,
+                .environment(\.homePulsePicks, appearance.homeStyle == .monthlyPulse && model.accounts.isSignedIn && !allPicks.isEmpty && mood.selected == nil
+                    ? AnyView(TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
                                           width: width, style: .prism, busy: startingPick, onTap: openPick))
                     : nil)
                 .environment(\.homeReelRecents, appearance.homeStyle.isReel && mood.selected == nil
@@ -533,6 +533,27 @@ struct HomeScreen: View {
     /// opens its page.
     private func openItem(_ item: ShelfItem, shelfTitle: String) {
         BrowseNavigator(app: model).openCard(item, source: QueueSource(title: shelfTitle, type: .home))
+    }
+
+    /// The Top Picks row on every layout but Reel: the same cards, with the listener's own songs among them — the one on repeat,
+    /// a favourite back in rotation, and what they may like from the songs they play — as Reel's hero has them.
+    private var allPicks: [TopPick] {
+        var own: [TopPick] = []
+        for (song, eyebrow) in [(onRepeatSong, "On repeat"), (rotationSong, "Back in rotation")] {
+            guard let song else { continue }
+            own.append(TopPick(id: "own-\(song.videoId)", kind: .artistAndSimilar(seed: song.videoId), eyebrow: eyebrow, title: song.title, image: song.thumbnailUrl))
+        }
+        for entry in ReelEntry.discoverEntries(discoveries, onTap: { _ in }) {
+            let words = (entry.lead + " " + (entry.because ?? "")).trimmingCharacters(in: .whitespaces)
+            own.append(TopPick(id: entry.id, kind: .artistAndSimilar(seed: String(entry.id.dropFirst(5))), eyebrow: words, title: entry.title, image: entry.image))
+        }
+        var out = topPicks.picks
+        guard !out.isEmpty else { return out }
+        let shown = Set(out.map(\.title))
+        for (index, pick) in own.filter({ !shown.contains($0.title) }).enumerated() {
+            out.insert(pick, at: min(out.count, 2 + index * 2))
+        }
+        return out
     }
 
     /// Songs to put forward from the ones the listener plays: for three of this year's favourites picked at random,

@@ -123,6 +123,13 @@ struct PlayerCredits: View {
     @Environment(\.fontOptions) private var fonts
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var titleOverflowing = false
+    @State private var choosingArtist = false
+
+    /// Every name in the credit: "Sachin-Jigar, Arijit Singh, Amitabh Bhattacharya" is three artists.
+    private var artistNames: [String] {
+        song.artist.replacingOccurrences(of: " & ", with: ", ").split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
 
     var body: some View {
         HStack(spacing: 8) {
@@ -146,9 +153,14 @@ struct PlayerCredits: View {
                             color: Color.primary.opacity(0.55), enabled: !compact,
                             startDelay: titleOverflowing ? PlayerMarqueeText.artistStagger : 0)
                     .contentShape(Rectangle())
-                    .onTapGesture { open(song.artistId) }
-                    .accessibilityAddTraits(song.artistId == nil ? [] : .isLink)
+                    .onTapGesture { tapArtist() }
+                    .accessibilityAddTraits(.isLink)
                     .accessibilityIdentifier("nowPlaying.artist")
+                    .confirmationDialog("Artists", isPresented: $choosingArtist, titleVisibility: .visible) {
+                        ForEach(artistNames, id: \.self) { name in
+                            Button(name) { Task { await openArtist(named: name) } }
+                        }
+                    }
             }
             .id("\(song.title)\u{1F}\(song.artist)")
             .transition(.opacity)
@@ -168,6 +180,39 @@ struct PlayerCredits: View {
             PlayerMenuButton(model: model)
         }
         .frame(height: compact ? NowPlayingLayout.thumbSize : NowPlayingLayout.headerHeight)
+    }
+
+    /// One artist opens their page; several ask which. A track that came without its artist's page (from Search, say)
+    /// has it looked up, so the name opens something for every song.
+    private func tapArtist() {
+        if artistNames.count > 1 {
+            Haptics.shared.play(.tap)
+            choosingArtist = true
+        } else {
+            Task { await openArtist(named: artistNames.first) }
+        }
+    }
+
+    private func openArtist(named name: String?) async {
+        let repository = app.repository
+        let names = artistNames
+        // The song's own artist page is the first name's; the rest are found by name.
+        if let id = song.artistId, !id.isEmpty, name == nil || name == names.first {
+            open(id)
+            return
+        }
+        if name == nil || name == names.first, let linked = try? await repository.trackLinks(videoId: song.videoId),
+           let id = linked.artistId, !id.isEmpty {
+            open(id)
+            return
+        }
+        guard let name, let rows = try? await repository.search(query: name, filter: .artists) else { return }
+        let found = rows.compactMap { row -> BrowseItem? in
+            if case .browse(let item) = row, item.type == .artist { return item } else { return nil }
+        }
+        if let item = found.first(where: { $0.title.caseInsensitiveCompare(name) == .orderedSame }) ?? found.first {
+            open(item.browseId)
+        }
     }
 
     private func open(_ browseId: String?) {
