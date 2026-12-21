@@ -138,9 +138,9 @@ struct SettingsBackup {
     private static func message(of error: Error) -> String {
         if let backup = error as? ReplayBackupError {
             switch backup {
-            case .notABitChordBackup: return "That doesn't look like a BitChord backup"
+            case .notABitChordBackup: return "That doesn't look like a VELORA backup"
             case .foreignBackup: return "That backup is from another app"
-            case .newerSchema: return "That backup was written by a newer version of BitChord"
+            case .newerSchema: return "That backup was written by a newer version of VELORA"
             }
         }
         let text = error.localizedDescription

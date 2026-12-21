@@ -65,7 +65,7 @@ enum LyricsDemo {
         LyricLine(timeMs: 0, text: "We'll find the shore tonight"),
     ]
 
-    static let track = LyricsTrack(videoId: "demo-lighthouse", title: "Lighthouse", artist: "BitChord", album: nil, durationMs: 200_000, localFileURL: nil)
+    static let track = LyricsTrack(videoId: "demo-lighthouse", title: "Lighthouse", artist: "VELORA", album: nil, durationMs: 200_000, localFileURL: nil)
 
     /// A provider that answers after `delay` with `lines`, or with nothing.
     struct Provider: LyricsProvider {
