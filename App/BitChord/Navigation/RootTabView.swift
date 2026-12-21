@@ -134,6 +134,7 @@ struct RootTabView: View {
                         .allowsHitTesting(false)
                         .ignoresSafeArea(edges: .bottom)
                     ClassicTabBar().chromeSqueeze()
+                        .offset(y: TabStack.dockDrop)
                 }
             }
         }
@@ -195,6 +196,9 @@ struct RootTabView: View {
 /// One tab: its root screen in a NavigationStack over the router's path for it, with the mini
 /// player and the queue notice inset above the tab bar so every page scrolls clear of them.
 struct TabStack: View {
+    /// How far the mini player and the tab bar are brought down towards the bottom edge.
+    static let dockDrop: CGFloat = 14
+
     let tab: AppTab
     @Environment(AppRouter.self) private var router
     @Environment(\.colorScheme) private var windowScheme
@@ -238,6 +242,8 @@ struct TabStack: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomAccessory(tab: tab)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { accessoryHeight = $0 }
+                // The dock sits closer to the bottom edge: the home indicator's room is more than it needs.
+                .offset(y: Self.dockDrop)
         }
     }
 
