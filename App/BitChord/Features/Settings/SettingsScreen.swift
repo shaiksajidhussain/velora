@@ -64,7 +64,7 @@ struct SettingsScreen: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Appearance")
                                     Text("Themes, layouts, visuals and motion")
-                                        .font(.footnote)
+                                        .font(.inter(13, .regular, relativeTo: .footnote))
                                         .foregroundStyle(.secondary)
                                 }
                             }
@@ -78,7 +78,7 @@ struct SettingsScreen: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(L10n.softwareUpdate)
                                     Text(UpdateChecker.shared.latest.map { "VELORA \($0.version) is available" } ?? "VELORA \(UpdateChecker.installedVersion)")
-                                        .font(.footnote)
+                                        .font(.inter(13, .regular, relativeTo: .footnote))
                                         .foregroundStyle(.secondary)
                                 }
                             }
@@ -607,7 +607,7 @@ extension AutomixPerformanceMode {
 private struct SettingsColophon: View {
     var body: some View {
         Text("\(Brand.name) \(SettingsBackup.appVersion) · \(Brand.tagline)\n\(Developer.credit)")
-            .font(.caption2)
+            .font(.inter(11, .regular, relativeTo: .caption2))
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)

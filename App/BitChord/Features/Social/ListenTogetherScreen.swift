@@ -75,7 +75,7 @@ struct ListenTogetherPage: View {
             if let message = model.pageError {
                 Section {
                     Text(message)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(.red)
                         .listRowBackground(Color.clear)
                         .accessibilityIdentifier("party.error")
@@ -161,7 +161,7 @@ struct ListenTogetherPage: View {
                     Text(L10n.listenTogetherCustomServer)
                         .foregroundStyle(.primary)
                     Text(model.customServer.isEmpty ? L10n.listenTogetherUsingDefault : model.customServer)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -301,7 +301,7 @@ private struct InAPartySections: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L10n.listenTogetherPartySize)
                         Text(L10n.listenTogetherHostControls)
-                            .font(.subheadline)
+                            .font(.inter(15, .regular, relativeTo: .subheadline))
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
@@ -315,7 +315,7 @@ private struct InAPartySections: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L10n.listenTogetherHostOnly)
                             Text(L10n.listenTogetherHostOnlySubtitle)
-                                .font(.subheadline)
+                                .font(.inter(15, .regular, relativeTo: .subheadline))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -358,7 +358,7 @@ private struct PartyNowPlayingSection: View {
                     Text(track?.title.isEmpty == false ? track!.title : L10n.listenTogetherNothingPlaying)
                         .lineLimit(1)
                     Text(PartyText.nowPlayingSubtitle(state, positionMs: positionMs))
-                        .font(.subheadline.monospacedDigit())
+                        .font(.inter(15, .regular, relativeTo: .subheadline).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
             }
@@ -399,7 +399,7 @@ private struct PartyMemberRow: View {
                     // "Away" rather than "offline": the server holds the slot through a grace period.
                     if !member.connected {
                         Text(L10n.listenTogetherAway)
-                            .font(.subheadline)
+                            .font(.inter(15, .regular, relativeTo: .subheadline))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -428,7 +428,7 @@ struct PartyBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.semibold))
+            .font(.inter(12, .medium, relativeTo: .caption))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
@@ -446,7 +446,7 @@ private struct PartyActivitySection: View {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
                         Text(PartyText.activityLine(entry))
-                            .font(.caption.monospacedDigit())
+                            .font(.inter(12, .regular, relativeTo: .caption).monospacedDigit())
                             .lineLimit(1)
                             .truncationMode(.tail)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -481,7 +481,7 @@ struct PartyRow: View {
                     Text(title).foregroundStyle(.primary)
                     if let subtitle {
                         Text(subtitle)
-                            .font(.subheadline)
+                            .font(.inter(15, .regular, relativeTo: .subheadline))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -532,7 +532,7 @@ private struct ServerConnectionLine: View {
             } else if let symbol {
                 Image(systemName: symbol).font(.caption)
             }
-            Text(text).font(.caption).lineLimit(1)
+            Text(text).font(.inter(12, .regular, relativeTo: .caption)).lineLimit(1)
         }
         .foregroundStyle(tint)
         .accessibilityElement(children: .combine)
@@ -562,7 +562,7 @@ struct ServerPing: View {
                 Text(L10n.listenTogetherServerOfflineDash).foregroundStyle(.red)
             }
         }
-        .font(.footnote.weight(.medium).monospacedDigit())
+        .font(.inter(13, .medium, relativeTo: .footnote).monospacedDigit())
         .lineLimit(1)
         .accessibilityIdentifier("party.ping")
     }

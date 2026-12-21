@@ -57,7 +57,7 @@ struct TerminalStudioScreen: View {
     private func choice<T: Hashable & Identifiable>(_ title: String, _ all: [T], _ selection: Binding<T>,
                                                      _ name: KeyPath<T, String>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.subheadline)
+            Text(title).font(.inter(15, .regular, relativeTo: .subheadline))
             Picker(title, selection: selection) {
                 ForEach(all) { Text($0[keyPath: name]).tag($0) }
             }

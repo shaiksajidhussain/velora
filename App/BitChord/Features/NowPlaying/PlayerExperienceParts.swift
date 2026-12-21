@@ -237,7 +237,7 @@ private struct TypographyFill: View {
         ZStack(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("NOW PLAYING")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.inter(11, .medium, relativeTo: .body))
                     .tracking(2)
                     .foregroundStyle(.white.opacity(0.55))
                 Rectangle().fill(.white.opacity(0.35)).frame(width: 28, height: 1)

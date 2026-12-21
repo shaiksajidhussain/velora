@@ -69,7 +69,7 @@ struct HomeLayoutPreview: View {
             HStack(spacing: 5) {
                 ForEach(1..<4, id: \.self) { n in
                     art((w - 10) / 3, w * 0.48, RoundedRectangle(cornerRadius: 6))
-                        .overlay(alignment: .topLeading) { Text("\(n)").font(.system(size: 15, weight: .heavy)).foregroundStyle(.white).padding(4) }
+                        .overlay(alignment: .topLeading) { Text("\(n)").font(.inter(15, .bold, relativeTo: .body)).foregroundStyle(.white).padding(4) }
                 }
             }
             ForEach(0..<3, id: \.self) { _ in
@@ -154,7 +154,7 @@ struct HomeLayoutPreview: View {
                 .frame(width: w, alignment: .leading)
             }
         case .editorialStudio:
-            Text("TUESDAY").font(.system(size: 8, weight: .semibold)).tracking(1.5).foregroundStyle(accent)
+            Text("TUESDAY").font(.inter(8, .medium, relativeTo: .body)).tracking(1.5).foregroundStyle(accent)
             title("Today", serif: true)
             art(w, w * 0.56, Rectangle())
             ForEach(1..<4, id: \.self) { n in

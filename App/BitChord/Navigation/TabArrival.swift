@@ -13,7 +13,7 @@ struct TabArrival: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .blur(radius: arrived || calm ? 0 : 22)
+            .blur(radius: arrived || calm ? 0 : 10)
             .opacity(arrived || calm ? 1 : 0.15)
             .scaleEffect(arrived || calm ? 1 : 1.04)
             .onChange(of: selected, initial: true) { _, now in

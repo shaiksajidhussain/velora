@@ -83,7 +83,7 @@ struct HomeScreen: View {
                             shelfList(HomeLayoutPrefs.shared.arranged(HiddenPicks.shared.visible(shelves)), width: proxy.size.width)
                             Button { editingHome = true } label: {
                                 Label("Edit home", systemImage: "slider.horizontal.3")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(15, .medium, relativeTo: .subheadline))
                                     .padding(.horizontal, 18).padding(.vertical, 10)
                                     .background(Capsule().fill(.white.opacity(0.12)))
                             }
@@ -598,7 +598,7 @@ struct BrowseMessage: View {
     var body: some View {
         VStack(spacing: 16) {
             Text(message)
-                .font(.body)
+                .font(.inter(17, .regular, relativeTo: .body))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if let actionTitle, let action {

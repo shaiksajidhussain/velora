@@ -41,7 +41,7 @@ struct VideoCornerButtons: View {
                     }
                 }
             } label: {
-                box(Text(VideoQuality.label(quality)).font(.system(size: 11, weight: .bold)).padding(.horizontal, 8))
+                box(Text(VideoQuality.label(quality)).font(.inter(11, .semibold, relativeTo: .body)).padding(.horizontal, 8))
             }
             .accessibilityLabel("Video quality")
             Button(action: onToggleFullscreen) {
@@ -113,8 +113,8 @@ struct FullscreenVideoView: View {
         VStack {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(player.currentSong?.title ?? "").font(.headline).lineLimit(1)
-                    Text(player.currentSong?.artist ?? "").font(.subheadline).opacity(0.7).lineLimit(1)
+                    Text(player.currentSong?.title ?? "").font(.inter(17, .medium, relativeTo: .body)).lineLimit(1)
+                    Text(player.currentSong?.artist ?? "").font(.inter(15, .regular, relativeTo: .subheadline)).opacity(0.7).lineLimit(1)
                 }
                 Spacer()
                 VideoCornerButtons(fullscreen: true) { dismiss() }
@@ -141,7 +141,7 @@ struct FullscreenVideoView: View {
                 .tint(.white)
                 Text(time(player.duration))
             }
-            .font(.caption.monospacedDigit())
+            .font(.inter(12, .regular, relativeTo: .caption).monospacedDigit())
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 60)

@@ -42,7 +42,7 @@ struct PartyMembersDrawer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.listenTogether)
-                .font(.title3.weight(.bold))
+                .font(.inter(20, .semibold, relativeTo: .title3))
                 .foregroundStyle(.white)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, 14)
@@ -94,7 +94,7 @@ private struct MemberDrawerRow: View {
                     .lineLimit(1)
                 if let subtitle = PartyMembersDrawer.subtitle(for: member, isYou: isYou) {
                     Text(subtitle)
-                        .font(.caption.weight(.medium))
+                        .font(.inter(12, .medium, relativeTo: .caption))
                         .foregroundStyle(.white.opacity(0.55))
                 }
             }
@@ -127,7 +127,7 @@ private struct ManageRow: View {
                         .lineLimit(1)
                     if let code {
                         Text(L10n.listenTogetherInParty(code))
-                            .font(.caption.weight(.medium))
+                            .font(.inter(12, .medium, relativeTo: .caption))
                             .foregroundStyle(.white.opacity(0.55))
                             .lineLimit(1)
                     }

@@ -86,7 +86,7 @@ struct LinePlayer: View {
     private func credits(_ size: CGFloat, alignment: HorizontalAlignment = .leading) -> some View {
         VStack(alignment: alignment, spacing: 3) {
             line.heading(song.title, size: size).accessibilityIdentifier("nowPlaying.title")
-            Text(song.artist).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            Text(song.artist).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .center)
     }
@@ -145,7 +145,7 @@ struct LinePlayer: View {
                 app.router.open(.listenTogether)
             } label: { Label("Jam", systemImage: AppSymbol.listenTogether).frame(minHeight: 44) }
         }
-        .font(.footnote.weight(.semibold))
+        .font(.inter(13, .medium, relativeTo: .footnote))
         .buttonStyle(.plain)
     }
 
@@ -194,7 +194,7 @@ struct LinePlayer: View {
     @ViewBuilder
     private func brutal(_ side: CGFloat) -> some View {
         HStack {
-            Text("NOW PLAYING").font(.headline.weight(.black))
+            Text("NOW PLAYING").font(.inter(17, .bold, relativeTo: .body))
             Spacer()
             Text("\(player.currentIndex + 1)/\(player.songs.count)").fontWeight(.bold).padding(.horizontal, 10).padding(.vertical, 4)
                 .overlay(Rectangle().strokeBorder(Color.primary, lineWidth: 3))

@@ -41,7 +41,7 @@ struct SettingsBadge: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(.caption2.weight(.semibold))
+            .font(.inter(11, .medium, relativeTo: .caption2))
             .foregroundStyle(Color.accentColor)
             .lineLimit(1)
             .fixedSize()
@@ -69,7 +69,7 @@ struct SettingsRowText: View {
         VStack(alignment: .leading, spacing: 2) {
             if large {
                 Text(title)
-                    .font(.body)
+                    .font(.inter(17, .regular, relativeTo: .body))
                     .foregroundStyle(.primary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -77,7 +77,7 @@ struct SettingsRowText: View {
             } else {
                 HStack(spacing: 8) {
                     Text(title)
-                        .font(.body)
+                        .font(.inter(17, .regular, relativeTo: .body))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                     if let badge { SettingsBadge(text: badge) }
@@ -85,7 +85,7 @@ struct SettingsRowText: View {
             }
             if let subtitle {
                 Text(subtitle)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(subtitleColor)
                     .lineLimit(large ? nil : 5)
                     .fixedSize(horizontal: false, vertical: true)
@@ -323,7 +323,7 @@ struct SettingsChoiceSheet<Value: Hashable>: View {
                     Text(title).font(.title3.bold())
                     if let subtitle {
                         Text(subtitle)
-                            .font(.subheadline)
+                            .font(.inter(15, .regular, relativeTo: .subheadline))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -348,7 +348,7 @@ struct SettingsChoiceSheet<Value: Hashable>: View {
                                     Text(option.label).foregroundStyle(.primary)
                                     if let detail = option.detail {
                                         Text(detail)
-                                            .font(.subheadline)
+                                            .font(.inter(15, .regular, relativeTo: .subheadline))
                                             .foregroundStyle(.secondary)
                                             .multilineTextAlignment(.leading)
                                     }
@@ -407,7 +407,7 @@ struct SettingsGroup<Content: View>: View {
             Group {
                 if let header {
                     Text(header.uppercased(with: LanguageBundle.locale))
-                        .font(.caption2.weight(.semibold))
+                        .font(.inter(11, .medium, relativeTo: .caption2))
                         .foregroundStyle(.secondary)
                         .textCase(nil)
                         .accessibilityAddTraits(.isHeader)
@@ -420,7 +420,7 @@ struct SettingsGroup<Content: View>: View {
         } footer: {
             if let footer {
                 Text(footer)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
                     .textCase(nil)
                     .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 0, trailing: 4))

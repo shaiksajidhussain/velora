@@ -89,7 +89,7 @@ struct PartyLanding: View {
                 .multilineTextAlignment(.center)
                 .padding(.top, 20)
             Text(L10n.listenTogetherLandingSubtitle)
-                .font(.body)
+                .font(.inter(17, .regular, relativeTo: .body))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.top, 8)
@@ -98,7 +98,7 @@ struct PartyLanding: View {
                 .accessibilityIdentifier("party.create")
             Button(action: onJoin) {
                 Text(L10n.listenTogetherJoinExisting)
-                    .font(.headline.weight(.regular))
+                    .font(.inter(17, .regular, relativeTo: .body))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
@@ -140,7 +140,7 @@ struct PartyPrimaryLabel: View {
             if let systemImage { Image(systemName: systemImage) }
             Text(title)
         }
-        .font(.headline)
+        .font(.inter(17, .medium, relativeTo: .body))
         .foregroundStyle(.white.opacity(enabled ? 1 : 0.7))
         .frame(maxWidth: .infinity, minHeight: 52)
         .background(Color.accentColor.opacity(enabled ? 1 : 0.35), in: Capsule())
@@ -158,11 +158,11 @@ private struct SheetHeader: View {
     var body: some View {
         VStack(spacing: 6) {
             Text(title)
-                .font(.title3.weight(.bold))
+                .font(.inter(20, .semibold, relativeTo: .title3))
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
             }
         }
@@ -178,7 +178,7 @@ private struct SheetError: View {
     var body: some View {
         if let message, !message.isEmpty {
             Text(message)
-                .font(.subheadline)
+                .font(.inter(15, .regular, relativeTo: .subheadline))
                 .foregroundStyle(.red)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -221,7 +221,7 @@ struct PartySizeStepper: View {
         HStack(spacing: 0) {
             stepButton("minus", enabled: canDecrease) { onChange(value - 1) }
             Text("\(value)")
-                .font(.headline.monospacedDigit())
+                .font(.inter(17, .medium, relativeTo: .body).monospacedDigit())
                 .frame(minWidth: 32)
             stepButton("plus", enabled: canIncrease) { onChange(value + 1) }
         }
@@ -267,7 +267,7 @@ struct CreatePartySheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.listenTogetherPartySize)
                     Text(L10n.listenTogetherPartySizeSubtitle)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
@@ -379,7 +379,7 @@ private struct CodeCell: View {
             shape.strokeBorder(active && enabled ? Color.accentColor : Color(.separator), lineWidth: 1.5)
             if let character {
                 Text(String(character))
-                    .font(.title2.weight(.semibold))
+                    .font(.inter(22, .medium, relativeTo: .title2))
                     .foregroundStyle(enabled ? Color.primary : Color.secondary)
             } else if active {
                 RoundedRectangle(cornerRadius: 1)
@@ -417,7 +417,7 @@ struct MemberAvatarStack: View {
             }
             if extra > 0 {
                 Text("+\(extra)")
-                    .font(.headline)
+                    .font(.inter(17, .medium, relativeTo: .body))
                     .foregroundStyle(.white)
                     .frame(width: faceSize, height: faceSize)
                     .background(Circle().fill(Color.accentColor))
@@ -439,7 +439,7 @@ struct JoinConfirmSheet: View {
         VStack(spacing: 0) {
             MemberAvatarStack(members: preview.members, total: preview.memberCount)
             Text(preview.hostName.isEmpty ? L10n.listenTogetherJoinQuestionUnnamed : L10n.listenTogetherJoinQuestion(preview.hostName))
-                .font(.title2.weight(.bold))
+                .font(.inter(22, .semibold, relativeTo: .title2))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .padding(.top, 18)
@@ -447,7 +447,7 @@ struct JoinConfirmSheet: View {
             // and nothing else, and "0 of 5 listening" would be inventing a fact.
             if preview.memberCount > 0 {
                 Label(L10n.listenTogetherListening(preview.memberCount, preview.maxMembers), systemImage: "person.fill")
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(Color.accentColor)
                     .padding(.top, 8)
             }
@@ -465,14 +465,14 @@ struct JoinConfirmSheet: View {
                 model.sheetDismissed()
             } label: {
                 Text(L10n.listenTogetherNotNow)
-                    .font(.headline.weight(.regular))
+                    .font(.inter(17, .regular, relativeTo: .body))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(.plain)
             .padding(.top, 4)
             Text(L10n.listenTogetherPreviewFooter)
-                .font(.footnote)
+                .font(.inter(13, .regular, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.top, 4)
@@ -511,11 +511,11 @@ struct InviteSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.listenTogetherScanQr)
                     Text(L10n.listenTogetherScanQrSubtitle)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(.secondary)
                     Button(action: onCopyCode) {
                         Text(code)
-                            .font(.headline.weight(.bold))
+                            .font(.inter(17, .semibold, relativeTo: .body))
                             .tracking(3)
                             .foregroundStyle(Color.accentColor)
                     }

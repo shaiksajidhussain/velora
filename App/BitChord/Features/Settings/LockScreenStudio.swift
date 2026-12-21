@@ -106,7 +106,7 @@ struct LockScreenStudioScreen: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Preview of \(appearance.lockScreen.style.title) on the lock screen")
                     .accessibilityIdentifier("lockScreen.preview")
-                Text(appearance.lockScreen.style.summary).font(.footnote).foregroundStyle(.secondary)
+                Text(appearance.lockScreen.style.summary).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
                     .padding(.horizontal, Space.inset)
 
                 LazyVGrid(columns: columns, spacing: 14) {
@@ -139,19 +139,19 @@ struct LockScreenStudioScreen: View {
                     Toggle("Animated covers", isOn: $appearance.lockScreen.animated)
                         .accessibilityIdentifier("lockScreen.animated")
                     Text("On iOS 26 and later, a track's Canvas clip can play on the lock screen as a square or 3:4 cover, where the phone supports it. It replaces the look while it plays; the still stays as the fallback. Held back in Low Power Mode and with Reduce Motion.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, Space.inset)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("What iOS decides", systemImage: "info.circle").font(.footnote.weight(.semibold))
+                    Label("What iOS decides", systemImage: "info.circle").font(.inter(13, .medium, relativeTo: .footnote))
                     Text("The lock screen is drawn by iOS. VELORA supplies the cover picture; the system chooses its size and crop, the blur behind it, the clock and the controls, and may show it small. The look is composed once per track and kept, and Low Power Mode shows the plain cover.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, Space.inset)
 
                 Button("Reset Lock Screen") { appearance.resetLockScreen() }
-                    .font(.footnote)
+                    .font(.inter(13, .regular, relativeTo: .footnote))
                     .padding(.horizontal, Space.inset)
             }
             .padding(.vertical, 12)

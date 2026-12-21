@@ -114,11 +114,11 @@ struct StudioShelfHeader: View {
                     Text(title).displayFont(24, weight: .semibold).accessibilityAddTraits(.isHeader)
                 }
             case .compactDaily:
-                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                Text(title).font(.inter(17, .medium, relativeTo: .body)).accessibilityAddTraits(.isHeader)
             case .modularBento:
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-                    if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
+                    Text(title).font(.inter(20, .semibold, relativeTo: .title3)).accessibilityAddTraits(.isHeader)
+                    if let subtitle { Text(subtitle).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary) }
                 }
             case .artistFirst:
                 HStack(spacing: 10) {
@@ -127,8 +127,8 @@ struct StudioShelfHeader: View {
                         .clipShape(Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(title).font(.headline).accessibilityAddTraits(.isHeader)
-                        if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                        Text(title).font(.inter(17, .medium, relativeTo: .body)).accessibilityAddTraits(.isHeader)
+                        if let subtitle { Text(subtitle).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
                     }
                 }
             default:
@@ -188,7 +188,7 @@ struct StudioShelfRow: View {
             sideways(spacing: 16) { position, item in
                 VStack(spacing: 8) {
                     Cover(url: item.thumbnailUrl).frame(width: 120, height: 120).clipShape(Circle())
-                    Text(item.title).font(.caption.weight(.medium)).foregroundStyle(.primary).lineLimit(1)
+                    Text(item.title).font(.inter(12, .medium, relativeTo: .caption)).foregroundStyle(.primary).lineLimit(1)
                 }
                 .frame(width: 128)
             }
@@ -197,8 +197,8 @@ struct StudioShelfRow: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Cover(url: item.thumbnailUrl).frame(width: 112, height: 112)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
-                    Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Text(item.title).font(.inter(12, .medium, relativeTo: .caption)).lineLimit(1)
+                    Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.inter(11, .regular, relativeTo: .caption2)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .frame(width: 112, alignment: .leading)
             }
@@ -212,7 +212,7 @@ struct StudioShelfRow: View {
                 Cover(url: item.thumbnailUrl).frame(width: 132, height: 172)
                     .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
                 Text(item.title).displayFont(15, weight: .medium).lineLimit(2)
-                Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(width: 132, alignment: .leading)
         }
@@ -255,7 +255,7 @@ private struct EditorialList: View {
                     Cover(url: item.thumbnailUrl, pixels: ArtworkSize.row).frame(width: 48, height: 48)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title).displayFont(16, weight: .medium).lineLimit(1)
-                        Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -283,8 +283,8 @@ private struct CompactRows: View {
                     Cover(url: item.thumbnailUrl, pixels: ArtworkSize.row).frame(width: 48, height: 48)
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                        Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
+                        Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: item.videoId == nil ? "chevron.right" : "play.fill")
@@ -348,10 +348,10 @@ private struct StoryCard: View {
                     Text(label.uppercased()).eyebrowFont(10).tracking(1.2).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
                     Text(item.title).font(.system(size: titleSize, weight: .heavy)).foregroundStyle(.white).lineLimit(2)
                     let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                    if !sub.isEmpty { Text(sub).font(.subheadline).foregroundStyle(.white.opacity(0.85)).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.white.opacity(0.85)).lineLimit(1) }
                     Button { onOpen(item) } label: {
                         Label(item.videoId == nil ? "Open" : "Play", systemImage: item.videoId == nil ? "arrow.up.right" : "play.fill")
-                            .font(.subheadline.weight(.bold))
+                            .font(.inter(15, .semibold, relativeTo: .subheadline))
                             .padding(.horizontal, 18)
                             .frame(minHeight: 44)
                             .background(.white, in: Capsule())
@@ -415,7 +415,7 @@ private struct BentoBlock: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.title).font(.system(size: size, weight: .bold)).lineLimit(2)
-                        Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
@@ -486,7 +486,7 @@ struct StudioHomeHero: View {
                 Eyebrow(ShelfLocalization.title(shelf.title), color: theme.accentColor)
                 Text(first.title).displayFont(26, weight: .semibold).lineLimit(3)
                 let sub = ShelfLocalization.cardSubtitle(first.subtitle)
-                if !sub.isEmpty { Text(sub).font(.subheadline).foregroundStyle(.secondary).lineLimit(2) }
+                if !sub.isEmpty { Text(sub).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(2) }
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             .contentShape(Rectangle())
@@ -520,7 +520,7 @@ struct StudioHomeHero: View {
         let pageWidth = BrowseMetrics.pageWidth(width)
         let column = (pageWidth - gap) / 2
         return VStack(alignment: .leading, spacing: 8) {
-            Text(ShelfLocalization.title(shelf.title)).font(.headline).accessibilityAddTraits(.isHeader)
+            Text(ShelfLocalization.title(shelf.title)).font(.inter(17, .medium, relativeTo: .body)).accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, BrowseMetrics.gutter)
             // Six shortcuts a page, the next page peeking in at the right.
             SidewaysPages(items: items, perPage: 6, pageWidth: pageWidth, spacing: BrowseMetrics.gutter * 2) { _, page in
@@ -528,7 +528,7 @@ struct StudioHomeHero: View {
                 ForEach(Array(page.enumerated()), id: \.offset) { _, item in
                     HStack(spacing: 10) {
                         Cover(url: item.thumbnailUrl, pixels: ArtworkSize.row).frame(width: 56, height: 56)
-                        Text(item.title).font(.caption.weight(.semibold)).lineLimit(2)
+                        Text(item.title).font(.inter(12, .medium, relativeTo: .caption)).lineLimit(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.trailing, 8)
@@ -551,7 +551,7 @@ struct StudioHomeHero: View {
                 .overlay(alignment: .bottomLeading) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(ShelfLocalization.title(shelf.title).uppercased()).eyebrowFont(10).tracking(1.2).foregroundStyle(.white.opacity(0.85))
-                        Text(first.title).font(.title2.weight(.bold)).foregroundStyle(.white).lineLimit(2)
+                        Text(first.title).font(.inter(22, .semibold, relativeTo: .title2)).foregroundStyle(.white).lineLimit(2)
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -572,7 +572,7 @@ struct StudioHomeHero: View {
     // Round portraits with the credited artist under each, the first ringed in the accent.
     private var artists: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(ShelfLocalization.title(shelf.title)).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+            Text(ShelfLocalization.title(shelf.title)).font(.inter(22, .semibold, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, BrowseMetrics.gutter)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 16) {
@@ -581,7 +581,7 @@ struct StudioHomeHero: View {
                             Cover(url: item.thumbnailUrl).frame(width: 96, height: 96).clipShape(Circle())
                                 .padding(3)
                                 .overlay(Circle().strokeBorder(position == 0 ? theme.accentColor : .clear, lineWidth: 2))
-                            Text(item.title).font(.caption.weight(.medium)).foregroundStyle(.primary).lineLimit(1)
+                            Text(item.title).font(.inter(12, .medium, relativeTo: .caption)).foregroundStyle(.primary).lineLimit(1)
                         }
                         .frame(width: 104)
                         .studioCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
@@ -626,8 +626,8 @@ struct StudioHomeHero: View {
             .scrollPosition(id: $centred)
             .frame(height: side + 24)
             VStack(spacing: 3) {
-                Text(current.title).font(.headline).lineLimit(1)
-                Text(ShelfLocalization.cardSubtitle(current.subtitle)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Text(current.title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(1)
+                Text(ShelfLocalization.cardSubtitle(current.subtitle)).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1)
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             .accessibilityHidden(true)

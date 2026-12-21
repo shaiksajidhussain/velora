@@ -48,10 +48,10 @@ struct LyricsSourcesSheet: View {
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text(L10n.lyricsSources)
-                    .font(.headline)
+                    .font(.inter(17, .medium, relativeTo: .body))
                     .accessibilityAddTraits(.isHeader)
                 Text(L10n.lyricsSourcesOrder)
-                    .font(.footnote)
+                    .font(.inter(13, .regular, relativeTo: .footnote))
                     .foregroundStyle(.primary)
             }
             .multilineTextAlignment(.center)
@@ -121,11 +121,11 @@ struct LyricsSourcesSheet: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(source.label)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(.primary.opacity(toggleable ? 1 : 0.5))
                         .lineLimit(1)
                     Text(source.detail)
-                        .font(.caption)
+                        .font(.inter(12, .regular, relativeTo: .caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -159,10 +159,10 @@ struct LyricsSourcesSheet: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(L10n.prioritizeSyllableLyrics)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(.primary)
                     Text(L10n.prioritizeSyllableLyricsSubtitle)
-                        .font(.caption)
+                        .font(.inter(12, .regular, relativeTo: .caption))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

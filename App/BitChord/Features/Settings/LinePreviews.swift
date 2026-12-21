@@ -54,7 +54,7 @@ struct LinePreview: View {
 
     private func row(_ position: Int) -> some View {
         HStack(spacing: 8) {
-            Text("\(position)").font(.caption.weight(.bold)).foregroundStyle(theme.accentColor)
+            Text("\(position)").font(.inter(12, .semibold, relativeTo: .caption)).foregroundStyle(theme.accentColor)
             cover(30, 30, line == .dot ? 15 : 6)
             VStack(alignment: .leading, spacing: 4) { bar(90); bar(60, 0.35) }
             Spacer(minLength: 0)
@@ -81,7 +81,7 @@ struct LinePreview: View {
             HStack(spacing: 8) { ForEach(0..<3, id: \.self) { _ in cover(57, 57, 10) } }
         case .brutal:
             line.heading("VELORA*", size: 30)
-            Text("PRESS PLAY\nON TODAY").font(.system(size: 26, weight: .black))
+            Text("PRESS PLAY\nON TODAY").font(.inter(26, .bold, relativeTo: .body))
                 .foregroundStyle(theme.onAccent)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14).lineSurface(line, fill: theme.accentColor)

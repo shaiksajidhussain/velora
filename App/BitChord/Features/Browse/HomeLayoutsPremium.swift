@@ -66,8 +66,8 @@ struct PremiumShelfHeader: View {
             switch style {
             default:
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-                    if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
+                    Text(title).font(.inter(20, .semibold, relativeTo: .title3)).accessibilityAddTraits(.isHeader)
+                    if let subtitle { Text(subtitle).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary) }
                 }
             }
         }
@@ -236,9 +236,9 @@ struct SpotlightHome: View {
             }
             if let current {
                 VStack(spacing: 3) {
-                    Text(current.title).font(.title3.weight(.bold)).lineLimit(1)
+                    Text(current.title).font(.inter(20, .semibold, relativeTo: .title3)).lineLimit(1)
                     let sub = ShelfLocalization.cardSubtitle(current.subtitle)
-                    if !sub.isEmpty { Text(sub).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1) }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, BrowseMetrics.gutter)
@@ -252,13 +252,13 @@ struct SpotlightHome: View {
         let side = (inner - 20) / 3
         return VStack(alignment: .leading, spacing: 10) {
             if !rest.isEmpty {
-                Text("More in \(ShelfLocalization.title(shelf.title))").font(.headline).padding(.horizontal, BrowseMetrics.gutter)
+                Text("More in \(ShelfLocalization.title(shelf.title))").font(.inter(17, .medium, relativeTo: .body)).padding(.horizontal, BrowseMetrics.gutter)
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(side), spacing: 10), count: 3), alignment: .leading, spacing: 14) {
                     ForEach(Array(rest.enumerated()), id: \.offset) { _, item in
                         VStack(alignment: .leading, spacing: 5) {
                             Plate(url: item.thumbnailUrl).frame(width: side, height: side)
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
+                            Text(item.title).font(.inter(12, .medium, relativeTo: .caption)).lineLimit(1)
                         }
                         .frame(width: side, alignment: .leading)
                         .premiumCard(item, id: "shelfCard", onOpen: { onOpen($0, shelf) }, onMenu: onMenu)
@@ -283,7 +283,7 @@ private struct SpotlightShelfRow: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Plate(url: item.thumbnailUrl).frame(width: 120, height: 120)
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
+                        Text(item.title).font(.inter(12, .medium, relativeTo: .caption)).lineLimit(1)
                     }
                     .frame(width: 120, alignment: .leading)
                     .premiumCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)

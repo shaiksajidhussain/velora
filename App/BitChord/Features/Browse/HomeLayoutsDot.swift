@@ -64,7 +64,7 @@ struct DotHomeChips: View {
     private func chip(_ title: LocalizedStringKey, on: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(15, .medium, relativeTo: .subheadline))
                 .padding(.horizontal, 15)
                 .frame(minHeight: 34)
                 .foregroundStyle(on ? theme.onAccent : Color.primary)
@@ -182,7 +182,7 @@ struct DotHomeOpening: View {
                 HStack(alignment: .bottom, spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
                         DotTitle(text: item.title, height: 22)
-                        Text(item.subtitle).font(.footnote).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                        Text(item.subtitle).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                     Button { onOpen(item) } label: {
@@ -236,10 +236,10 @@ struct DotHomeOpening: View {
             Button { model.router.open(.listenTogether) } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "person.2")
-                    Text("Jam").font(.subheadline.weight(.semibold))
+                    Text("Jam").font(.inter(15, .medium, relativeTo: .subheadline))
                     Circle().fill(theme.accentColor).frame(width: 7, height: 7)
                     Spacer()
-                    Text("\(party.members.count) online").font(.caption).foregroundStyle(.secondary)
+                    Text("\(party.members.count) online").font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
                 }
                 .padding(14)
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.primary.opacity(0.24), lineWidth: 1))
@@ -265,7 +265,7 @@ struct DotHomeOpening: View {
                 }
                 .frame(height: 28, alignment: .leading)
                 Spacer(minLength: 0)
-                Text(title).font(.footnote.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.75)
+                Text(title).font(.inter(13, .medium, relativeTo: .footnote)).lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.75)
                 if let detail { detail.font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75) }
             }
             .padding(10)
@@ -290,7 +290,7 @@ struct DotHomeOpening: View {
                 }
                 Spacer(minLength: 8)
                 if more != nil {
-                    if let action { Text(LocalizedStringKey(action)).font(.footnote).fixedSize() }
+                    if let action { Text(LocalizedStringKey(action)).font(.inter(13, .regular, relativeTo: .footnote)).fixedSize() }
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
                 }
             }
@@ -331,8 +331,8 @@ struct DotHomeOpening: View {
                             .frame(width: width, height: height)
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.primary.opacity(0.16), lineWidth: 1))
-                        Text(item.title).font(.footnote.weight(.semibold)).lineLimit(1)
-                        Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        Text(item.title).font(.inter(13, .medium, relativeTo: .footnote)).lineLimit(1)
+                        Text(item.subtitle).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
                     }
                     .frame(width: width)
                     .contentShape(Rectangle())
@@ -363,9 +363,9 @@ private struct DotNowPlaying: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Now Playing").font(.caption).foregroundStyle(.secondary)
+                        Text("Now Playing").font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
                         DotTitle(text: song.title, height: 15)
-                        Text(song.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        Text(song.artist).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                     Button {

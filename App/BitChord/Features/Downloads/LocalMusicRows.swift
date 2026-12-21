@@ -77,7 +77,7 @@ struct LocalSectionHeader: View {
                 .font(.caption.weight(.semibold))
                 .imageScale(.small)
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(.inter(12, .medium, relativeTo: .caption))
         }
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -92,7 +92,7 @@ struct LocalMessageState: View {
 
     var body: some View {
         Text(message)
-            .font(.body)
+            .font(.inter(17, .regular, relativeTo: .body))
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .padding(.horizontal, AppTheme.gutter + 12)
@@ -156,7 +156,7 @@ struct LocalSongRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 ExplicitSongTitle(song: song, font: .callout.weight(.semibold), color: isCurrent ? .accentColor : .primary)
                 Text(subtitle)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -191,7 +191,7 @@ struct LocalSongRow: View {
                     NowPlayingGlyph(isPlaying: isPlaying, size: 22)
                 } else {
                     Text("\(trackNumber)")
-                        .font(.body.monospacedDigit())
+                        .font(.inter(17, .regular, relativeTo: .body).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
             }
@@ -221,7 +221,7 @@ struct LocalSongRow: View {
         }
         if let duration = song.durationText, !duration.isEmpty {
             Text(duration)
-                .font(.caption.weight(.semibold).monospacedDigit())
+                .font(.inter(12, .medium, relativeTo: .caption).monospacedDigit())
                 .foregroundStyle(.secondary)
         }
         Button {
@@ -262,7 +262,7 @@ struct LocalSongCard: View {
             ExplicitSongTitle(song: song, font: .callout.weight(.semibold))
                 .padding(.top, 8)
             Text(song.artist.isEmpty ? L10n.unknownArtist : song.artist)
-                .font(.footnote)
+                .font(.inter(13, .regular, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
@@ -309,10 +309,10 @@ struct LocalArtistRow: View {
                 .frame(width: 48, height: 48)
             VStack(alignment: .leading, spacing: 2) {
                 Text(artist.name)
-                    .font(.callout.weight(.semibold))
+                    .font(.inter(16, .medium, relativeTo: .callout))
                     .lineLimit(1)
                 Text(L10n.songCountPlural(artist.songs.count))
-                    .font(.footnote)
+                    .font(.inter(13, .regular, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -341,11 +341,11 @@ struct LocalArtistCard: View {
                 .aspectRatio(1, contentMode: .fit)
                 .padding(.horizontal, 8)
             Text(artist.name)
-                .font(.callout.weight(.semibold))
+                .font(.inter(16, .medium, relativeTo: .callout))
                 .lineLimit(1)
                 .padding(.top, 8)
             Text(L10n.songCountPlural(artist.songs.count))
-                .font(.footnote)
+                .font(.inter(13, .regular, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
@@ -413,10 +413,10 @@ struct LocalAlbumRow: View {
                 .frame(width: 48, height: 48)
             VStack(alignment: .leading, spacing: 2) {
                 Text(album.title)
-                    .font(.callout.weight(.semibold))
+                    .font(.inter(16, .medium, relativeTo: .callout))
                     .lineLimit(1)
                 Text(albumCredit(album))
-                    .font(.footnote)
+                    .font(.inter(13, .regular, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -448,11 +448,11 @@ struct LocalAlbumCard: View {
             CollectionArtwork(album: album, cornerRadius: 12, glyphSize: 36, pixels: ArtworkSize.card)
                 .aspectRatio(1, contentMode: .fit)
             Text(album.title)
-                .font(.callout.weight(.semibold))
+                .font(.inter(16, .medium, relativeTo: .callout))
                 .lineLimit(1)
                 .padding(.top, 8)
             Text(albumCredit(album))
-                .font(.footnote)
+                .font(.inter(13, .regular, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }

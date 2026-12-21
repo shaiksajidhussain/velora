@@ -72,18 +72,18 @@ struct FontStudioScreen: View {
     private var preview: some View {
         VStack(alignment: .leading, spacing: 12) {
             Eyebrow("Listen Now", color: theme.accentColor)
-            Text("Made for you").font(.title2.weight(.bold))
+            Text("Made for you").font(.inter(22, .semibold, relativeTo: .title2))
             HStack(spacing: 12) {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(LinearGradient(colors: [theme.accentColor, theme.accentColor.opacity(0.4)], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 52, height: 52)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Midnight Avenue").songTitleFont(17)
-                    Text("Aurora Lane · 3:48").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Aurora Lane · 3:48").font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)
                 }
             }
             Text("Your daily mix is ready, with songs picked from what you played this week.")
-                .font(.body).foregroundStyle(.secondary)
+                .font(.inter(17, .regular, relativeTo: .body)).foregroundStyle(.secondary)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -98,8 +98,8 @@ struct FontStudioScreen: View {
                 } label: {
                     VStack(spacing: 2) {
                         Text("Aa").font(family.font(size: 26, weight: .semibold))
-                        Text(family.title).font(.caption.weight(.semibold))
-                        Text(family.faceName).font(.caption2).foregroundStyle(.secondary)
+                        Text(family.title).font(.inter(12, .medium, relativeTo: .caption))
+                        Text(family.faceName).font(.inter(11, .regular, relativeTo: .caption2)).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)

@@ -66,10 +66,10 @@ struct TranslationLanguageSheet: View {
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text(L10n.translationLanguage)
-                    .font(.headline)
+                    .font(.inter(17, .medium, relativeTo: .body))
                     .accessibilityAddTraits(.isHeader)
                 Text(L10n.translationLanguageDescription)
-                    .font(.footnote)
+                    .font(.inter(13, .regular, relativeTo: .footnote))
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
@@ -83,7 +83,7 @@ struct TranslationLanguageSheet: View {
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 TextField(L10n.searchLanguages, text: $query)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .focused($searchFocused)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -114,7 +114,7 @@ struct TranslationLanguageSheet: View {
                 }
                 if shown.isEmpty {
                     Text(L10n.noLanguagesMatch)
-                        .font(.footnote)
+                        .font(.inter(13, .regular, relativeTo: .footnote))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 18)
@@ -153,11 +153,11 @@ struct TranslationLanguageSheet: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(label)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                     Text(detail)
-                        .font(.caption)
+                        .font(.inter(12, .regular, relativeTo: .caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }

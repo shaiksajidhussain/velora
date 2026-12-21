@@ -61,11 +61,11 @@ private struct SearchPill: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").font(.subheadline.weight(.semibold)).accessibilityHidden(true)
-            Text("Search songs, artists & albums").font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            Text("Search songs, artists & albums").font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1)
             Spacer(minLength: 4)
             if let chip {
                 Button(action: chip.action) {
-                    Label(chip.title, systemImage: chip.symbol).font(.caption.weight(.semibold))
+                    Label(chip.title, systemImage: chip.symbol).font(.inter(12, .medium, relativeTo: .caption))
                         .padding(.horizontal, 12).padding(.vertical, 8)
                         .background(Capsule().fill(LinearGradient(colors: [.orange.opacity(0.9), .purple.opacity(0.9)], startPoint: .leading, endPoint: .trailing)))
                         .foregroundStyle(.white)
@@ -94,7 +94,7 @@ struct ShowcaseShelfHeader: View {
     var body: some View {
         let title = ShelfLocalization.title(shelf.title)
         Text(title)
-            .font(.system(size: 20, weight: .medium))
+            .font(.inter(20, .medium, relativeTo: .body))
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -165,9 +165,9 @@ struct ShowcaseShelfRow: View {
                     }
                     .shadow(color: .black.opacity(0.2), radius: 10, y: 6)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
                     let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                    if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
                 }
                 .padding(.horizontal, 4)
             }
@@ -183,12 +183,12 @@ struct ShowcaseShelfRow: View {
                 .frame(width: 168, height: 232)
                 .overlay(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title).font(.subheadline.weight(.bold)).foregroundStyle(.white).lineLimit(1)
+                        Text(item.title).font(.inter(15, .semibold, relativeTo: .subheadline)).foregroundStyle(.white).lineLimit(1)
                         let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                        if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.white.opacity(0.8)).lineLimit(1) }
+                        if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.white.opacity(0.8)).lineLimit(1) }
                         if item.videoId != nil {
                             Text("Play")
-                                .font(.footnote.weight(.bold)).foregroundStyle(.black)
+                                .font(.inter(13, .semibold, relativeTo: .footnote)).foregroundStyle(.black)
                                 .frame(maxWidth: .infinity).frame(height: 34)
                                 .background(Capsule().fill(.white.opacity(0.95)))
                                 .padding(.top, 8)
@@ -210,9 +210,9 @@ struct ShowcaseShelfRow: View {
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ShelfLocalization.title(shelf.title)).font(.system(size: 24, weight: .bold)).lineLimit(2)
+                    Text(ShelfLocalization.title(shelf.title)).font(.inter(24, .semibold, relativeTo: .body)).lineLimit(2)
                     if !shelf.subtitle.isEmpty {
-                        Text(ShelfLocalization.subtitle(shelf.subtitle)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                        Text(ShelfLocalization.subtitle(shelf.subtitle)).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 8)
@@ -265,9 +265,9 @@ struct ShowcaseShelfRow: View {
         HStack(spacing: 12) {
             ShowCover(url: item.thumbnailUrl, pixels: ArtworkSize.row, corner: 14).frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
                 let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             PlayDisc(item: item, size: 38, outlined: true)
@@ -308,9 +308,9 @@ struct ShowcaseHomeHero: View {
 
     private var flowOpening: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Your music · Your flow").font(.subheadline).foregroundStyle(.secondary)
+            Text("Your music · Your flow").font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)
                 .padding(.horizontal, BrowseMetrics.gutter + 2)
-            Text("Listen to what moves you").font(.system(size: 38, weight: .bold)).lineSpacing(-2)
+            Text("Listen to what moves you").font(.inter(38, .semibold, relativeTo: .body)).lineSpacing(-2)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, BrowseMetrics.gutter + 2).padding(.top, 6).padding(.bottom, 18)
             SearchPill(chip: ("dot.radiowaves.left.and.right", "Radio", { model.router.select(.radio) }),

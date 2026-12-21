@@ -239,7 +239,7 @@ struct LineSeek: View {
                 Spacer()
                 Text("-" + Self.time(duration - fraction * duration))
             }
-            .font(.caption.monospacedDigit())
+            .font(.inter(12, .regular, relativeTo: .caption).monospacedDigit())
             .foregroundStyle(.secondary)
         }
         .disabled(player.controlsLocked)

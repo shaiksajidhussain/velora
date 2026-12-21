@@ -61,8 +61,8 @@ struct HomeStudioScreen: View {
                     .foregroundStyle(.tint)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(section.title).font(.body.weight(.semibold))
-                    Text(section.source).font(.caption).foregroundStyle(.secondary)
+                    Text(section.title).font(.inter(17, .medium, relativeTo: .body))
+                    Text(section.source).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
                 Toggle(section.title, isOn: entry.on)

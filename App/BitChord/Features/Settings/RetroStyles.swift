@@ -62,7 +62,7 @@ struct RetroStyleStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Retro Styles").font(.subheadline.weight(.semibold)).padding(.horizontal, Space.inset)
+            Text("Retro Styles").font(.inter(15, .medium, relativeTo: .subheadline)).padding(.horizontal, Space.inset)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 12) {
                     ForEach(RetroStyle.allCases) { style in
@@ -96,7 +96,7 @@ struct RetroStyleStrip: View {
                 .overlay {
                     Rectangle().strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.15), lineWidth: selected ? 3 : 0.5)
                 }
-                Text(style.title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
+                Text(style.title).font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.primary).lineLimit(1)
             }
             .frame(width: 132)
             .contentShape(Rectangle())

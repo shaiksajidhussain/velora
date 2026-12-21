@@ -103,12 +103,12 @@ struct AlertHeader: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(title)
-                .font(.headline)
+                .font(.inter(17, .medium, relativeTo: .body))
                 .foregroundStyle(.primary)
                 .accessibilityAddTraits(.isHeader)
             if let message {
                 Text(message)
-                    .font(.footnote)
+                    .font(.inter(13, .regular, relativeTo: .footnote))
                     .foregroundStyle(isError ? Color.red : Color.primary)
             }
         }
@@ -185,7 +185,7 @@ struct AlertTextField: View {
         .submitLabel(submitLabel)
         .onSubmit(onSubmit)
         .disabled(!enabled)
-        .font(.subheadline)
+        .font(.inter(15, .regular, relativeTo: .subheadline))
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
         .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -207,11 +207,11 @@ struct AlertChoiceRow: View {
                     // Explicit label colours: inside the action style `.primary` would resolve to
                     // the accent the actions are tinted with (Android: onSurface, and 55 % of it).
                     Text(label)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(Color(.label))
                     if let detail {
                         Text(detail)
-                            .font(.caption)
+                            .font(.inter(12, .regular, relativeTo: .caption))
                             .foregroundStyle(Color(.label).opacity(0.55))
                             .fixedSize(horizontal: false, vertical: true)
                     }

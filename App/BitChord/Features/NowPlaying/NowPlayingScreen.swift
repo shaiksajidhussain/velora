@@ -656,7 +656,7 @@ private struct PortraitPlayer: View {
         let ownPage = main && style.drawsOwnPage
         return GeometryReader { proxy in
             if let slot = slots.last(where: { $0.surface == surface }) {
-                let rect = main && !ownPage && musicVideoId != nil ? videoRect(proxy[slot.bounds]) : proxy[slot.bounds]
+                let rect = main && !ownPage && musicVideoId != nil ? videoRect(proxy[slot.bounds], in: proxy.size) : proxy[slot.bounds]
                 let image = artworkImage
                 let pose = main && !hero && !ownPage ? ArtworkPose(
                     scale: PlayerArtworkPose.portraitScale(isPlaying: player.playWhenReady) * style.sleeveScale,
@@ -680,7 +680,16 @@ private struct PortraitPlayer: View {
                         // A video keeps the plain card: a round or tilted sleeve would crop it.
                         .modifier(SleeveStyling(style: main && !ownPage && musicVideoId == nil ? style : .classic, isPlaying: player.isPlaying && !router.nowPlaying.isMoving))
                         .songChangeBlur(song.videoId)
-                        .docked(open: rect, shape: ArtworkShape(corner: ownPage ? 0 : main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
+                        // A video runs edge to edge from the top and melts into the page at its foot, as in Mochy.
+                        .mask {
+                            if main && !ownPage && musicVideoId != nil {
+                                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                                               startPoint: .top, endPoint: .bottom)
+                            } else {
+                                Color.black
+                            }
+                        }
+                        .docked(open: rect, shape: ArtworkShape(corner: ownPage || (main && musicVideoId != nil) ? 0 : main ? style.sleeveCorner(side: rect.width, presentation: presentation) : 6,
                                                                 castsShadow: !ownPage && image != nil), pose: pose)
                         .opacity((ownPage && !router.nowPlaying.isMoving ? 0 : 1)
                                  * (main && !hero && !ownPage ? 1 - 0.6 * SongSwipe.progress(model.swipeTranslation, span: rect.width) : 1))
@@ -720,9 +729,9 @@ private struct PortraitPlayer: View {
         .allowsHitTesting(false)
     }
 
-    /// A video sits in a 16:9 frame in the middle of the sleeve's square.
-    private func videoRect(_ square: CGRect) -> CGRect {
-        square.insetBy(dx: 0, dy: (square.height - square.width * 9 / 16) / 2)
+    /// A video fills the player from the top edge to just below where the sleeve would end, edge to edge.
+    private func videoRect(_ square: CGRect, in screen: CGSize) -> CGRect {
+        CGRect(x: 0, y: 0, width: screen.width, height: square.maxY + 16)
     }
 
     /// Quality and full screen, in the video's top corner. Apart from the artwork overlay, which
@@ -730,9 +739,9 @@ private struct PortraitPlayer: View {
     private func videoButtons(_ slots: [ArtworkSlot], main: Bool) -> some View {
         GeometryReader { proxy in
             if main, !style.drawsOwnPage, musicVideoId != nil, let slot = slots.last(where: { $0.surface == .card }) {
-                let rect = videoRect(proxy[slot.bounds])
+                let rect = videoRect(proxy[slot.bounds], in: proxy.size)
                 VideoCornerButtons(fullscreen: false) { videoFullscreen = true }
-                    .padding(8)
+                    .padding(.top, 64).padding(.trailing, 16)
                     .frame(width: rect.width, height: rect.height, alignment: .topTrailing)
                     .position(x: rect.midX, y: rect.midY)
             }

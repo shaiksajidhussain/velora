@@ -22,11 +22,11 @@ struct AudioPipelineSheet: View {
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text(L10n.audioPipeline)
-                    .font(.headline)
+                    .font(.inter(17, .medium, relativeTo: .body))
                     .foregroundStyle(.white)
                     .accessibilityAddTraits(.isHeader)
                 Text(L10n.audioPipelineSubtitle)
-                    .font(.footnote)
+                    .font(.inter(13, .regular, relativeTo: .footnote))
                     .foregroundStyle(.white.opacity(0.7))
             }
             .multilineTextAlignment(.center)
@@ -53,7 +53,7 @@ struct AudioPipelineSheet: View {
                 dismiss()
             } label: {
                 Text(L10n.done)
-                    .font(.body.weight(.semibold))
+                    .font(.inter(17, .medium, relativeTo: .body))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .contentShape(Rectangle())
@@ -100,7 +100,7 @@ private struct StageView: View {
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text(stage.kind.playerTitle)
-                    .font(.headline)
+                    .font(.inter(17, .medium, relativeTo: .body))
                     .foregroundStyle(.white)
                     .frame(minHeight: 23)
                     .accessibilityAddTraits(.isHeader)
@@ -113,7 +113,7 @@ private struct StageView: View {
                             .foregroundStyle(.white.opacity(0.92))
                             .multilineTextAlignment(.trailing)
                     }
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .accessibilityElement(children: .combine)
                 }
             }

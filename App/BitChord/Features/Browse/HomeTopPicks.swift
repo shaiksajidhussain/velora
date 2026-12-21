@@ -511,8 +511,8 @@ struct TopPicksRow: View {
             VStack(alignment: form.circle ? .center : .leading, spacing: 6) {
                 picture
                 VStack(alignment: form.circle ? .center : .leading, spacing: 1) {
-                    Text(pick.eyebrow).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                    Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text(pick.eyebrow).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
                 }
                 .multilineTextAlignment(form.circle ? .center : .leading)
             }
@@ -520,8 +520,8 @@ struct TopPicksRow: View {
         } else {
             picture.overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(pick.eyebrow).font(.caption.weight(.semibold)).opacity(0.85).lineLimit(1)
-                    Text(title).font(.headline).lineLimit(2)
+                    Text(pick.eyebrow).font(.inter(12, .medium, relativeTo: .caption)).opacity(0.85).lineLimit(1)
+                    Text(title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(2)
                 }
                 .foregroundStyle(.white)
                 .padding(14)

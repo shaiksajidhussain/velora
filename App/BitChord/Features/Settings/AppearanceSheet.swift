@@ -91,9 +91,9 @@ struct AppearanceSheet: View {
     private var liquidBarToggle: some View {
         Toggle(isOn: $liquidBar) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Liquid Glass bar").font(.subheadline.weight(.semibold))
+                Text("Liquid Glass bar").font(.inter(15, .medium, relativeTo: .subheadline))
                 Text("Shrinks while you scroll, with the player in the middle. Off keeps all five tabs.")
-                    .font(.caption)
+                    .font(.inter(12, .regular, relativeTo: .caption))
                     .foregroundStyle(.secondary)
             }
         }
@@ -103,7 +103,7 @@ struct AppearanceSheet: View {
 
     private var packStrip: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Experience Packs").font(.subheadline.weight(.semibold)).padding(.horizontal, Space.inset)
+            Text("Experience Packs").font(.inter(15, .medium, relativeTo: .subheadline)).padding(.horizontal, Space.inset)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 12) {
                     RandomPackCard().frame(width: 132)
@@ -132,8 +132,8 @@ struct AppearanceSheet: View {
                         RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5)
                     }
                     .allowsHitTesting(false)
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                Text(value).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(title).font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.primary)
+                Text(value).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
             }
             // The whole tile opens its gallery: the preview doesn't take touches itself
             // (allowsHitTesting(false)), so without this only the text under it did.
@@ -163,7 +163,7 @@ private struct FontTilePreview: View {
                     .keepsTitleFace(fonts)
                     .foregroundStyle(.white)
                 Text(fonts.ui.faceName)
-                    .font(.caption2).foregroundStyle(.white.opacity(0.6))
+                    .font(.inter(11, .regular, relativeTo: .caption2)).foregroundStyle(.white.opacity(0.6))
             }
             .lineLimit(1)
             .padding(14)

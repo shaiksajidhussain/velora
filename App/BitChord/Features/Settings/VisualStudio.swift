@@ -24,8 +24,8 @@ struct VisualStudioScreen: View {
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .overlay(alignment: .bottomLeading) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(appearance.background.title).font(.headline)
-                            Text(appearance.background.summary).font(.caption)
+                            Text(appearance.background.title).font(.inter(17, .medium, relativeTo: .body))
+                            Text(appearance.background.summary).font(.inter(12, .regular, relativeTo: .caption))
                         }
                         .padding(12)
                         .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -141,7 +141,7 @@ struct ExperiencePackCard: View {
                 .overlay(alignment: .topTrailing) {
                     if pack == .recommended {
                         Text("Recommended")
-                            .font(.caption2.weight(.semibold))
+                            .font(.inter(11, .medium, relativeTo: .caption2))
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(theme.accentColor, in: Capsule())
                             .foregroundStyle(theme.isDark ? .black : .white)
@@ -153,7 +153,7 @@ struct ExperiencePackCard: View {
                         .strokeBorder(selected ? theme.accentColor : Color.primary.opacity(0.1), lineWidth: selected ? 3 : 0.5)
                 }
                 .environment(\.colorScheme, theme.isDark ? .dark : .light)
-                Text(pack.title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                Text(pack.title).font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.primary)
             }
         }
         .buttonStyle(.plain)
@@ -183,13 +183,13 @@ struct RandomPackCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     Text("Surprise me")
-                        .font(.caption2.weight(.semibold))
+                        .font(.inter(11, .medium, relativeTo: .caption2))
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .background(.black.opacity(0.35), in: Capsule())
                         .foregroundStyle(.white)
                         .padding(8)
                 }
-                Text("Random").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                Text("Random").font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.primary)
             }
         }
         .buttonStyle(.plain)
@@ -208,7 +208,7 @@ struct ExperiencePackGalleryScreen: View {
                 VStack(alignment: .leading, spacing: 10) {
                     RandomPackCard()
                     Text("A new mix on every tap: a random theme, background, Home, player and Library. Keep tapping until one feels right.")
-                        .font(.callout)
+                        .font(.inter(16, .regular, relativeTo: .callout))
                 }
                 .padding(14)
                 .themedCard()
@@ -218,9 +218,9 @@ struct ExperiencePackGalleryScreen: View {
                         ExperiencePackCard(pack: pack, selected: selected) {
                             withAnimation(Motion.palette) { pack.apply(to: appearance) }
                         }
-                        Text(pack.concept).font(.callout)
+                        Text(pack.concept).font(.inter(16, .regular, relativeTo: .callout))
                         Text("\(pack.theme.title) theme · \(pack.background.title) · Home \(pack.home.title) · Library \(pack.library.title) · Player \(pack.player.title)")
-                            .font(.caption)
+                            .font(.inter(12, .regular, relativeTo: .caption))
                             .foregroundStyle(.secondary)
                     }
                     .padding(14)
@@ -253,7 +253,7 @@ struct BackgroundGalleryScreen: View {
     var body: some View {
         ScrollView {
             Text("The background behind every tab. All are still, so they cost nothing while you read. Artwork Glow, Artwork Adaptive, Artwork Silk and Artwork Liquid change colour with the song. My Photo uses a picture of your own. Set the strength with Intensity below.")
-                .font(.footnote)
+                .font(.inter(13, .regular, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, Space.inset)
                 .padding(.top, 8)

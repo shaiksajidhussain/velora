@@ -37,7 +37,7 @@ struct EditHomeSheet: View {
                         ForEach(removed, id: \.self) { title in
                             HStack(spacing: 12) {
                                 icon(title)
-                                Text(title).font(.body.weight(.semibold)).foregroundStyle(.secondary)
+                                Text(title).font(.inter(17, .medium, relativeTo: .body)).foregroundStyle(.secondary)
                                 Spacer()
                                 Button {
                                     withAnimation(Motion.settle) {
@@ -76,7 +76,7 @@ struct EditHomeSheet: View {
     private func row(_ title: String) -> some View {
         HStack(spacing: 12) {
             icon(title)
-            Text(title).font(.body.weight(.semibold))
+            Text(title).font(.inter(17, .medium, relativeTo: .body))
         }
         .listRowBackground(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(white: 0.1)).padding(.vertical, 2))
     }

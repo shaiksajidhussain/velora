@@ -95,7 +95,7 @@ struct LineRow: View {
     private func text(_ font: Font) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(item.title).font(font).lineLimit(1)
-            if !subtitle(item).isEmpty { Text(subtitle(item)).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+            if !subtitle(item).isEmpty { Text(subtitle(item)).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -259,7 +259,7 @@ struct LineHomeHero: View {
     private func slab(_ title: String, detail: Text, fill: Color, ink: Color, label: String, symbol: String = "play.fill",
                       action: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.system(size: 34, weight: .black)).lineLimit(2).minimumScaleFactor(0.6)
+            Text(title).font(.inter(34, .bold, relativeTo: .body)).lineLimit(2).minimumScaleFactor(0.6)
                 .frame(height: 84, alignment: .topLeading)
                 .accessibilityAddTraits(.isHeader)
             HStack {
@@ -279,7 +279,7 @@ struct LineHomeHero: View {
             if let first = items.first {
                 VStack(alignment: .leading, spacing: 6) {
                     LineCover(line: line, url: first.thumbnailUrl).aspectRatio(1, contentMode: .fit)
-                    Text(first.title).font(.subheadline.weight(.heavy)).lineLimit(1)
+                    Text(first.title).font(.inter(15, .bold, relativeTo: .subheadline)).lineLimit(1)
                 }
                 .padding(10)
                 .frame(width: page * 0.56)
@@ -289,7 +289,7 @@ struct LineHomeHero: View {
             VStack(spacing: 16) {
                 ForEach(Array(items.dropFirst().enumerated()), id: \.offset) { index, item in
                     Text(item.title.uppercased())
-                        .font(.system(size: 15, weight: .black))
+                        .font(.inter(15, .bold, relativeTo: .body))
                         .lineLimit(3)
                         .foregroundStyle(.black)
                         .padding(10)

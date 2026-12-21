@@ -24,7 +24,7 @@ struct QueuePanel: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(L10n.queue)
-                    .font(.title2.weight(.bold))
+                    .font(.inter(22, .semibold, relativeTo: .title2))
                     .foregroundStyle(Color.primary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -209,7 +209,7 @@ private struct QueueRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 ExplicitSongTitle(song: row.song, font: .body.weight(.semibold), color: Color.primary.opacity(isCurrent ? 1 : 0.92))
                 Text(row.song.artist)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(Color.primary.opacity(0.55))
                     .lineLimit(1)
             }
@@ -253,7 +253,7 @@ private struct QueueHeading<Trailing: View>: View {
     var body: some View {
         HStack {
             Text(title)
-                .font(.headline)
+                .font(.inter(17, .medium, relativeTo: .body))
                 .foregroundStyle(Color.primary.opacity(0.75))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
@@ -286,10 +286,10 @@ struct AutoplayHeading: View {
                 .frame(width: 18, height: 18)
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.autoplay)
-                    .font(.headline)
+                    .font(.inter(17, .medium, relativeTo: .body))
                     .foregroundStyle(Color.primary)
                 Text(hasTracks ? L10n.autoplayQueueDescription : L10n.autoplayEmptyDescription)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(Color.primary.opacity(0.55))
             }
         }

@@ -105,7 +105,7 @@ private struct AppTopBarItems: ViewModifier {
         }
         if placement.showsAppearance {
             AppearanceButton()
-                .font(.system(size: 13))
+                .font(.inter(13, .regular, relativeTo: .body))
                 .frame(width: 24)
                 .modifier(TerminalToolbarBox(kit: terminal))
         }

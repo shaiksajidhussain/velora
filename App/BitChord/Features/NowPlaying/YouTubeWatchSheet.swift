@@ -42,7 +42,7 @@ struct YouTubeWatchSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(title).font(.headline).lineLimit(1)
+                Text(title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(1)
                 Spacer()
                 Button("Done") { dismiss() }.fontWeight(.semibold)
             }
@@ -53,7 +53,7 @@ struct YouTubeWatchSheet: View {
                     .background(.black)
             }
             Text("Plays in YouTube's own player, separate from VELORA's playback.")
-                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .padding(.horizontal, 24).padding(.top, 14)
             if let watch = YouTubeEmbed.watchURL(videoId: videoId) {
                 Button("Open in YouTube") { openURL(watch) }

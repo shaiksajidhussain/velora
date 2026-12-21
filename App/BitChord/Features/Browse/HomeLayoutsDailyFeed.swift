@@ -89,7 +89,7 @@ struct DailyFeedHero: View {
                 ZStack(alignment: .bottomLeading) {
                     LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .center, endPoint: .bottom)
                     Text(item.title)
-                        .font(.caption.weight(.bold))
+                        .font(.inter(12, .semibold, relativeTo: .caption))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .padding(8)
@@ -112,12 +112,12 @@ private struct DailyFeedHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 if !shelf.subtitle.isEmpty {
                     Text(shelf.subtitle.uppercased())
-                        .font(.caption)
+                        .font(.inter(12, .regular, relativeTo: .caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 Text(ShelfLocalization.title(shelf.title))
-                    .font(.title2.weight(.bold))
+                    .font(.inter(22, .semibold, relativeTo: .title2))
                     .lineLimit(2)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -125,7 +125,7 @@ private struct DailyFeedHeader: View {
             if let playAll {
                 Button(action: playAll) {
                     Text("Play all")
-                        .font(.footnote.weight(.semibold))
+                        .font(.inter(13, .medium, relativeTo: .footnote))
                         .padding(.horizontal, 14)
                         .frame(minHeight: 32)
                         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.25)))
@@ -226,8 +226,8 @@ struct DailyFeedShelfRow: View {
                     .frame(width: 56, height: 56)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                    Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
+                    Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -247,9 +247,9 @@ struct DailyFeedShelfRow: View {
 
     private func caption(_ item: ShelfItem) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+            Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
             let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-            if !sub.isEmpty { Text(sub).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
+            if !sub.isEmpty { Text(sub).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary).lineLimit(1) }
         }
     }
 
@@ -281,8 +281,8 @@ struct DailyFeedShelfRow: View {
         let artWidth = floor(cardWidth * 0.44)
         return HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(item.title).font(.headline).lineLimit(3)
-                Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                Text(item.title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(3)
+                Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary).lineLimit(2)
                 Spacer(minLength: 0)
                 Image(systemName: AppSymbol.play)
                     .font(.system(size: 18, weight: .bold))

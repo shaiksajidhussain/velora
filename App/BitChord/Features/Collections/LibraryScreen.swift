@@ -387,7 +387,7 @@ private struct LibraryPinnedRow: View {
                     Image(systemName: "chart.bar.xaxis").font(.title2).foregroundStyle(theme.accentColor)
                     Spacer(minLength: 0)
                     Text("Profile & stats").displayFont(20, weight: .semibold).foregroundStyle(.primary)
-                    Text("Minutes, streaks, heatmap").font(.caption).foregroundStyle(.secondary)
+                    Text("Minutes, streaks, heatmap").font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
                 .padding(14)
@@ -409,7 +409,7 @@ private struct LibraryPinnedRow: View {
         Button { open(route) } label: {
             HStack(spacing: 10) {
                 Image(systemName: symbol).foregroundStyle(theme.accentColor).frame(width: 22)
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
+                Text(title).font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.primary).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)

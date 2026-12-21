@@ -260,7 +260,7 @@ struct PlayerNerdStatsOverlay: View {
                 }
             }
         }
-        .font(.caption2.weight(.semibold))
+        .font(.inter(11, .medium, relativeTo: .caption2))
         .lineLimit(1)
         .minimumScaleFactor(0.75)
         .multilineTextAlignment(.center)

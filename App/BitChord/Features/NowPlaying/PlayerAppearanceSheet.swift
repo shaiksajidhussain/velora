@@ -55,7 +55,7 @@ struct PlayerAppearanceSheet: View {
                         }
                         VStack(alignment: .leading, spacing: 14) {
                             VStack(alignment: .leading, spacing: 6) {
-                                Text("Background intensity").font(.subheadline.weight(.semibold))
+                                Text("Background intensity").font(.inter(15, .medium, relativeTo: .subheadline))
                                 Slider(value: $appearance.playerBackdropIntensity, in: AppearanceStore.playerBackdropRange) {
                                     Text("Background intensity")
                                 } minimumValueLabel: {
@@ -66,7 +66,7 @@ struct PlayerAppearanceSheet: View {
                                 .accessibilityIdentifier("playerAppearance.intensity")
                             }
                             VStack(alignment: .leading, spacing: 6) {
-                                Text("Liquidity").font(.subheadline.weight(.semibold))
+                                Text("Liquidity").font(.inter(15, .medium, relativeTo: .subheadline))
                                 Slider(value: $appearance.liquidity, in: AppearanceStore.liquidityRange) {
                                     Text("Liquidity")
                                 } minimumValueLabel: {
@@ -110,7 +110,7 @@ struct PlayerAppearanceSheet: View {
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.subheadline.weight(.semibold)).padding(.horizontal, Space.inset)
+            Text(title).font(.inter(15, .medium, relativeTo: .subheadline)).padding(.horizontal, Space.inset)
             content()
         }
     }
@@ -187,7 +187,7 @@ struct PlayerAppearanceSheet: View {
             ? "The record turns while the song plays. Nothing else on the player moves by itself, and nothing analyses the audio."
             : "\(style.title) is still: its backdrop is drawn from the artwork's colours. Clips that play on the cover are the track's own canvas, when one exists."
         return Label {
-            Text(text).font(.footnote).foregroundStyle(.secondary)
+            Text(text).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
         } icon: {
             Image(systemName: "info.circle").foregroundStyle(.secondary)
         }

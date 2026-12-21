@@ -23,7 +23,7 @@ struct AudioOutputSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.audioOutput)
-                    .font(.title3.weight(.bold))
+                    .font(.inter(20, .semibold, relativeTo: .title3))
                     .foregroundStyle(.white)
                     .padding(.leading, 4)
                     .padding(.bottom, 8)
@@ -86,7 +86,7 @@ private struct OutputRow: View {
                     .lineLimit(1)
                 if device.isActive {
                     Text(L10n.audioOutputPlaying)
-                        .font(.footnote)
+                        .font(.inter(13, .regular, relativeTo: .footnote))
                         .foregroundStyle(.white.opacity(0.55))
                 }
             }
@@ -143,10 +143,10 @@ private struct PipelineRow: View {
                     .background(Circle().fill(Color.white.opacity(0.08)))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.audioPipeline)
-                        .font(.body)
+                        .font(.inter(17, .regular, relativeTo: .body))
                         .foregroundStyle(.white.opacity(0.85))
                     Text(summary)
-                        .font(.footnote)
+                        .font(.inter(13, .regular, relativeTo: .footnote))
                         .foregroundStyle(.white.opacity(0.55))
                 }
                 .lineLimit(1)

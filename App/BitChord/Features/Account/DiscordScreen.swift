@@ -208,7 +208,7 @@ private struct DiscordAccountCard: View {
                     .font(AppTheme.Typeface.titleLarge)
                     .lineLimit(1)
                 Text(DiscordCard.accountSubtitle(settings))
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -250,7 +250,7 @@ private struct DiscordNoticeCard: View {
         Section {
             VStack(alignment: .trailing, spacing: 0) {
                 Text(text)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -282,7 +282,7 @@ private struct RichPresencePreview: View {
         let quality = DiscordCard.audioQualityLine(player.stats, enabled: settings.discordShowAudioQuality)
         VStack(alignment: .leading, spacing: 0) {
             Text(DiscordCard.heading(settings))
-                .font(.caption2.weight(.bold))
+                .font(.inter(11, .semibold, relativeTo: .caption2))
                 .foregroundStyle(.primary)
             HStack(alignment: .top, spacing: 12) {
                 ArtworkImage(song: song, pixels: ArtworkSize.card, cornerRadius: 6)
@@ -301,7 +301,7 @@ private struct RichPresencePreview: View {
                         .lineLimit(1)
                     if let quality {
                         Text(quality)
-                            .font(.footnote)
+                            .font(.inter(13, .regular, relativeTo: .footnote))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -353,7 +353,7 @@ private struct DiscordProgressLine: View {
                 Spacer()
                 Text(DiscordCard.clock(durationMs))
             }
-            .font(.caption2.weight(.semibold).monospacedDigit())
+            .font(.inter(11, .medium, relativeTo: .caption2).monospacedDigit())
             .foregroundStyle(.secondary)
         }
         .environment(\.layoutDirection, .leftToRight)
@@ -371,7 +371,7 @@ private struct PresenceButton: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.footnote)
+                .font(.inter(13, .regular, relativeTo: .footnote))
                 .foregroundStyle(Color.primary.opacity(enabled ? 1 : 0.5))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)

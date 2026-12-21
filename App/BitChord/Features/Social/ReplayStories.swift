@@ -191,7 +191,7 @@ struct ReplayStories: View {
 
                 TabView(selection: Binding(get: { player.current }, set: { player.go(to: $0) })) {
                     ForEach(Array(player.pages.enumerated()), id: \.offset) { index, page in
-                        ReplayStoryCard(page: page, summary: summary, periodLabel: periodLabel) {
+                        ReplayStoryCard(page: page, summary: summary, periodLabel: periodLabel, active: index == player.current) {
                             share = ReplayShareRequest(page: page)
                         }
                         .tag(index)
@@ -298,14 +298,14 @@ private struct ReplayStoryChrome: View {
             .accessibilityIdentifier("replay.stories.progress")
             HStack(spacing: 7) {
                 Text(title)
-                    .font(.headline.weight(.bold))
+                    .font(.inter(17, .semibold, relativeTo: .body))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 ReplayLogo(height: 17)
                     .opacity(0.9)
                 Text(verbatim: Brand.name)
-                    .font(.headline.weight(.bold))
+                    .font(.inter(17, .semibold, relativeTo: .body))
                     .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(1)
                     .fixedSize()
@@ -314,6 +314,35 @@ private struct ReplayStoryChrome: View {
         }
         .padding(.horizontal, 20)
     }
+}
+
+// MARK: - Entrance
+
+/// Each element of a card rises, clears and fades in a beat after the one before it, once the card
+/// becomes the one on screen (Mochy's pages build up the same way); off screen it waits, hidden.
+private struct StoryRise: ViewModifier {
+    let active: Bool
+    let order: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown || reduceMotion ? 1 : 0)
+            .offset(y: shown || reduceMotion ? 0 : 30)
+            .blur(radius: shown || reduceMotion ? 0 : 14)
+            .task(id: active) {
+                guard !reduceMotion else { return }
+                guard active else { shown = false; return }
+                try? await Task.sleep(for: .milliseconds(160 + order * 140))
+                guard !Task.isCancelled else { return }
+                withAnimation(.spring(response: 0.75, dampingFraction: 0.86)) { shown = true }
+            }
+    }
+}
+
+private extension View {
+    func storyRise(_ active: Bool, _ order: Int) -> some View { modifier(StoryRise(active: active, order: order)) }
 }
 
 // MARK: - One card
@@ -325,6 +354,7 @@ private struct ReplayStoryCard: View {
     let page: ReplayStoryPage
     let summary: ReplaySummary
     let periodLabel: String
+    var active = true
     let onShare: () -> Void
 
     /// Room the chrome takes above a card's content (it is drawn over the pager and pushes nothing).
@@ -371,68 +401,83 @@ private struct ReplayStoryCard: View {
 
     @ViewBuilder
     private func intro(_ headline: [ReplayHeadlineRun]) -> some View {
-        ReplayHeadline(runs: headline)
-        Spacer(minLength: 8)
-        ReplayCollage(summary: summary)
+        Spacer(minLength: 0)
+        ReplayLogo(height: 54).opacity(0.95).storyRise(active, 0)
+            .padding(.bottom, 14)
+        Text("Replay")
+            .font(.inter(54, .semibold, relativeTo: .largeTitle)).tracking(-2)
+            .foregroundStyle(.white.opacity(0.88))
+            .storyRise(active, 1)
+        Text(periodLabel)
+            .font(.inter(112, .bold, relativeTo: .largeTitle)).tracking(-5)
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .storyRise(active, 2)
+            .accessibilityLabel(headline.map(\.text).joined())
+        Spacer(minLength: 12)
+        ReplayCollage(summary: summary, height: 220).storyRise(active, 3)
         Spacer(minLength: 8)
         Text(L10n.replayPrivateCounting)
-            .font(.subheadline)
+            .font(.inter(15, .regular, relativeTo: .subheadline))
             .foregroundStyle(.white.opacity(0.5))
+            .storyRise(active, 4)
     }
 
     @ViewBuilder
     private func minutes(_ headline: [ReplayHeadlineRun]) -> some View {
-        ReplayHeadline(runs: headline)
+        ReplayHeadline(runs: headline).storyRise(active, 0)
         Spacer(minLength: 8)
-        ReplayCollage(summary: summary)
+        ReplayCollage(summary: summary).storyRise(active, 1)
         Spacer(minLength: 8)
         Text(ReplayText.minutesDetail(summary))
-            .font(.body)
+            .font(.inter(17, .regular, relativeTo: .body))
             .foregroundStyle(.white.opacity(0.62))
+            .storyRise(active, 2)
     }
 
     /// A number one with its runners-up: the hero is the answer, the list is the evidence.
     @ViewBuilder
     private func leaderboard(_ headline: [ReplayHeadlineRun], rows: [ReplayRow], circular: Bool) -> some View {
         if let lead = rows.first {
-            ReplayHeadline(runs: headline)
-            HStack(spacing: 16) {
-                cover(lead, size: 116, circular: circular, pixels: ArtworkSize.header, elevated: true)
+            ReplayHeadline(runs: headline).storyRise(active, 0)
+            VStack(alignment: .leading, spacing: 14) {
+                cover(lead, size: 168, circular: circular, pixels: ArtworkSize.header, elevated: true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(lead.title)
-                        .font(.system(size: 26, weight: .heavy))
+                        .font(.inter(32, .bold, relativeTo: .title)).tracking(-1)
                         .lineLimit(3)
                         .minimumScaleFactor(0.8)
                     if let subtitle = lead.subtitle {
                         Text(subtitle)
-                            .font(.body)
+                            .font(.inter(17, .regular, relativeTo: .body))
                             .foregroundStyle(.white.opacity(0.7))
                             .lineLimit(1)
                     }
                     Text("\(ReplayText.listening(lead.ms)) · \(ReplayText.plays(lead.plays))")
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(.white.opacity(0.55))
                         .padding(.top, 4)
                 }
             }
             .padding(.top, 18)
+            .storyRise(active, 1)
             Spacer(minLength: 8)
-            ForEach(rows.dropFirst(), id: \.key) { row in
+            ForEach(Array(rows.dropFirst().enumerated()), id: \.element.key) { position, row in
                 HStack(spacing: 0) {
                     ReplayRankBadge(rank: row.rank)
                     cover(row, size: 36, circular: circular, pixels: ArtworkSize.row, elevated: false)
                     Text(row.title)
-                        .font(.body.weight(.semibold))
+                        .font(.inter(17, .medium, relativeTo: .body))
                         .foregroundStyle(.white.opacity(0.92))
                         .lineLimit(1)
                         .padding(.leading, 12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(ReplayText.listening(row.ms))
-                        .font(.caption.weight(.medium))
+                        .font(.inter(12, .medium, relativeTo: .caption))
                         .foregroundStyle(.white.opacity(0.5))
                 }
                 .padding(.vertical, 6)
                 .accessibilityElement(children: .combine)
+                .storyRise(active, 2 + position)
             }
         }
     }
@@ -441,29 +486,32 @@ private struct ReplayStoryCard: View {
     private func genres(_ headline: [ReplayHeadlineRun]) -> some View {
         let rows = replayGenreRows(for: summary)
         if let lead = rows.first {
-            ReplayHeadline(runs: headline)
+            ReplayHeadline(runs: headline).storyRise(active, 0)
             Spacer(minLength: 8)
             Text(lead.title)
-                .font(.system(size: 60, weight: .heavy))
+                .font(.inter(72, .bold, relativeTo: .largeTitle)).tracking(-3)
                 .lineLimit(2)
                 .minimumScaleFactor(0.5)
+                .storyRise(active, 1)
             Text(ReplayText.listening(lead.ms))
-                .font(.headline.weight(.regular))
+                .font(.inter(17, .regular, relativeTo: .body))
                 .foregroundStyle(.white.opacity(0.6))
                 .padding(.bottom, 22)
-            ForEach(rows.dropFirst(), id: \.key) { row in
+                .storyRise(active, 2)
+            ForEach(Array(rows.dropFirst().enumerated()), id: \.element.key) { position, row in
                 HStack(spacing: 0) {
                     ReplayRankBadge(rank: row.rank)
                     Text(row.title)
-                        .font(.headline.weight(.semibold))
+                        .font(.inter(17, .medium, relativeTo: .body))
                         .foregroundStyle(.white.opacity(0.85))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(ReplayText.listening(row.ms))
-                        .font(.caption.weight(.medium))
+                        .font(.inter(12, .medium, relativeTo: .caption))
                         .foregroundStyle(.white.opacity(0.45))
                 }
                 .padding(.vertical, 5)
                 .accessibilityElement(children: .combine)
+                .storyRise(active, 3 + position)
             }
             Spacer().frame(height: 8)
         }
@@ -471,40 +519,42 @@ private struct ReplayStoryCard: View {
 
     @ViewBuilder
     private func habits(_ headline: [ReplayHeadlineRun]) -> some View {
-        ReplayHeadline(runs: headline)
+        ReplayHeadline(runs: headline).storyRise(active, 0)
         Spacer(minLength: 8)
-        ForEach(ReplayText.habitStats(summary), id: \.label) { stat in
+        ForEach(Array(ReplayText.habitStats(summary).enumerated()), id: \.element.label) { position, stat in
             VStack(alignment: .leading, spacing: 0) {
-                Text(stat.value).font(.largeTitle.weight(.heavy))
-                Text(stat.label).font(.subheadline).foregroundStyle(.white.opacity(0.58))
+                Text(stat.value).font(.inter(44, .bold, relativeTo: .largeTitle)).tracking(-1.5)
+                Text(stat.label).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.white.opacity(0.58))
             }
             .padding(.bottom, 22)
             .accessibilityElement(children: .combine)
+            .storyRise(active, 1 + position)
         }
         Spacer().frame(height: 8)
     }
 
     @ViewBuilder
     private func recap(_ headline: [ReplayHeadlineRun]) -> some View {
-        ReplayHeadline(runs: headline)
+        ReplayHeadline(runs: headline).storyRise(active, 0)
         Spacer().frame(height: 20)
-        ForEach(Array(ReplayText.recapLines(summary).enumerated()), id: \.offset) { _, line in
+        ForEach(Array(ReplayText.recapLines(summary).enumerated()), id: \.offset) { position, line in
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(line.label)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.white.opacity(0.5))
                     .frame(width: 96, alignment: .leading)
                 Text(line.value)
-                    .font(.headline.weight(.bold))
+                    .font(.inter(17, .semibold, relativeTo: .body))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 9)
             .accessibilityElement(children: .combine)
+            .storyRise(active, 1 + position)
         }
         Spacer(minLength: 8)
         Text(L10n.tapShareForPicture)
-            .font(.body)
+            .font(.inter(17, .regular, relativeTo: .body))
             .foregroundStyle(.white.opacity(0.55))
     }
 
@@ -528,10 +578,11 @@ struct ReplayHeadline: View {
     var body: some View {
         runs.reduce(Text(verbatim: "")) { text, run in
             text + Text(verbatim: run.text)
-                .font(.system(size: 30, weight: run.bold ? .heavy : .semibold))
+                .font(.inter(34, run.bold ? .bold : .medium, relativeTo: .largeTitle))
                 .foregroundColor(run.bold ? .white : .white.opacity(0.62))
         }
-        .lineSpacing(3)
+        .tracking(-1)
+        .lineSpacing(2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityAddTraits(.isHeader)
     }
@@ -541,6 +592,7 @@ struct ReplayHeadline: View {
 /// of the box, so the pile keeps its shape at any size; releases square, artists round.
 struct ReplayCollage: View {
     let summary: ReplaySummary
+    var height: CGFloat = 300
 
     nonisolated static func pieces(_ summary: ReplaySummary) -> (covers: [String], faces: [String]) {
         var covers: [String] = []
@@ -588,7 +640,7 @@ struct ReplayCollage: View {
                 .frame(width: w, height: h, alignment: .topLeading)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 300)
+            .frame(height: height)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
         }

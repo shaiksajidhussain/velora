@@ -54,7 +54,7 @@ struct DeveloperRow: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Developer").foregroundStyle(.primary)
-                    Text(Developer.credit).font(.footnote).foregroundStyle(.secondary)
+                    Text(Developer.credit).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -82,8 +82,8 @@ struct DeveloperProfileSheet: View {
                 VStack(spacing: 22) {
                     header
                     section("About") {
-                        Text(Developer.bio).font(.body)
-                        Label(Developer.location, systemImage: "mappin.and.ellipse").font(.subheadline).foregroundStyle(.secondary)
+                        Text(Developer.bio).font(.inter(17, .regular, relativeTo: .body))
+                        Label(Developer.location, systemImage: "mappin.and.ellipse").font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)
                     }
                     section("Skills") {
                         FlowChips(items: Developer.skills, tint: theme.accentColor)
@@ -101,7 +101,7 @@ struct DeveloperProfileSheet: View {
                             ForEach(Developer.links) { link in
                                 Button { openURL(link.url) } label: {
                                     Label(link.title, systemImage: link.symbol)
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.inter(15, .medium, relativeTo: .subheadline))
                                         .frame(maxWidth: .infinity, minHeight: 44)
                                         .foregroundStyle(theme.accentColor)
                                         .background(theme.accentColor.opacity(0.12), in: Capsule())
@@ -115,7 +115,7 @@ struct DeveloperProfileSheet: View {
                     Link(destination: Brand.upstreamURL) {
                         Text("\(Brand.name) · \(Brand.upstreamCredit)").underline()
                     }
-                    .font(.caption)
+                    .font(.inter(12, .regular, relativeTo: .caption))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)
@@ -143,8 +143,8 @@ struct DeveloperProfileSheet: View {
                 .overlay(Circle().strokeBorder(theme.accentColor.opacity(0.7), lineWidth: 3))
                 .shadow(color: theme.accentColor.opacity(0.35), radius: 22, y: 8)
                 .accessibilityLabel("Photo of \(Developer.name)")
-            Text(Developer.name).font(.title2.weight(.bold)).multilineTextAlignment(.center)
-            Text(Developer.tagline).font(.subheadline).foregroundStyle(.secondary)
+            Text(Developer.name).font(.inter(22, .semibold, relativeTo: .title2)).multilineTextAlignment(.center)
+            Text(Developer.tagline).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 12)
@@ -157,7 +157,7 @@ struct DeveloperProfileSheet: View {
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title.uppercased()).font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(.secondary)
+            Text(title.uppercased()).font(.inter(12, .medium, relativeTo: .caption)).tracking(1.2).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 8) { content() }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
@@ -168,8 +168,8 @@ struct DeveloperProfileSheet: View {
     @ViewBuilder private func projectRow(_ project: Developer.Project) -> some View {
         let row = HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(project.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
-                Text(project.summary).font(.footnote).foregroundStyle(.secondary)
+                Text(project.name).font(.inter(17, .medium, relativeTo: .body)).foregroundStyle(.primary)
+                Text(project.summary).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             if project.url != nil {
@@ -196,7 +196,7 @@ private struct FlowChips: View {
         ChipFlow(spacing: 8) {
             ForEach(items, id: \.self) { item in
                 Text(item)
-                    .font(.subheadline.weight(.medium))
+                    .font(.inter(15, .medium, relativeTo: .subheadline))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .foregroundStyle(tint)

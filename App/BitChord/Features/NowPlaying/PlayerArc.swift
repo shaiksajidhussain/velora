@@ -136,9 +136,9 @@ struct ArcPlayer: View {
             line.stroke(.white.opacity(0.3), style: StrokeStyle(lineWidth: 6, lineCap: .round))
             played.stroke(.white, style: StrokeStyle(lineWidth: 6, lineCap: .round))
             Circle().fill(.white).frame(width: 18, height: 18).position(thumb)
-            Text(LineSeek.time(fraction * duration)).font(.footnote.monospacedDigit())
+            Text(LineSeek.time(fraction * duration)).font(.inter(13, .regular, relativeTo: .footnote).monospacedDigit())
                 .position(x: (points.first?.x ?? 0) + 24, y: (points.first?.y ?? 0) + 22)
-            Text(LineSeek.time(duration)).font(.footnote.monospacedDigit()).foregroundStyle(.white.opacity(0.85))
+            Text(LineSeek.time(duration)).font(.inter(13, .regular, relativeTo: .footnote).monospacedDigit()).foregroundStyle(.white.opacity(0.85))
                 .position(x: (points.last?.x ?? w) - 22, y: (points.last?.y ?? 0) - 18)
         }
         .frame(width: w, height: coverH + 70, alignment: .topLeading)
@@ -180,10 +180,10 @@ struct ArcPlayer: View {
                     app.router.open(.listenTogether)
                 } label: { Text("Jam") }
             }
-            .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.8)).buttonStyle(.plain)
+            .font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.white.opacity(0.8)).buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 2) {
-                Text(song.artist).font(.title3).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
-                Text(song.title).font(.system(size: 34, weight: .semibold)).tracking(-0.8).lineLimit(2)
+                Text(song.artist).font(.inter(20, .regular, relativeTo: .title3)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                Text(song.title).font(.inter(34, .medium, relativeTo: .body)).tracking(-0.8).lineLimit(2)
                     .accessibilityIdentifier("nowPlaying.title")
             }
             .songChangeBlur(song.videoId)
@@ -258,7 +258,7 @@ private struct ArcLyricLines: View {
         VStack(alignment: .leading, spacing: 14) {
             if lines.isEmpty {
                 Text(looking ? "Finding lyrics…" : "No lyrics for this song")
-                    .font(.subheadline).foregroundStyle(.white.opacity(0.5))
+                    .font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.white.opacity(0.5))
             } else {
                 ForEach(window, id: \.self) { i in
                     let distance = i - max(active, 0)

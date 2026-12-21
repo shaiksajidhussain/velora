@@ -73,7 +73,7 @@ struct ProfileScreen: View {
                 }
                 MakeItYoursBlock()
                 Text("Statistics come from what this app recorded on this device: a song counts once it has played long enough to count as a play. The YouTube Music history section is read from your account, and its listening time is an estimate.")
-                    .font(.footnote)
+                    .font(.inter(13, .regular, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, Space.inset)
             }
@@ -105,7 +105,7 @@ struct ProfileScreen: View {
                 Text(signedIn && !name.isEmpty ? name : "Not signed in")
                     .displayFont(24, weight: .semibold)
                 Text(signedIn ? "YouTube Music account" : "Listening is still recorded on this device.")
-                    .font(.footnote)
+                    .font(.inter(13, .regular, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -118,9 +118,9 @@ struct ProfileScreen: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: "waveform").font(.largeTitle).foregroundStyle(theme.accentColor)
-            Text("Nothing recorded yet").font(.title3.weight(.semibold))
+            Text("Nothing recorded yet").font(.inter(20, .medium, relativeTo: .title3))
             Text("Play some music. Your minutes, streaks, top artists and listening hours appear here as they are recorded.")
-                .font(.callout)
+                .font(.inter(16, .regular, relativeTo: .callout))
                 .foregroundStyle(.secondary)
         }
         .padding(Space.inset)
@@ -139,8 +139,8 @@ private struct BlockHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-            if let subtitle { Text(subtitle).font(.footnote).foregroundStyle(.secondary) }
+            Text(title).font(.inter(20, .semibold, relativeTo: .title3)).accessibilityAddTraits(.isHeader)
+            if let subtitle { Text(subtitle).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary) }
         }
         .padding(.horizontal, Space.inset)
     }
@@ -159,7 +159,7 @@ private struct StatsHeroBlock: View {
                     .displayFont(68, weight: .medium)
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                Text("minutes").font(.title3.weight(.medium)).foregroundStyle(.secondary)
+                Text("minutes").font(.inter(20, .medium, relativeTo: .title3)).foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("profile.minutes")
@@ -183,8 +183,8 @@ private struct StatsHeroBlock: View {
         HStack(spacing: 10) {
             Image(systemName: symbol).foregroundStyle(accent).frame(width: 22)
             VStack(alignment: .leading, spacing: 0) {
-                Text(value).font(.headline.monospacedDigit())
-                Text(label).font(.caption).foregroundStyle(.secondary)
+                Text(value).font(.inter(17, .medium, relativeTo: .body).monospacedDigit())
+                Text(label).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
@@ -226,11 +226,11 @@ private struct HeatmapBlock: View {
             }
             .padding(.horizontal, Space.inset)
             HStack(spacing: 4) {
-                Text("Less").font(.caption2).foregroundStyle(.secondary)
+                Text("Less").font(.inter(11, .regular, relativeTo: .caption2)).foregroundStyle(.secondary)
                 ForEach(0..<5, id: \.self) { level in
                     RoundedRectangle(cornerRadius: 2).fill(shade(level)).frame(width: 11, height: 11)
                 }
-                Text("More").font(.caption2).foregroundStyle(.secondary)
+                Text("More").font(.inter(11, .regular, relativeTo: .caption2)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, Space.inset)
         }
@@ -280,8 +280,8 @@ private struct TopArtistsBlock: View {
                             ArtworkImage(artist.artworkUrl, pixels: ArtworkSize.card, cornerRadius: 0)
                                 .frame(width: rank == 0 ? 110 : 84, height: rank == 0 ? 110 : 84)
                                 .clipShape(Circle())
-                            Text("\(rank + 1). \(artist.title)").font(.subheadline.weight(.semibold)).lineLimit(1)
-                            Text(artist.plays == 1 ? "1 play" : "\(artist.plays) plays").font(.caption).foregroundStyle(.secondary)
+                            Text("\(rank + 1). \(artist.title)").font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
+                            Text(artist.plays == 1 ? "1 play" : "\(artist.plays) plays").font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
                         }
                         .frame(width: 110)
                         .accessibilityElement(children: .combine)
@@ -307,11 +307,11 @@ private struct TopSongsBlock: View {
                         Text("\(rank + 1)").displayFont(22, weight: .semibold).frame(width: 26)
                         ArtworkImage(entry.song.thumbnailUrl, pixels: ArtworkSize.row, cornerRadius: 6).frame(width: 46, height: 46)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.song.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                            Text(entry.song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            Text(entry.song.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
+                            Text(entry.song.artist).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
                         }
                         Spacer(minLength: 0)
-                        Text(entry.plays == 1 ? "1 play" : "\(entry.plays) plays").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(entry.plays == 1 ? "1 play" : "\(entry.plays) plays").font(.inter(12, .regular, relativeTo: .caption).monospacedDigit()).foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 6)
                     .accessibilityElement(children: .combine)
@@ -349,8 +349,8 @@ private struct MakeItYoursBlock: View {
         NavigationLink(destination: destination) {
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: symbol).font(.title3).foregroundStyle(theme.accentColor)
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                Text(value).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(title).font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.primary)
+                Text(value).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)

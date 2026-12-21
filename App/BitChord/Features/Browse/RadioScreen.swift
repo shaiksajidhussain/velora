@@ -243,11 +243,11 @@ private struct StationTile: View {
             .overlay(LinearGradient(colors: [.clear, .black.opacity(0.28)], startPoint: .center, endPoint: .bottom))
             .overlay {
                 VStack(spacing: 0) {
-                    Text("Music").font(.system(size: 10, weight: .semibold)).opacity(0.9)
+                    Text("Music").font(.inter(10, .medium, relativeTo: .body)).opacity(0.9)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(8)
                     Spacer(minLength: 0)
                     Text(item.title)
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.inter(15, .semibold, relativeTo: .body))
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
@@ -279,11 +279,11 @@ private struct MixFeatureCard: View {
             CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.header, width: Self.width, cornerRadius: 0)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
-                    .font(.headline)
+                    .font(.inter(17, .medium, relativeTo: .body))
                     .foregroundStyle(palette.onBackground.color)
                     .lineLimit(1)
                 Text(ShelfLocalization.cardSubtitle(item.subtitle))
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(palette.onBackgroundVariant.color)
                     // Two lines held, so every card in the row stands the same height.
                     .lineLimit(2, reservesSpace: true)

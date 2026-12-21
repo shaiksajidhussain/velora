@@ -144,7 +144,7 @@ private struct ConceptText: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(item.title).font(titleFont).lineLimit(1)
             let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-            if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+            if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -360,7 +360,7 @@ private struct RankedSongs: View {
                 ForEach(Array(page.enumerated()), id: \.offset) { offset, item in
                     HStack(spacing: 12) {
                         ConceptCover(url: item.thumbnailUrl, pixels: ArtworkSize.row, corner: 7).frame(width: 46, height: 46)
-                        Text("\(start + offset + 1)").font(.headline).monospacedDigit().frame(minWidth: 22)
+                        Text("\(start + offset + 1)").font(.inter(17, .medium, relativeTo: .body)).monospacedDigit().frame(minWidth: 22)
                         ConceptText(item: item, titleFont: .subheadline.weight(.medium))
                         if let onMenu, item.hasCardMenu {
                             RoundKey(symbol: "ellipsis", label: "More for \(item.title)", size: 36, fill: .clear) { onMenu(item) }
@@ -394,13 +394,13 @@ private struct RankedCards: View {
                 }
                 .overlay(alignment: .topLeading) {
                     if numbered {
-                        Text("\(position + 1)").font(.system(size: 44, weight: .heavy)).foregroundStyle(.white).padding(.leading, 12)
+                        Text("\(position + 1)").font(.inter(44, .bold, relativeTo: .body)).foregroundStyle(.white).padding(.leading, 12)
                     }
                 }
                 .overlay(alignment: .bottomLeading) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title).font(.subheadline.weight(.bold)).lineLimit(2)
-                        Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.caption).opacity(0.85).lineLimit(1)
+                        Text(item.title).font(.inter(15, .semibold, relativeTo: .subheadline)).lineLimit(2)
+                        Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.inter(12, .regular, relativeTo: .caption)).opacity(0.85).lineLimit(1)
                     }
                     .foregroundStyle(.white)
                     .padding(12)
@@ -565,7 +565,7 @@ struct ConceptHomeHero: View {
                     Text("Play something, and your \(monthName) shows up here.")
                 }
             }
-            .font(.system(size: 30, weight: .bold))
+            .font(.inter(30, .semibold, relativeTo: .body))
             .foregroundStyle(.secondary)
             .padding(.horizontal, BrowseMetrics.gutter)
             .padding(.top, 12)
@@ -611,8 +611,8 @@ struct ConceptHomeHero: View {
                 .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
             Rectangle().fill(accent).frame(width: 64, height: 2)
-            Text("PICKED FOR YOU").font(.footnote.weight(.bold)).tracking(5)
-            Text("Start with one of these.").font(.subheadline).foregroundStyle(.secondary)
+            Text("PICKED FOR YOU").font(.inter(13, .semibold, relativeTo: .footnote)).tracking(5)
+            Text("Start with one of these.").font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)
         }
         .padding(.horizontal, BrowseMetrics.gutter)
         .padding(.top, 8)
@@ -696,8 +696,8 @@ struct ConceptHomeHero: View {
         HStack(spacing: 14) {
             ConceptCover(url: art, pixels: ArtworkSize.row, corner: 14).frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 3) {
-                Text(eyebrow).font(.caption).foregroundStyle(.secondary)
-                Text(title).font(.headline).lineLimit(1)
+                Text(eyebrow).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
+                Text(title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(1)
             }
             Spacer(minLength: 0)
         }
@@ -706,7 +706,7 @@ struct ConceptHomeHero: View {
     private func consoleKey(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
         VStack(spacing: 8) {
             RoundKey(symbol: symbol, label: label, size: 54, action: action)
-            Text(label).font(.caption.weight(.medium)).foregroundStyle(.secondary).accessibilityHidden(true)
+            Text(label).font(.inter(12, .medium, relativeTo: .caption)).foregroundStyle(.secondary).accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
     }
@@ -729,7 +729,7 @@ struct ConceptHomeHero: View {
                     Text("Hey there")
                 }
             }
-            .font(.system(size: 34, weight: .bold))
+            .font(.inter(34, .semibold, relativeTo: .body))
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
             if !picks.isEmpty { HeroPager(items: picks) { featureCard($0) } }
@@ -744,8 +744,8 @@ struct ConceptHomeHero: View {
         let ink = RGB(hex: 0x1E1207).color
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(item.title).font(.title2.weight(.bold)).lineLimit(2)
-                Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.footnote.weight(.medium)).opacity(0.8).lineLimit(2)
+                Text(item.title).font(.inter(22, .semibold, relativeTo: .title2)).lineLimit(2)
+                Text(ShelfLocalization.cardSubtitle(item.subtitle)).font(.inter(13, .medium, relativeTo: .footnote)).opacity(0.8).lineLimit(2)
                 Spacer(minLength: 0)
                 Image(systemName: "play.fill").foregroundStyle(.white).frame(width: 50, height: 50)
                     .background(Circle().fill(ink)).accessibilityHidden(true)
@@ -767,7 +767,7 @@ struct ConceptHomeHero: View {
         let playing = model.player.currentSong
         let greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
         return VStack(spacing: 20) {
-            Text(greeting).font(.system(size: 28, weight: .bold))
+            Text(greeting).font(.inter(28, .semibold, relativeTo: .body))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             if let lead {
@@ -779,8 +779,8 @@ struct ConceptHomeHero: View {
                     .modifier(SoftSurface(radius: 120))
                     .conceptCard(lead, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
                 VStack(spacing: 4) {
-                    Text(playing?.title ?? lead.title).font(.title3.weight(.bold)).lineLimit(1)
-                    Text(playing?.artist ?? ShelfLocalization.cardSubtitle(lead.subtitle)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    Text(playing?.title ?? lead.title).font(.inter(20, .semibold, relativeTo: .title3)).lineLimit(1)
+                    Text(playing?.artist ?? ShelfLocalization.cardSubtitle(lead.subtitle)).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 HStack(spacing: 28) {
                     softKey("shuffle", "Shuffle", 54) { model.player.toggleShuffle() }
@@ -808,7 +808,7 @@ struct ConceptHomeHero: View {
     private var afterglow: some View {
         if let lead {
             VStack(spacing: 18) {
-                Text("Picked for you").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                Text("Picked for you").font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.secondary)
                 VStack(spacing: 18) {
                     ConceptCover(url: lead.thumbnailUrl, pixels: ArtworkSize.header, corner: 22)
                         .frame(width: 240, height: 240)
@@ -821,8 +821,8 @@ struct ConceptHomeHero: View {
                                 .opacity(0.8)
                         }
                     VStack(spacing: 4) {
-                        Text(lead.title).font(.system(size: 30, weight: .bold)).multilineTextAlignment(.center).lineLimit(2)
-                        Text(ShelfLocalization.cardSubtitle(lead.subtitle)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                        Text(lead.title).font(.inter(30, .semibold, relativeTo: .body)).multilineTextAlignment(.center).lineLimit(2)
+                        Text(ShelfLocalization.cardSubtitle(lead.subtitle)).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1)
                     }
                     Image(systemName: "play.fill").font(.title)
                         .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
@@ -870,12 +870,12 @@ struct ConceptHomeHero: View {
         return VStack(alignment: .leading, spacing: 26) {
             HStack(alignment: .lastTextBaseline) {
                 Text("Listen\n\(Text("slowly.").fontWeight(.light))")
-                    .font(.system(size: 44, weight: .heavy))
+                    .font(.inter(44, .bold, relativeTo: .body))
                     .tracking(-1.4)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                    .font(.caption.weight(.medium))
+                    .font(.inter(12, .medium, relativeTo: .caption))
                     .foregroundStyle(.secondary)
             }
             HStack(alignment: .top, spacing: gap) {
@@ -899,8 +899,8 @@ struct ConceptHomeHero: View {
         let peak = max(hours.max() ?? 0, 1)
         return VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(Date.now.formatted(date: .omitted, time: .shortened)).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
-                Text(DaylightSky.partOfDay(hour: hour)).font(.system(size: 46, weight: .light)).accessibilityAddTraits(.isHeader)
+                Text(Date.now.formatted(date: .omitted, time: .shortened)).font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.secondary)
+                Text(DaylightSky.partOfDay(hour: hour)).font(.inter(46, .light, relativeTo: .body)).accessibilityAddTraits(.isHeader)
             }
             if hours.count == 24, hours.contains(where: { $0 > 0 }) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -913,7 +913,7 @@ struct ConceptHomeHero: View {
                         }
                     }
                     .frame(height: 58, alignment: .bottom)
-                    Text("When you listen this month").font(.caption).foregroundStyle(.secondary)
+                    Text("When you listen this month").font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("When you listen this month")
@@ -933,8 +933,8 @@ struct ConceptHomeHero: View {
         HStack(spacing: 18) {
             ConceptCover(url: item.thumbnailUrl, pixels: ArtworkSize.header, corner: 20).frame(width: 136, height: 136)
             VStack(alignment: .leading, spacing: 6) {
-                Text(eyebrow).font(.caption.weight(.semibold)).foregroundStyle(accent)
-                Text(item.title).font(.title3.weight(.bold)).lineLimit(3)
+                Text(eyebrow).font(.inter(12, .medium, relativeTo: .caption)).foregroundStyle(accent)
+                Text(item.title).font(.inter(20, .semibold, relativeTo: .title3)).lineLimit(3)
                 Spacer(minLength: 0)
                 Image(systemName: "play.fill")
                     .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
@@ -962,9 +962,9 @@ struct ConceptHomeHero: View {
         let scale = min(width / 390, 1.3)
         return VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Your orbit").font(.system(size: 32, weight: .bold)).accessibilityAddTraits(.isHeader)
+                Text("Your orbit").font(.inter(32, .semibold, relativeTo: .body)).accessibilityAddTraits(.isHeader)
                 Text(artists.count >= 3 ? "Bigger circle, more minutes this month." : "Your artists gather here as you listen.")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             ZStack {
@@ -977,7 +977,7 @@ struct ConceptHomeHero: View {
                         .overlay {
                             VStack(spacing: 2) {
                                 Text(item.title).font(.system(size: side > 90 ? 15 : 11, weight: .bold)).lineLimit(2)
-                                if side > 100, artists.count >= 3 { Text(item.subtitle).font(.caption2) }
+                                if side > 100, artists.count >= 3 { Text(item.subtitle).font(.inter(11, .regular, relativeTo: .caption2)) }
                             }
                             .multilineTextAlignment(.center)
                             .foregroundStyle(.white)

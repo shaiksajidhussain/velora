@@ -61,7 +61,7 @@ private struct VideoShelfCard: View {
                 .lineLimit(1)
                 .padding(.top, 10)
             Text(item.subtitle)
-                .font(.subheadline)
+                .font(.inter(15, .regular, relativeTo: .subheadline))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }

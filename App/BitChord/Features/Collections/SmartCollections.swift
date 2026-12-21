@@ -111,8 +111,8 @@ struct SmartCollectionsShelf: View {
             if !present.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Smart Collections").font(.title3.weight(.bold))
-                        Text("Built from your plays on this iPhone").font(.caption).foregroundStyle(.secondary)
+                        Text("Smart Collections").font(.inter(20, .semibold, relativeTo: .title3))
+                        Text("Built from your plays on this iPhone").font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
                     }
                     .padding(.horizontal, Space.inset)
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -156,8 +156,8 @@ private struct SmartCollectionCard: View {
                 .accessibilityHidden(true)
             }
             Spacer(minLength: 0)
-            Text(collection.title).font(.headline).foregroundStyle(.primary)
-            Text(collection.rule).font(.caption).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true)
+            Text(collection.title).font(.inter(17, .medium, relativeTo: .body)).foregroundStyle(.primary)
+            Text(collection.rule).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true)
         }
         .padding(14)
         .frame(width: 176, height: 150, alignment: .leading)
@@ -184,8 +184,8 @@ struct SmartCollectionScreen: View {
                         HStack(spacing: 12) {
                             ArtworkImage(song.thumbnailUrl, pixels: ArtworkSize.row, cornerRadius: 6).frame(width: 46, height: 46)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(song.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                                Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                Text(song.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
+                                Text(song.artist).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1)
                             }
                         }
                     }

@@ -202,8 +202,8 @@ struct GalleryTile<Preview: View>: View {
                     .overlay(alignment: .bottomLeading) {
                         if let badge { SourceBadge(label: badge).scaleEffect(0.85, anchor: .bottomLeading).padding(8) }
                     }
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(3, reservesSpace: true)
+                Text(title).font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.primary)
+                Text(summary).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(3, reservesSpace: true)
             }
             // The whole tile chooses: the layout previews don't take touches themselves
             // (allowsHitTesting(false)), so without this only the text under them did.
@@ -447,7 +447,7 @@ struct LibraryLayoutPreview: View {
                     LinePreview(line: line, page: .library, palette: palette, art: art)
                 } else {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Library").font(.system(size: 15, weight: .heavy))
+                    Text("Library").font(.inter(15, .bold, relativeTo: .body))
                     if let look = layout.terminalLook {
                         TerminalPreview(kit: TerminalKit.current(look))
                     } else if layout == .index {
@@ -510,14 +510,14 @@ private struct HomeStudioBanner: View {
                 .background(theme.accentColor.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text("Home Studio").font(.headline)
+                    Text("Home Studio").font(.inter(17, .medium, relativeTo: .body))
                     if on {
-                        Text("ON").font(.caption2.weight(.bold)).padding(.horizontal, 6).padding(.vertical, 2)
+                        Text("ON").font(.inter(11, .semibold, relativeTo: .caption2)).padding(.horizontal, 6).padding(.vertical, 2)
                             .background(theme.accentColor, in: Capsule()).foregroundStyle(.white)
                     }
                 }
                 Text("Build your own Home: choose the sections, their order and the style of each.")
-                    .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                    .font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).multilineTextAlignment(.leading)
             }
             Spacer(minLength: 4)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)

@@ -74,7 +74,7 @@ struct DownloadManagerList: View {
                     .font(.title3.bold())
                     .accessibilityAddTraits(.isHeader)
                 Text(DownloadManagerSummary.text(for: state))
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(state.failed > 0 && !state.busy ? Color.red : .secondary)
                     .accessibilityIdentifier("downloadManager.summary")
             }
@@ -94,7 +94,7 @@ struct DownloadManagerList: View {
                 .accessibilityIdentifier("downloadManager.clear")
             }
         }
-        .font(.body.weight(.semibold))
+        .font(.inter(17, .medium, relativeTo: .body))
         .padding(.leading, 20)
         .padding(.trailing, 16)
         .padding(.bottom, 8)
@@ -163,7 +163,7 @@ struct DownloadManagerRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 ExplicitSongTitle(song: item.song, font: .callout.weight(.semibold))
                 Text(credit)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 progress
@@ -189,7 +189,7 @@ struct DownloadManagerRow: View {
     @ViewBuilder
     private var progress: some View {
         let status = Text(DownloadManagerSummary.status(of: item.progress, waitingForWiFi: waitingForWiFi))
-            .font(.caption.weight(.semibold))
+            .font(.inter(12, .medium, relativeTo: .caption))
             .lineLimit(2)
         switch item.progress {
         case .running(let fraction):

@@ -111,7 +111,7 @@ struct ThemeStudioScreen: View {
                             Button { create(from: template, name: template.name) } label: {
                                 VStack(alignment: .leading, spacing: 6) {
                                     CustomThemeSwatch(theme: template).frame(width: 96, height: 120)
-                                    Text(template.name).font(.caption.weight(.medium)).lineLimit(1)
+                                    Text(template.name).font(.inter(12, .medium, relativeTo: .caption)).lineLimit(1)
                                 }
                                 .frame(width: 96)
                             }
@@ -184,8 +184,8 @@ struct ThemeStudioScreen: View {
         return HStack(spacing: 12) {
             CustomThemeSwatch(theme: theme).frame(width: 44, height: 56)
             VStack(alignment: .leading, spacing: 2) {
-                Text(theme.name).font(.body.weight(.medium))
-                Text("\(theme.fill.title) · \(theme.isDark ? "Dark" : "Light")").font(.caption).foregroundStyle(.secondary)
+                Text(theme.name).font(.inter(17, .medium, relativeTo: .body))
+                Text("\(theme.fill.title) · \(theme.isDark ? "Dark" : "Light")").font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
             }
             Spacer()
             if inUse {
@@ -425,7 +425,7 @@ private struct ContrastNote: View {
         Label(ratio >= 4.5 ? String(format: "Text contrast %.1f:1. Readable.", ratio)
                            : String(format: "Text contrast %.1f:1. Below 4.5:1, so hard to read.", ratio),
               systemImage: ratio >= 4.5 ? "checkmark.circle" : "exclamationmark.triangle")
-            .font(.footnote)
+            .font(.inter(13, .regular, relativeTo: .footnote))
             .foregroundStyle(ratio >= 4.5 ? Color.secondary : Color.orange)
     }
 }
@@ -449,20 +449,20 @@ struct ThemeLivePreview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Good evening").font(.title2.weight(.bold))
+            Text("Good evening").font(.inter(22, .semibold, relativeTo: .title2))
             HStack(spacing: 10) {
                 ForEach(0..<3, id: \.self) { i in
                     VStack(alignment: .leading, spacing: 6) {
                         RoundedRectangle(cornerRadius: 8).fill(theme.accentColor.opacity(0.3 + Double(i) * 0.2)).frame(height: 54)
-                        Text(["Mix", "Albums", "Radio"][i]).font(.caption.weight(.semibold))
-                        Text("Updated").font(.caption2).foregroundStyle(.secondary)
+                        Text(["Mix", "Albums", "Radio"][i]).font(.inter(12, .medium, relativeTo: .caption))
+                        Text("Updated").font(.inter(11, .regular, relativeTo: .caption2)).foregroundStyle(.secondary)
                     }
                     .padding(8)
                     .themedCard()
                 }
             }
             HStack {
-                Text("Now playing").font(.subheadline.weight(.medium))
+                Text("Now playing").font(.inter(15, .medium, relativeTo: .subheadline))
                 Spacer()
                 Image(systemName: "play.fill").foregroundStyle(theme.accentColor)
             }
@@ -508,7 +508,7 @@ struct ProgressStudioScreen: View {
                             Spacer()
                             Text(appearance.progress.timeLabels == .elapsedAndTotal ? "4:00" : "-2:29")
                         }
-                        .font(.caption.weight(.medium).monospacedDigit())
+                        .font(.inter(12, .medium, relativeTo: .caption).monospacedDigit())
                         .foregroundStyle(.white.opacity(0.55))
                     }
                 }
@@ -529,7 +529,7 @@ struct ProgressStudioScreen: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(style.title).foregroundStyle(.primary)
-                                Text(style.summary).font(.caption).foregroundStyle(.secondary)
+                                Text(style.summary).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if appearance.progress.style == style { Image(systemName: "checkmark").foregroundStyle(.tint) }
@@ -633,7 +633,7 @@ struct PlayerControlsScreen: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).foregroundStyle(.primary)
-                    if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+                    if let detail { Text(detail).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary) }
                 }
                 Spacer()
                 if selected { Image(systemName: "checkmark").foregroundStyle(.tint) }
@@ -661,7 +661,7 @@ struct MiniPlayerStyleScreen: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(style.title).foregroundStyle(.primary)
-                                Text(style.summary).font(.caption).foregroundStyle(.secondary)
+                                Text(style.summary).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if appearance.miniPlayerStyle == style { Image(systemName: "checkmark").foregroundStyle(.tint) }
@@ -813,9 +813,9 @@ struct CustomPacksSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("My packs").font(.title3.weight(.semibold))
+            Text("My packs").font(.inter(20, .medium, relativeTo: .title3))
             Text("Save everything you've set (theme, background, layouts, progress bar, controls, mini player and artwork) as one pack.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
             ForEach(appearance.customPacks) { pack in
                 packCard(pack)
             }
@@ -836,7 +836,7 @@ struct CustomPacksSection: View {
                     Label("Import", systemImage: "square.and.arrow.down")
                 }
             }
-            if let message { Text(message).font(.footnote).foregroundStyle(.secondary) }
+            if let message { Text(message).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary) }
         }
         .alert(appearance.customPacks.contains { $0.id == editing?.id } ? "Rename pack" : "Save pack",
                isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
@@ -859,8 +859,8 @@ struct CustomPacksSection: View {
         let selected = appearance.customPackID == pack.id && pack.matches(appearance)
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(pack.name).font(.headline)
-                Text(pack.summary).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(pack.name).font(.inter(17, .medium, relativeTo: .body))
+                Text(pack.summary).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer()
             if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint).accessibilityLabel("In use") }

@@ -206,7 +206,7 @@ struct PrismPickCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(pick.eyebrow).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            Text(pick.eyebrow).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1)
             card
                 .frame(width: width, height: height)
                 .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
@@ -239,20 +239,20 @@ struct PrismPickCard: View {
             LinearGradient(stops: [.init(color: .clear, location: 0.6), .init(color: .black.opacity(0.16), location: 0.78),
                                    .init(color: .black.opacity(0.42), location: 1)], startPoint: .top, endPoint: .bottom)
             VStack(spacing: 0) {
-                Text(parts.name).font(.system(size: 34, weight: .bold)).lineLimit(2).minimumScaleFactor(0.7)
-                if let tail = parts.tail { Text(tail).font(.system(size: 34, weight: .regular)).opacity(0.92) }
+                Text(parts.name).font(.inter(34, .semibold, relativeTo: .body)).lineLimit(2).minimumScaleFactor(0.7)
+                if let tail = parts.tail { Text(tail).font(.inter(34, .regular, relativeTo: .body)).opacity(0.92) }
             }
             .multilineTextAlignment(.center)
             .shadow(color: .black.opacity(0.28), radius: 8, y: 2)
             .padding(.horizontal, 18)
         }
         .overlay(alignment: .topTrailing) {
-            Text("Music").font(.system(size: 14, weight: .semibold)).opacity(0.95).padding(12)
+            Text("Music").font(.inter(14, .medium, relativeTo: .body)).opacity(0.95).padding(12)
         }
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("Made for You").font(.system(size: 13, weight: .medium)).opacity(0.92).lineLimit(1)
-                Text(description(for: name)).font(.system(size: 13)).opacity(0.88).lineLimit(2)
+                Text("Made for You").font(.inter(13, .medium, relativeTo: .body)).opacity(0.92).lineLimit(1)
+                Text(description(for: name)).font(.inter(13, .regular, relativeTo: .body)).opacity(0.88).lineLimit(2)
             }
             .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
             .padding(.horizontal, 18).padding(.bottom, 16)
@@ -285,8 +285,8 @@ struct PrismPickCard: View {
                 .frame(width: width, height: width)
             VStack(alignment: .leading, spacing: 2) {
                 Spacer(minLength: width)
-                Text(pick.eyebrow).font(.footnote).foregroundStyle(.white.opacity(0.62)).lineLimit(1)
-                Text(title).font(.headline.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
+                Text(pick.eyebrow).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.white.opacity(0.62)).lineLimit(1)
+                Text(title).font(.inter(17, .medium, relativeTo: .body)).foregroundStyle(.white).lineLimit(2)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14).padding(.top, 10)
@@ -348,9 +348,9 @@ struct PrismShelfRow: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
                 let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
             }
         }
         .frame(width: 150, alignment: .leading)
@@ -364,8 +364,8 @@ struct PrismShelfRow: View {
                 PrismFluid(title: item.title)
                 LinearGradient(colors: [.clear, .black.opacity(0.22)], startPoint: .center, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Music").font(.system(size: 12, weight: .semibold)).opacity(0.9)
-                    Text(item.title).font(.system(size: 19, weight: .bold)).lineLimit(3)
+                    Text("Music").font(.inter(12, .medium, relativeTo: .body)).opacity(0.9)
+                    Text(item.title).font(.inter(19, .semibold, relativeTo: .body)).lineLimit(3)
                 }
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.25), radius: 4, y: 1)
@@ -374,9 +374,9 @@ struct PrismShelfRow: View {
             .frame(width: 150, height: 150)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
                 let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
             }
         }
         .frame(width: 150, alignment: .leading)
@@ -411,9 +411,9 @@ struct PrismShelfRow: View {
                 .frame(width: 48, height: 48)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
                 let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "ellipsis").rotationEffect(.degrees(90))

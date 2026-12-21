@@ -82,11 +82,11 @@ struct ReplayShareSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.shareMyReplay)
-                .font(.title.weight(.heavy))
+                .font(.inter(28, .bold, relativeTo: .title))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, 4)
             Text(page == nil ? L10n.replayShareSummaryDescription : L10n.replayShareCardDescription)
-                .font(.subheadline)
+                .font(.inter(15, .regular, relativeTo: .subheadline))
                 .foregroundStyle(.secondary)
 
             preview
@@ -142,7 +142,7 @@ struct ReplayShareSheet: View {
                     .accessibilityIdentifier("replayShare.poster")
             } else if model.failed {
                 Text(L10n.couldntDrawPicture)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding()
@@ -179,7 +179,7 @@ struct ShareActionLabel: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
-            Text(title).font(.headline).lineLimit(1)
+            Text(title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(1)
         }
         .foregroundStyle(accent ? Color.white : Color.primary)
         .frame(maxWidth: .infinity)

@@ -45,7 +45,7 @@ struct BrandHeader: View {
             VeloraLogo(size: 72)
             Wordmark(size: 20)
             Text(Brand.tagline)
-                .font(.subheadline)
+                .font(.inter(15, .regular, relativeTo: .subheadline))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)

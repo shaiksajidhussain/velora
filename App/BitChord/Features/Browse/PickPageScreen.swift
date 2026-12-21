@@ -93,7 +93,7 @@ struct PickPageScreen: View {
             ZStack {
                 PrismFluid(title: seed.title)
                 Text(seed.title)
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.inter(30, .semibold, relativeTo: .body))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.25), radius: 8)
@@ -102,16 +102,16 @@ struct PickPageScreen: View {
             .frame(width: 250, height: 250)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.top, 12)
-            Text(seed.title).font(.title2.weight(.bold))
+            Text(seed.title).font(.inter(22, .semibold, relativeTo: .title2))
             Text(loaded ? "\(seed.eyebrow) · \(songs.count) tracks" : seed.eyebrow)
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)
             HStack(spacing: 16) {
                 Button { start(at: 0, shuffled: true) } label: {
                     Image(systemName: "shuffle").font(.system(size: 18, weight: .semibold))
                         .frame(width: 52, height: 52).background(.thinMaterial, in: Circle())
                 }
                 Button { start(at: 0) } label: {
-                    Label("Play", systemImage: "play.fill").font(.system(size: 17, weight: .semibold))
+                    Label("Play", systemImage: "play.fill").font(.inter(17, .medium, relativeTo: .body))
                         .frame(width: 150, height: 52).background(Color.primary, in: Capsule())
                         .foregroundStyle(Color(.systemBackground))
                 }

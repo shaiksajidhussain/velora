@@ -31,9 +31,9 @@ struct SoftwareUpdateView: View {
             Section {
                 VStack(spacing: 6) {
                     VeloraLogo(size: 64)
-                    Text("VELORA \(UpdateChecker.installedVersion)").font(.title2.weight(.semibold))
+                    Text("VELORA \(UpdateChecker.installedVersion)").font(.inter(22, .medium, relativeTo: .title2))
                     Text("Build \(UpdateChecker.installedBuild) · \(statusText)")
-                        .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
@@ -94,7 +94,7 @@ struct SoftwareUpdateView: View {
                             "Updating through the same app and Apple ID keeps your library and settings.",
                             "With a free Apple ID, apps need refreshing every 7 days and only 3 sideloaded apps can be active at once. AltStore and SideStore refresh for you.",
                             "If an update won't install, refresh VELORA in AltStore or SideStore first, or download the IPA from the website.",
-                        ], id: \.self) { Text("•  \($0)").font(.footnote).foregroundStyle(.secondary) }
+                        ], id: \.self) { Text("•  \($0)").font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary) }
                     }
                 }
             }
@@ -109,10 +109,10 @@ struct SoftwareUpdateView: View {
         let actions = UpdateInstallActions(offer: offer, openURL: openURL)
         SettingsGroup(header: "Available", footer: offer.blockedReason) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("VELORA \(offer.version)").font(.headline)
+                Text("VELORA \(offer.version)").font(.inter(17, .medium, relativeTo: .body))
                 Text([offer.detail, offer.date?.formatted(date: .abbreviated, time: .omitted)].compactMap { $0 }.joined(separator: " · "))
-                    .font(.footnote).foregroundStyle(.secondary)
-                ForEach(offer.highlights, id: \.self) { Text("•  \($0)").font(.subheadline) }
+                    .font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
+                ForEach(offer.highlights, id: \.self) { Text("•  \($0)").font(.inter(15, .regular, relativeTo: .subheadline)) }
             }
             if offer.blockedReason == nil {
                 SettingsRow(symbol: "square.and.arrow.down", title: "Update in AltStore", action: actions.altStore)
@@ -124,7 +124,7 @@ struct SoftwareUpdateView: View {
         if !offer.notes.isEmpty {
             SettingsGroup(header: "What's new") {
                 Text((try? AttributedString(markdown: offer.notes, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(offer.notes))
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
             }
         }
     }
@@ -164,12 +164,12 @@ struct UpdateSheet: View {
         ScrollView {
             VStack(spacing: 14) {
                 VeloraLogo(size: 72).padding(.top, 28)
-                Text("VELORA \(offer.version)").font(.title.weight(.bold))
-                Text(offer.detail).font(.subheadline).foregroundStyle(.secondary)
+                Text("VELORA \(offer.version)").font(.inter(28, .semibold, relativeTo: .title))
+                Text(offer.detail).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)
                 if !offer.highlights.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(offer.highlights, id: \.self) { h in
-                            Label(h, systemImage: "sparkle").font(.body)
+                            Label(h, systemImage: "sparkle").font(.inter(17, .regular, relativeTo: .body))
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -177,7 +177,7 @@ struct UpdateSheet: View {
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 if let reason = offer.blockedReason {
-                    Text(reason).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Text(reason).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 } else {
                     Button { actions.altStore(); dismiss() } label: {
                         // Dark text: the theme sets every label to the accent, which vanished on the accent fill.
@@ -194,7 +194,7 @@ struct UpdateSheet: View {
                     .padding(.top, 4)
                 if !offer.required {
                     Button("Skip This Version") { UpdateChecker.shared.skip(offer); dismiss() }
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
                 }
             }
             .padding(.horizontal, 24)

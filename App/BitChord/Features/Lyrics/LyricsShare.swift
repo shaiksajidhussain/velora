@@ -277,7 +277,7 @@ private struct PickAction: View {
                 Image(systemName: symbol)
                     .font(.system(size: 19, weight: .semibold))
                 Text(title)
-                    .font(.headline.weight(.bold))
+                    .font(.inter(17, .semibold, relativeTo: .body))
                     .lineLimit(1)
             }
             .foregroundStyle(foreground)

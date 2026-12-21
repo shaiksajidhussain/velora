@@ -151,7 +151,7 @@ struct PlayerScrubberView: View {
                         Spacer()
                         Text(duration > 0 ? (options.timeLabels == .elapsedAndTotal ? PlayerTime.format(duration) : labels.remaining) : "--:--")
                     }
-                    .font(.caption.weight(.medium).monospacedDigit())
+                    .font(.inter(12, .medium, relativeTo: .caption).monospacedDigit())
                     .foregroundStyle(Color.primary.opacity(0.55))
                 }
                 if let badge {
@@ -193,7 +193,7 @@ struct PlayerQualityBadgeView: View {
                 PlayerShimmerText(text: badge.playerLabel, font: .caption.weight(.semibold))
             } else {
                 Text(badge.playerLabel)
-                    .font(.caption.weight(.medium))
+                    .font(.inter(12, .medium, relativeTo: .caption))
                     .foregroundStyle(Color.primary.opacity(0.45))
             }
         }
@@ -704,7 +704,7 @@ private struct PillSegment: View {
                     .font(.system(size: 19, weight: .medium))
                     .contentTransition(.symbolEffect(.replace))
                 if let trailing {
-                    Text(trailing).font(.footnote.weight(.bold))
+                    Text(trailing).font(.inter(13, .semibold, relativeTo: .footnote))
                 }
             }
             .foregroundStyle(Color.primary.opacity(highlighted ? 1 : 0.75))
@@ -758,7 +758,7 @@ struct PlayerOutputCaption: View {
                     PlayerShimmerText(text: outputName, font: .caption2.weight(.semibold))
                 } else {
                     Text(party.inParty ? party.jamName : outputName)
-                        .font(.caption2)
+                        .font(.inter(11, .regular, relativeTo: .caption2))
                         .foregroundStyle(Color.primary.opacity(0.55))
                 }
             }

@@ -243,7 +243,8 @@ struct SongActionsSheet: View {
             case nil:
                 EmptyView()
             }
-            if offersVersion {
+            // Only the way back to sound is offered: a video is opened as one, not converted to from a song.
+            if offersVersion, player.showsPicture {
                 let watching = player.showsPicture
                 SheetActionRow(symbol: watching ? AppSymbol.musicNote : "video",
                                label: watching ? L10n.convertToAudio : L10n.convertToVideo, accent: palette.accentColor) {

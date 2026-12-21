@@ -81,7 +81,7 @@ struct AestheticShelfHeader: View {
         Group {
             switch style {
             default:
-                Text(title).font(.system(size: 22, weight: .bold)).lineLimit(1)
+                Text(title).font(.inter(22, .semibold, relativeTo: .body)).lineLimit(1)
             }
         }
         .accessibilityAddTraits(.isHeader)
@@ -129,9 +129,9 @@ struct AestheticShelfRow: View {
                 VStack(alignment: .leading, spacing: 7) {
                     FillCover(url: item.thumbnailUrl).frame(width: 164, height: 164)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(2)
+                    Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(2)
                     let sub = cardSubtitle(item)
-                    if !sub.isEmpty { Text(sub).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary).lineLimit(1) }
                 }
                 .frame(width: 164, alignment: .leading)
                 .aestheticCard(item, id: "shelfCard", onOpen: onOpen, onMenu: onMenu)
@@ -161,7 +161,7 @@ private struct StoryRing: View {
                         lineWidth: 3)
                 }
                 .shadow(color: accent.opacity(0.45), radius: 8)
-            Text(item.title).font(.caption.weight(.medium)).lineLimit(1).frame(width: side + 8)
+            Text(item.title).font(.inter(12, .medium, relativeTo: .caption)).lineLimit(1).frame(width: side + 8)
         }
         .contentShape(Rectangle())
     }
@@ -193,9 +193,9 @@ private struct StoryCard: View {
             .frame(width: width, height: height)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.title).font(.subheadline.weight(.bold)).foregroundStyle(.white).lineLimit(2)
+                    Text(item.title).font(.inter(15, .semibold, relativeTo: .subheadline)).foregroundStyle(.white).lineLimit(2)
                     let sub = cardSubtitle(item)
-                    if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.white.opacity(0.8)).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.white.opacity(0.8)).lineLimit(1) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
@@ -280,9 +280,9 @@ struct AestheticHomeHero: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("VELORA").font(.system(size: 42, weight: .black, design: .serif)).tracking(1)
                         Spacer()
-                        Text(String(format: "NO. %02d", position + 1)).font(.system(size: 10, weight: .bold)).tracking(1.5)
+                        Text(String(format: "NO. %02d", position + 1)).font(.inter(10, .semibold, relativeTo: .body)).tracking(1.5)
                     }
-                    Text(ShelfLocalization.title(shelf.title).uppercased()).font(.system(size: 11, weight: .bold)).tracking(2).opacity(0.85)
+                    Text(ShelfLocalization.title(shelf.title).uppercased()).font(.inter(11, .semibold, relativeTo: .body)).tracking(2).opacity(0.85)
                     Spacer(minLength: 12)
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
@@ -319,7 +319,7 @@ struct AestheticHomeHero: View {
                     ForEach(Array(shelf.items.enumerated()), id: \.offset) { position, item in
                         VStack(alignment: .leading, spacing: 4) {
                             VinylSleeve(item: item, side: side, pixels: ArtworkSize.card)
-                            Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
+                            Text(item.title).font(.inter(12, .medium, relativeTo: .caption)).lineLimit(1)
                         }
                         .frame(width: side, alignment: .leading)
                         .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
@@ -338,7 +338,7 @@ struct AestheticHomeHero: View {
     private var minimalMono: some View {
         let width = inner * 0.86
         return VStack(alignment: .leading, spacing: 0) {
-            Text(ShelfLocalization.title(shelf.title).lowercased()).font(.system(size: 13, weight: .regular)).tracking(1)
+            Text(ShelfLocalization.title(shelf.title).lowercased()).font(.inter(13, .regular, relativeTo: .body)).tracking(1)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, BrowseMetrics.gutter)
                 .padding(.bottom, 10)
@@ -346,9 +346,9 @@ struct AestheticHomeHero: View {
                 VStack(alignment: .leading, spacing: 10) {
                     FillCover(url: item.thumbnailUrl, pixels: ArtworkSize.header).frame(width: width, height: width * 0.75).grayscale(1)
                     Rectangle().fill(Color.primary.opacity(0.25)).frame(width: width, height: 0.5)
-                    Text(item.title.lowercased()).font(.system(size: 28, weight: .light)).lineLimit(2).frame(width: width, alignment: .leading)
+                    Text(item.title.lowercased()).font(.inter(28, .light, relativeTo: .body)).lineLimit(2).frame(width: width, alignment: .leading)
                     let sub = cardSubtitle(item)
-                    if !sub.isEmpty { Text(sub.lowercased()).font(.system(size: 13, weight: .light)).foregroundStyle(.secondary).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub.lowercased()).font(.inter(13, .light, relativeTo: .body)).foregroundStyle(.secondary).lineLimit(1) }
                 }
                 .frame(width: width, alignment: .leading)
                 .aestheticCard(item, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
@@ -386,7 +386,7 @@ private struct MixTile: View {
                 .rotationEffect(.degrees(6))
                 .offset(x: width - cover - 8, y: height * 0.2)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.title).font(.subheadline.weight(.heavy)).lineLimit(2)
+                Text(item.title).font(.inter(15, .bold, relativeTo: .subheadline)).lineLimit(2)
             }
             .foregroundStyle(.white)
             .frame(width: width - 20, height: height - 12, alignment: .bottomLeading)

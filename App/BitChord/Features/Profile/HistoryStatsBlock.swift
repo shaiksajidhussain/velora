@@ -76,15 +76,15 @@ struct HistoryStatsBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("From your YouTube Music history").font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-                Text("Your recent listening, on any device").font(.footnote).foregroundStyle(.secondary)
+                Text("From your YouTube Music history").font(.inter(20, .semibold, relativeTo: .title3)).accessibilityAddTraits(.isHeader)
+                Text("Your recent listening, on any device").font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("About \(stats.estimatedMinutes.formatted()) minutes")
                     .displayFont(32, weight: .medium)
                     .monospacedDigit()
                 Text("\(stats.songs.formatted()) \(stats.songs == 1 ? "song" : "songs")")
-                    .font(.callout)
+                    .font(.inter(16, .regular, relativeTo: .callout))
                     .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
@@ -92,7 +92,7 @@ struct HistoryStatsBlock: View {
             list("Top albums", stats.albums, round: false)
             if !stats.days.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("When").font(.headline)
+                    Text("When").font(.inter(17, .medium, relativeTo: .body))
                     ForEach(stats.days) { day in
                         HStack {
                             Text(day.title)
@@ -101,7 +101,7 @@ struct HistoryStatsBlock: View {
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()
                         }
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .accessibilityElement(children: .combine)
                     }
                 }
@@ -118,7 +118,7 @@ struct HistoryStatsBlock: View {
     private func list(_ title: String, _ entries: [HistoryStats.Ranked], round: Bool) -> some View {
         if !entries.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Text(title).font(.headline)
+                Text(title).font(.inter(17, .medium, relativeTo: .body))
                 ForEach(entries) { entry in
                     HStack(spacing: 12) {
                         ArtworkImage(entry.art, pixels: ArtworkSize.row, cornerRadius: round ? 22 : 8)
@@ -126,7 +126,7 @@ struct HistoryStatsBlock: View {
                         Text(entry.name).lineLimit(1)
                         Spacer(minLength: 8)
                         Text("\(entry.count) \(entry.count == 1 ? "song" : "songs")")
-                            .font(.subheadline)
+                            .font(.inter(15, .regular, relativeTo: .subheadline))
                             .foregroundStyle(accent)
                             .monospacedDigit()
                     }

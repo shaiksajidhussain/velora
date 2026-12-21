@@ -72,7 +72,7 @@ struct AccountProfileSelector: View {
                     .padding(EdgeInsets(top: 18, leading: 20, bottom: 8, trailing: 20))
                 ForEach(accounts) { account in
                     Text(ProfileSelectorText.accountHeading(account))
-                        .font(.subheadline.weight(.medium))
+                        .font(.inter(15, .medium, relativeTo: .subheadline))
                         .foregroundStyle(.secondary)
                         .padding(EdgeInsets(top: 12, leading: 20, bottom: 4, trailing: 20))
                     ForEach(account.profiles) { profile in
@@ -129,7 +129,7 @@ private struct ProfileRow: View {
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                     Text(ProfileSelectorText.profileSubtitle(profile))
-                        .font(.footnote)
+                        .font(.inter(13, .regular, relativeTo: .footnote))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }

@@ -159,7 +159,7 @@ private struct SourceRow: View {
                         .foregroundStyle(.primary)
                         .lineLimit(large ? 3 : 1)
                     Text(status)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(statusIsError ? Color.red : Color.secondary)
                         .lineLimit(large ? nil : 2)
                 }
@@ -180,7 +180,7 @@ private struct SourceRow: View {
                     .tint(Color.accentColor)
             } else {
                 Text(L10n.alwaysOn)
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
             }
         }
@@ -215,7 +215,7 @@ private struct AddSourceRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.addAddon).foregroundStyle(Color.accentColor)
                     Text(L10n.addAddonDetail)
-                        .font(.subheadline)
+                        .font(.inter(15, .regular, relativeTo: .subheadline))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }

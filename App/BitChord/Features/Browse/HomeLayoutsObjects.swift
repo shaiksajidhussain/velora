@@ -56,9 +56,9 @@ private struct Caption: View {
 
     var body: some View {
         VStack(alignment: centred ? .center : .leading, spacing: 2) {
-            Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
+            Text(item.title).font(.inter(12, .medium, relativeTo: .caption)).lineLimit(1)
             let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-            if !sub.isEmpty { Text(sub).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
+            if !sub.isEmpty { Text(sub).font(.inter(11, .regular, relativeTo: .caption2)).foregroundStyle(.secondary).lineLimit(1) }
         }
         .frame(width: width, alignment: centred ? .center : .leading)
     }
@@ -177,7 +177,7 @@ private struct DeckCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title).font(.system(size: titleSize, weight: .bold)).foregroundStyle(.white).lineLimit(2)
                     let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                    if !sub.isEmpty { Text(sub).font(.subheadline).foregroundStyle(.white.opacity(0.85)).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.white.opacity(0.85)).lineLimit(1) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
@@ -371,7 +371,7 @@ private struct Spine: View {
             .overlay(LinearGradient(colors: [.black.opacity(0.55), .black.opacity(0.25), .black.opacity(0.6)], startPoint: .leading, endPoint: .trailing))
             .overlay {
                 Text(item.title)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.inter(13, .semibold, relativeTo: .body))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .frame(width: height - 24)
@@ -427,9 +427,9 @@ private struct Ticket: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     Text("ADMIT ONE").eyebrowFont(9).tracking(1.4).foregroundStyle(theme.accentColor)
-                    Text(item.title).font(.subheadline.weight(.bold)).lineLimit(2)
+                    Text(item.title).font(.inter(15, .semibold, relativeTo: .subheadline)).lineLimit(2)
                     let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                    if !sub.isEmpty { Text(sub).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub).font(.inter(11, .regular, relativeTo: .caption2)).foregroundStyle(.secondary).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
             }
@@ -441,7 +441,7 @@ private struct Ticket: View {
                 .frame(width: 1, height: h)
                 .accessibilityHidden(true)
             VStack(spacing: 2) {
-                Text("No.").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                Text("No.").font(.inter(11, .medium, relativeTo: .caption2)).foregroundStyle(.secondary)
                 Text(String(format: "%03d", number)).font(.system(size: 20, weight: .heavy).monospaced()).foregroundStyle(theme.accentColor)
             }
             .frame(maxWidth: .infinity)
@@ -471,13 +471,13 @@ struct ObjectShelfHeader: View {
             case .polaroidWall:
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(handwritten(24, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
-                    if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
+                    if let subtitle { Text(subtitle).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary) }
                 }
             default: // Timeline: a stop on the rail.
                 VStack(alignment: .leading, spacing: 2) {
                     Eyebrow("Stop \(index + 1)", color: theme.accentColor)
-                    Text(title).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-                    if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                    Text(title).font(.inter(20, .semibold, relativeTo: .title3)).accessibilityAddTraits(.isHeader)
+                    if let subtitle { Text(subtitle).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
                 }
                 .padding(.leading, ObjectMetrics.railInset)
                 .overlay(alignment: .topLeading) { RailStop(hollow: false).padding(.top, 2) }
@@ -659,15 +659,15 @@ struct ObjectHomeHero: View {
         return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Eyebrow("Now spinning", color: theme.accentColor)
-                Text(title).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                Text(title).font(.inter(22, .semibold, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             VStack(alignment: .leading, spacing: 10) {
                 Sleeve(item: first, side: side, pixels: ArtworkSize.header)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(first.title).font(.headline).lineLimit(2)
+                    Text(first.title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(2)
                     let sub = ShelfLocalization.cardSubtitle(first.subtitle)
-                    if !sub.isEmpty { Text(sub).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1) }
                 }
             }
             .padding(.horizontal, BrowseMetrics.gutter)
@@ -681,9 +681,9 @@ struct ObjectHomeHero: View {
     private var deck: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                Text(title).font(.inter(22, .semibold, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text("\(items.count) cards").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("\(items.count) cards").font(.inter(12, .medium, relativeTo: .caption)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             DeckStage(items: items, cardWidth: inner, cardHeight: inner * 1.08, width: width, titleSize: 26, id: "heroCard", onOpen: onOpen, onMenu: onMenu)
@@ -723,7 +723,7 @@ struct ObjectHomeHero: View {
         return VStack(spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text("ON AIR").font(.caption.monospaced().weight(.bold)).foregroundStyle(theme.accentColor).accessibilityHidden(true)
-                Text(title).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                Text(title).font(.inter(22, .semibold, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
                 Spacer()
             }
             .padding(.horizontal, BrowseMetrics.gutter)
@@ -755,8 +755,8 @@ struct ObjectHomeHero: View {
                 .frame(height: 30)
                 .padding(.horizontal, BrowseMetrics.gutter)
             VStack(spacing: 3) {
-                Text(current.title).font(.headline).lineLimit(1)
-                Text(ShelfLocalization.cardSubtitle(current.subtitle)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Text(current.title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(1)
+                Text(ShelfLocalization.cardSubtitle(current.subtitle)).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1)
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             .accessibilityHidden(true)
@@ -769,13 +769,13 @@ struct ObjectHomeHero: View {
         return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Eyebrow("In the deck · Side A", color: theme.accentColor)
-                Text(title).font(.title2.weight(.heavy)).accessibilityAddTraits(.isHeader)
+                Text(title).font(.inter(22, .bold, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             VStack(alignment: .leading, spacing: 8) {
                 Cassette(item: first, width: inner, pixels: ArtworkSize.header)
                 let sub = ShelfLocalization.cardSubtitle(first.subtitle)
-                if !sub.isEmpty { Text(sub).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
+                if !sub.isEmpty { Text(sub).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1) }
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             .contentShape(Rectangle())
@@ -790,15 +790,15 @@ struct ObjectHomeHero: View {
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text("FEATURE").font(.caption.monospaced().weight(.bold)).foregroundStyle(FilmFrame.amber).accessibilityHidden(true)
-                Text(title).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                Text(title).font(.inter(22, .semibold, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             VStack(alignment: .leading, spacing: 10) {
                 FilmFrame(item: first, width: width, height: width * 0.56, number: 1, pixels: ArtworkSize.header)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(first.title).font(.headline).lineLimit(2)
+                    Text(first.title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(2)
                     let sub = ShelfLocalization.cardSubtitle(first.subtitle)
-                    if !sub.isEmpty { Text(sub).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
+                    if !sub.isEmpty { Text(sub).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1) }
                 }
                 .padding(.horizontal, BrowseMetrics.gutter)
             }
@@ -839,9 +839,9 @@ struct ObjectHomeHero: View {
                 ShelfBoard()
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(first.title).font(.headline).lineLimit(2)
+                Text(first.title).font(.inter(17, .medium, relativeTo: .body)).lineLimit(2)
                 let sub = ShelfLocalization.cardSubtitle(first.subtitle)
-                if !sub.isEmpty { Text(sub).font(.subheadline).foregroundStyle(.secondary).lineLimit(1) }
+                if !sub.isEmpty { Text(sub).font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary).lineLimit(1) }
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             .accessibilityHidden(true)
@@ -856,7 +856,7 @@ struct ObjectHomeHero: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Eyebrow("Tonight", color: theme.accentColor)
-                Text(title).font(.title2.weight(.heavy)).accessibilityAddTraits(.isHeader)
+                Text(title).font(.inter(22, .bold, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
             }
             .padding(.horizontal, BrowseMetrics.gutter)
             ForEach(Array(items.prefix(3).enumerated()), id: \.offset) { position, item in
@@ -878,7 +878,7 @@ struct ObjectHomeHero: View {
         return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Eyebrow("Now · \(Date.now.formatted(date: .omitted, time: .shortened))", color: theme.accentColor)
-                Text(title).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                Text(title).font(.inter(22, .semibold, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
             }
             .padding(.leading, ObjectMetrics.railInset)
             .overlay(alignment: .topLeading) { RailStop(hollow: true).padding(.top, 2) }

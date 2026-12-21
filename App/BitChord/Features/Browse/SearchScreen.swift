@@ -89,7 +89,12 @@ struct SearchScreen: View {
         // on appear — with the request the tab tap already made — as well as on every later tap,
         // the way Android's `LaunchedEffect(focusRequested)` does. `.onChange` alone missed the
         // first tap: the screen is created in the same update, so the request looked unchanged.
-        .task(id: model.router.searchFocusRequest) { fieldFocused = true }
+        .task(id: model.router.searchFocusRequest) {
+            // The page is drawn first and the keyboard follows a beat later: raising both in the same frame is what made the tab feel slow to open.
+            try? await Task.sleep(for: .milliseconds(220))
+            guard !Task.isCancelled else { return }
+            fieldFocused = true
+        }
         .task(id: model.router.pendingSearch) { consumePendingSearch() }
         .onChange(of: search.results) { _, _ in playPendingIfReady() }
         // The real answer can be the very rows already up as a preview, so `results` doesn't change.

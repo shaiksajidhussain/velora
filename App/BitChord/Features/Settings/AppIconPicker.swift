@@ -80,7 +80,7 @@ struct AppIconPickerRow: View {
                             .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: isSelected ? 2.5 : 0.5)
                     }
                 Text(choice.label)
-                    .font(.caption)
+                    .font(.inter(12, .regular, relativeTo: .caption))
                     .fontWeight(isSelected ? .bold : .regular)
                     .foregroundStyle(isSelected ? Color.accentColor : .secondary)
                     .multilineTextAlignment(.center)

@@ -45,7 +45,7 @@ struct LaunchSplash: View {
                             .opacity(wordmark ? 1 : 0)
                             .offset(y: wordmark ? 0 : 6)
                         Text(Brand.tagline)
-                            .font(.subheadline)
+                            .font(.inter(15, .regular, relativeTo: .subheadline))
                             .foregroundStyle(.white.opacity(0.6))
                             .opacity(tagline ? 1 : 0)
                     }

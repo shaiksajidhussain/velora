@@ -399,8 +399,8 @@ struct ReelShelfRow: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(shelf.isMostlySongs ? "Songs" : "Music").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            Text(ShelfLocalization.title(shelf.title)).font(.system(size: 23, weight: .bold)).tracking(-0.6).lineLimit(1)
+            Text(shelf.isMostlySongs ? "Songs" : "Music").font(.inter(12, .medium, relativeTo: .caption)).foregroundStyle(.secondary)
+            Text(ShelfLocalization.title(shelf.title)).font(.inter(23, .semibold, relativeTo: .body)).tracking(-0.6).lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -416,9 +416,9 @@ struct ReelShelfRow: View {
                             .frame(width: 132, height: 132)
                             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
                             let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                            if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                            if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
                         }
                     }
                     .frame(width: 132, alignment: .leading)
@@ -456,15 +456,15 @@ struct ReelShelfRow: View {
     private func songRow(_ item: ShelfItem, number: Int?) -> some View {
         HStack(spacing: 12) {
             if let number {
-                Text("\(number)").font(.system(size: 26, weight: .heavy)).tracking(-1).foregroundStyle(.secondary).frame(width: 30)
+                Text("\(number)").font(.inter(26, .bold, relativeTo: .body)).tracking(-1).foregroundStyle(.secondary).frame(width: 30)
             }
             ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.row, cornerRadius: 0)
                 .frame(width: 54, height: 54)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(item.title).font(.inter(15, .medium, relativeTo: .subheadline)).lineLimit(1)
                 let sub = ShelfLocalization.cardSubtitle(item.subtitle)
-                if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                if !sub.isEmpty { Text(sub).font(.inter(12, .regular, relativeTo: .caption)).foregroundStyle(.secondary).lineLimit(1) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "ellipsis").font(.footnote.weight(.bold)).foregroundStyle(.secondary)

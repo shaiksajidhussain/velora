@@ -147,7 +147,7 @@ private struct LyricsProviderRow: View {
                         .foregroundStyle(.white.opacity(row.current ? 1 : 0.85))
                         .lineLimit(1)
                     Text(row.status)
-                        .font(.caption.weight(.medium))
+                        .font(.inter(12, .medium, relativeTo: .caption))
                         .foregroundStyle(.white.opacity(row.current ? 0.7 : 0.5))
                         .lineLimit(1)
                 }

@@ -102,7 +102,7 @@ struct ReplayWalletCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 10) {
                 Text(L10n.yourListeningExperience.uppercased(with: ReplayText.locale))
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.inter(11, .semibold, relativeTo: .body))
                     .tracking(1.4)
                     .foregroundStyle(.white.opacity(0.72))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -110,13 +110,13 @@ struct ReplayWalletCard: View {
             }
             Spacer(minLength: 0)
             Text(card.value)
-                .font(.system(size: 27, weight: .heavy))
+                .font(.inter(27, .bold, relativeTo: .body))
                 .foregroundStyle(ReplayInk.polished)
                 .shadow(color: .black.opacity(0.6), radius: 2, y: 1.2)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
             Text(card.label.uppercased(with: ReplayText.locale))
-                .font(.system(size: 11, weight: .bold))
+                .font(.inter(11, .semibold, relativeTo: .body))
                 .tracking(1.8)
                 .foregroundStyle(.white.opacity(0.65))
             Spacer(minLength: 0).frame(maxHeight: .infinity).layoutPriority(-1)
@@ -125,7 +125,7 @@ struct ReplayWalletCard: View {
                     ReplayEmbossed(text: (holder.isEmpty ? L10n.defaultReplayHolder : holder).uppercased(with: ReplayText.locale), size: 13)
                     if let detail = card.detail {
                         Text(detail)
-                            .font(.system(size: 11))
+                            .font(.inter(11, .regular, relativeTo: .body))
                             .foregroundStyle(.white.opacity(0.6))
                             .lineLimit(1)
                     }
@@ -134,7 +134,7 @@ struct ReplayWalletCard: View {
                 if let memberSince {
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(L10n.memberSince.uppercased(with: ReplayText.locale))
-                            .font(.system(size: 7, weight: .semibold))
+                            .font(.inter(7, .medium, relativeTo: .body))
                             .tracking(0.8)
                             .multilineTextAlignment(.trailing)
                             .foregroundStyle(.white.opacity(0.55))

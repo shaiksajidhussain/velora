@@ -201,17 +201,17 @@ struct LyricsStyleControls: View {
                 Button("Reset lyrics", role: .destructive) { withAnimation(Motion.snappy) { appearance.resetLyrics() } }
                     .accessibilityIdentifier("lyricsStyle.reset")
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.inter(15, .medium, relativeTo: .subheadline))
             .padding(.horizontal, Space.inset)
             Label("Every layout keeps the lyrics' own timings and follows the song the same way. The line being sung is the only thing that changes as it plays.", systemImage: "info.circle")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
                 .padding(.horizontal, Space.inset)
         }
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.subheadline.weight(.semibold)).padding(.horizontal, Space.inset)
+            Text(title).font(.inter(15, .medium, relativeTo: .subheadline)).padding(.horizontal, Space.inset)
             content()
         }
     }
@@ -269,7 +269,7 @@ struct LyricsStyleControls: View {
     private func chips<T: Identifiable & Hashable & RawRepresentable>(
         _ all: [T], selected: T, title: KeyPath<T, String>, id: String, set: @escaping (T) -> Void
     ) -> some View where T.RawValue == String {
-        chips(all, selected: selected, title: title, id: id, set: set) { Text($0[keyPath: title]).font(.subheadline) }
+        chips(all, selected: selected, title: title, id: id, set: set) { Text($0[keyPath: title]).font(.inter(15, .regular, relativeTo: .subheadline)) }
     }
 }
 
@@ -314,7 +314,7 @@ struct LyricsStudioScreen: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Preview of \(appearance.lyrics.layout.title)")
                     .accessibilityIdentifier("lyricsStyle.preview")
-                Text(appearance.lyrics.layout.summary).font(.footnote).foregroundStyle(.secondary)
+                Text(appearance.lyrics.layout.summary).font(.inter(13, .regular, relativeTo: .footnote)).foregroundStyle(.secondary)
                     .padding(.horizontal, Space.inset)
                 LyricsStyleControls()
             }

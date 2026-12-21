@@ -211,7 +211,7 @@ struct LocalMusicView: View {
             .accessibilityLabel(L10n.selectAll)
             .accessibilityIdentifier("downloads.selectAll")
             Text("\(count) \(L10n.selected)")
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(15, .medium, relativeTo: .subheadline))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("downloads.selectedCount")
@@ -223,7 +223,7 @@ struct LocalMusicView: View {
                     // and "Delete" don't both fit (large text sizes); VoiceOver reads the label.
                     ViewThatFits(in: .horizontal) {
                         Label(L10n.uploadToWebdav, systemImage: "square.and.arrow.up")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.inter(15, .medium, relativeTo: .subheadline))
                             .lineLimit(1)
                             .fixedSize()
                         Label(L10n.uploadToWebdav, systemImage: "square.and.arrow.up")
@@ -240,7 +240,7 @@ struct LocalMusicView: View {
                 onDelete?(chosen)
             } label: {
                 Label(L10n.delete, systemImage: "trash")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(15, .medium, relativeTo: .subheadline))
                     .foregroundStyle(Color(red: 1, green: 0x45 / 255, blue: 0x3A / 255))
             }
             .disabled(count == 0)
@@ -248,7 +248,7 @@ struct LocalMusicView: View {
             Button(L10n.cancel) {
                 withAnimation { state.clearSelection() }
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.inter(15, .medium, relativeTo: .subheadline))
             .padding(.horizontal, 8)
             .accessibilityIdentifier("downloads.cancelSelection")
         }
@@ -532,7 +532,7 @@ struct LocalTabRow: View {
                 } label: {
                     VStack(spacing: 0) {
                         Label(tab.title, systemImage: tab.symbol)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.inter(15, .medium, relativeTo: .subheadline))
                             .labelStyle(TabLabelStyle())
                             .foregroundStyle(selected ? Color.accentColor : .secondary)
                             .padding(.vertical, 12)
@@ -657,7 +657,7 @@ private struct DrillDownHeader: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("downloads.drillDown.title")
             Text(subtitle)
-                .font(.subheadline)
+                .font(.inter(15, .regular, relativeTo: .subheadline))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -693,7 +693,7 @@ private struct DrillDownActions: View {
             .accessibilityIdentifier("downloads.drillDown.shuffle")
             Button(action: onPlay) {
                 Label(L10n.play, systemImage: AppSymbol.play)
-                    .font(.callout.weight(.semibold))
+                    .font(.inter(16, .medium, relativeTo: .callout))
                     .foregroundStyle(.primary)
                     .padding(.horizontal, 32)
                     .frame(minHeight: 50)

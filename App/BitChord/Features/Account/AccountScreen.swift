@@ -195,7 +195,7 @@ struct AccountCard: View {
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 Text(Self.subtitle(signedIn: signedIn, account: account))
-                    .font(.subheadline)
+                    .font(.inter(15, .regular, relativeTo: .subheadline))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }

@@ -34,7 +34,7 @@ struct BackgroundColorEditor: View {
                         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(0.12)))
                         .accessibilityHidden(true)
                     Text("Change the colours of \(background.title). Everything behind your tabs follows as you pick.")
-                        .font(.footnote)
+                        .font(.inter(13, .regular, relativeTo: .footnote))
                         .foregroundStyle(.secondary)
                     VStack(spacing: 0) {
                         ForEach(Array(current.enumerated()), id: \.offset) { index, hex in
