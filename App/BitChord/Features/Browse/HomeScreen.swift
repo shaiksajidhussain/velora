@@ -283,7 +283,6 @@ struct HomeScreen: View {
                     ForEach(Array(shelves.enumerated()), id: \.element.feedKey) { index, shelf in
                         shelfView(index: index, shelf: shelf, width: width)
                             .homeReveal("mood.\(shelf.feedKey)", on: index > 0)
-                            .homeScrollSoft()
                             .prefetchingShelfCovers(after: index, in: shelves)
                     }
                 }
@@ -346,7 +345,6 @@ struct HomeScreen: View {
                 let index = entry.index, shelf = entry.shelf
                 shelfView(index: index, shelf: shelf, width: width)
                     .homeReveal("shelf.\(shelf.feedKey)", on: !(index == 0 && mood.selected == nil))
-                    .homeScrollSoft()
                     .onAppear {
                         onScreen.insert(shelf.feedKey)
                         // Re-checked for every shelf that comes into view rather than on the edge

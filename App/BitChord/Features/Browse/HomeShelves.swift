@@ -320,6 +320,7 @@ private struct CardGestures: ViewModifier {
     func body(content: Content) -> some View {
         content
             .homeCardPress(pressed)
+            .homeCardScroll()
             .zoomSource(browseId: item.browseId)
             .contentShape(Rectangle())
             .onTapGesture { onOpen(item) }

@@ -31,26 +31,24 @@ private struct HomeCardPress: ViewModifier {
 }
 
 extension View {
-    /// Sections ease in and out as they scroll through the screen edges, driven by the scroll itself
-    /// like the system's own lists: a little less opaque and a little smaller at the edge, never moved,
-    /// so a neighbour can't be overlapped.
-    func homeScrollSoft(on: Bool = true) -> some View { modifier(HomeScrollSoft(on: on)) }
+    /// Cards ease as a row scrolls sideways: the ones at the edges are a little smaller, softer and
+    /// blurred, and sharpen as they slide in. Driven by the scroll itself, like the system's own
+    /// carousels; never an offset, so a neighbour can't be overlapped. Inside a row that doesn't
+    /// scroll sideways it does nothing.
+    func homeCardScroll() -> some View { modifier(HomeCardScroll()) }
 }
 
-private struct HomeScrollSoft: ViewModifier {
-    let on: Bool
+private struct HomeCardScroll: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if on && !reduceMotion && !PowerState.shared.reduced {
-            content.scrollTransition(.interactive, axis: .vertical) { view, phase in
-                // Motion blur at the screen edges: strongest as a section leaves or arrives, gone once
-                // it is in the clear. Never an offset, so a neighbour can't be overlapped.
+        if !reduceMotion && !PowerState.shared.reduced {
+            content.scrollTransition(.interactive, axis: .horizontal) { view, phase in
                 view
-                    .opacity(phase.isIdentity ? 1 : 0.45)
-                    .scaleEffect(phase.isIdentity ? 1 : 0.95)
-                    .blur(radius: min(abs(phase.value), 1) * 7)
+                    .opacity(phase.isIdentity ? 1 : 0.6)
+                    .scaleEffect(phase.isIdentity ? 1 : 0.92)
+                    .blur(radius: min(abs(phase.value), 1) * 3)
             }
         } else {
             content
