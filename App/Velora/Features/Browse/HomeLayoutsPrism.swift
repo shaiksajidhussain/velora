@@ -211,7 +211,7 @@ struct PrismPickCard: View {
                 .frame(width: width, height: height)
                 .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: corner, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
-                .overlay { if busy { ProgressView().controlSize(.large).tint(.white) } }
+                .overlay { if busy, pick.kind != .randomPlay { ProgressView().controlSize(.large).tint(.white) } }
                 .contentShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
         }
         .frame(width: width, alignment: .leading)
@@ -228,6 +228,8 @@ struct PrismPickCard: View {
                         .lineLimit(2)
                         .padding(14)
                 }
+        case .randomPlay:
+            RandomPlayCardArt(width: width, covers: pick.covers)
         case .station:
             blob(PrismFluid(title: "Made for you Station"), name: title)
         case .discovery:

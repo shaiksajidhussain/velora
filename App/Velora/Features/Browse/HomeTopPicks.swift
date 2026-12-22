@@ -102,6 +102,8 @@ struct TopPick: Identifiable, Sendable {
         case station
         /// The yearly rewrap: opens Replay.
         case replay
+        /// "Random plays": tapping rolls a dice and starts a random song from the listener's own music.
+        case randomPlay
         case mood(TopPickMood)
         /// Opens the album or single.
         case latestRelease(browseId: String)
@@ -219,7 +221,7 @@ enum TopPicks {
     /// The queue a card starts; empty when it can't be built.
     static func queue(_ pick: TopPick, from repository: YTMusicRepository) async -> [Song] {
         switch pick.kind {
-        case .station:
+        case .station, .randomPlay:
             async let history = try? repository.history()
             async let liked = try? repository.browseSongs(browseId: YTMusicRepository.likedMusicBrowseId).songs
             return stationSongs(history: await history ?? [], liked: await liked ?? [])
@@ -525,7 +527,7 @@ struct TopPicksRow: View {
         let picture = clip(
             art(pick)
                 .frame(width: cardWidth, height: cardHeight)
-                .overlay { if busy == pick.id { ProgressView().controlSize(.large).tint(.white) } }
+                .overlay { if busy == pick.id, pick.kind != .randomPlay { ProgressView().controlSize(.large).tint(.white) } }
         )
         if form.captionBelow {
             VStack(alignment: form.circle ? .center : .leading, spacing: 6) {
@@ -566,6 +568,8 @@ struct TopPicksRow: View {
         switch pick.kind {
         case .replay:
             RewrapCardArt(covers: pick.covers, width: cardWidth)
+        case .randomPlay:
+            RandomPlayCardArt(width: cardWidth, covers: pick.covers)
         case .station:
             CoverCollage(covers: pick.covers, fallback: PrismFluid(title: "Supermix", animated: false))
         case .discovery:
@@ -722,5 +726,188 @@ private struct DiscoveryArt: View {
         }
         .background(LinearGradient(colors: [.purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing))
         .accessibilityHidden(true)
+    }
+}
+
+
+/// The state of the Random plays roll, shared so the card can show it: covers flicker while the song is
+/// being picked, then slow down and land on the one that will play.
+@MainActor @Observable
+final class RandomRoll {
+    static let shared = RandomRoll()
+    enum Phase { case idle, rolling, landed }
+    var phase: Phase = .idle
+    var winner: Song?
+}
+
+/// Where the three reels of the Random plays card are. Each shows covers moving down; a position is in
+/// cells, and the cell at the middle is the one whose index equals the position. Not observed: the card's
+/// timeline reads it every frame.
+final class RandomReels {
+    struct Column {
+        var from = 0.0
+        var startedAt = Date.timeIntervalSinceReferenceDate
+        /// Cells a second while it runs free.
+        var speed = 0.5
+        var target: Double?
+        var duration = 1.5
+        /// The cell that holds the song that will play (the middle reel only).
+        var winnerIndex: Int?
+    }
+    var columns = [Column(speed: 0)]
+
+    func position(_ i: Int, at now: TimeInterval) -> Double {
+        let c = columns[i]
+        let elapsed = now - c.startedAt
+        guard let target = c.target else { return c.from + c.speed * elapsed }
+        let p = min(max(elapsed / c.duration, 0), 1)
+        return c.from + (target - c.from) * (1 - pow(1 - p, 3))
+    }
+
+    /// Stand still when idle, rush down while the song is being picked.
+    func run(fast: Bool, now: TimeInterval = Date.timeIntervalSinceReferenceDate) {
+        for i in columns.indices {
+            let here = position(i, at: now)
+            columns[i] = Column(from: here, startedAt: now, speed: fast ? 13 : 0)
+        }
+    }
+
+    /// Slow each reel to a stop, the middle one last, on a whole cell; its cell holds the winner.
+    func land(now: TimeInterval = Date.timeIntervalSinceReferenceDate) {
+        for i in columns.indices {
+            let here = position(i, at: now)
+            let distance = 10.0
+            let target = here.rounded() + distance
+            // A cubic ease-out starts at three times distance / duration: the same speed it was rushing at.
+            columns[i] = Column(from: here, startedAt: now, speed: 0, target: target, duration: 3 * distance / 14,
+                                winnerIndex: Int(target))
+        }
+    }
+}
+
+/// "Random plays": reels of your own songs' covers moving down the card, still at rest. Tapped, they rush,
+/// then slow to a stop with the chosen song in the middle, which pops out in a burst of sparkles before it plays.
+struct RandomPlayCardArt: View {
+    let width: CGFloat
+    let covers: [String]
+
+    private let roll = RandomRoll.shared
+    @State private var reels = RandomReels()
+    @State private var pop = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var side: CGFloat { width * 0.5 }
+    private var gap: CGFloat { 8 }
+    private var step: CGFloat { side + gap }
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(red: 0.93, green: 0.40, blue: 0.45), Color(red: 0.42, green: 0.18, blue: 0.55)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            TimelineView(.animation(paused: roll.phase == .idle)) { context in
+                let now = context.date.timeIntervalSinceReferenceDate
+                HStack(spacing: gap) {
+                    reel(0, now: now)
+                }
+                .frame(maxHeight: .infinity)
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.2),
+                                             .init(color: .black, location: 0.72), .init(color: .clear, location: 0.95)],
+                                     startPoint: .top, endPoint: .bottom))
+            }
+            // The frame the winner stops in.
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(.white.opacity(roll.phase == .idle ? 0.0 : 0.85), lineWidth: 2.5)
+                .frame(width: side + 6, height: side + 6)
+                .scaleEffect(pop ? 1.14 : 1)
+                .offset(y: centreOffset)
+            if roll.phase == .landed { sparkles.offset(y: centreOffset) }
+        }
+        .overlay(alignment: .bottom) {
+            Text(label)
+                .font(.inter(14, .semibold, relativeTo: .subheadline))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .padding(.horizontal, 14).padding(.vertical, 7)
+                .background(.black.opacity(0.28), in: Capsule())
+                .padding(.horizontal, 14).padding(.bottom, 16)
+        }
+        .clipped()
+        .task(id: roll.phase) { await run() }
+        .accessibilityLabel("Random plays: tap to play a random song")
+    }
+
+    /// The reels' middle sits a little above the card's centre, leaving room for the label.
+    private var centreOffset: CGFloat { -width * 0.1 }
+
+    private var label: String {
+        switch roll.phase {
+        case .idle: "Tap to roll"
+        case .rolling: "rolling!!"
+        case .landed: roll.winner?.title ?? "Playing"
+        }
+    }
+
+    private func reel(_ column: Int, now: TimeInterval) -> some View {
+        let position = reels.position(column, at: now)
+        let winner = reels.columns[column].winnerIndex
+        let centre = Int(position.rounded())
+        return ZStack {
+            ForEach((centre - 2)...(centre + 2), id: \.self) { index in
+                cell(column: column, index: index, isWinner: index == winner)
+                    .frame(width: side, height: side)
+                    // Cell `index` is at the middle when position == index; a larger position moves it down.
+                    .offset(y: CGFloat(position - Double(index)) * step + centreOffset)
+                    .scaleEffect(index == winner && pop ? 1.12 : 1)
+            }
+        }
+        .frame(width: side)
+        .frame(maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private func cell(column: Int, index: Int, isWinner: Bool) -> some View {
+        let url: String? = isWinner ? roll.winner?.thumbnailUrl
+            : (covers.isEmpty ? nil : covers[(abs(index) &* 7 &+ column &* 3) % covers.count])
+        Group {
+            if let url { ArtworkImage(url, pixels: 240, cornerRadius: 0) } else { Color.white.opacity(0.18) }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
+    }
+
+    private var sparkles: some View {
+        ZStack {
+            ForEach(0..<12, id: \.self) { i in
+                let angle = Double(i) / 12 * 2 * .pi
+                let reach = side * (i % 2 == 0 ? 1.1 : 0.85)
+                Image(systemName: "sparkle")
+                    .font(.system(size: i % 3 == 0 ? 20 : 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    .scaleEffect(pop ? 1 : 0.2)
+                    .opacity(pop ? 0.0 : 1)
+                    .offset(x: cos(angle) * (pop ? reach : 8), y: sin(angle) * (pop ? reach : 8))
+                    .animation(.easeOut(duration: 0.9).delay(Double(i % 4) * 0.04), value: pop)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func run() async {
+        switch roll.phase {
+        case .idle:
+            pop = false
+            reels.run(fast: false)
+        case .rolling:
+            pop = false
+            reels.run(fast: true)
+        case .landed:
+            reels.land()
+            // The middle reel is the last to stop.
+            try? await Task.sleep(nanoseconds: UInt64(3 * 10.0 / 14 * 1_000_000_000))
+            if Task.isCancelled { return }
+            withAnimation(.spring(duration: 0.55, bounce: 0.5)) { pop = true }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            withAnimation(.spring(duration: 0.4)) { pop = false }
+        }
     }
 }

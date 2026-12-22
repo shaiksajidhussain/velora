@@ -571,6 +571,10 @@ struct HomeScreen: View {
         for (index, pick) in own.filter({ !shown.contains($0.title) }).enumerated() {
             out.insert(pick, at: min(out.count, 2 + index * 2))
         }
+        // "Random plays" sits third: a tap rolls a dice and plays a random song of the listener's.
+        var rollCovers: [String] = []
+        for url in out.flatMap(\.covers) + (feed.liked?.items.compactMap(\.thumbnailUrl) ?? []) where !rollCovers.contains(url) { rollCovers.append(url) }
+        out.insert(TopPick(id: "random", kind: .randomPlay, eyebrow: "Gacha here!", title: "Random plays", covers: Array(rollCovers.prefix(14))), at: min(out.count, 2))
         // The yearly rewrap closes the row.
         if !rewrapCovers.isEmpty {
             out.append(TopPick(id: "rewrap", kind: .replay, eyebrow: "Replay", title: "Your yearly rewrap", covers: rewrapCovers))
@@ -615,6 +619,10 @@ struct HomeScreen: View {
                      shelfTitle: "Top Picks for You")
             return
         }
+        if case .randomPlay = pick.kind {
+            rollTheDice(pick)
+            return
+        }
         // In every layout a card opens its list (Prism and Reel's behaviour): stations and moods a page of
         // their tracks, a mix its own page.
         if let seed = PickPageSeed(pick, title: title) {
@@ -639,6 +647,35 @@ struct HomeScreen: View {
             } else {
                 player.play(songs, startAt: 0, source: QueueSource(title: title, type: .home))
             }
+        }
+    }
+
+    /// The roll: covers flicker on the card for at least 2.4 seconds while a random song is picked from the listener's own
+    /// music, slow down and land on it (about 2.2 s), and then it plays.
+    private func rollTheDice(_ pick: TopPick) {
+        guard startingPick == nil, let player else { return }
+        startingPick = pick.id
+        let roll = RandomRoll.shared
+        roll.winner = nil
+        roll.phase = .rolling
+        let repository = model.repository
+        Task {
+            async let songs = TopPicks.queue(pick, from: repository)
+            try? await Task.sleep(nanoseconds: 2_400_000_000)
+            let queue = await songs
+            guard let first = queue.first else {
+                roll.phase = .idle
+                startingPick = nil
+                pickFailed = true
+                return
+            }
+            roll.winner = first
+            roll.phase = .landed
+            // The landing slows down over about 1.2 s and the winner holds for a beat before it plays.
+            try? await Task.sleep(nanoseconds: 3_200_000_000)
+            player.play(queue, startAt: 0, source: QueueSource(title: "Random plays", type: .home))
+            roll.phase = .idle
+            startingPick = nil
         }
     }
 
