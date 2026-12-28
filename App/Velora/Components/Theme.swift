@@ -61,7 +61,8 @@ extension Font {
     /// system font and the design applies. `relativeTo` keeps the text scaling with the reader's text size.
     static func inter(_ size: CGFloat, _ weight: Font.Weight, relativeTo style: Font.TextStyle) -> Font {
         // Views read this on the main thread; anywhere else it is the default face.
-        let family = Thread.isMainThread ? MainActor.assumeIsolated { AppearanceStore.shared.fonts.ui } : .inter
+        let (family, scale): (FontFamily, CGFloat) = Thread.isMainThread
+            ? MainActor.assumeIsolated { (AppearanceStore.shared.fonts.ui, AppearanceStore.shared.fonts.systemFaceScale) } : (.inter, 1)
         switch family {
         case .inter:
             let axis = FontFamily.axis(UIFont.Weight(weight))
@@ -70,7 +71,9 @@ extension Font {
             // The variable file's default instance, then the weight: SwiftUI sets it on the weight axis.
             return .custom(family.variableName ?? "", size: size, relativeTo: style).weight(weight)
         default:
-            return .system(size: size, weight: weight)
+            // `.system(size:)` ignores Dynamic Type, so Font Studio's text size would do nothing for these faces:
+            // move the size by the same steps the interface is drawn at (against the untouched studio).
+            return .system(size: size * scale, weight: weight)
         }
     }
 }

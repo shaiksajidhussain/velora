@@ -104,9 +104,12 @@ struct ArtistScreen: View {
         ZStack(alignment: .bottom) {
             DetailArtworkHeaderBackground(artwork: page.thumbnailUrl, palette: palette, artHeight: artHeight,
                                           reduceBlur: settings.reduceDynamicBlur)
-            // While the page is still loading: three jumping dots over the picture, so it reads as working.
+            // While the page is still loading: grey bars over the picture, so it reads as working.
             if case .loading = page.songs {
-                JumpingDots()
+                VStack(spacing: 8) {
+                    SkeletonBlock(width: 180, height: 16)
+                    SkeletonBlock(width: 120, height: 12)
+                }
                     .frame(maxWidth: .infinity)
                     .frame(height: artHeight, alignment: .center)
                     .frame(maxHeight: .infinity, alignment: .top)

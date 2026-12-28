@@ -123,7 +123,7 @@ struct LibraryScreen: View {
         }()
         if shelves.isEmpty {
             if case .loading = store.library, store.service.isSignedIn {
-                JumpingDots().frame(maxWidth: .infinity).padding(.top, 50)
+                VStack(spacing: 24) { ShelfSkeleton(); ShelfSkeleton() }.padding(.top, 16)
             } else {
                 Text(needle.isEmpty ? "Nothing here yet" : "No matches for \u{201C}\(query)\u{201D}")
                     .font(.inter(15, .regular, relativeTo: .subheadline)).foregroundStyle(.secondary)

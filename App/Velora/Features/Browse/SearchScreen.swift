@@ -163,7 +163,7 @@ struct SearchScreen: View {
                 resultList(rows)
             }
         } else if !settled {
-            JumpingDots().frame(maxWidth: .infinity).padding(.top, 60)
+            ListSkeleton(rows: 8).padding(.top, 16)
         } else if history.recent.isEmpty {
             BrowseMessage(message: L10n.searchEmpty)
         } else {

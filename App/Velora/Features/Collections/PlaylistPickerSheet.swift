@@ -59,7 +59,7 @@ struct PlaylistPickerSheet: View {
                 if store.playlistsLoading && store.playlists.isEmpty {
                     // Only while there is nothing to show: a refetch under a list already up would
                     // swap it for a spinner for no gain.
-                    JumpingDots().frame(maxWidth: .infinity, minHeight: 120)
+                    ListSkeleton(rows: 4)
                 } else if store.playlists.isEmpty {
                     Text(L10n.noPlaylistsYet)
                         .font(CollectionsType.bodySmall)

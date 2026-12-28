@@ -37,9 +37,7 @@ struct HomeScreen: View {
     /// Which card leads the Reel hero: picked once each time Home opens, so the first poster isn't the same every day.
     @State private var heroTurn = Int.random(in: 0..<1000)
     /// The logo's entrance: large in the middle while the feed loads, then gliding up to the header.
-    @State private var logoIntro: HomeLogoIntro.Phase = .waiting
     /// Where the header's logo sits on screen: the entrance glides to it.
-    @State private var logoFrame: CGRect = .zero
     /// The Home layout (presentation only; the feed and its actions are the same in all ten).
     private var appearance: AppearanceStore { .shared }
 
@@ -85,7 +83,7 @@ struct HomeScreen: View {
                             // The concept and terminal layouts open with something of their own.
                             if model.accounts.isSignedIn, !allPicks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isShowcase, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil, appearance.homeStyle != .compactDaily, !appearance.homeStyle.isReel {
                                 TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
-                                            width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
+                                            width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick, onAction: pickAction)
                             }
                             shelfList(HomeLayoutPrefs.shared.arranged(HiddenPicks.shared.visible(shelves)), width: proxy.size.width)
                             Button { editingHome = true } label: {
@@ -241,7 +239,6 @@ struct HomeScreen: View {
         // A container: without this the screen identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.home")
-        .modifier(HomeLogoIntro(phase: $logoIntro, target: logoFrame, loading: feed.state == .loading))
         .alert("Couldn't start that pick", isPresented: $pickFailed) {
         } message: {
             Text("Check your connection and try again.")
@@ -259,14 +256,6 @@ struct HomeScreen: View {
         HStack(spacing: 5) {
             // Tighter beside the pill, or the bar folds the palette and photo into a "…" menu.
             HomeBrandMark(compact: ReplayYearPill.year(on: .now) != nil)
-                .opacity(logoIntro == .done ? 1 : 0)
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear
-                            .onAppear { logoFrame = proxy.frame(in: .global) }
-                            .onChange(of: proxy.frame(in: .global)) { _, frame in logoFrame = frame }
-                    }
-                }
                 .contentShape(Rectangle())
                 // Three taps on the logo: load any missing pictures again.
                 .onTapGesture(count: 3) { reloadPictures() }
@@ -403,7 +392,7 @@ struct HomeScreen: View {
                 if entry.position == 0, mood.selected == nil, model.accounts.isSignedIn, !allPicks.isEmpty,
                    appearance.homeStyle == .compactDaily || Self.opensWithOwnHero(appearance.homeStyle) {
                     TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
-                                width: width, style: appearance.homeStyle, busy: startingPick, onTap: openPick)
+                                width: width, style: appearance.homeStyle, busy: startingPick, onTap: openPick, onAction: pickAction)
                 }
             }
             if feed.loadingMore {
@@ -460,7 +449,7 @@ struct HomeScreen: View {
                     : nil)
                 .environment(\.homePulsePicks, appearance.homeStyle == .monthlyPulse && model.accounts.isSignedIn && !allPicks.isEmpty && mood.selected == nil
                     ? AnyView(TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
-                                          width: width, style: .prism, busy: startingPick, onTap: openPick))
+                                          width: width, style: .prism, busy: startingPick, onTap: openPick, onAction: pickAction))
                     : nil)
                 .environment(\.homeReelRecents, appearance.homeStyle.isReel && mood.selected == nil
                     ? HomeLeadOrder.ordered(feed.state.value ?? []).first(where: Self.isRecents) : nil)
@@ -491,7 +480,8 @@ struct HomeScreen: View {
                                      action: "View", onTap: { model.router.open(.replay) }, rewrapYear: year, covers: rewrapCovers))
         }
         if model.accounts.isSignedIn {
-            let picks = ReelEntry.pickEntries(topPicks.picks, name: model.accounts.activeProfile?.name) { pick, title in openPick(pick, title: title) }
+            let picks = ReelEntry.pickEntries(heroPicks, name: model.accounts.activeProfile?.name,
+                                              onTap: { pick, title in openPick(pick, title: title) }, onAction: pickAction)
             let shown = Set(entries.map(\.title))
             let found = ReelEntry.discoverEntries(discoveries.filter { !shown.contains($0.song.title) }) { song in
                 _ = player?.playSong(song, source: QueueSource(title: "Made for You", type: .home))
@@ -555,6 +545,21 @@ struct HomeScreen: View {
 
     /// The Top Picks row on every layout but Reel: the same cards, with the listener's own songs among them — the one on repeat,
     /// a favourite back in rotation, and what they may like from the songs they play — as Reel's hero has them.
+    /// Reel's hero cards: the picks with "Random plays" third.
+    private var heroPicks: [TopPick] {
+        var out = topPicks.picks
+        guard !out.isEmpty else { return out }
+        out.insert(randomPick(from: out), at: min(out.count, 2))
+        return out
+    }
+
+    /// The "Random plays" card, its covers taken from the other picks and the liked songs.
+    private func randomPick(from picks: [TopPick]) -> TopPick {
+        var rollCovers: [String] = []
+        for url in picks.flatMap(\.covers) + picks.compactMap(\.image) + (feed.liked?.items.compactMap(\.thumbnailUrl) ?? []) where !rollCovers.contains(url) { rollCovers.append(url) }
+        return TopPick(id: "random", kind: .randomPlay, eyebrow: "Gacha here!", title: "Random plays", covers: Array(rollCovers.prefix(14)))
+    }
+
     private var allPicks: [TopPick] {
         var own: [TopPick] = []
         for (song, eyebrow) in [(onRepeatSong, "On repeat"), (rotationSong, "Back in rotation")] {
@@ -572,9 +577,7 @@ struct HomeScreen: View {
             out.insert(pick, at: min(out.count, 2 + index * 2))
         }
         // "Random plays" sits third: a tap rolls a dice and plays a random song of the listener's.
-        var rollCovers: [String] = []
-        for url in out.flatMap(\.covers) + (feed.liked?.items.compactMap(\.thumbnailUrl) ?? []) where !rollCovers.contains(url) { rollCovers.append(url) }
-        out.insert(TopPick(id: "random", kind: .randomPlay, eyebrow: "Gacha here!", title: "Random plays", covers: Array(rollCovers.prefix(14))), at: min(out.count, 2))
+        out.insert(randomPick(from: out), at: min(out.count, 2))
         // The yearly rewrap closes the row.
         if !rewrapCovers.isEmpty {
             out.append(TopPick(id: "rewrap", kind: .replay, eyebrow: "Replay", title: "Your yearly rewrap", covers: rewrapCovers))
@@ -609,6 +612,27 @@ struct HomeScreen: View {
     }
 
     /// A card opens its page (a release its album or single); only what has no page plays.
+    /// Long press on a Top Pick: fetch its songs, then play, shuffle or queue them.
+    private func pickAction(_ pick: TopPick, title: String, action: PickMenuAction) {
+        guard action != .hide, let player else { return }
+        let repository = model.repository
+        Task {
+            let songs = await TopPicks.queue(pick, from: repository)
+            if songs.isEmpty {
+                pickFailed = true
+                return
+            }
+            let source = QueueSource(title: title, type: .home)
+            switch action {
+            case .play: player.play(songs, startAt: 0, source: source)
+            case .shuffle: _ = player.shufflePlay(songs, source: source)
+            case .playNext: _ = player.playNext(songs)
+            case .addToQueue: _ = player.addToQueue(songs)
+            case .hide: break
+            }
+        }
+    }
+
     private func openPick(_ pick: TopPick, title: String) {
         if case .replay = pick.kind {
             model.router.open(.replay)
@@ -757,82 +781,6 @@ struct BrowseMessage: View {
 }
 
 /// The original VELORA header mark: the logo and the letter-spaced wordmark.
-/// Remembers that the entrance has played, so it runs once per launch.
-@MainActor private enum HomeLogoPlayed { static var value = false }
-
-/// The logo's entrance: while Home's first page loads it sits large in the middle, breathing; once
-/// the feed is in (and has had a moment to lay out) it glides to the header's own logo, which takes
-/// over at the same spot. It is drawn once at the header's size and only scaled and moved, so the
-/// glide is a transform and costs no layout.
-private struct HomeLogoIntro: ViewModifier {
-    enum Phase { case waiting, flying, done }
-
-    @Binding var phase: Phase
-    /// The header logo's frame on screen, measured where it sits.
-    let target: CGRect
-    let loading: Bool
-    @State private var breathe = false
-    @State private var held = false
-    @State private var launching = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var applies: Bool {
-        TerminalKit.home == nil && AppearanceStore.shared.homeStyle.line != .dot && !reduceMotion
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .overlay {
-                GeometryReader { proxy in
-                    if phase != .done, target.width > 1 {
-                        let origin = proxy.frame(in: .global).origin
-                        let flying = phase == .flying
-                        let from = CGPoint(x: proxy.size.width / 2, y: proxy.size.height * 0.38)
-                        let scale = 96 / target.width
-                        VeloraLogo(size: target.width)
-                            .compositingGroup()
-                            .scaleEffect(flying ? 1 : scale * (breathe ? 1.06 : 1))
-                            .position(x: flying ? target.midX - origin.x : from.x,
-                                      y: flying ? target.midY - origin.y : from.y)
-                    }
-                }
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
-            }
-            .onAppear {
-                guard phase == .waiting else { return }
-                if HomeLogoPlayed.value || !applies {
-                    phase = .done
-                } else {
-                    withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { breathe = true }
-                    // Seen for a moment even when the feed is already in.
-                    Task {
-                        try? await Task.sleep(for: .milliseconds(450))
-                        held = true
-                    }
-                }
-            }
-            .onChange(of: loading) { _, _ in flyIfReady() }
-            .onChange(of: held) { _, _ in flyIfReady() }
-    }
-
-    private func flyIfReady() {
-        guard held, !loading, phase == .waiting, !launching else { return }
-        launching = true
-        Task {
-            // One beat for the feed's first frame to land, then straight away.
-            try? await Task.sleep(for: .milliseconds(100))
-            withAnimation(.timingCurve(0.22, 0.9, 0.3, 1, duration: 0.8)) {
-                phase = .flying
-                breathe = false
-            }
-            try? await Task.sleep(for: .milliseconds(850))
-            phase = .done
-            HomeLogoPlayed.value = true
-        }
-    }
-}
-
 private struct HomeBrandMark: View {
     var compact = false
     @Environment(\.appearanceTheme) private var theme

@@ -126,7 +126,7 @@ struct RadioScreen: View {
                 } else {
                     switch radio.state {
                     case .loading:
-                        JumpingDots().frame(maxWidth: .infinity).padding(.vertical, 60)
+                        VStack(spacing: 24) { ShelfSkeleton(); ShelfSkeleton() }.padding(.top, 16)
                     case .failed(let message):
                         BrowseMessage(message: message, actionTitle: L10n.retry) { Task { await load(force: true) } }
                     case .success(let sections):

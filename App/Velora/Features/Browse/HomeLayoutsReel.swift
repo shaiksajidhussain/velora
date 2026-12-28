@@ -64,6 +64,14 @@ extension View {
 
 // MARK: - Hero
 
+/// One line of a card's long-press menu.
+struct ReelMenuItem: Identifiable {
+    let title: String
+    let symbol: String
+    let run: () -> Void
+    var id: String { title }
+}
+
 struct ReelEntry: Identifiable {
     let id: String
     let eyebrow: String
@@ -79,6 +87,8 @@ struct ReelEntry: Identifiable {
     /// The year of a rewrap card (Mochy's "Your yearly rewrap"): the card draws that year huge with these covers fanned beside it.
     var rewrapYear: String? = nil
     var covers: [String] = []
+    /// What a long press on the card offers; none, no menu.
+    var menu: [ReelMenuItem] = []
 }
 
 /// The incoming card's window: its left edge sweeps across, bowed out in the middle while it moves.
@@ -130,6 +140,7 @@ struct ReelHero: View {
     var bleeds = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     /// A long run of pages, started in the middle, so the hero turns on in both directions (as Android's pager does).
     private static let pages = 4000
     private static let start = 2000
@@ -189,7 +200,14 @@ struct ReelHero: View {
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: bleeds ? 0 : 28, bottomLeadingRadius: bleeds ? 0 : 28, bottomTrailingRadius: bleeds ? 0 : 28, topTrailingRadius: bleeds ? 0 : 28, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { entry(nearest).onTap() }
-        .task { await autoAdvance() }
+        .contextMenu {
+            ForEach(entry(nearest).menu) { item in
+                Button(item.title, systemImage: item.symbol, action: item.run)
+            }
+        }
+        // Turning only while the app is up: the task is cancelled when it goes inactive (lock screen, app
+        // switcher) and starts a fresh wait when it returns, so it never catches up on turns it missed.
+        .task(id: scenePhase == .active) { if scenePhase == .active { await autoAdvance() } }
         // Past the hero: it drifts at a third of the scroll and goes soft.
         .visualEffect { content, proxy in
             let y = proxy.frame(in: .scrollView).minY
@@ -577,7 +595,8 @@ struct ReelBarClear: ViewModifier {
 extension ReelEntry {
     /// The cards for a set of Top Picks (at most six): artist cards read "Because you listen to <artist>", over a
     /// song of theirs when there is one. A tap opens the pick (`onTap`, with its title).
-    static func pickEntries(_ picks: [TopPick], name: String?, onTap: @escaping (TopPick, String) -> Void) -> [ReelEntry] {
+    static func pickEntries(_ picks: [TopPick], name: String?, onTap: @escaping (TopPick, String) -> Void,
+                            onAction: @escaping (TopPick, String, PickMenuAction) -> Void = { _, _, _ in }) -> [ReelEntry] {
         let entries: [ReelEntry] = picks.prefix(8).map { pick in
             let title = pick.title.isEmpty ? TopPicks.stationTitle(name) : pick.title
             var because: String?, shown = title
@@ -587,10 +606,27 @@ extension ReelEntry {
             case .latestRelease: because = pick.eyebrow.hasPrefix("New from ") ? String(pick.eyebrow.dropFirst(9)) : nil
             default: break
             }
-            return ReelEntry(id: pick.id, eyebrow: pick.eyebrow, title: shown, subtitle: "", image: pick.image,
-                             action: "Play", onTap: { onTap(pick, title) }, because: because)
+            var isRoll = false
+            if case .randomPlay = pick.kind { isRoll = true }
+            return ReelEntry(id: pick.id, eyebrow: pick.eyebrow, title: shown, subtitle: "", image: pick.image ?? (isRoll ? pick.covers.first : nil),
+                             action: isRoll ? "Roll" : "Play", onTap: { onTap(pick, title) }, because: because,
+                             menu: menuItems(pick, title: title, onTap: onTap, onAction: onAction))
         }
         return worded(interleaved(entries))
+    }
+
+    /// The long-press lines for a pick: the same as its card in the Top Picks row.
+    static func menuItems(_ pick: TopPick, title: String, onTap: @escaping (TopPick, String) -> Void,
+                          onAction: @escaping (TopPick, String, PickMenuAction) -> Void) -> [ReelMenuItem] {
+        switch pick.kind {
+        case .replay: return []
+        case .randomPlay: return [ReelMenuItem(title: "Roll", symbol: "dice") { onTap(pick, title) }]
+        case .latestRelease: return [ReelMenuItem(title: L10n.play, symbol: AppSymbol.play) { onTap(pick, title) }]
+        default:
+            return [(L10n.play, AppSymbol.play, PickMenuAction.play), (L10n.shuffle, AppSymbol.shuffle, .shuffle),
+                    (L10n.playNext, AppSymbol.playNext, .playNext), (L10n.addToQueue, AppSymbol.addToQueue, .addToQueue)]
+                .map { line in ReelMenuItem(title: line.0, symbol: line.1) { onAction(pick, title, line.2) } }
+        }
     }
 
     /// A song the listener may like, found from one they play: the seed, and whether they liked it.

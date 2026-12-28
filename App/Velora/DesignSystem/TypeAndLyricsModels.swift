@@ -226,6 +226,14 @@ struct FontOptions: Codable, Hashable, Sendable {
         titleWeight = (try? c.decode(String.self, forKey: .titleWeight)).flatMap(FontWeightChoice.init(rawValue:)) ?? .bold
     }
 
+    /// How much bigger or smaller a fixed-size system face is drawn than with Font Studio's text size at its default.
+    @MainActor var systemFaceScale: CGFloat {
+        let system = DynamicTypeSize(UIApplication.shared.preferredContentSizeCategory) ?? .large
+        var untouched = self
+        untouched.uiSize = 0
+        return TypeScale.factor(typeSize(from: system)) / TypeScale.factor(untouched.typeSize(from: system))
+    }
+
     /// The app's own size sits one step under the system's, which matches the Android app's type
     /// (22 headings, 16 titles, 14 subtitles).
     static let baseStep = -1

@@ -441,6 +441,9 @@ struct TopPickForm: Equatable {
     }
 }
 
+/// What the long-press menu on a Top Pick can do with its songs.
+enum PickMenuAction { case play, shuffle, playNext, addToQueue, hide }
+
 /// The row. It sits above every Home layout and takes that layout's heading and card form.
 struct TopPicksRow: View {
     let picks: [TopPick]
@@ -450,6 +453,7 @@ struct TopPicksRow: View {
     /// The card whose queue is being fetched.
     let busy: String?
     let onTap: (TopPick, String) -> Void
+    var onAction: (TopPick, String, PickMenuAction) -> Void = { _, _, _ in }
 
     @AppStorage(TopPicksLook.key) private var look = TopPicksLook.auto
 
@@ -465,7 +469,7 @@ struct TopPicksRow: View {
                 EmptyView()
             } else if look == .reel {
                 // The whole width, tall, swiped through: Reel's hero for these picks.
-                ReelHero(entries: ReelEntry.pickEntries(picks, name: name, onTap: onTap), width: width, bleeds: false)
+                ReelHero(entries: ReelEntry.pickEntries(picks, name: name, onTap: onTap, onAction: onAction), width: width, bleeds: false)
             } else {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: form.spacing) {
@@ -473,6 +477,7 @@ struct TopPicksRow: View {
                         let title = pick.title.isEmpty ? TopPicks.stationTitle(name) : pick.title
                         Button { onTap(pick, title) } label: { card(pick, title: title) }
                             .buttonStyle(.plain)
+                            .contextMenu { menu(pick, title: title) }
                     }
                 }
                 .padding(.horizontal, BrowseMetrics.gutter)
@@ -484,6 +489,24 @@ struct TopPicksRow: View {
         .padding(.bottom, look == .hidden ? 8 : BrowseMetrics.shelfBottom)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.topPicks")
+    }
+
+    /// Long press: the same song actions as a playlist card. The Replay card has no songs to act on.
+    @ViewBuilder
+    private func menu(_ pick: TopPick, title: String) -> some View {
+        switch pick.kind {
+        case .replay:
+            EmptyView()
+        case .randomPlay:
+            Button("Roll", systemImage: "dice") { onTap(pick, title) }
+        case .latestRelease:
+            Button(L10n.play, systemImage: AppSymbol.play) { onTap(pick, title) }
+        default:
+            Button(L10n.play, systemImage: AppSymbol.play) { onAction(pick, title, .play) }
+            Button(L10n.shuffle, systemImage: AppSymbol.shuffle) { onAction(pick, title, .shuffle) }
+            Button(L10n.playNext, systemImage: AppSymbol.playNext) { onAction(pick, title, .playNext) }
+            Button(L10n.addToQueue, systemImage: AppSymbol.addToQueue) { onAction(pick, title, .addToQueue) }
+        }
     }
 
     private var lookMenu: some View {
