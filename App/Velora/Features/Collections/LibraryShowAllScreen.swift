@@ -106,7 +106,7 @@ struct LibraryShowAllScreen: View {
             // A song card on a Home shelf's page starts a station off itself, as on Home.
             let song = Song(videoId: videoId, title: item.title, artist: InnerTubeParser.artistFromSubtitle(item.subtitle),
                             thumbnailUrl: item.thumbnailUrl)
-            model.player.playSong(song, source: QueueSource(title: title, type: .home))
+            model.player.tapPlaySong(song, source: QueueSource(title: title, type: .home))
             return
         }
         guard let browse = item.asBrowseItem() else { return }

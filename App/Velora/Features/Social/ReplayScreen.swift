@@ -185,7 +185,7 @@ struct ReplayPage: View {
             guard summary.songs.indices.contains(index) else { return }
             // A track on a chart is one the listener already likes: it plays on its own, with
             // AutoPlay carrying on, rather than queueing the chart it was on.
-            player.playSong(summary.songs[index].song, source: QueueSource(title: L10n.replay, type: .replay))
+            player.tapPlaySong(summary.songs[index].song, source: QueueSource(title: L10n.replay, type: .replay))
         }
         chart(id: "artists", title: L10n.topArtists, rows: replayArtistRows(for: summary, limit: replayChartLength), circular: true) { index in
             guard summary.artists.indices.contains(index) else { return }

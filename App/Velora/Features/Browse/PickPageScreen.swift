@@ -80,7 +80,7 @@ struct PickPageScreen: View {
                     Text("Nothing here yet.").foregroundStyle(.secondary).padding(.top, 40)
                 } else {
                     ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
-                        SongRow(song: song) { start(at: index) }
+                        SongRow(song: song) { start(at: index, asksFirst: true) }
                     }
                 }
             }
@@ -129,9 +129,13 @@ struct PickPageScreen: View {
         loaded = true
     }
 
-    private func start(at index: Int, shuffled: Bool = false) {
+    private func start(at index: Int, shuffled: Bool = false, asksFirst: Bool = false) {
         guard !songs.isEmpty else { return }
         let queue = shuffled ? songs.shuffled() : songs
+        if asksFirst {
+            player.tapPlay(queue, startAt: index, source: QueueSource(title: seed.title, type: .home))
+            return
+        }
         _ = player.play(queue, startAt: shuffled ? 0 : index, source: QueueSource(title: seed.title, type: .home))
     }
 }

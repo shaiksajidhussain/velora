@@ -487,7 +487,7 @@ struct HomeScreen: View {
                                               onTap: { pick, title in openPick(pick, title: title) }, onAction: pickAction)
             let shown = Set(entries.map(\.title))
             let found = ReelEntry.discoverEntries(discoveries.filter { !shown.contains($0.song.title) }) { song in
-                _ = player?.playSong(song, source: QueueSource(title: "Made for You", type: .home))
+                player?.tapPlaySong(song, source: QueueSource(title: "Made for You", type: .home))
             }
             entries += ReelEntry.inTurns(found, picks)
         }
@@ -497,7 +497,7 @@ struct HomeScreen: View {
             guard let song, !entries.contains(where: { $0.id == "now" && $0.title == song.title }) else { continue }
             let source = QueueSource(title: eyebrow, type: .home)
             own.append(ReelEntry(id: "own-\(song.videoId)", eyebrow: eyebrow, title: song.title, subtitle: song.artist, image: song.thumbnailUrl,
-                                 action: "Play", onTap: { _ = player?.playSong(song, source: source) }))
+                                 action: "Play", onTap: { player?.tapPlaySong(song, source: source) }))
         }
         for (index, card) in own.enumerated() {
             entries.insert(card, at: min(entries.count, 2 + index * 2))

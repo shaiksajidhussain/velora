@@ -67,7 +67,7 @@ struct BrowseNavigator {
         switch entity.entityType {
         case .track:
             let song = Song(videoId: entity.id, title: entity.title, artist: entity.subtitle, thumbnailUrl: entity.artworkUrl)
-            player.playSong(song, source: QueueSource(title: entity.title, type: .search))
+            player.tapPlaySong(song, source: QueueSource(title: entity.title, type: .search))
         case .album, .artist, .playlist:
             let fallback: BrowseType = switch entity.entityType {
             case .album: .album
