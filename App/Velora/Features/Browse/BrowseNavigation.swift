@@ -27,7 +27,7 @@ struct BrowseNavigator {
             player.watchVideo(song, source: source)
             router.nowPlaying.open()
         } else if let song = item.shelfSong {
-            player.playSong(song, source: source)
+            player.tapPlaySong(song, source: source)
         } else if let page = item.shelfBrowseItem {
             router.open(AppRoute.item(page))
         }
@@ -52,7 +52,7 @@ struct BrowseNavigator {
         history.record(SearchHistoryEntity(song: song))
         let source = QueueSource(title: L10n.search, type: .search)
         // A video result was asked for, so it is watched (as a Home video card is); "music-only" would swap it for its audio cut.
-        if song.isVideo { player.watchVideo(song, source: source) } else { player.playSong(song, source: source) }
+        if song.isVideo { player.watchVideo(song, source: source) } else { player.tapPlaySong(song, source: source) }
     }
 
     /// An album, playlist or artist hit: remembered, then opened.

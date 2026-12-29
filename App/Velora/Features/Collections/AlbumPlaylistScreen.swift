@@ -108,7 +108,7 @@ struct AlbumPlaylistScreen: View {
                         DetailSectionHeading(title: L10n.suggested, palette: palette)
                         ForEach(Array(suggested.enumerated()), id: \.element.videoId) { index, song in
                             SuggestedSongRow(song: song, palette: palette) {
-                                player.play(suggested, startAt: index, source: source(page))
+                                player.tapPlay(suggested, startAt: index, source: source(page))
                             } onMore: {
                                 openSongMenu(song, page: page)
                             } onAdd: {
@@ -264,7 +264,7 @@ struct AlbumPlaylistScreen: View {
                     downloadedTint: downloadedTint,
                     activeTint: palette.accentColor
                 ) {
-                    player.play(queue, startAt: position, source: source(page))
+                    player.tapPlay(queue, startAt: position, source: source(page))
                 } onMore: {
                     openSongMenu(song, page: page)
                 }

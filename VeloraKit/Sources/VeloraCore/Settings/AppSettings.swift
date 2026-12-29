@@ -302,6 +302,11 @@ public final class AppSettings {
     }
 
     /// Hides the "Playing from" caption at the top of the player.
+    /// Tapping a song while another is playing asks: play now, play next or add to queue.
+    public var askBeforePlaying: Bool = true {
+        didSet { write(.askBeforePlaying, askBeforePlaying) }
+    }
+
     public var hideSongStatus: Bool = false {
         didSet { write(.hideSongStatus, hideSongStatus) }
     }
@@ -930,6 +935,7 @@ public final class AppSettings {
         hideVolumeBar = readBool(.hideVolumeBar, default: false)
         showQueueHistory = readBool(.showQueueHistory, default: false)
         hideSongStatus = readBool(.hideSongStatus, default: false)
+        askBeforePlaying = readBool(.askBeforePlaying, default: true)
         fullBleedArtwork = readBool(.fullBleedArtwork, default: true)
         legacyMeshGradient = readBool(.legacyMeshGradient, default: false)
         lastPlayerScreen = readEnum(.lastPlayerScreen, default: .main)

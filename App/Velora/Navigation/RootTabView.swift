@@ -25,6 +25,8 @@ struct RootTabView: View {
             // The account switcher is glass: it must not get the page canvas painted behind it.
             presented(SheetDestination(sheet: sheet), canvas: sheet != .profileSwitcher)
         }
+        // A song tapped while another plays: what was meant is asked, not assumed.
+        .overlay { PlayChoiceCard(player: player) }
         .fullScreenCover(isPresented: router.nowPlaying.presentation) {
             // Not themed: the player is always dark, and a forced Light theme from here would
             // compete with its own `.preferredColorScheme(.dark)`.
@@ -606,3 +608,60 @@ private struct NoticeProbe: View {
     }
 }
 #endif
+
+
+/// The small "Play now / Play next / Add to queue" card shown when a song is tapped while another
+/// plays. Drawn by hand rather than as a system dialog, which is much larger than the question.
+private struct PlayChoiceCard: View {
+    let player: PlayerController
+
+    var body: some View {
+        ZStack {
+            if let choice = player.pendingChoice {
+                Color.black.opacity(0.28)
+                    .ignoresSafeArea()
+                    .onTapGesture { dismiss() }
+                    .transition(.opacity)
+                VStack(spacing: 0) {
+                    Text(choice.song.title)
+                        .font(.inter(14, .semibold, relativeTo: .subheadline))
+                        .lineLimit(1)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 14)
+                        .padding(.bottom, 8)
+                    row("Play now", symbol: "play.fill") {
+                        player.play(choice.songs, startAt: choice.index, source: choice.source)
+                    }
+                    row("Play next", symbol: "text.insert") { player.playNext([choice.song]) }
+                    row("Add to queue", symbol: "text.append") { player.addToQueue([choice.song]) }
+                }
+                .frame(width: 240)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(0.12)) }
+                .transition(.scale(scale: 0.92).combined(with: .opacity))
+            }
+        }
+        .animation(.easeOut(duration: 0.18), value: player.pendingChoice?.id)
+    }
+
+    private func dismiss() { player.pendingChoice = nil }
+
+    private func row(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            dismiss()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: symbol).font(.system(size: 13, weight: .medium)).frame(width: 18)
+                Text(title).font(.inter(14, .regular, relativeTo: .subheadline))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(.tint)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 11)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Divider().opacity(0.35) }
+    }
+}

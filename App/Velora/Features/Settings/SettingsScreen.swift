@@ -206,7 +206,7 @@ struct SettingsScreen: View {
             rowView(.source)
             hubLink("hifispeaker", "Audio", [.onWifi, .onMobileData, .dolbyAtmos, .directSourceStream,
                                               .loudnessNormalization, .spatialAudio, .equalizer, .skipSilence])
-            hubLink("play.circle", "Playback", [.preferMusicOnly, .playNextOnSwipe, .dontRepeatSongs,
+            hubLink("play.circle", "Playback", [.preferMusicOnly, .playNextOnSwipe, .askBeforePlaying, .dontRepeatSongs,
                                                  .showQueueHistory, .hideSongStatus])
             hubLink("arrow.triangle.merge", "Transitions", [.crossfade, .automix, .automixPerformance])
             hubLink("quote.bubble", "Lyrics", [.syncedLyrics, .lyricsBlur, .lyricsSources, .translationLanguage])
@@ -542,6 +542,10 @@ struct SettingsScreen: View {
         case .dontRepeatSongs:
             SettingsToggleRow(symbol: "clock.arrow.circlepath", title: L10n.dontRepeatSongs,
                               subtitle: L10n.dontRepeatSongsSubtitle, isOn: $settings.dontRepeatSuggestions)
+        case .askBeforePlaying:
+            SettingsToggleRow(symbol: "questionmark.bubble", title: "Ask before playing",
+                              subtitle: "Tapping a song while another plays asks: play now, play next or add to queue",
+                              isOn: $settings.askBeforePlaying)
         case .hideVolumeBar:
             SettingsToggleRow(symbol: "speaker.slash", title: L10n.hideVolumeBar,
                               subtitle: L10n.hideVolumeBarSubtitle, isOn: $settings.hideVolumeBar)

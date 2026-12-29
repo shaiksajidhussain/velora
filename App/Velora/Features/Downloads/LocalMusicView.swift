@@ -489,7 +489,7 @@ struct LocalMusicView: View {
 
     private func play(_ list: [Song], at index: Int) {
         guard !list.isEmpty else { return }
-        _ = player.play(list, startAt: index, source: source)
+        player.tapPlay(list, startAt: index, source: source)
     }
 
     private func shuffle(_ list: [Song]) {

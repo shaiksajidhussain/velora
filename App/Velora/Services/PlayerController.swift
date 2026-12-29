@@ -344,6 +344,37 @@ final class PlayerController {
         return result
     }
 
+    /// A song the listener tapped while something else is playing: what they meant is asked first.
+    struct PlayChoice: Identifiable {
+        let id = UUID()
+        let songs: [Song]
+        let index: Int
+        let source: QueueSource?
+        var song: Song { songs[min(max(index, 0), songs.count - 1)] }
+    }
+    var pendingChoice: PlayChoice?
+
+    /// A tap on a song (not the Play or Shuffle button of a whole page). With a song already
+    /// playing, a stray tap would cut it off, so the listener is asked; otherwise it just plays.
+    func tapPlay(_ songs: [Song], startAt index: Int = 0, source: QueueSource? = nil) {
+        guard !songs.isEmpty else { return }
+        let target = songs[min(max(index, 0), songs.count - 1)]
+        if settings.askBeforePlaying, isPlaying, let current = currentSong, current.videoId != target.videoId {
+            pendingChoice = PlayChoice(songs: songs, index: index, source: source)
+        } else {
+            play(songs, startAt: index, source: source)
+        }
+    }
+
+    /// The same for one song picked on its own.
+    func tapPlaySong(_ song: Song, source: QueueSource) {
+        if settings.askBeforePlaying, isPlaying, let current = currentSong, current.videoId != song.videoId {
+            pendingChoice = PlayChoice(songs: [song], index: 0, source: source)
+        } else {
+            playSong(song, source: source)
+        }
+    }
+
     /// A song picked on its own (a search hit, a home card, a shared link): it plays, the user's
     /// queue follows, and AutoPlay carries on from it.
     @discardableResult

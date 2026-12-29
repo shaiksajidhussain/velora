@@ -155,7 +155,7 @@ struct ShelfCarousel: View {
                 return nil
             }
             let index = songs.firstIndex { $0.videoId == song.videoId } ?? 0
-            player.play(songs, startAt: index, source: QueueSource(title: shelf.title, type: source))
+            player.tapPlay(songs, startAt: index, source: QueueSource(title: shelf.title, type: source))
         case .open(let route):
             router.open(route)
         case nil:

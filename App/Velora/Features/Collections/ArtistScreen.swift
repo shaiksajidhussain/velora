@@ -188,7 +188,7 @@ struct ArtistScreen: View {
                         VStack(spacing: 0) {
                             ForEach(column, id: \.videoId) { song in
                                 CompactSongRow(song: song, palette: palette) {
-                                    player.play(top, startAt: top.firstIndex(of: song) ?? 0, source: source(page))
+                                    player.tapPlay(top, startAt: top.firstIndex(of: song) ?? 0, source: source(page))
                                 } onMore: {
                                     model.router.present(.songActions(song))
                                 }

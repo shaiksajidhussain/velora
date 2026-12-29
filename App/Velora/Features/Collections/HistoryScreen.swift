@@ -29,7 +29,7 @@ struct HistoryScreen: View {
                     // something that could repeat is one bad response from a crash.
                     ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
                         CollectionsSongRow(song: song) {
-                            player.play(songs, startAt: index, source: QueueSource(title: L10n.history, type: .history))
+                            player.tapPlay(songs, startAt: index, source: QueueSource(title: L10n.history, type: .history))
                         } onMore: {
                             model.router.present(.songActions(song))
                         }

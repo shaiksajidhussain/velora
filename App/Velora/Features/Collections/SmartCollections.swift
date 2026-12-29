@@ -179,7 +179,7 @@ struct SmartCollectionScreen: View {
             Section {
                 ForEach(Array(songs.enumerated()), id: \.element.videoId) { index, song in
                     Button {
-                        _ = player.play(songs, startAt: index, source: QueueSource(title: collection.title, type: .replay))
+                        player.tapPlay(songs, startAt: index, source: QueueSource(title: collection.title, type: .replay))
                     } label: {
                         HStack(spacing: 12) {
                             ArtworkImage(song.thumbnailUrl, pixels: ArtworkSize.row, cornerRadius: 6).frame(width: 46, height: 46)
