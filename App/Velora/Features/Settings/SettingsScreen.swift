@@ -23,6 +23,15 @@ struct SettingsScreen: View {
     @Environment(AppRouter.self) private var router
     @Environment(PlayerController.self) private var player
 
+    /// The hub is the page Settings opens on; each of its rows pushes the same screen showing one
+    /// category, so no setting moved: the rows below are still the one list, just served in parts.
+    enum Page {
+        case hub
+        case category(Set<SettingsRowID>, title: String, appearanceLink: Bool)
+        case about
+    }
+    var page: Page = .hub
+
     @State private var query = ""
     @State private var metered: Bool?
     @State private var picking: QualityTarget?
@@ -47,81 +56,56 @@ struct SettingsScreen: View {
 
     var body: some View {
         let search = SettingsSearch(query)
-        let groups = SettingsCatalog.groups(visibility: visibility, search: search)
+        let groups = pageGroups(search)
         ScrollViewReader { proxy in
             List {
-                // VELORA: the brand and the appearance hub lead the page (not settings rows, so
-                // they go while the list is narrowed by a search).
-                if search.isBlank {
-                    Section {
-                        BrandHeader()
-                            .listRowBackground(Color.clear)
-                        NavigationLink {
-                            AppearanceHubScreen()
-                        } label: {
-                            HStack(spacing: SettingsMetrics.iconGap) {
-                                SettingsIcon(symbol: "paintpalette")
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Appearance")
-                                    Text("Themes, layouts, visuals and motion")
-                                        .font(.inter(13, .regular, relativeTo: .footnote))
-                                        .foregroundStyle(.secondary)
+                if isHub && search.isBlank {
+                    hubContent.environment(\.settingsTitleSize, 15.5)
+                } else if isAbout {
+                    aboutContent
+                } else {
+                    if appearanceLink {
+                        Section {
+                            NavigationLink {
+                                AppearanceHubScreen()
+                            } label: {
+                                HStack(spacing: SettingsMetrics.iconGap) {
+                                    SettingsIcon(symbol: "paintpalette")
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("Appearance studio")
+                                        Text("Themes, layouts, visuals and motion")
+                                            .font(.inter(13, .regular, relativeTo: .footnote))
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
+                            .accessibilityIdentifier("settings.appearance")
                         }
-                        .accessibilityIdentifier("settings.appearance")
-                        NavigationLink {
-                            SoftwareUpdateView()
-                        } label: {
-                            HStack(spacing: SettingsMetrics.iconGap) {
-                                SettingsIcon(symbol: "arrow.down.app")
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(L10n.softwareUpdate)
-                                    Text(UpdateChecker.shared.latest.map { "VELORA \($0.version) is available" } ?? "VELORA \(UpdateChecker.installedVersion)")
-                                        .font(.inter(13, .regular, relativeTo: .footnote))
-                                        .foregroundStyle(.secondary)
-                                }
+                    }
+                    ForEach(groups) { group in
+                        SettingsGroup(header: group.header) {
+                            ForEach(Array(group.rows.enumerated()), id: \.element.id) { index, spec in
+                                let nextIsSub = index + 1 < group.rows.count && group.rows[index + 1].isSubRow
+                                rowView(spec.id)
+                                    .id(spec.id)
+                                    .listRowSeparator(nextIsSub ? .hidden : .automatic, edges: .bottom)
+                                    .listRowSeparator(spec.isSubRow && index > 0 ? .hidden : .automatic, edges: .top)
                             }
                         }
-                        .accessibilityIdentifier("settings.softwareUpdate")
-                        DeveloperRow()
+                        .id(group.id)
                     }
-                }
-                ForEach(groups) { group in
-                    SettingsGroup(header: group.header) {
-                        ForEach(Array(group.rows.enumerated()), id: \.element.id) { index, spec in
-                            let nextIsSub = index + 1 < group.rows.count && group.rows[index + 1].isSubRow
-                            rowView(spec.id)
-                                .id(spec.id)
-                                .listRowSeparator(nextIsSub ? .hidden : .automatic, edges: .bottom)
-                                .listRowSeparator(spec.isSubRow && index > 0 ? .hidden : .automatic, edges: .top)
+
+                    // Read after every group has had its turn at the query, which is what makes this
+                    // an accurate "nothing here" rather than a guess.
+                    if groups.isEmpty && isHub {
+                        Section {
+                            Text(L10n.settingsSearchEmpty(query))
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity)
+                                .multilineTextAlignment(.center)
+                                .padding(.vertical, 24)
+                                .listRowBackground(Color.clear)
                         }
-                    }
-                    .id(group.id)
-                }
-
-                // Read after every group has had its turn at the query, which is what makes this
-                // an accurate "nothing here" rather than a guess.
-                if groups.isEmpty {
-                    Section {
-                        Text(L10n.settingsSearchEmpty(query))
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                            .multilineTextAlignment(.center)
-                            .padding(.vertical, 24)
-                            .listRowBackground(Color.clear)
-                    }
-                }
-
-                // The version line is the page's colophon, not a setting: it goes when the list is
-                // narrowed to a few rows.
-                if search.isBlank {
-                    Section {
-                        WidgetLookRow()
-                    }
-                    Section {
-                        SettingsColophon()
-                            .listRowBackground(Color.clear)
                     }
                 }
             }
@@ -132,9 +116,8 @@ struct SettingsScreen: View {
                 if let first = groups.first { proxy.scrollTo(first.id, anchor: .top) }
             }
         }
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: L10n.settingsSearchHint)
-        .background { SearchFieldRedraw() }
-        .navigationTitle(L10n.settings)
+        .modifier(HubSearch(enabled: isHub, query: $query))
+        .navigationTitle(pageTitle)
         .navigationBarTitleDisplayMode(.large)
         .navigationDestination(isPresented: $openingSpotifyCanvas) { SpotifyCanvasSetupScreen() }
         #if DEBUG
@@ -181,6 +164,153 @@ struct SettingsScreen: View {
         .fileImporter(isPresented: $showImporter, allowedContentTypes: SettingsBackupDocument.readableContentTypes) { result in
             guard case .success(let url) = result else { return }
             importStatus = SettingsBackup.importStatus(Result { try backup.restore(from: Self.read(url)) })
+        }
+    }
+
+    // MARK: - Pages
+
+    private var isHub: Bool { if case .hub = page { true } else { false } }
+    private var isAbout: Bool { if case .about = page { true } else { false } }
+    private var appearanceLink: Bool { if case .category(_, _, let link) = page { link } else { false } }
+
+    private var pageTitle: String {
+        switch page {
+        case .hub: L10n.settings
+        case .category(_, let title, _): title
+        case .about: "About"
+        }
+    }
+
+    private func pageGroups(_ search: SettingsSearch) -> [SettingsGroupSpec] {
+        switch page {
+        case .hub:
+            return SettingsCatalog.groups(visibility: visibility, search: search)
+        case .about:
+            return []
+        case .category(let ids, _, _):
+            return SettingsCatalog.allGroups(visibility: visibility).compactMap { group in
+                let rows = group.rows.filter { ids.contains($0.id) }
+                return rows.isEmpty ? nil : SettingsGroupSpec(id: group.id, header: nil, rows: rows)
+            }
+        }
+    }
+
+    /// The hub: the account and the party, then one plain row per category.
+    @ViewBuilder
+    private var hubContent: some View {
+        SettingsGroup {
+            hubAccountRow
+            rowView(.listenTogether)
+        }
+        SettingsGroup {
+            rowView(.source)
+            hubLink("hifispeaker", "Audio", [.onWifi, .onMobileData, .dolbyAtmos, .directSourceStream,
+                                              .loudnessNormalization, .spatialAudio, .equalizer, .skipSilence])
+            hubLink("play.circle", "Playback", [.preferMusicOnly, .playNextOnSwipe, .dontRepeatSongs,
+                                                 .showQueueHistory, .hideSongStatus])
+            hubLink("arrow.triangle.merge", "Transitions", [.crossfade, .automix, .automixPerformance])
+            hubLink("quote.bubble", "Lyrics", [.syncedLyrics, .lyricsBlur, .lyricsSources, .translationLanguage])
+        }
+        SettingsGroup {
+            hubLink("paintbrush.pointed", "Appearance", [.theme, .reduceAnimation, .reduceDynamicBlur, .appLanguage],
+                    appearanceLink: true)
+            hubLink("opticaldisc", "Now Playing", [.fullScreenCoverArt, .legacyMeshGradient, .animatedCoverArt,
+                                                    .animatedCoverCellular, .spotifyCanvas, .hideVolumeBar])
+        }
+        SettingsGroup {
+            hubLink("arrow.down.circle", "Downloads & Storage", [.downloadQuality, .downloadWifiOnly,
+                                                                  .songCacheLimit, .clearSongCache, .clearImageCache])
+            hubLink("clock.arrow.circlepath", "Replay & Backup", [.replay, .workOutGenres, .exportData, .importData])
+        }
+        SettingsGroup {
+            hubLink("gearshape.2", "Advanced", [.smartVersionAlignment, .showNerdStats, .appIcon,
+                                                 .keepDiagnosticLog, .shareDiagnosticLog])
+            NavigationLink {
+                SettingsScreen(page: .about)
+            } label: {
+                HStack(spacing: SettingsMetrics.iconGap) {
+                    SettingsIcon(symbol: "info.circle")
+                    Text("About").font(.inter(15.5, .regular, relativeTo: .body))
+                }
+            }
+            .accessibilityIdentifier("settings.about")
+        }
+    }
+
+    /// The account at the top of the hub: the photo, the name, and what is connected.
+    private var hubAccountRow: some View {
+        let identity = AccountIdentity(app.accounts)
+        var parts: [String] = []
+        if identity.signedIn { parts.append("YouTube Music") }
+        if !settings.discordToken.isEmpty { parts.append("Discord") }
+        if AccountScrobbling.listenBrainzConnected(settings) || AccountScrobbling.lastfmActive(settings) {
+            parts.append("scrobbling")
+        }
+        let subtitle = parts.isEmpty ? L10n.notSignedIn : parts.joined(separator: ", ")
+        return Button { router.open(.account) } label: {
+            HStack(spacing: 12) {
+                AccountAvatar(url: identity.account?.thumbnailUrl, size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(identity.account?.name ?? L10n.accountIntegrations)
+                        .font(.inter(16, .semibold, relativeTo: .body))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                    Text(subtitle)
+                        .font(.inter(13, .regular, relativeTo: .footnote))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("settings.account")
+    }
+
+    private func hubLink(_ symbol: String, _ title: String, _ rows: Set<SettingsRowID>,
+                         appearanceLink: Bool = false) -> some View {
+        NavigationLink {
+            SettingsScreen(page: .category(rows, title: title, appearanceLink: appearanceLink))
+        } label: {
+            HStack(spacing: SettingsMetrics.iconGap) {
+                SettingsIcon(symbol: symbol)
+                Text(title).font(.inter(15.5, .regular, relativeTo: .body))
+            }
+        }
+        .accessibilityIdentifier("settings.\(title)")
+    }
+
+    /// About: the brand, updates, the developer and the version line.
+    @ViewBuilder
+    private var aboutContent: some View {
+        Section {
+            BrandHeader()
+                .listRowBackground(Color.clear)
+            NavigationLink {
+                SoftwareUpdateView()
+            } label: {
+                HStack(spacing: SettingsMetrics.iconGap) {
+                    SettingsIcon(symbol: "arrow.down.app")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.softwareUpdate)
+                        Text(UpdateChecker.shared.latest.map { "VELORA \($0.version) is available" } ?? "VELORA \(UpdateChecker.installedVersion)")
+                            .font(.inter(13, .regular, relativeTo: .footnote))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .accessibilityIdentifier("settings.softwareUpdate")
+            DeveloperRow()
+        }
+        Section {
+            WidgetLookRow()
+        }
+        Section {
+            SettingsColophon()
+                .listRowBackground(Color.clear)
         }
     }
 
@@ -632,5 +762,22 @@ private struct WidgetLookRow: View {
             WidgetCenter.shared.reloadAllTimelines()
         }
         .accessibilityIdentifier("settings.widgetLook")
+    }
+}
+
+
+/// The search field belongs to the hub; the category pages are short enough not to need one.
+private struct HubSearch: ViewModifier {
+    let enabled: Bool
+    @Binding var query: String
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content
+                .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: L10n.settingsSearchHint)
+                .background { SearchFieldRedraw() }
+        } else {
+            content
+        }
     }
 }

@@ -119,38 +119,72 @@ struct LibraryTilesGrid: View {
         page?.shelves.first { $0.title == title } ?? HomeShelf(title: title, items: [])
     }
 
+    /// A tile in the look of the Replay card above: the cover's colours as the face (a gradient of its own where there is no cover),
+    /// a small widely spaced caps line, the count in polished type, and the tilted cover or Motion Object in the corner.
     private func tile(_ title: String, count: Int?, art: String?, symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            ZStack(alignment: .bottomTrailing) {
-                if let art {
-                    ArtworkImage(art, pixels: 200, cornerRadius: 14)
-                        .frame(width: 66, height: 66)
-                        .rotationEffect(.degrees(8))
-                        .offset(x: 12, y: 14)
+        let tint = Self.tint(title)
+        return Button(action: action) {
+            ZStack(alignment: .topLeading) {
+                if art != nil {
+                    ReplayMeshBackground(artwork: art, blurRadius: 30)
                 } else {
-                    Group {
-                        if AppearanceStore.shared.motionObjects {
-                            MotionObjectSlot(seed: title, spot: .tile, size: 52)
-                        } else {
-                            Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(.tertiary)
-                        }
-                    }
-                    .padding(.trailing, 12).padding(.bottom, 10)
+                    LinearGradient(colors: [tint.opacity(0.85), tint.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.inter(15, .medium, relativeTo: .subheadline)).foregroundStyle(.primary)
-                    if let count {
-                        Text("\(count)").font(.inter(34, .semibold, relativeTo: .largeTitle)).foregroundStyle(.secondary)
-                    }
+                LinearGradient(stops: [.init(color: .black.opacity(0.12), location: 0), .init(color: .black.opacity(0.5), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title.uppercased())
+                        .font(.inter(11, .semibold, relativeTo: .caption)).tracking(1.4)
+                        .foregroundStyle(.white.opacity(0.72))
                     Spacer(minLength: 0)
+                    if let count {
+                        Text("\(count)")
+                            .font(.inter(30, .bold, relativeTo: .title))
+                            .foregroundStyle(ReplayInk.polished)
+                            .shadow(color: .black.opacity(0.6), radius: 2, y: 1.2)
+                    } else {
+                        Text("ON DEVICE")
+                            .font(.system(size: 12, weight: .semibold, design: .monospaced)).tracking(1.6)
+                            .foregroundStyle(ReplayInk.polished)
+                            .shadow(color: .black.opacity(0.6), radius: 2, y: 1.2)
+                    }
                 }
+                .padding(14)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                corner(art: art, title: title, symbol: symbol)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 112)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .themedCard(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+            .environment(\.colorScheme, .dark)
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private func corner(art: String?, title: String, symbol: String) -> some View {
+        if let art {
+            ArtworkImage(art, pixels: 200, cornerRadius: 12)
+                .frame(width: 58, height: 58)
+                .rotationEffect(.degrees(8))
+                .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
+                .padding(.trailing, 10).padding(.bottom, 10)
+        } else if AppearanceStore.shared.motionObjects {
+            MotionObjectSlot(seed: title, spot: .tile, size: 48).padding(.trailing, 12).padding(.bottom, 10)
+        } else {
+            Image(systemName: symbol).font(.system(size: 30, weight: .light)).foregroundStyle(.white.opacity(0.6))
+                .padding(.trailing, 12).padding(.bottom, 10)
+        }
+    }
+
+    /// Each tile's own colour when it has no cover to take one from.
+    private static func tint(_ title: String) -> Color {
+        switch title {
+        case "Songs": Color(red: 0.55, green: 0.25, blue: 0.75)
+        case "Playlists": Color(red: 0.85, green: 0.35, blue: 0.35)
+        case "Albums": Color(red: 0.2, green: 0.5, blue: 0.75)
+        default: Color(red: 0.8, green: 0.5, blue: 0.2)
+        }
     }
 }

@@ -77,16 +77,16 @@ struct ReplayWalletCard: View {
         Button(action: action) {
             ZStack {
                 ReplayMeshBackground(artwork: card.artworkUrl, blurRadius: 34)
-                // Deepened towards the foot, where the pale embossed lines are.
+                // A light veil, deeper only along the foot where the name sits.
                 LinearGradient(stops: [
-                    .init(color: .black.opacity(0.18), location: 0),
-                    .init(color: .black.opacity(0.30), location: 0.55),
-                    .init(color: .black.opacity(0.55), location: 1),
+                    .init(color: .black.opacity(0.05), location: 0),
+                    .init(color: .black.opacity(0.12), location: 0.6),
+                    .init(color: .black.opacity(0.45), location: 1),
                 ], startPoint: .top, endPoint: .bottom)
                 face
             }
             .aspectRatio(1.586, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(ReplayTicketShape(cornerRadius: 20, split: ReplayTicketShape.split), style: FillStyle(eoFill: true))
             .shadow(color: .black.opacity(0.3), radius: 12, y: 6)
             .environment(\.colorScheme, .dark)
         }
@@ -98,53 +98,84 @@ struct ReplayWalletCard: View {
         .accessibilityIdentifier("replayCard")
     }
 
+    /// A ticket: the number on the main part, the cover and the member-since date on the stub, torn off at a dashed
+    /// perforation with a notch cut from the top and the bottom edge.
     private var face: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 10) {
-                Text(L10n.yourListeningExperience.uppercased(with: ReplayText.locale))
-                    .font(.inter(11, .semibold, relativeTo: .body))
-                    .tracking(1.4)
-                    .foregroundStyle(.white.opacity(0.72))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                ReplayLogo(height: 22)
-            }
-            Spacer(minLength: 0)
-            Text(card.value)
-                .font(.inter(27, .bold, relativeTo: .body))
-                .foregroundStyle(ReplayInk.polished)
-                .shadow(color: .black.opacity(0.6), radius: 2, y: 1.2)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-            Text(card.label.uppercased(with: ReplayText.locale))
-                .font(.inter(11, .semibold, relativeTo: .body))
-                .tracking(1.8)
-                .foregroundStyle(.white.opacity(0.65))
-            Spacer(minLength: 0).frame(maxHeight: .infinity).layoutPriority(-1)
-            HStack(alignment: .bottom, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    ReplayEmbossed(text: (holder.isEmpty ? L10n.defaultReplayHolder : holder).uppercased(with: ReplayText.locale), size: 13)
+        GeometryReader { proxy in
+            let w = proxy.size.width, h = proxy.size.height
+            let cut = w * ReplayTicketShape.split
+            ZStack(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(L10n.yourListeningExperience.uppercased(with: ReplayText.locale))
+                        .font(.inter(10, .semibold, relativeTo: .caption)).tracking(1.6)
+                        .foregroundStyle(.white.opacity(0.7)).lineLimit(2).minimumScaleFactor(0.8)
+                    Spacer(minLength: 6)
+                    Text(card.value)
+                        .font(.inter(40, .bold, relativeTo: .title)).tracking(-1)
+                        .foregroundStyle(.white)
+                        .lineLimit(2).minimumScaleFactor(0.5)
+                    Text(card.label.uppercased(with: ReplayText.locale))
+                        .font(.inter(10, .semibold, relativeTo: .caption)).tracking(1.6)
+                        .foregroundStyle(.white.opacity(0.65)).padding(.top, 2)
+                    Spacer(minLength: 8)
+                    Text((holder.isEmpty ? L10n.defaultReplayHolder : holder).uppercased(with: ReplayText.locale))
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced)).tracking(1.4)
+                        .foregroundStyle(.white).lineLimit(1)
                     if let detail = card.detail {
-                        Text(detail)
-                            .font(.inter(11, .regular, relativeTo: .body))
-                            .foregroundStyle(.white.opacity(0.6))
-                            .lineLimit(1)
+                        Text(detail).font(.inter(11, .regular, relativeTo: .caption)).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if let memberSince {
-                    VStack(alignment: .trailing, spacing: 1) {
-                        Text(L10n.memberSince.uppercased(with: ReplayText.locale))
-                            .font(.inter(7, .medium, relativeTo: .body))
-                            .tracking(0.8)
-                            .multilineTextAlignment(.trailing)
-                            .foregroundStyle(.white.opacity(0.55))
-                        ReplayEmbossed(text: memberSince, size: 12)
+                .frame(width: cut - 30, height: h, alignment: .topLeading)
+                // The perforation.
+                Path { path in
+                    path.move(to: CGPoint(x: cut, y: 22))
+                    path.addLine(to: CGPoint(x: cut, y: h - 22))
+                }
+                .stroke(.white.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [2, 6]))
+                // The stub.
+                VStack(spacing: 10) {
+                    Group {
+                        if let art = card.artworkUrl {
+                            ArtworkImage(art, pixels: 200, cornerRadius: 10)
+                        } else {
+                            Image(systemName: ReplayLogo.symbol).font(.system(size: 34)).foregroundStyle(.white.opacity(0.85))
+                        }
+                    }
+                    .frame(width: 54, height: 54)
+                    .shadow(color: .black.opacity(0.3), radius: 6, y: 3)
+                    Spacer(minLength: 0)
+                    if let memberSince {
+                        VStack(spacing: 2) {
+                            Text(L10n.memberSince.uppercased(with: ReplayText.locale))
+                                .font(.inter(7, .medium, relativeTo: .caption2)).tracking(0.8)
+                                .multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.65))
+                            Text(memberSince)
+                                .font(.system(size: 13, weight: .semibold, design: .monospaced)).tracking(1.2).foregroundStyle(.white)
+                        }
                     }
                 }
+                .frame(width: w - cut - 20, height: h, alignment: .top)
+                .offset(x: cut + 4)
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 16)
+        .padding(16)
+    }
+}
+
+/// A card with a notch taken from the top and bottom edge where the stub tears off.
+struct ReplayTicketShape: Shape {
+    var cornerRadius: CGFloat
+    var split: CGFloat
+    /// Where the stub starts, as a share of the width.
+    static let split: CGFloat = 0.74
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(roundedRect: rect, cornerRadius: cornerRadius, style: .continuous)
+        let r: CGFloat = 9
+        let x = rect.minX + rect.width * split
+        path.addEllipse(in: CGRect(x: x - r, y: rect.minY - r, width: r * 2, height: r * 2))
+        path.addEllipse(in: CGRect(x: x - r, y: rect.maxY - r, width: r * 2, height: r * 2))
+        return path
     }
 }
 

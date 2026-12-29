@@ -9,6 +9,7 @@ import Theming
 struct PlayerAppearanceSheet: View {
     @Bindable private var appearance = AppearanceStore.shared
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppSettings.self) private var appSettings
 
     var body: some View {
         NavigationStack {
@@ -78,6 +79,10 @@ struct PlayerAppearanceSheet: View {
                             }
                         }
                         .padding(.horizontal, Space.inset)
+                        // The same switch as Settings, so it can be flipped without leaving the player.
+                        Toggle(L10n.hideVolumeBar, isOn: Bindable(appSettings).hideVolumeBar)
+                            .padding(.horizontal, Space.inset)
+                            .accessibilityIdentifier("playerAppearance.hideVolume")
                         if appearance.playerStyle == .vinyl {
                             Toggle("Turn the record while playing", isOn: $appearance.vinylTurns)
                                 .padding(.horizontal, Space.inset)

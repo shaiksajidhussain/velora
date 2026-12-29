@@ -432,6 +432,8 @@ public final class YTMusicRepository: Sendable {
     /// What the playlists shelf is called in a ``LibraryPage`` — the one shelf anything else looks for
     /// by name (the create tile leads it; rename and delete reach into it).
     public static let playlistsShelfTitle = "Playlists"
+    public static let youTubeMusicPlaylistsTitle = "YouTube Music playlists"
+    public static let libraryRecentTitle = "Recently Played"
     /// Library shelves in display order.
     public static let libraryFeeds: [(title: String, browseId: String)] = [
         (playlistsShelfTitle, libraryPlaylistsBrowseId),
@@ -457,6 +459,7 @@ public final class YTMusicRepository: Sendable {
         try await call("library") {
             async let liked = try? self.browseSongs(browseId: Self.likedMusicBrowseId)
             async let added = (try? self.songsPaged(Self.librarySongsBrowseId)) ?? []
+            async let recaps = self.recapShelf()
             let shelves = await withTaskGroup(of: (Int, HomeShelf).self) { group -> [HomeShelf] in
                 for (index, feed) in Self.libraryFeeds.enumerated() {
                     group.addTask {
@@ -467,6 +470,19 @@ public final class YTMusicRepository: Sendable {
                 for await result in group { collected.append(result) }
                 return collected.sorted { $0.0 < $1.0 }.map(\.1).filter { !$0.items.isEmpty }
             }
+            // YouTube Music's own "Your Recaps" playlists lead the shelves when the account has any.
+            var lead: [HomeShelf] = []
+            if let recaps = await recaps { lead.append(recaps) }
+            // The playlists YouTube Music itself made (Tamil Hits 2026, ...), pulled out of the
+            // library's playlists so they get a shelf of their own, as in the YouTube Music app.
+            if let all = shelves.first(where: { $0.title == Self.playlistsShelfTitle }) {
+                let made = all.items.filter { $0.subtitle.localizedCaseInsensitiveContains("YouTube Music") }
+                if !made.isEmpty { lead.append(HomeShelf(title: Self.youTubeMusicPlaylistsTitle, items: made)) }
+            }
+            if let recent = (try? await self.recentlyPlayed()) ?? nil, !recent.items.isEmpty {
+                lead.append(HomeShelf(title: Self.libraryRecentTitle, items: recent.items))
+            }
+            let allShelves = lead + shelves
             let likedPage = await liked
             let likedSongs = likedPage?.songs ?? []
             let likedIds = Set(likedSongs.map(\.videoId))
@@ -476,10 +492,30 @@ public final class YTMusicRepository: Sendable {
                 // Thumbs-up'd tracks are also in the library feed; only what Liked Music doesn't
                 // already cover is worth a second section.
                 librarySongs: await added.filter { !likedIds.contains($0.videoId) },
-                shelves: shelves,
+                shelves: allShelves,
                 likedContinuation: likedPage?.continuation
             )
         }
+    }
+
+    /// The account's "Your Recaps" playlists. YouTube Music's web doesn't list them in the library;
+    /// they turn up in search as playlists "Made for" the signed-in listener, so the shelf is built
+    /// from a read-only search for them (nil when there are none, and the Library shows without).
+    func recapShelf() async -> HomeShelf? {
+        let year = Calendar.current.component(.year, from: Date())
+        var found: [ShelfItem] = []
+        var seen = Set<String>()
+        for query in ["\(year) recap", "recap"] {
+            guard let rows = try? await search(query: query, filter: .all) else { continue }
+            for case .browse(let item) in rows {
+                guard item.title.localizedCaseInsensitiveContains("recap"),
+                      item.subtitle.localizedCaseInsensitiveContains("made for"),
+                      seen.insert(item.browseId).inserted else { continue }
+                found.append(ShelfItem(title: item.title, subtitle: "Made for you", thumbnailUrl: item.thumbnailUrl,
+                                       videoId: nil, browseId: item.browseId))
+            }
+        }
+        return found.isEmpty ? nil : HomeShelf(title: "Your Recaps", items: found)
     }
 
     /// Finishes syncing the liked collection into ``LikeState``, following `firstToken` page by page

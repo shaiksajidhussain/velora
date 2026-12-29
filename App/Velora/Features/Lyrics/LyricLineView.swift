@@ -86,7 +86,7 @@ final class LyricLineUIView: UIView, LyricClockListener {
         clipsToBounds = false
         isUserInteractionEnabled = false
         for sublayer in [dimLayer, glowLayer, litLayer, particleLayer] {
-            sublayer.contentsScale = UIScreen.main.scale
+            sublayer.contentsScale = UITraitCollection.current.displayScale
             sublayer.masksToBounds = false
             sublayer.needsDisplayOnBoundsChange = true
             layer.addSublayer(sublayer)

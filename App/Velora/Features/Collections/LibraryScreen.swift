@@ -53,6 +53,12 @@ struct LibraryScreen: View {
                 // The Replay cards keep their art, drained to the screen's one colour.
                 .grayscale(terminal == nil ? 0 : 1)
                 .colorMultiply(terminal.map { $0.isLight ? .white : $0.accent } ?? .white)
+                // YouTube Music's own "Your Recaps", straight under our listening cards.
+                if case .success(let page) = store.library {
+                    ForEach(Self.leadShelves(in: page), id: \.title) { shelf in
+                        LibraryGridShelf(shelf: shelf, onOpen: open, onLongPress: longPress) { showAll(shelf) }
+                    }
+                }
                 LibraryTilesGrid(page: { if case .success(let page) = store.library { return page } else { return nil } }(),
                                  open: { model.router.open($0) }, showAll: showAll)
                 SmartCollectionsShelf()
@@ -136,6 +142,18 @@ struct LibraryScreen: View {
         }
     }
 
+    /// What leads the Library under the listening cards, as in the YouTube Music app: the recaps,
+    /// YouTube Music's own playlists, what was played lately, then the artists.
+    static func leadShelves(in page: LibraryPage) -> [HomeShelf] {
+        let wanted: [(String) -> Bool] = [
+            { $0.localizedCaseInsensitiveContains("recap") },
+            { $0 == YTMusicRepository.youTubeMusicPlaylistsTitle },
+            { $0 == YTMusicRepository.libraryRecentTitle },
+            { $0 == "Artists" },
+        ]
+        return wanted.compactMap { match in page.shelves.first { match($0.title) && !$0.items.isEmpty } }
+    }
+
     @ViewBuilder
     private func accountShelves(_ page: LibraryPage) -> some View {
         let pinned = settings.pinnedPlaylists
@@ -147,7 +165,9 @@ struct LibraryScreen: View {
             playlistShelf(empty, pinned: pinned)
         }
         ForEach(Array(page.shelves.enumerated()), id: \.element.title) { _, shelf in
-            if shelf.title == playlistsTitle {
+            if Self.leadShelves(in: page).contains(shelf) {
+                EmptyView()  // already drawn under the listening cards
+            } else if shelf.title == playlistsTitle {
                 playlistShelf(shelf.pinnedFirst(pinned), pinned: pinned)
             } else {
                 LibraryGridShelf(shelf: shelf, onOpen: open, onLongPress: longPress) { showAll(shelf) }

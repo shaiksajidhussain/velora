@@ -176,11 +176,6 @@ struct PlayerStyleBackdrop: View {
                 Color.black.opacity(0.22)
             case .hiFiStudio:
                 Color(white: 0.05).opacity(0.86)
-            case .fullBleed:
-                // The banner's foot meets one solid colour: the cover's darkest.
-                ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
-                    RGB(palette.background).scaled(0.45).color
-                }
             case .softTouch:
                 ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
                     SoftTouchSurface.colour(palette: palette, lightTheme: !theme.isDark).color

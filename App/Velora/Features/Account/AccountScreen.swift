@@ -1,3 +1,4 @@
+import Integrations
 import VeloraCore
 import InnerTube
 import SwiftUI
@@ -15,6 +16,8 @@ struct AccountScreen: View {
     @Environment(AppSettings.self) private var settings
     @Environment(AppRouter.self) private var router
     @State private var alert: AccountAlert?
+    @State private var restoring = false
+    @State private var restoreStatus: String?
 
     var body: some View {
         let identity = AccountIdentity(model.accounts)
@@ -91,6 +94,52 @@ struct AccountScreen: View {
         #endif
     }
 
+    private enum Source { case lastfm, listenBrainz }
+
+    private func restore(_ source: Source) {
+        restoring = true
+        restoreStatus = "Restoring…"
+        let stats = model.replayStats
+        let config = LastFMConfiguration.resolved(settings: settings)
+        let lastfmUser = settings.lastfmUsername
+        let token = settings.listenBrainzToken
+        Task {
+            defer { restoring = false }
+            do {
+                let restorer = ListenHistoryRestore(stats: stats)
+                let before = restorer.cutoff()
+                let listens: [PastListen]
+                switch source {
+                case .lastfm:
+                    listens = try await ListenHistory.lastfm(user: lastfmUser, apiKey: config.apiKey,
+                                                             endpoint: config.endpoint, before: before) { n in
+                        Task { @MainActor in restoreStatus = "Restoring… \(n) listens" }
+                    }
+                case .listenBrainz:
+                    guard let user = await ListenHistory.listenBrainzUser(token: token) else {
+                        restoreStatus = "ListenBrainz did not accept the token."
+                        return
+                    }
+                    listens = try await ListenHistory.listenBrainz(user: user, before: before) { n in
+                        Task { @MainActor in restoreStatus = "Restoring… \(n) listens" }
+                    }
+                }
+                let result = restorer.apply(listens, before: before)
+                restoreStatus = result.added == 0
+                    ? "Nothing older to restore: this phone already has everything the service has."
+                    : "Restored \(result.added) listens across \(result.months) months."
+            } catch is CancellationError {
+                restoreStatus = nil
+            } catch ListenHistory.Failure.missingKey {
+                restoreStatus = "Last.fm needs an API key before history can be read."
+            } catch ListenHistory.Failure.service(let message) {
+                restoreStatus = message
+            } catch {
+                restoreStatus = "Couldn't reach the service. Check your connection and try again."
+            }
+        }
+    }
+
     @ViewBuilder
     private var scrobblingGroups: some View {
         @Bindable var settings = settings
@@ -129,6 +178,20 @@ struct AccountScreen: View {
                                   subtitle: L10n.scrobblePrimaryArtistOnlySubtitle, isOn: $settings.lastfmPrimaryArtistOnly)
                 SettingsToggleRow(symbol: "waveform", title: L10n.nowPlaying,
                                   subtitle: L10n.lastfmNowPlayingSubtitle, isOn: $settings.lastfmNowPlaying)
+            }
+        }
+
+        if lbConnected || AccountScrobbling.lastfmSignedIn(settings) {
+            SettingsGroup(header: "Restore listening history",
+                          footer: restoreStatus ?? "After a reinstall, bring your past listens back into Replay and the Library. Only listens older than what this phone already has are added, so it is safe to run again.") {
+                if AccountScrobbling.lastfmSignedIn(settings) {
+                    SettingsRow(symbol: "arrow.down.circle", title: "Restore from Last.fm",
+                                subtitle: settings.lastfmUsername, enabled: !restoring) { restore(.lastfm) }
+                }
+                if lbConnected {
+                    SettingsRow(symbol: "arrow.down.circle", title: "Restore from ListenBrainz",
+                                subtitle: restoring ? "Restoring…" : nil, enabled: !restoring) { restore(.listenBrainz) }
+                }
             }
         }
 

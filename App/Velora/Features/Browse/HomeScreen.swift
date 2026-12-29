@@ -400,6 +400,9 @@ struct HomeScreen: View {
             }
         }
         .scrollTargetLayout(isEnabled: appearance.homeStyle.snapsToShelves)
+        // Changing the layout re-orders the shelves (Compact Daily leads with Recents). Animated,
+        // that showed the old order first, with Albums & singles on top, and slid into the new one.
+        .transaction(value: appearance.homeStyle) { $0.animation = nil }
         .onChange(of: feed.loadingMore) { _, busy in
             // A page that settled with the tail still on screen asks for the next one straight
             // away (HomeScreen.kt restarts its check on `loadingMore`). Only with the tail in view:

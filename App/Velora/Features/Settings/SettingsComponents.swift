@@ -61,6 +61,7 @@ struct SettingsRowText: View {
     /// the title to an ellipsis beside it.
     var stackedValue: String?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.settingsTitleSize) private var titleSize
 
     var body: some View {
         // Android's one-line titles and five-line subtitles, relaxed at accessibility sizes,
@@ -69,7 +70,7 @@ struct SettingsRowText: View {
         VStack(alignment: .leading, spacing: 2) {
             if large {
                 Text(title)
-                    .font(.inter(17, .regular, relativeTo: .body))
+                    .font(.inter(titleSize, .regular, relativeTo: .body))
                     .foregroundStyle(.primary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -77,7 +78,7 @@ struct SettingsRowText: View {
             } else {
                 HStack(spacing: 8) {
                     Text(title)
-                        .font(.inter(17, .regular, relativeTo: .body))
+                        .font(.inter(titleSize, .regular, relativeTo: .body))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                     if let badge { SettingsBadge(text: badge) }
@@ -436,6 +437,8 @@ extension View {
         listStyle(.insetGrouped)
             .listSectionSpacing(0)
             .environment(\.defaultMinListRowHeight, 0)
+            // The last rows scroll clear of the mini player and the tab bar, on every settings page.
+            .collectionsListBottomInset()
     }
 }
 
@@ -464,5 +467,16 @@ struct SearchFieldRedraw: UIViewControllerRepresentable {
             super.viewDidAppear(animated)
             SearchFieldRedraw.redraw(in: navigationController)
         }
+    }
+}
+
+
+private struct SettingsTitleSizeKey: EnvironmentKey { static let defaultValue: CGFloat = 17 }
+
+extension EnvironmentValues {
+    /// The size of a settings row's title: 17 on the long pages, smaller on the hub's plain list.
+    var settingsTitleSize: CGFloat {
+        get { self[SettingsTitleSizeKey.self] }
+        set { self[SettingsTitleSizeKey.self] = newValue }
     }
 }

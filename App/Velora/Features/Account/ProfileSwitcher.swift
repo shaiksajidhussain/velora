@@ -35,8 +35,7 @@ struct ProfileSwitcher: View {
             },
             onOpenSettings: { Self.openSettings(router) }
         )
-        .presentationBackground(model.settings.reduceDynamicBlur ? AnyShapeStyle(Color(.systemBackground))
-                                                                  : AnyShapeStyle(.thinMaterial))
+        .modifier(SwitcherSheetBackground(solid: model.settings.reduceDynamicBlur))
         .presentationDragIndicator(.visible)
     }
 }
@@ -188,5 +187,22 @@ private struct SelectorRowStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(Color(.systemFill).opacity(configuration.isPressed ? 1 : 0))
+    }
+}
+
+
+/// Liquid Glass on iOS 26 (the system sheet's own clear glass, left unpainted so the page shows
+/// through), a light frosted layer before it, and a solid page when Reduce dynamic blur is on.
+private struct SwitcherSheetBackground: ViewModifier {
+    let solid: Bool
+
+    func body(content: Content) -> some View {
+        if solid {
+            content.presentationBackground(Color(.systemBackground))
+        } else if #available(iOS 26, *) {
+            content
+        } else {
+            content.presentationBackground(.ultraThinMaterial)
+        }
     }
 }

@@ -122,7 +122,7 @@ struct AlertRule: View {
     var body: some View {
         Rectangle()
             .fill(Color(.separator))
-            .frame(height: 1 / UIScreen.main.scale)
+            .frame(height: 1 / UITraitCollection.current.displayScale)
             .accessibilityHidden(true)
     }
 }

@@ -86,6 +86,8 @@ struct ReelEntry: Identifiable {
     var lead = "Because you listen to"
     /// The year of a rewrap card (Mochy's "Your yearly rewrap"): the card draws that year huge with these covers fanned beside it.
     var rewrapYear: String? = nil
+    /// The Random plays card: the hero draws the rolling reel of covers, not a picture.
+    var isRoll = false
     var covers: [String] = []
     /// What a long press on the card offers; none, no menu.
     var menu: [ReelMenuItem] = []
@@ -200,6 +202,7 @@ struct ReelHero: View {
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: bleeds ? 0 : 28, bottomLeadingRadius: bleeds ? 0 : 28, bottomTrailingRadius: bleeds ? 0 : 28, topTrailingRadius: bleeds ? 0 : 28, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { entry(nearest).onTap() }
+        .accessibilityAddTraits(.isButton)
         .contextMenu {
             ForEach(entry(nearest).menu) { item in
                 Button(item.title, systemImage: item.symbol, action: item.run)
@@ -257,9 +260,33 @@ struct ReelHero: View {
     private func slide(_ entry: ReelEntry, size: CGSize, textBlur: CGFloat, shift: CGFloat) -> some View {
         if let year = entry.rewrapYear {
             rewrapSlide(entry, year: year, size: size, textBlur: textBlur, shift: shift)
+        } else if entry.isRoll {
+            rollSlide(entry, size: size, textBlur: textBlur)
         } else {
             artSlide(entry, size: size, textBlur: textBlur, shift: shift)
         }
+    }
+
+    /// Random plays: the same reel of covers as the Top Picks card, filling the hero. It rolls when the card is tapped.
+    private func rollSlide(_ entry: ReelEntry, size: CGSize, textBlur: CGFloat) -> some View {
+        ZStack(alignment: .bottomLeading) {
+            RandomPlayCardArt(width: size.width * 0.9, covers: entry.covers, labelled: false,
+                              lift: -(size.height / 2 - (topInset + size.width * 0.42)))
+            LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
+                .allowsHitTesting(false)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.eyebrow.uppercased()).font(Font.inter(12, .semibold, relativeTo: .caption)).tracking(1.6).foregroundStyle(.white.opacity(0.7))
+                Text(entry.title).font(Font.inter(30, .semibold, relativeTo: .largeTitle)).tracking(-1).lineLimit(2)
+                Color.clear.frame(height: 52)
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 22).padding(.bottom, 14)
+            .blur(radius: textBlur)
+            .offset(y: textBlur * 1.6)
+            .opacity(1 - Double(textBlur) / 30)
+        }
+        .frame(width: size.width, height: size.height, alignment: .bottomLeading)
+        .clipped()
     }
 
     /// The yearly rewrap card: the year's last two digits huge and faint, the year's top covers fanned over it.
@@ -418,6 +445,8 @@ struct ReelHero: View {
             try? await Task.sleep(for: .seconds(5.5))
             // Only from rest: never under a finger or mid-turn.
             guard !Task.isCancelled, !dragging, abs(position - position.rounded()) < 0.002 else { continue }
+            // Not while Random plays is rolling: the hero waits for it to land and play, then turns on a later beat.
+            guard RandomRoll.shared.phase == .idle else { continue }
             withAnimation(ReelTurn.animation) { page = (page ?? Self.start) + 1 }
             try? await Task.sleep(for: .milliseconds(1200))
         }
@@ -610,6 +639,7 @@ extension ReelEntry {
             if case .randomPlay = pick.kind { isRoll = true }
             return ReelEntry(id: pick.id, eyebrow: pick.eyebrow, title: shown, subtitle: "", image: pick.image ?? (isRoll ? pick.covers.first : nil),
                              action: isRoll ? "Roll" : "Play", onTap: { onTap(pick, title) }, because: because,
+                             isRoll: isRoll, covers: isRoll ? pick.covers : [],
                              menu: menuItems(pick, title: title, onTap: onTap, onAction: onAction))
         }
         return worded(interleaved(entries))

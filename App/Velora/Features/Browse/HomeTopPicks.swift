@@ -432,7 +432,8 @@ struct TopPickForm: Equatable {
         case .coverflow: below(112, 10, spacing: 10)
         case .storyRings: on(150, 18, ratio: 150.0 / 220)
         case .spotlight: below(132, 14)
-        case .prism: TopPickForm(width: nil, ratio: 0.75, corner: 20, spacing: 14)
+        // Small cards with the caption under them, as Compact Daily has: the big blob cards were too much.
+        case .prism: below(112, 8, spacing: 10)
         case .reel: below(132, 22, spacing: 14)
         case .matrixTerminal, .unixMinimal, .retroSystem, .monthlyPulse, .glassConsole, .softPress, .daylight,
              .dotWidgets, .brutalPoster: below(132, 14)
@@ -544,9 +545,6 @@ struct TopPicksRow: View {
 
     @ViewBuilder
     private func card(_ pick: TopPick, title: String) -> some View {
-        if style == .prism {
-            PrismPickCard(pick: pick, title: title, width: cardWidth, busy: busy == pick.id)
-        } else {
         let picture = clip(
             art(pick)
                 .frame(width: cardWidth, height: cardHeight)
@@ -574,7 +572,6 @@ struct TopPicksRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
             }
-        }
         }
     }
 
@@ -796,13 +793,13 @@ final class RandomReels {
     }
 
     /// Slow each reel to a stop, the middle one last, on a whole cell; its cell holds the winner.
-    func land(now: TimeInterval = Date.timeIntervalSinceReferenceDate) {
+    func land(quick: Bool = false, now: TimeInterval = Date.timeIntervalSinceReferenceDate) {
         for i in columns.indices {
             let here = position(i, at: now)
             let distance = 10.0
             let target = here.rounded() + distance
             // A cubic ease-out starts at three times distance / duration: the same speed it was rushing at.
-            columns[i] = Column(from: here, startedAt: now, speed: 0, target: target, duration: 3 * distance / 14,
+            columns[i] = Column(from: here, startedAt: now, speed: 0, target: target, duration: quick ? 0.01 : 3 * distance / 14,
                                 winnerIndex: Int(target))
         }
     }
@@ -813,6 +810,10 @@ final class RandomReels {
 struct RandomPlayCardArt: View {
     let width: CGFloat
     let covers: [String]
+    /// The bottom pill ("Tap to roll"); off where the card has its own button.
+    var labelled = true
+    /// Where the middle of the reel sits against the centre; the card's own spot when not set.
+    var lift: CGFloat?
 
     private let roll = RandomRoll.shared
     @State private var reels = RandomReels()
@@ -846,13 +847,13 @@ struct RandomPlayCardArt: View {
             if roll.phase == .landed { sparkles.offset(y: centreOffset) }
         }
         .overlay(alignment: .bottom) {
-            Text(label)
+            if labelled { Text(label)
                 .font(.inter(14, .semibold, relativeTo: .subheadline))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .padding(.horizontal, 14).padding(.vertical, 7)
                 .background(.black.opacity(0.28), in: Capsule())
-                .padding(.horizontal, 14).padding(.bottom, 16)
+                .padding(.horizontal, 14).padding(.bottom, 16) }
         }
         .clipped()
         .task(id: roll.phase) { await run() }
@@ -860,7 +861,7 @@ struct RandomPlayCardArt: View {
     }
 
     /// The reels' middle sits a little above the card's centre, leaving room for the label.
-    private var centreOffset: CGFloat { -width * 0.1 }
+    private var centreOffset: CGFloat { lift ?? -width * 0.1 }
 
     private var label: String {
         switch roll.phase {
@@ -922,12 +923,16 @@ struct RandomPlayCardArt: View {
             reels.run(fast: false)
         case .rolling:
             pop = false
-            reels.run(fast: true)
+            // Reduce Motion: no rush of covers; the card waits and the winner appears.
+            reels.run(fast: !reduceMotion)
         case .landed:
-            reels.land()
-            // The middle reel is the last to stop.
-            try? await Task.sleep(nanoseconds: UInt64(3 * 10.0 / 14 * 1_000_000_000))
+            reels.land(quick: reduceMotion)
+            // The reel is the last to stop.
+            try? await Task.sleep(nanoseconds: reduceMotion ? 100_000_000 : UInt64(3 * 10.0 / 14 * 1_000_000_000))
             if Task.isCancelled { return }
+            if reduceMotion { return }
+            // The beat that lands with the pop.
+            Haptics.shared.play(.toggleOn)
             withAnimation(.spring(duration: 0.55, bounce: 0.5)) { pop = true }
             try? await Task.sleep(nanoseconds: 500_000_000)
             withAnimation(.spring(duration: 0.4)) { pop = false }

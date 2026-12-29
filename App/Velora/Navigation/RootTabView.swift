@@ -22,7 +22,8 @@ struct RootTabView: View {
         @Bindable var router = router
         tabsWithBar
         .sheet(item: $router.sheet) { sheet in
-            presented(SheetDestination(sheet: sheet))
+            // The account switcher is glass: it must not get the page canvas painted behind it.
+            presented(SheetDestination(sheet: sheet), canvas: sheet != .profileSwitcher)
         }
         .fullScreenCover(isPresented: router.nowPlaying.presentation) {
             // Not themed: the player is always dark, and a forced Light theme from here would
@@ -88,9 +89,9 @@ struct RootTabView: View {
     /// (Catalyst) such a presentation does not inherit it, and its first view reading `AppModel`
     /// stops the app. Passed on from what is here rather than rebuilt from `AppModel`, so a host
     /// that wires its own player or settings keeps them.
-    private func presented<Content: View>(_ content: Content, themed: Bool = true) -> some View {
+    private func presented<Content: View>(_ content: Content, themed: Bool = true, canvas: Bool = true) -> some View {
         content
-            .modifier(SheetCanvas(themed: themed))
+            .modifier(SheetCanvas(themed: themed && canvas))
             .environment(model)
             .environment(router)
             .environment(player)
