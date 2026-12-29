@@ -30,7 +30,7 @@ private struct FeedCover: View {
 
 // MARK: - Opening
 
-/// Up to three swiped pages of nine tiles.
+/// Up to four swiped pages of nine tiles.
 struct DailyFeedHero: View {
     let shelf: HomeShelf
     let width: CGFloat
@@ -41,7 +41,7 @@ struct DailyFeedHero: View {
     @Environment(\.appearanceTheme) private var theme
 
     private var pages: [[ShelfItem]] {
-        let items = Array(shelf.items.prefix(27))
+        let items = Array(shelf.items.prefix(36))
         return stride(from: 0, to: items.count, by: 9).map { Array(items[$0..<min($0 + 9, items.count)]) }
     }
 
@@ -168,7 +168,7 @@ struct DailyFeedShelfRow: View {
         let songs = form == .songs || form == .videos ? shelf.items.compactMap(\.shelfSong) : []
         VStack(alignment: .leading, spacing: 12) {
             if !shelf.title.isEmpty {
-                DailyFeedHeader(shelf: shelf, playAll: songs.isEmpty || player == nil ? nil : {
+                DailyFeedHeader(shelf: shelf, playAll: songs.isEmpty || player == nil || shelf.title.caseInsensitiveCompare(HomeScreen.recentsTitle) == .orderedSame ? nil : {
                     player?.play(songs, startAt: 0, source: QueueSource(title: shelf.title, type: .home))
                 })
             }

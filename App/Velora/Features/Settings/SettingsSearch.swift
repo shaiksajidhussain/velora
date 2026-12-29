@@ -60,6 +60,8 @@ enum SettingsRowID: String, CaseIterable, Hashable {
     case replay, workOutGenres, exportData, importData
     // Miscellaneous
     case playNextOnSwipe, askBeforePlaying, dontRepeatSongs, hideVolumeBar, showQueueHistory, hideSongStatus
+    // Frame rate
+    case frameRate
     // Language
     case appLanguage
     // Advanced
@@ -197,6 +199,7 @@ enum SettingsCatalog {
             ]),
             SettingsGroupSpec(id: "advanced", header: L10n.advancedOptions, rows: [
                 row(.smartVersionAlignment, L10n.smartVersionAlignment, "alignment", "sync", "waveform", "video", "audio", "skit", "intro"),
+                row(.frameRate, "Frame rate", "fps", "60", "90", "120", "smooth", "promotion", "refresh rate", "hz"),
                 row(.showNerdStats, L10n.showNerdStats, "debug", "bitrate", "codec"),
                 row(.keepDiagnosticLog, L10n.keepDiagnosticLog, "debug", "logs", "bug report", "support"),
             ] + (v.diagnosticLog ? [row(.shareDiagnosticLog, L10n.shareDiagnosticLog, "debug", "logs", "bug report", "support", "export")] : [])

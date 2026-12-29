@@ -41,11 +41,6 @@ struct DotHomeChips: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                chip("Home", on: selected == nil) { if let selected { onPick(selected) } }
-                chip("For You") { model.router.select(.explore) }
-                chip("Mixes") { model.router.select(.radio) }
-                chip("Artists") { library("Artists") }
-                chip("Albums") { library("Albums") }
                 ForEach(moods) { mood in
                     chip(LocalizedStringKey(mood.title), on: mood == selected) { onPick(mood) }
                         .accessibilityIdentifier("home.mood.\(mood.title)")
@@ -54,11 +49,6 @@ struct DotHomeChips: View {
             .padding(.horizontal, BrowseMetrics.gutter)
         }
         .padding(.vertical, 8)
-    }
-
-    private func library(_ shelf: String) {
-        guard model.accounts.isSignedIn else { return model.router.select(.library) }
-        model.router.open(.libraryShowAll(browseId: LibraryShelves.keyPrefix + shelf, title: localizedLibraryShelfTitle(shelf)))
     }
 
     private func chip(_ title: LocalizedStringKey, on: Bool = false, action: @escaping () -> Void) -> some View {
@@ -122,7 +112,6 @@ struct DotHomeOpening: View {
         VStack(spacing: 10) {
             hero
             if heroes.count > 1 { pageDots }
-            libraryDoors
             if let song = model.player.currentSong { DotNowPlaying(song: song) }
             jam
         }
@@ -200,32 +189,6 @@ struct DotHomeOpening: View {
             .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("heroCard")
-    }
-
-    // MARK: Doors
-
-    private var libraryDoors: some View {
-        // The account's library once it has loaded; until then the feed's first twenty liked songs.
-        let likedCount: String? = if let library, !library.likedSongs.isEmpty {
-            "\(library.likedSongs.count)" + (library.likedContinuation == nil ? "" : "+")
-        } else {
-            liked.map { $0.items.count >= 20 ? "20+" : "\($0.items.count)" }
-        }
-        let playlists = library?.shelves.first { $0.title == "Playlists" }?.items.count
-        return HStack(spacing: 10) {
-            door(.dots("♡"), "Liked Songs", detail: likedCount.map { Text(verbatim: $0) }) {
-                model.router.open(AppRoute.browse(YTMusicRepository.likedMusicBrowseId))
-            }
-            door(.symbol("arrow.down.to.line"), "Downloads", detail: downloads.map { Text(verbatim: "\($0)") }) {
-                model.router.open(.downloads)
-            }
-            door(.symbol("list.bullet"), "Playlists", detail: playlists.map { Text(verbatim: "\($0)") }) {
-                guard model.accounts.isSignedIn else { return model.router.select(.library) }
-                model.router.open(.libraryShowAll(browseId: LibraryShelves.keyPrefix + "Playlists",
-                                                  title: localizedLibraryShelfTitle("Playlists")))
-            }
-        }
-        .frame(height: 90)
     }
 
     /// Only while there is a Jam to go back to.
@@ -336,7 +299,7 @@ struct DotHomeOpening: View {
                     }
                     .frame(width: width)
                     .contentShape(Rectangle())
-                    .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
+                    .cardGestures(item: item, sideways: false, onOpen: onOpen, onMenu: onMenu)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityIdentifier("shelfCard")

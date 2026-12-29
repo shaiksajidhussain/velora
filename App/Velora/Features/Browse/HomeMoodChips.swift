@@ -7,6 +7,8 @@ import SwiftUI
 @Observable
 final class HomeMoodModel {
     private(set) var moods: [MoodGenre] = []
+    /// Every mood and genre Explore lists, for Home's "Moods & genres" block.
+    private(set) var allMoods: [MoodGenre] = []
     private(set) var selected: MoodGenre?
     private(set) var state: LoadState<[HomeShelf]> = .loading
 
@@ -27,6 +29,7 @@ final class HomeMoodModel {
     func loadMoods(_ catalog: BrowseCatalog) async {
         guard moods.isEmpty, let sections = try? await catalog.moodAndGenres() else { return }
         moods = Self.chips(from: sections)
+        allMoods = Array(sections.flatMap(\.items).prefix(30))
     }
 
     func toggle(_ mood: MoodGenre, catalog: BrowseCatalog) {
@@ -93,5 +96,41 @@ struct HomeMoodChips: View {
         }
         .padding(.vertical, 8)
         .sensoryFeedback(.selection, trigger: selected)
+    }
+}
+
+/// Metrolist's "Moods & genres" block in the Home list: every mood and genre as a pill, two rows that
+/// scroll sideways; a tap opens that mood's page.
+struct HomeMoodsGenres: View {
+    let moods: [MoodGenre]
+    let onOpen: (MoodGenre) -> Void
+
+    private static let rows = [GridItem(.fixed(46), spacing: 10), GridItem(.fixed(46), spacing: 10)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BrowseSectionHeader(title: "Moods & genres")
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHGrid(rows: Self.rows, spacing: 10) {
+                    ForEach(moods) { mood in
+                        Button { onOpen(mood) } label: {
+                            HStack(spacing: 8) {
+                                Circle().fill(MoodColor.color(for: mood.title)).frame(width: 10, height: 10)
+                                Text(mood.title)
+                                    .font(.inter(15, .medium, relativeTo: .body))
+                                    .lineLimit(1)
+                            }
+                            .padding(.horizontal, 16)
+                            .frame(height: 46)
+                            .background(Capsule().fill(Color.primary.opacity(0.1)))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, BrowseMetrics.gutter)
+            }
+        }
+        .padding(.bottom, BrowseMetrics.shelfBottom)
+        .accessibilityIdentifier("home.moodsGenres")
     }
 }

@@ -39,6 +39,10 @@ struct AppearanceSheet: View {
                             tile("Now Playing", appearance.playerStyle.title, id: "player") {
                                 PlayerLayoutPreview(style: appearance.playerStyle, palette: palette, art: art)
                             } destination: { PlayerLayoutGalleryScreen() }
+                            tile("Music Pill", appearance.miniPlayerStyle.title, id: "miniPlayer") {
+                                MiniPillPreview(style: appearance.miniPlayerStyle, art: art, tint: palette.accentColor,
+                                                title: player.currentSong?.title ?? "Your song", artist: player.currentSong?.artist ?? "Artist")
+                            } destination: { MiniPlayerStyleScreen() }
                             tile("Fonts", fontsSummary, id: "fonts") {
                                 FontTilePreview(fonts: appearance.fonts, accent: theme.accentColor, canvas: theme.canvasColor)
                             } destination: { FontStudioScreen() }
@@ -180,5 +184,72 @@ struct AppearanceButton: View {
         }
         .accessibilityLabel("Appearance")
         .accessibilityIdentifier("home.appearance")
+    }
+}
+
+
+/// A small stand-in for the music pill in each of its styles, on the live song, for the Appearance sheet's tile.
+private struct MiniPillPreview: View {
+    let style: MiniPlayerStyle
+    let art: String?
+    let tint: Color
+    let title: String
+    let artist: String
+
+    private var mono: Bool { [.promptLine, .segmentBar, .statusLine, .titleBar].contains(style) }
+    private var ink: Color {
+        switch style {
+        case .promptLine: .green
+        case .segmentBar: Color(red: 1, green: 0.72, blue: 0.2)
+        case .artworkTinted: .white
+        default: .primary
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Color.primary.opacity(0.06)
+            pill.padding(.horizontal, style == .edgeToEdge ? 0 : 12)
+        }
+    }
+
+    @ViewBuilder
+    private var pill: some View {
+        let content = HStack(spacing: 8) {
+            if style != .statusLine {
+                ArtworkImage(art, pixels: ArtworkSize.row, cornerRadius: style == .discPill ? 18 : 6)
+                    .frame(width: 30, height: 30)
+                    .clipShape(style == .discPill ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: 6, style: .continuous)))
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(style == .promptLine ? "> " + title : title).lineLimit(1)
+                    .font(mono ? .system(size: 11, weight: .semibold, design: .monospaced) : .inter(11, .semibold, relativeTo: .caption))
+                if style != .capsule, style != .statusLine {
+                    Text(artist).lineLimit(1).font(.system(size: 9)).opacity(0.65)
+                }
+            }
+            Spacer(minLength: 4)
+            if style == .segmentBar {
+                HStack(spacing: 2) { ForEach(0..<6, id: \.self) { Rectangle().frame(width: 5, height: 8).opacity($0 < 3 ? 1 : 0.3) } }
+            }
+            Image(systemName: "play.fill").font(.system(size: 11))
+        }
+        .foregroundStyle(ink)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        switch style {
+        case .edgeToEdge:
+            content.background(Color.primary.opacity(0.14))
+        case .artworkTinted:
+            content.background(Capsule().fill(tint))
+        case .capsule, .discPill, .stickerBar:
+            content.background(Capsule().fill(.ultraThinMaterial)).frame(maxWidth: style == .capsule ? 150 : .infinity)
+        case .titleBar:
+            content.background(Rectangle().fill(Color.black)).overlay(Rectangle().strokeBorder(ink.opacity(0.6), lineWidth: 1))
+        case .promptLine, .segmentBar, .statusLine:
+            content.background(Rectangle().fill(Color.black.opacity(0.85))).overlay(Rectangle().strokeBorder(ink.opacity(0.5), lineWidth: 1))
+        case .liquidGlass:
+            content.background(Capsule().fill(.ultraThinMaterial)).overlay(Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 0.5))
+        }
     }
 }

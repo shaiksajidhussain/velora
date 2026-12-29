@@ -62,6 +62,13 @@ public final class YTMusicRepository: Sendable {
         try await call("home:recent") { try await self.recentlyPlayed() }
     }
 
+    /// "Recaps": the account's recap playlists as a Home shelf (nil when there are none).
+    public func homeRecaps() async throws -> HomeShelf? {
+        guard var shelf = await recapShelf() else { return nil }
+        shelf.title = "Recaps"
+        return shelf
+    }
+
     /// Extra Home shelves, independently fetchable so each can appear as soon as it arrives.
     public func homeSupplement(browseId: String) async throws -> [HomeShelf] {
         try await call("home:\(browseId)") { try await self.shelves(of: browseId) }

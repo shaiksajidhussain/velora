@@ -93,6 +93,10 @@ final class HomeFeedModel {
                     self.liked = liked
                 }
                 group.addTask { @MainActor in
+                    guard let recaps = try? await catalog.homeRecaps(), self.generation == mine else { return }
+                    self.publish([recaps])
+                }
+                group.addTask { @MainActor in
                     let recent = try? await catalog.homeRecentlyPlayed()
                     guard self.generation == mine else { return }
                     self.recentlyPlayedLoading = false
@@ -240,6 +244,42 @@ enum HomeLeadOrder {
             }
         }
         return page
+    }
+
+    /// Metrolist's order for the app's own shelves: Speed dial first, Recaps a few shelves down.
+    static func withSpeedDial(_ shelves: [HomeShelf], speedDial: HomeShelf?) -> [HomeShelf] {
+        var page = shelves
+        if let index = page.firstIndex(where: { $0.title == "Recaps" }), index > 3 {
+            page.insert(page.remove(at: index), at: 3)
+        }
+        if let speedDial { page.insert(speedDial, at: 0) }
+        return page
+    }
+
+    /// What YouTube Music leads its own Home with, moved to the front in this order (Quick picks, Listen again,
+    /// Mixed for you); every other shelf keeps its place after them.
+    static func dailyFeedLead(_ shelves: [HomeShelf]) -> [HomeShelf] {
+        var page = shelves
+        var lead: [HomeShelf] = []
+        for name in ["quick picks", "listen again", "mixed for you"] {
+            if let index = page.firstIndex(where: { $0.title.lowercased().contains(name) }) { lead.append(page.remove(at: index)) }
+        }
+        // The opening shows up to four pages of nine tiles: a short shelf is filled out with songs from the shelves below.
+        if var first = lead.first, first.items.count < 36 {
+            var seen = Set(first.items.compactMap(\.videoId))
+            let sources = page.filter { shelf in
+                let title = shelf.title.lowercased()
+                return !title.contains("video") && !title.contains("album")
+            }
+            for shelf in sources {
+                for item in shelf.items {
+                    guard first.items.count < 36, item.browseId == nil, let id = item.videoId, seen.insert(id).inserted else { continue }
+                    first.items.append(item)
+                }
+            }
+            lead[0] = first
+        }
+        return lead + page
     }
 
     /// The shelf holding Discover Mix and My Mix, by the names YouTube Music gives it in English.

@@ -35,6 +35,7 @@ struct HomeScreen: View {
     @State private var onRepeatSong: Song?
     @State private var rotationSong: Song?
     /// Which card leads the Reel hero: picked once each time Home opens, so the first poster isn't the same every day.
+    @AppStorage(TopPicksLook.key) private var picksLook = TopPicksLook.auto
     @State private var heroTurn = Int.random(in: 0..<1000)
     /// The logo's entrance: large in the middle while the feed loads, then gliding up to the header.
     /// Where the header's logo sits on screen: the entrance glides to it.
@@ -81,7 +82,7 @@ struct HomeScreen: View {
                                 .accessibilityIdentifier("home.offlineBackup")
                         case .success(let shelves):
                             // The concept and terminal layouts open with something of their own.
-                            if model.accounts.isSignedIn, !allPicks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isShowcase, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil, appearance.homeStyle != .compactDaily, !appearance.homeStyle.isReel {
+                            if model.accounts.isSignedIn, !allPicks.isEmpty, !appearance.homeStyle.isConcept, !appearance.homeStyle.isShowcase, !appearance.homeStyle.isTerminal, appearance.homeStyle.line == nil, appearance.homeStyle != .compactDaily, !appearance.homeStyle.isDailyFeed, !appearance.homeStyle.isReel {
                                 TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
                                             width: proxy.size.width, style: appearance.homeStyle, busy: startingPick, onTap: openPick, onAction: pickAction)
                             }
@@ -283,7 +284,9 @@ struct HomeScreen: View {
                           })
                 .padding(.top, 4)
         } else {
-            let ordered = HomeLeadOrder.ordered(shelves)
+            // Daily Feed opens the way YouTube Music's Home does (Quick picks, Listen again, Mixed for you); Albums & singles and the rest follow.
+            let lead = appearance.homeStyle.isDailyFeed && mood.selected == nil ? HomeLeadOrder.dailyFeedLead(shelves) : shelves
+            let ordered = HomeLeadOrder.withSpeedDial(HomeLeadOrder.ordered(lead), speedDial: mood.selected == nil ? speedDialShelf : nil)
             // Reel: the posters, then Recents, then the rest (the hero draws Recents itself).
             feedList(appearance.homeStyle.isReel && mood.selected == nil ? ordered.filter { !Self.isRecents($0) } : ordered, width: width)
         }
@@ -382,15 +385,19 @@ struct HomeScreen: View {
                     }
                     .onDisappear { onScreen.remove(shelf.feedKey) }
                     .prefetchingShelfCovers(after: index, in: shelves)
+                // Metrolist's "Moods & genres" block follows Live performances.
+                if shelf.feedKey == "live performances", mood.selected == nil, !mood.allMoods.isEmpty {
+                    HomeMoodsGenres(moods: mood.allMoods) { model.router.open(.moodGenre($0)) }
+                }
                 // The listener's artists: new releases, live shows, similar-artist panels, after the first shelves.
                 if entry.position == 1, mood.selected == nil, !topPicks.artistPages.isEmpty {
                     HomeArtistSections(shelves: ArtistShelves.make(from: topPicks.artistPages), width: width,
                                        onOpen: { item in openItem(item, shelfTitle: "For you") })
                         .padding(.top, 8)
                 }
-                // Compact Daily: Recents, then Top Picks, then the shortcuts (Albums & singles).
+                // Compact Daily: Recents, then Top Picks, then the shortcuts (Albums & singles). Daily Feed: Listen again, then Top Picks.
                 if entry.position == 0, mood.selected == nil, model.accounts.isSignedIn, !allPicks.isEmpty,
-                   appearance.homeStyle == .compactDaily || Self.opensWithOwnHero(appearance.homeStyle) {
+                   appearance.homeStyle == .compactDaily || appearance.homeStyle.isDailyFeed || Self.opensWithOwnHero(appearance.homeStyle) {
                     TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
                                 width: width, style: appearance.homeStyle, busy: startingPick, onTap: openPick, onAction: pickAction)
                 }
@@ -447,6 +454,10 @@ struct HomeScreen: View {
             StyledHomeHero(style: appearance.homeStyle, shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
                 .environment(\.homeLikedShelf, feed.liked)
                 .environment(\.homeReelHero, appearance.homeStyle.isReel && mood.selected == nil ? reelHero : nil)
+                .environment(\.homeReelPicks, reelShowsPicksRow && model.accounts.isSignedIn && !allPicks.isEmpty && mood.selected == nil
+                    ? AnyView(TopPicksRow(picks: allPicks, name: model.accounts.activeProfile?.name,
+                                          width: width, style: appearance.homeStyle, busy: startingPick, onTap: openPick, onAction: pickAction))
+                    : nil)
                 .environment(\.homeReelChips, appearance.homeStyle.isReel && mood.selected == nil && !mood.moods.isEmpty
                     ? AnyView(HomeMoodChips(moods: mood.moods, selected: mood.selected) { mood.toggle($0, catalog: model.repository) })
                     : nil)
@@ -461,6 +472,25 @@ struct HomeScreen: View {
         } else {
             StyledShelfRow(style: appearance.homeStyle, shelf: shelf, index: index, width: width, onOpen: open, onMenu: openMenu)
         }
+    }
+
+    /// Reel keeps its turning hero; a Top Picks look chosen from the hero's button (anything but Reel itself) adds that row under it.
+    private var reelShowsPicksRow: Bool {
+        appearance.homeStyle.isReel && [.squares, .tall, .circles, .wide].contains(picksLook)
+    }
+
+    /// Speed dial: the songs the listener plays most, as the opening shelf of every layout (Metrolist's first shelf).
+    private var speedDialShelf: HomeShelf? {
+        // The same song uploaded twice (a video and the track) shows once.
+        var seen = Set<String>()
+        let songs = model.replayStats.summary(for: .allTime).songs.map(\.song)
+            // "Don't recommend this" and thumbs-down take a song off Speed dial too.
+            .filter { !HiddenPicks.shared.ids.contains($0.videoId) && model.likeState.status(for: $0.videoId) != .dislike }
+            .filter { seen.insert($0.title.lowercased() + "|" + $0.artist.lowercased()).inserted }
+            .prefix(36)
+        guard songs.count >= 4 else { return nil }
+        let items = songs.map { ShelfItem(title: $0.title, subtitle: $0.artist, thumbnailUrl: $0.thumbnailUrl, videoId: $0.videoId, browseId: nil) }
+        return HomeShelf(title: "Speed dial", items: items)
     }
 
     /// The layouts whose own opening replaces the plain Top Picks row above the feed: it follows that opening instead.

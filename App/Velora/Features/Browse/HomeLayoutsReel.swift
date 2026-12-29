@@ -15,6 +15,8 @@ extension EnvironmentValues {
     @Entry var homeReelHero: AnyView?
     /// The mood chips, which Reel sets under its hero.
     @Entry var homeReelChips: AnyView?
+    /// The Top Picks row a look chosen from the hero's button puts under the hero.
+    @Entry var homeReelPicks: AnyView?
 }
 
 // MARK: - Blur in
@@ -194,6 +196,13 @@ struct ReelHero: View {
             // The pager itself: it only gives the swipe its feel (following the finger, flinging, settling on a page);
             // the cards above are drawn from where it is.
             if count > 1, #available(iOS 18.0, *) { pager(pageW: pageW, height: height) }
+            // Above the pager so a tap reaches it: the swipe layer would take it otherwise.
+            if bleeds {
+                ReelLookButton()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(.trailing, 16)
+                    .padding(.bottom, 70)
+            }
         }
         .frame(width: pageW, height: height)
         // The hero reaches up under the bar to the top of the screen.
@@ -572,7 +581,14 @@ struct ReelHomeHero: View {
 
     @Environment(\.homeReelHero) private var hero
     @Environment(\.homeReelChips) private var chips
+    @Environment(\.homeReelPicks) private var picks
     @Environment(\.homeReelRecents) private var recents
+
+    /// Room for the bar above, which the full-screen hero runs up under.
+    private var barClearance: CGFloat {
+        let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.keyWindow
+        return (window?.safeAreaInsets.top ?? 59) + 54
+    }
 
     /// In a custom Home the layout has no Top Picks to lead with, so the section's own items turn the hero.
     @ViewBuilder
@@ -591,7 +607,14 @@ struct ReelHomeHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let hero { hero } else { shelfHero }
+            if let picks {
+                // A look chosen from the hero's button: the picks as those cards in place of the full-screen hero.
+                picks.padding(.top, barClearance)
+            } else if let hero {
+                hero
+            } else {
+                shelfHero
+            }
             chips
             if let recents {
                 StyledShelfRow(style: style, shelf: recents, index: 1, width: width, onOpen: onOpen, onMenu: onMenu)

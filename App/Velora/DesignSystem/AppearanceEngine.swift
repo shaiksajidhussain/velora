@@ -111,19 +111,38 @@ final class PowerState {
 
     /// Hold decorative motion still: Low Power Mode, or the device is hot.
     var reduced: Bool { lowPower || thermal.rawValue >= ProcessInfo.ThermalState.fair.rawValue }
-    /// The listener asked for 60 fps: on a 120 Hz phone, the app's own frame loops hold to 60.
-    var limitTo60: Bool = UserDefaults.standard.bool(forKey: PowerState.limitKey) {
-        didSet { UserDefaults.standard.set(limitTo60, forKey: PowerState.limitKey) }
+    /// The frame rate the listener asked for: 60, 90 or 120. 120 is the phone's own best.
+    var frameRate: Int = PowerState.storedFrameRate() {
+        didSet {
+            UserDefaults.standard.set(frameRate, forKey: PowerState.rateKey)
+            governor.update(rate: frameRate)
+        }
     }
+    static let rateKey = "appearance.frameRate"
     static let limitKey = "appearance.limitTo60fps"
+    private static func storedFrameRate() -> Int {
+        let stored = UserDefaults.standard.integer(forKey: rateKey)
+        if [60, 90, 120].contains(stored) { return stored }
+        return UserDefaults.standard.bool(forKey: limitKey) ? 60 : 120
+    }
+    /// The 60 fps limit as one switch (the Personalisation schedule's "Smooth 60 fps").
+    var limitTo60: Bool {
+        get { frameRate == 60 }
+        set { frameRate = newValue ? 60 : 120 }
+    }
     /// Ask for no more than 60 fps: asked for, Low Power Mode, or the device is hot.
-    var capFrameRate: Bool { limitTo60 || lowPower || thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue }
+    var capFrameRate: Bool { frameRate <= 60 || lowPower || thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue }
 
     /// The range for a frame loop that would like ProMotion's 120 Hz.
     var fastFrameRange: CAFrameRateRange {
-        capFrameRate ? CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
-                     : CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        if capFrameRate { return CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60) }
+        return frameRate == 90 ? CAFrameRateRange(minimum: 60, maximum: 90, preferred: 90)
+                               : CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
     }
+    @ObservationIgnored private lazy var governor = FrameRateGovernor(rate: frameRate)
+
+    /// Starts the app-wide frame rate request (called once at launch).
+    func startGovernor() { governor.update(rate: frameRate) }
 
     private init() {
         let center = NotificationCenter.default
@@ -134,4 +153,43 @@ final class PowerState {
             MainActor.assumeIsolated { PowerState.shared.thermal = ProcessInfo.processInfo.thermalState }
         })
     }
+}
+
+
+/// Asks the display for the chosen rate while the app is up: a display link that does no work but names the
+/// range. iOS still decides (a phone without ProMotion stays at 60, Low Power Mode caps at 60 too).
+final class FrameRateGovernor: NSObject {
+    private var link: CADisplayLink?
+    private var rate: Int
+    private var observers: [NSObjectProtocol] = []
+
+    init(rate: Int) {
+        self.rate = rate
+        super.init()
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            self.update(rate: self.rate)
+        })
+        observers.append(center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.stop()
+        })
+    }
+
+    func update(rate: Int) {
+        self.rate = rate
+        stop()
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        let value = Float(rate)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: min(value, 60), maximum: value, preferred: value)
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    private func stop() {
+        link?.invalidate()
+        link = nil
+    }
+
+    @objc private func tick(_ link: CADisplayLink) {}
 }

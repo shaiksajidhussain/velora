@@ -223,7 +223,7 @@ struct SettingsScreen: View {
             hubLink("clock.arrow.circlepath", "Replay & Backup", [.replay, .workOutGenres, .exportData, .importData])
         }
         SettingsGroup {
-            hubLink("gearshape.2", "Advanced", [.smartVersionAlignment, .showNerdStats, .appIcon,
+            hubLink("gearshape.2", "Advanced", [.frameRate, .smartVersionAlignment, .showNerdStats, .appIcon,
                                                  .keepDiagnosticLog, .shareDiagnosticLog])
             NavigationLink {
                 SettingsScreen(page: .about)
@@ -564,6 +564,8 @@ struct SettingsScreen: View {
         case .smartVersionAlignment:
             SettingsToggleRow(symbol: "waveform", title: L10n.smartVersionAlignment,
                               subtitle: L10n.smartVersionAlignmentSubtitle, isOn: $settings.smartVersionAlignment)
+        case .frameRate:
+            FrameRateRow()
         case .showNerdStats:
             SettingsToggleRow(symbol: "chart.bar.xaxis", title: L10n.showNerdStats,
                               subtitle: L10n.showNerdStatsSubtitle, isOn: $settings.showNerdStats)
@@ -783,5 +785,35 @@ private struct HubSearch: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+
+/// Frame rate: 60, 90 or 120. A request to the display, so a phone that can't do it stays where it is.
+private struct FrameRateRow: View {
+    @Bindable private var power = PowerState.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: SettingsMetrics.iconGap) {
+                SettingsIcon(symbol: "speedometer")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Frame rate")
+                    Text("How smooth the app asks the screen to be. Higher is smoother and uses more battery; phones without ProMotion stay at 60.")
+                        .font(.inter(12, .regular, relativeTo: .caption))
+                        .foregroundStyle(.secondary)
+                }
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            }
+            Picker("Frame rate", selection: $power.frameRate) {
+                Text("60").tag(60)
+                Text("90").tag(90)
+                Text("120").tag(120)
+            }
+            .pickerStyle(.segmented)
+            .sensoryFeedback(.selection, trigger: power.frameRate)
+            .accessibilityIdentifier("settings.frameRate")
+        }
+        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 14, trailing: 16))
     }
 }

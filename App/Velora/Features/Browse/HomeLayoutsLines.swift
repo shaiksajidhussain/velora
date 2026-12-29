@@ -30,10 +30,10 @@ struct LineCover: View {
 }
 
 private extension View {
-    func lineItem(_ item: ShelfItem, id: String = "shelfCard", onOpen: @escaping (ShelfItem) -> Void,
+    func lineItem(_ item: ShelfItem, id: String = "shelfCard", turns: Bool = true, onOpen: @escaping (ShelfItem) -> Void,
                   onMenu: ((ShelfItem) -> Void)?) -> some View {
         contentShape(Rectangle())
-            .cardGestures(item: item, sideways: id != "heroCard", onOpen: onOpen, onMenu: onMenu)
+            .cardGestures(item: item, sideways: id != "heroCard" && turns, onOpen: onOpen, onMenu: onMenu)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier(id)
@@ -124,7 +124,7 @@ struct LineList: View {
         let rows = VStack(spacing: line == .brutal ? 16 : 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { position, item in
                 LineRow(line: line, item: item, position: start + position)
-                    .lineItem(item, id: id, onOpen: onOpen, onMenu: onMenu)
+                    .lineItem(item, id: id, turns: line != .dot, onOpen: onOpen, onMenu: onMenu)
             }
         }
         Group {
@@ -159,6 +159,15 @@ struct LineShelfRow: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
+        if line == .dot, DotShelfForm.of(shelf) != .list {
+            DotShelfRow(shelf: shelf, form: DotShelfForm.of(shelf), width: width, onOpen: onOpen, onMenu: onMenu)
+        } else {
+            listBody
+        }
+    }
+
+    @ViewBuilder
+    private var listBody: some View {
         let perPage = shelf.isMostlySongs ? 5 : line == .brutal ? 3 : 4
         VStack(alignment: .leading, spacing: 0) {
             LineShelfHeader(line: line, shelf: shelf)

@@ -10,6 +10,8 @@ struct VeloraApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // The frame rate chosen in Settings → Advanced, asked of the display while the app is up.
+                .onAppear { PowerState.shared.startGovernor() }
                 // VELORA's launch mark, over the app as it loads (never delaying it).
                 .overlay { LaunchSplash() }
         }

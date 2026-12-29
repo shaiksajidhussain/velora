@@ -939,3 +939,26 @@ struct RandomPlayCardArt: View {
         }
     }
 }
+
+/// The four-boxes button that sets how the Top Picks look (long cards, squares, circles, Reel). On Reel's hero it sits
+/// top right, over the picture; the hero keeps turning, and any look but Reel puts that row under it.
+struct ReelLookButton: View {
+    @AppStorage(TopPicksLook.key) private var look = TopPicksLook.auto
+
+    var body: some View {
+        Menu {
+            Picker("Top Picks layout", selection: $look) {
+                ForEach(TopPicksLook.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+            }
+        } label: {
+            Image(systemName: "square.grid.2x2")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(.black.opacity(0.35)))
+                .contentShape(Circle())
+        }
+        .accessibilityLabel("Top Picks layout")
+        .accessibilityIdentifier("home.reel.layout")
+    }
+}
